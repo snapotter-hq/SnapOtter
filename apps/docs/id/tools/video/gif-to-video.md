@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 835cddac950a
 ---
 
-# GIF to Video {#gif-to-video}
+# GIF ke Video {#gif-to-video}
 
 Mengonversi GIF animasi menjadi file video MP4, WebM, atau MOV yang ringkas.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/gif-to-video`
 
 Menerima multipart form data dengan file GIF dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp4"` | Format keluaran: `mp4`, `webm`, `mov` |
+| format | string | Tidak | `"mp4"` | Format keluaran: `mp4`, `webm`, `mov` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
   -F 'settings={"format": "mp4"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Mengonversi GIF ke video biasanya mengurangi ukuran file sebesar 80-90% sambil mempertahankan kualitas visual yang sama.
 - Hanya file GIF animasi yang diterima. Gambar statis sebaiknya menggunakan alat Convert gambar.

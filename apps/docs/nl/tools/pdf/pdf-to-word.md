@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 274535771718
 ---
 
-# PDF to Word {#pdf-to-word}
+# PDF naar Word {#pdf-to-word}
 
 Converteer een op tekst gebaseerde PDF naar een Word-document (DOCX). Het meest geschikt voor PDF's met selecteerbare tekst; gescande pagina's hebben eerst OCR nodig.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-word`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand.
 
 Dit hulpmiddel heeft geen configureerbare parameters. Upload een PDF en deze wordt geconverteerd naar DOCX.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 Geeft `202 Accepted` terug. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Geeft `202 Accepted` terug. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/p
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd invoerformaat: `.pdf`.
 - Werkt het best met op tekst gebaseerde PDF's. Gescande of alleen-afbeeldingspagina's produceren lege of minimale uitvoer; gebruik [PDF OCR](./ocr-pdf) om eerst een tekstlaag toe te voegen.

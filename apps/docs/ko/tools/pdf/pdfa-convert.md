@@ -9,17 +9,17 @@ i18n_output_hash: 09cd8068f7f5
 
 PDF를 PDF/A-2 아카이브 형식으로 변환하며, 이는 장기 보존과 규정 준수에 적합합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdfa-convert`
 
 PDF 파일이 포함된 multipart form data를 받습니다. `settings` 필드는 필요하지 않습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 설정 매개변수가 없습니다. PDF 파일을 직접 업로드하세요.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 출력은 PDF/A-2 표준을 준수합니다.
 - PDF/A는 모든 글꼴을 내장하고 외부 참조를 금지하므로, 출력 파일이 원본보다 클 수 있습니다.

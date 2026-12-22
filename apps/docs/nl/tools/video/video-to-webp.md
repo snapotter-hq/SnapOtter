@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 26192e63e067
 ---
 
-# Video to WebP {#video-to-webp}
+# Video naar WebP {#video-to-webp}
 
 Zet een videoclip om naar een geanimeerde WebP-afbeelding met een instelbare framerate, breedte en kwaliteit.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
@@ -24,7 +24,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 | quality | integer | Nee | `75` | WebP-compressiekwaliteit (1-100) |
 | loop | boolean | Nee | `true` | De animatie laten herhalen |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geanimeerde WebP produceert kleinere bestanden dan GIF met betere kleurondersteuning (24-bit versus 8-bit palet).
 - Lagere waarden voor `quality` produceren kleinere bestanden ten koste van de visuele getrouwheid.

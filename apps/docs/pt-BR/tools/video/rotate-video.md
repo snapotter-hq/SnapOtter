@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: e830bad28e9e
 ---
 
-# Rotate Video {#rotate-video}
+# Girar Vídeo {#rotate-video}
 
 Gira um vídeo em 90, 180 ou 270 graus, ou o espelha horizontalmente ou verticalmente.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
 | transform | string | Sim | - | Transformação a aplicar: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
 
-### Transform Values {#transform-values}
+### Valores de transformação {#transform-values}
 
 - **cw90** - Gira 90 graus no sentido horário
 - **ccw90** - Gira 90 graus no sentido anti-horário
@@ -29,7 +29,7 @@ Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `
 - **hflip** - Espelha horizontalmente (espelho)
 - **vflip** - Espelha verticalmente
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Rotações de 90 ou 270 graus trocam a largura e a altura do vídeo.
 - As operações de espelhamento (hflip, vflip) não alteram as dimensões do vídeo.

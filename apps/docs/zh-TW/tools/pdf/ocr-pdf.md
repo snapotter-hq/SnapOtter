@@ -2,11 +2,11 @@
 description: "使用內建 Tesseract 或可選的高精度 RapidOCR 運行時從本地掃描的 PDF 中提取文字。"
 i18n_source_hash: 9eaea1789626
 i18n_provenance: human
-i18n_output_hash: 0a94046bdfb0
+i18n_output_hash: d87a5ecace71
 i18n_hash_version: 2
 ---
 
-# PDF OCR {#pdf-ocr}
+# PDF 文字辨識 {#pdf-ocr}
 
 從掃描的 PDF 文件中逐頁提取文本，無需將 PDF 傳送到外部服務。內建 `fast` 層使用 Tesseract。選購的 `balanced` 和 `best` 層使用 RapidOCR 和固定的 PP-OCR ONNX 機型。
 

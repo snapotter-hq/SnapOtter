@@ -2,15 +2,15 @@
 description: "Deteksi dan koreksi mata merah bertenaga AI yang disebabkan oleh flash kamera."
 i18n_source_hash: d193f30901d9
 i18n_provenance: machine
-i18n_output_hash: bda9da70e9a9
+i18n_output_hash: fc2879b2fa0b
 i18n_hash_version: 2
 ---
 
-# Red Eye Removal {#red-eye-removal}
+# Penghapusan Mata Merah {#red-eye-removal}
 
 Deteksi dan koreksi mata merah bertenaga AI yang disebabkan oleh flash kamera.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/red-eye-removal`
 
@@ -18,17 +18,17 @@ Deteksi dan koreksi mata merah bertenaga AI yang disebabkan oleh flash kamera.
 
 **Model bundle:** `face-detection` (30-60 MB)
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Berkas gambar (multipart) |
-| sensitivity | number | No | `50` | Sensitivitas deteksi mata merah (0-100). Nilai lebih tinggi mendeteksi mata merah yang lebih halus |
-| strength | number | No | `70` | Kekuatan koreksi (0-100). Seberapa agresif menetralkan warna merah |
-| format | string | No | - | Format output (penimpaan opsional) |
-| quality | number | No | `90` | Kualitas output (1-100) |
+| file | file | Ya | - | Berkas gambar (multipart) |
+| sensitivity | number | Tidak | `50` | Sensitivitas deteksi mata merah (0-100). Nilai lebih tinggi mendeteksi mata merah yang lebih halus |
+| strength | number | Tidak | `70` | Kekuatan koreksi (0-100). Seberapa agresif menetralkan warna merah |
+| format | string | Tidak | - | Format output (penimpaan opsional) |
+| quality | number | Tidak | `90` | Kualitas output (1-100) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
   -F 'settings={"sensitivity":60,"strength":80}'
 ```
 
-## Response {#response}
+## Respons {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Respons Awal (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Progres (SSE di `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Hasil Akhir (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -71,7 +71,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Membutuhkan model bundle `face-detection` terpasang (30-60 MB).
 - Pertama mendeteksi wajah, lalu menemukan area mata dalam setiap wajah, dan akhirnya mengidentifikasi serta mengoreksi piksel mata merah.

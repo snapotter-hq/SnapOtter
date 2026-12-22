@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: a2f5b4e33234
 ---
 
-# Burn Subtitles {#burn-subtitles}
+# เบิร์นคำบรรยาย {#burn-subtitles}
 
 เรนเดอร์ (ฝังถาวร) คำบรรยายจากไฟล์ SRT, VTT หรือ ASS ลงบนทุกเฟรมของวิดีโอ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/burn-subtitles`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและไฟล์คำบรรยาย นี่คือ endpoint แบบ async โดยจะคืนค่า `202 Accepted` ทันที และความคืบหน้าจะถูกสตรีมผ่าน SSE ที่ `GET /api/v1/jobs/{jobId}/progress`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| fontSize | integer | No | `24` | ขนาดฟอนต์ของคำบรรยายเป็นพิกเซล (8-72) |
+| fontSize | integer | ไม่ | `24` | ขนาดฟอนต์ของคำบรรยายเป็นพิกเซล (8-72) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/burn-subtitles \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/burn-subtitles \
   -F 'settings={"fontSize": 28}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/burn-subtitles \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - อัปโหลดสองไฟล์: ไฟล์แรกต้องเป็นวิดีโอ ไฟล์ที่สองต้องเป็นไฟล์คำบรรยาย (.srt, .vtt หรือ .ass)
 - คำบรรยายที่ฝังลงไปจะเป็นส่วนหนึ่งของวิดีโออย่างถาวรและผู้ชมไม่สามารถปิดได้ หากต้องการคำบรรยายที่เปิด/ปิดได้ ให้ใช้เครื่องมือ Embed Subtitles แทน

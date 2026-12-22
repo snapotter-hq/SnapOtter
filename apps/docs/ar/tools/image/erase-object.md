@@ -2,15 +2,15 @@
 description: "إزالة الكائنات غير المرغوبة من الصور بالطلاء التصحيحي بالذكاء الاصطناعي (LaMa)، بتوجيه من قناع للمنطقة المراد محوها."
 i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 47ff980bd198
+i18n_output_hash: d5036a04a0b2
 i18n_hash_version: 2
 ---
 
-# Object Eraser {#object-eraser}
+# ممحاة الكائنات {#object-eraser}
 
 أزِل الكائنات غير المرغوبة من الصور بالطلاء التصحيحي بالذكاء الاصطناعي (نموذج LaMa). يقبل صورة وقناعًا يشير إلى المنطقة المراد محوها.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/erase-object`
 
@@ -18,17 +18,17 @@ i18n_hash_version: 2
 
 **حزمة النموذج:** `object-eraser-colorize` (1-2 غيغابايت)
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ملف الصورة المصدر (multipart) |
-| mask | file | Yes | - | صورة القناع (الأبيض = المنطقة المراد محوها، الأسود = الاحتفاظ). يجب رفعها باسم الحقل `mask` |
-| format | string | No | `"auto"` | صيغة الإخراج: `auto`، `png`، `jpg`، `jpeg`، `webp`، `tiff`، `gif`، `avif`، `heic`، `heif`، `jxl` |
-| quality | integer | No | `95` | جودة الإخراج (1-100) |
-| qualityMode | string | No | `"fast"` | يستخدم `fast` نموذج LaMa. يستخدم `hq` الطلاء التصحيحي بـ Stable Diffusion 1.5 ويتطلب حزمة `inpaint-hq` (5-7 غيغابايت) |
+| file | file | نعم | - | ملف الصورة المصدر (multipart) |
+| mask | file | نعم | - | صورة القناع (الأبيض = المنطقة المراد محوها، الأسود = الاحتفاظ). يجب رفعها باسم الحقل `mask` |
+| format | string | لا | `"auto"` | صيغة الإخراج: `auto`، `png`، `jpg`، `jpeg`، `webp`، `tiff`، `gif`، `avif`، `heic`، `heif`، `jxl` |
+| quality | integer | لا | `95` | جودة الإخراج (1-100) |
+| qualityMode | string | لا | `"fast"` | يستخدم `fast` نموذج LaMa. يستخدم `hq` الطلاء التصحيحي بـ Stable Diffusion 1.5 ويتطلب حزمة `inpaint-hq` (5-7 غيغابايت) |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
   -F "quality=95"
 ```
 
-## Response {#response}
+## الاستجابة {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### الاستجابة الأولية (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,14 +49,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### التقدّم (SSE على `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Inpainting...","percent":70}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### النتيجة النهائية (عبر SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -72,7 +72,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يتطلب تثبيت حزمة النموذج `object-eraser-colorize` (1-2 غيغابايت).
 - يجب أن يكون القناع بالأبعاد نفسها للصورة المصدر. البكسلات البيضاء تشير إلى المناطق المراد محوها؛ يملؤها الذكاء الاصطناعي بمحتوى معقول.

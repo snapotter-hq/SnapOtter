@@ -2,32 +2,32 @@
 description: "Ubah sekumpulan gambar menjadi video slideshow, GIF animasi, atau WebP animasi."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: c33ac1414f74
+i18n_output_hash: 4654603d35e6
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# Gambar ke Video {#images-to-video}
 
 Ubah sekumpulan gambar menjadi video slideshow dengan durasi per gambar, resolusi, dan frame rate yang dapat dikonfigurasi, atau menjadi GIF atau WebP animasi dengan waktu per frame dan jumlah pengulangan yang ditetapkan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 Menerima multipart form data dengan dua gambar atau lebih dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | Format keluaran: `mp4`, `gif`, `webp` |
-| secondsPerImage | number | No | `2` | Hanya MP4. Durasi tampil per gambar dalam detik (0.5-10) |
-| resolution | string | No | `"720p"` | Hanya MP4. Resolusi keluaran: `1080p`, `720p`, `square` |
-| fps | integer | No | `30` | Hanya MP4. Frame rate keluaran (10-60) |
-| frameDelayMs | integer | No | `500` | Hanya GIF dan WebP. Lama tiap gambar ditampilkan, dalam milidetik (20-10000) |
-| loop | integer | No | `0` | Hanya GIF dan WebP. Berapa kali animasi diputar; `0` berulang tanpa henti (0-100) |
+| outputFormat | string | Tidak | `"mp4"` | Format keluaran: `mp4`, `gif`, `webp` |
+| secondsPerImage | number | Tidak | `2` | Hanya MP4. Durasi tampil per gambar dalam detik (0.5-10) |
+| resolution | string | Tidak | `"720p"` | Hanya MP4. Resolusi keluaran: `1080p`, `720p`, `square` |
+| fps | integer | Tidak | `30` | Hanya MP4. Frame rate keluaran (10-60) |
+| frameDelayMs | integer | Tidak | `500` | Hanya GIF dan WebP. Lama tiap gambar ditampilkan, dalam milidetik (20-10000) |
+| loop | integer | Tidak | `0` | Hanya GIF dan WebP. Berapa kali animasi diputar; `0` berulang tanpa henti (0-100) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Menerima 2-60 file gambar per permintaan. Gambar muncul di video sesuai urutan unggahan.
 - Untuk MP4, gambar diubah ukurannya dan diberi padding agar pas dengan resolusi target sambil mempertahankan rasio aspek.

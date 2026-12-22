@@ -2,21 +2,21 @@
 description: "Dedikerade konverteringsförinställningsslutpunkter genererade från SnapOtters verktygskatalog."
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: 268ef68db481
+i18n_output_hash: b3a106dcdc45
 i18n_hash_version: 2
 ---
 
-# Conversion Presets {#conversion-presets}
+# Konverteringsförinställningar {#conversion-presets}
 
 SnapOtter exponerar 121 dedikerade konverteringsförinställningsslutpunkter utöver bas-konverteringsverktygen. Varje förinställning låser utdataformatet och delegerar till sin bas-bearbetningspipeline, så att beteendet, valideringen och utdatakontraktet matchar bas-verktyget som listas nedan.
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## Mönster för API-slutpunkter {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 Skicka `multipart/form-data` med en `file`-del och en valfri JSON-sträng `settings`. Förinställningar följer bas-verktygets svarskontrakt. Snabba förinställningar returnerar vanligtvis `200` med en `downloadUrl`, men kan returnera `202` om de överskrider det synkrona väntefönstret. Videoförinställningar och långa fil-/dokumentförinställningar returnerar `202` och förloppsströmmar från `/api/v1/jobs/<jobId>/progress`. PDF-till-bild-förinställningar returnerar nedladdnings-URL:er för sidorna plus en ZIP-URL.
 
-## Image Presets {#image-presets}
+## Bildförinställningar {#image-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ Skicka `multipart/form-data` med en `file`-del och en valfri JSON-sträng `setti
 | `gif-to-pdf` | GIF till PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS till PDF | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## Videoförinställningar {#video-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ Skicka `multipart/form-data` med en `file`-del och en valfri JSON-sträng `setti
 | `ass-to-srt` | ASS till SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | none |
 | `srt-to-ass` | SRT till ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | none |
 
-## Audio Presets {#audio-presets}
+## Ljudförinställningar {#audio-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ Skicka `multipart/form-data` med en `file`-del och en valfri JSON-sträng `setti
 | `aiff-to-ogg` | AIFF till OGG | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | none |
 | `aiff-to-m4a` | AIFF till M4A | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | none |
 
-## PDF Presets {#pdf-presets}
+## PDF-förinställningar {#pdf-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ Skicka `multipart/form-data` med en `file`-del och en valfri JSON-sträng `setti
 | `pdf-to-png` | PDF till PNG | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF till TIFF | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## Filförinställningar {#files-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ Skicka `multipart/form-data` med en `file`-del och en valfri JSON-sträng `setti
 | `woff2-to-ttf` | WOFF2 till TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | none |
 | `ttf-to-woff2` | TTF till WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | none |
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Förinställningar är förstklassiga API-slutpunkter och är även giltiga i batch-förfrågningar där deras bas-route stöder batch-bearbetning.
 - Förinställningar som använder videokonvertering kan returnera `202 Accepted`; anslut till jobbets förlopps-SSE-slutpunkt innan du laddar ner resultatet.

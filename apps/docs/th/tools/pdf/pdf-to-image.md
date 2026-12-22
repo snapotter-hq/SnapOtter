@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 215e1cab2cdc
 ---
 
-# PDF to Image {#pdf-to-image}
+# PDF เป็นภาพ {#pdf-to-image}
 
 แปลงหน้า PDF เป็นรูปภาพแรสเตอร์คุณภาพสูง รองรับการเลือกหน้า หลายรูปแบบผลลัพธ์ การควบคุม DPI และโหมดสี รวมถึงเส้นทางย่อยสำหรับดูข้อมูลและตัวอย่างเพื่อตรวจสอบ PDF ก่อนการแปลง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-image`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"png"` | รูปแบบผลลัพธ์: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl` |
-| dpi | number | No | 150 | ความละเอียดการเรนเดอร์ (36 ถึง 2400) DPI ที่สูงขึ้นจะให้รูปภาพที่ใหญ่ขึ้นและมีรายละเอียดมากขึ้น |
-| quality | number | No | 85 | คุณภาพผลลัพธ์สำหรับรูปแบบที่สูญเสียข้อมูล (1 ถึง 100) |
-| colorMode | string | No | `"color"` | โหมดสี: `color`, `grayscale`, `bw` (เกณฑ์ขาวดำ) |
-| pages | string | No | `"all"` | การเลือกหน้า: `all`, หน้าเดียว (`3`), ช่วง (`1-5`) หรือคั่นด้วยจุลภาค (`1,3,5-8`) |
+| format | string | ไม่ | `"png"` | รูปแบบผลลัพธ์: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl` |
+| dpi | number | ไม่ | 150 | ความละเอียดการเรนเดอร์ (36 ถึง 2400) DPI ที่สูงขึ้นจะให้รูปภาพที่ใหญ่ขึ้นและมีรายละเอียดมากขึ้น |
+| quality | number | ไม่ | 85 | คุณภาพผลลัพธ์สำหรับรูปแบบที่สูญเสียข้อมูล (1 ถึง 100) |
+| colorMode | string | ไม่ | `"color"` | โหมดสี: `color`, `grayscale`, `bw` (เกณฑ์ขาวดำ) |
+| pages | string | ไม่ | `"all"` | การเลือกหน้า: `all`, หน้าเดียว (`3`), ช่วง (`1-5`) หรือคั่นด้วยจุลภาค (`1,3,5-8`) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
   -F 'settings={"format":"png","dpi":300,"pages":"1-3","colorMode":"color"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -61,20 +61,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## เส้นทางย่อยสำหรับข้อมูล {#info-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/info`
 
 คืนจำนวนหน้าของ PDF โดยไม่เรนเดอร์หน้าใด ๆ
 
-### Info Request {#info-request}
+### คำขอข้อมูล {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
   -F "file=@document.pdf"
 ```
 
-### Info Response {#info-response}
+### การตอบกลับข้อมูล {#info-response}
 
 ```json
 {
@@ -82,20 +82,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
 }
 ```
 
-## Preview Sub-Route {#preview-sub-route}
+## เส้นทางย่อยสำหรับดูตัวอย่าง {#preview-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/preview`
 
 คืนภาพขนาดย่อ JPEG ความละเอียดต่ำของทุกหน้าเป็น base64 data URL มีประโยชน์ในการสร้าง UI สำหรับเลือกหน้า
 
-### Preview Request {#preview-request}
+### คำขอดูตัวอย่าง {#preview-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
   -F "file=@document.pdf"
 ```
 
-### Preview Response {#preview-response}
+### การตอบกลับของการดูตัวอย่าง {#preview-response}
 
 ```json
 {
@@ -117,7 +117,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ใช้ MuPDF ในการเรนเดอร์ PDF ให้ผลลัพธ์คุณภาพสูงพร้อมการเรนเดอร์ฟอนต์และกราฟิกเวกเตอร์ที่ถูกต้อง
 - PDF ที่ป้องกันด้วยรหัสผ่านไม่รองรับและจะคืนข้อผิดพลาด 400

@@ -2,7 +2,7 @@
 description: "서명을 잉크 영역에 맞게 자르고, 정확한 픽셀 상자 크기로 맞추며, KB 상한 이내로 유지합니다."
 i18n_source_hash: 5fefbe282325
 i18n_provenance: machine
-i18n_output_hash: 85fc61cd41b5
+i18n_output_hash: 56650d7486a9
 i18n_hash_version: 2
 ---
 
@@ -18,14 +18,14 @@ i18n_hash_version: 2
 
 ## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `140` | 서명 상자의 너비(픽셀) |
-| height | integer | No | `60` | 서명 상자의 높이(픽셀) |
-| background | string | No | `"white"` | `white`은 불투명한 흰색 배경을 유지하고, `transparent`는 잉크만 남기며 출력을 PNG로 고정합니다 |
-| format | string | No | `"png"` | `png` 또는 `jpeg`. 투명 배경은 항상 PNG를 반환합니다 |
-| maxSizeKb | number | No | `10` | 도구가 반환할 수 있는 최대 파일 크기(KB, 1 KB = 1000바이트), 최대 10240 |
-| threshold | integer | No | `180` | 1에서 254 사이의 기준값. 이보다 어두운 픽셀은 잉크로 간주됩니다 |
+| width | integer | 아니요 | `140` | 서명 상자의 너비(픽셀) |
+| height | integer | 아니요 | `60` | 서명 상자의 높이(픽셀) |
+| background | string | 아니요 | `"white"` | `white`은 불투명한 흰색 배경을 유지하고, `transparent`는 잉크만 남기며 출력을 PNG로 고정합니다 |
+| format | string | 아니요 | `"png"` | `png` 또는 `jpeg`. 투명 배경은 항상 PNG를 반환합니다 |
+| maxSizeKb | number | 아니요 | `10` | 도구가 반환할 수 있는 최대 파일 크기(KB, 1 KB = 1000바이트), 최대 10240 |
+| threshold | integer | 아니요 | `180` | 1에서 254 사이의 기준값. 이보다 어두운 픽셀은 잉크로 간주됩니다 |
 
 ### 도구가 하는 일 {#what-the-tool-does}
 

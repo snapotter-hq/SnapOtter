@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 6544e34522a8
 ---
 
-# Waveform Image {#waveform-image}
+# Vågformsbild {#waveform-image}
 
 Generera en vågformsvisualisering som en PNG-bild från en ljudfil, med konfigurerbara mått och färg.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 
 Tar emot multipart-formulärdata med en ljudfil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `1024` | Bildbredd i pixlar (256 till 3840) |
-| height | integer | No | `256` | Bildhöjd i pixlar (64 till 1080) |
-| color | string | No | `"#4f46e5"` | Vågformens hex-färg (t.ex. `"#4f46e5"`) |
+| width | integer | Nej | `1024` | Bildbredd i pixlar (256 till 3840) |
+| height | integer | Nej | `256` | Bildhöjd i pixlar (64 till 1080) |
+| color | string | Nej | `"#4f46e5"` | Vågformens hex-färg (t.ex. `"#4f46e5"`) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
   -F 'settings={"width": 1920, "height": 400, "color": "#e07832"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Utdata är alltid en PNG-bild, oavsett indataljudets format.
 - Vågformen renderas mot en genomskinlig bakgrund.

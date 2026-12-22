@@ -2,7 +2,7 @@
 description: "Bir PDF'nin form alanlarını doldurun ve sonucu düzleştirin."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: fc2004c7ed52
+i18n_output_hash: 94371753bff0
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Bir PDF'nin AcroForm alanlarına değer yazın ve varsayılan olarak bunları sayfaya gömün; böylece indirilen dosya artık düzenlenebilir bir form olmasın.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 Bir PDF dosyası ve JSON `settings` alanıyla multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 | Parametre | Tür | Gerekli | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ Adlar PDF'nin kendisinden gelir. Birden çok bileşenle paylaşılan bir ad grub
 
 Web uygulaması bir PDF yüklediğinizde aynı adları okur: her alanı gösterir, salt okunur alanları devre dışı bırakır, imzaları atlar ve düzenlenebilir değerleri `fields` olarak gönderir.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Kabul edilen giriş biçimi: `.pdf`.
 - Bu, sonucu doğrudan döndüren hızlı (eşzamanlı) bir araçtır.

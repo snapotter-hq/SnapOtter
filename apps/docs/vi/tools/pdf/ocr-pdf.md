@@ -2,21 +2,21 @@
 description: "Trích xuất văn bản từ các tệp PDF được quét cục bộ bằng Tesseract tích hợp sẵn hoặc thời gian chạy RapidOCR có độ chính xác cao tùy chọn."
 i18n_source_hash: 9eaea1789626
 i18n_provenance: human
-i18n_output_hash: f6c07df5b0d5
+i18n_output_hash: 4e1421363ce8
 i18n_hash_version: 2
 ---
 
-# PDF OCR {#pdf-ocr}
+# OCR PDF {#pdf-ocr}
 
 Trích xuất văn bản từ từng trang tài liệu PDF được quét mà không gửi PDF đến một dịch vụ bên ngoài. Tầng `fast` tích hợp sử dụng Tesseract. Các tầng `balanced` và `best` tùy chọn sử dụng RapidOCR với các mẫu PP-OCR ONNX được ghim.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/ocr-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings` tùy chọn.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
@@ -30,7 +30,7 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một
 
 Khi bỏ qua `quality` và `engine`, SnapOtter chọn cấp tốt nhất hiện có theo thứ tự `best`, `balanced`, `fast`. Với tiếng Hàn và tiếng Ả Rập, hệ thống không bao giờ chọn `fast`; hệ thống dùng `best`, sau đó `balanced`, hoặc trả về lỗi cài đặt hay tương thích của runtime chính xác.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 Trả về `202 Accepted`. Theo dõi tiến độ qua SSE tại `/api/v1/jobs/{jobId}/progress`.
 
@@ -59,7 +59,7 @@ Trả về `202 Accepted`. Theo dõi tiến độ qua SSE tại `/api/v1/jobs/{j
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Định dạng đầu vào được chấp nhận: `.pdf`.
 - `fast` được tích hợp sẵn và thêm khoảng 25 MiB vào hình ảnh chính thức. `balanced` và `best` yêu cầu gói OCR chính xác tùy chọn (khoảng 208-234 MiB để tải xuống và 409-488 MiB được cài đặt, tùy thuộc vào mục tiêu).

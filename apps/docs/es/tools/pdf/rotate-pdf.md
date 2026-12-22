@@ -9,20 +9,20 @@ i18n_output_hash: 738f860fb4f7
 
 Gira todas las páginas de un PDF, o las seleccionadas, en un ángulo determinado.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/rotate-pdf`
 
 Acepta datos de formulario multipart con un archivo PDF y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | angle | integer | No | `90` | Ángulo de rotación: `90`, `180` o `270` |
 | range | string | No | `"1-z"` | Rango de páginas en sintaxis qpdf, p. ej. `"1-5,8"` (`"1-z"` = todas las páginas) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
   -F 'settings={"angle": 90, "range": "1-3"}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - La rotación es en el sentido de las agujas del reloj.
 - Los rangos de páginas usan la sintaxis de qpdf: `1-5` para las páginas 1 a 5, `z` para la última página y comas para combinar rangos.

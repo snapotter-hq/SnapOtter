@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 5b8332f75c03
 ---
 
-# Organize PDF {#organize-pdf}
+# Упорядочивание PDF {#organize-pdf}
 
 Переупорядочьте страницы PDF, указав нужную последовательность страниц.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 Принимает данные multipart form с PDF-файлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
 | order | string | Да | - | Нужный порядок страниц в синтаксисе qpdf, например `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Диапазоны страниц используют синтаксис qpdf: `3,1,2` переупорядочивает первые три страницы, а `5-z` добавляет страницы с 5 по последнюю.
 - Страницы можно дублировать, перечислив их более одного раза (например, `"1,1,2,3"` дублирует страницу 1).

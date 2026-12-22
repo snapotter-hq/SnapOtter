@@ -2,23 +2,23 @@
 description: "device emulation के साथ वेबपेजों या HTML स्निपेट को उच्च-गुणवत्ता वाली छवियों के रूप में कैप्चर करें।"
 i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: d500a9f81b00
+i18n_output_hash: 8baf50ba1ad5
 i18n_hash_version: 2
 ---
 
-# HTML to Image {#html-to-image}
+# HTML से इमेज {#html-to-image}
 
 किसी वेबपेज URL या कच्ची HTML सामग्री को स्क्रीनशॉट छवि के रूप में कैप्चर करें। device emulation (desktop, tablet, mobile), full-page कैप्चर और कई आउटपुट प्रारूपों का समर्थन करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/html-to-image`
 
 एक **JSON body** स्वीकार करता है (multipart नहीं)। किसी फ़ाइल अपलोड की आवश्यकता नहीं है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | url | string | सशर्त | - | कैप्चर करने के लिए URL (एक वैध URL होना चाहिए) |
 | html | string | सशर्त | - | रेंडर करने के लिए कच्ची HTML सामग्री (1 से 5,000,000 वर्ण) |
@@ -32,7 +32,7 @@ i18n_hash_version: 2
 
 या तो `url` या `html` प्रदान किया जाना चाहिए, लेकिन दोनों नहीं।
 
-### Device Presets {#device-presets}
+### डिवाइस प्रीसेट {#device-presets}
 
 | Preset | Width | Height | Mobile UA |
 |--------|-------|--------|-----------|
@@ -41,7 +41,7 @@ i18n_hash_version: 2
 | `mobile` | 375 | 812 | हाँ |
 | `custom` | (उपयोगकर्ता-निर्दिष्ट) | (उपयोगकर्ता-निर्दिष्ट) | नहीं |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 किसी वेबपेज को कैप्चर करें:
 
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
   -d '{"html": "<div style=\"padding: 20px; background: #f0f0f0;\"><h1>Hello</h1></div>", "format": "png"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 }
 ```
 
-### Slow pages {#slow-pages}
+### धीमे पेज {#slow-pages}
 
 कैप्चर एक कतारबद्ध जॉब के रूप में चलता है। जो कैप्चर सिंक्रोनस प्रतीक्षा अवधि के भीतर पूरा हो जाता है, वह ऊपर दिए परिणाम के साथ `200` लौटाता है। धीमा कैप्चर जॉब ID के साथ `202` लौटाता है:
 
@@ -91,7 +91,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 2.3.0 तक यह endpoint हमेशा कैप्चर पूरा होने तक अनुरोध को खुला रखता था और `200` लौटाता था। जो स्क्रिप्ट केवल `200` को संभालती हैं, उन्हें `202` भी संभालना चाहिए।
 :::
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - सर्वर पर Chromium इंस्टॉल होना आवश्यक है। यदि browser सेवा उपलब्ध नहीं है तो HTTP 503 लौटाता है।
 - URLs को SSRF हमलों के विरुद्ध सत्यापित किया जाता है (निजी/आंतरिक नेटवर्क पते अवरुद्ध हैं)।

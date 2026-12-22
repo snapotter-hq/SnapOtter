@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 39215795b014
 ---
 
-# Crop Video {#crop-video}
+# Recortar Vídeo {#crop-video}
 
 Recorta uma região retangular de um vídeo especificando o tamanho e a posição da região.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `
 | x | integer | Não | `0` | Deslocamento horizontal a partir do canto superior esquerdo |
 | y | integer | Não | `0` | Deslocamento vertical a partir do canto superior esquerdo |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - A região de recorte deve caber dentro das dimensões do vídeo. Se `x + width` ou `y + height` exceder o tamanho da origem, a requisição retorna um erro 400.
 - O tamanho mínimo de recorte é 16x16 pixels.

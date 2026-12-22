@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: d263697b05b2
 ---
 
-# Replace Audio {#replace-audio}
+# Ses Değiştir {#replace-audio}
 
 Bir videonun ses parçasını bir ses dosyasıyla değiştirin. Hem bir video hem de bir ses dosyası yükleyin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 Tam olarak iki dosya içeren multipart form data kabul eder: bir video dosyasını ardından bir ses dosyası.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın ayar parametresi yoktur. Bir video dosyasını ve bir ses dosyasını iki `file` parçası olarak yükleyin.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Tam olarak iki dosya yüklenmelidir: ilki bir video, ikincisi bir ses dosyası olmalıdır.
 - Ses dosyası videodan uzunsa, video süresine uyacak şekilde kısaltılır. Daha kısaysa, kalan video sessizce oynatılır.

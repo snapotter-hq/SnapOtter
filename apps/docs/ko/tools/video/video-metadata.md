@@ -2,25 +2,25 @@
 description: "비디오에서 메타데이터를 제거하고 발견된 내용을 보고합니다."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: 8067a08ebefb
+i18n_output_hash: c04eddab387a
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# 동영상 메타데이터 정리 {#clean-video-metadata}
 
 비디오에서 메타데이터(생성 날짜, GPS 좌표, 카메라 모델, 소프트웨어 태그 등)를 제거하고 제거된 내용을 보고합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 비디오 파일이 담긴 multipart form data를 받습니다. 이 도구에는 구성 가능한 설정이 없습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 매개변수가 없습니다. 비디오 컨테이너에서 모든 메타데이터를 제거합니다.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `metadata.removed`는 제거된 컨테이너 태그의 이름을 나열합니다. 값은 반환되지 않습니다. 빈 배열은 제거된 것이 없다는 뜻입니다.
 - 제거되는 메타데이터에는 생성 타임스탬프, GPS/위치 데이터, 카메라/기기 정보, 소프트웨어 태그가 포함됩니다.

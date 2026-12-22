@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 35cceaa4131d
 ---
 
-# Merge Audio {#merge-audio}
+# Sammanfoga ljud {#merge-audio}
 
 Kombinera två eller flera ljudfiler till ett enda sekventiellt spår, sammanfogade i den ordning de laddas upp.
 

@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 59a7e1872bd3
 ---
 
-# Audio Channels {#audio-channels}
+# ऑडियो चैनल {#audio-channels}
 
 audio को mono और stereo लेआउट के बीच रूपांतरित करें, या किसी stereo फ़ाइल के बाएँ और दाएँ चैनल स्वैप करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/audio-channels`
 
 एक audio फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| mode | string | Yes | - | चैनल ऑपरेशन: `stereo-to-mono`, `mono-to-stereo`, `swap` |
+| mode | string | हाँ | - | चैनल ऑपरेशन: `stereo-to-mono`, `mono-to-stereo`, `swap` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/audio-channels \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/audio-channels \
   -F 'settings={"mode": "stereo-to-mono"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/audio-channels \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `stereo-to-mono` दोनों चैनलों को एक ही mono ट्रैक में मिला देता है।
 - `mono-to-stereo` mono चैनल को बाएँ और दाएँ दोनों में डुप्लिकेट कर देता है।

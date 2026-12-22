@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 14b5180c2d5e
 ---
 
-# Image Compare {#image-compare}
+# เปรียบเทียบภาพ {#image-compare}
 
 อัปโหลดภาพสองภาพเพื่อคำนวณแผนที่ความแตกต่างระดับพิกเซลและเปอร์เซ็นต์ความคล้ายคลึงเชิงตัวเลข เอาต์พุตเป็นภาพความแตกต่างที่เน้นบริเวณที่เปลี่ยนแปลงด้วยสีแดง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/compare`
 
 รับข้อมูลฟอร์ม multipart พร้อมไฟล์ภาพ **สอง** ไฟล์ ไม่ต้องมีฟิลด์การตั้งค่า
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ที่ปรับแต่งได้ อัปโหลดไฟล์ภาพให้ครบสองไฟล์พอดี
 
-| Field | Type | Required | Description |
+| ฟิลด์ | ชนิด | จำเป็น | คำอธิบาย |
 |-------|------|----------|-------------|
-| file (first) | file | Yes | ภาพแรก |
-| file (second) | file | Yes | ภาพที่สอง |
+| file (first) | file | ใช่ | ภาพแรก |
+| file (second) | file | ใช่ | ภาพที่สอง |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/compare \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
   -F "file=@modified.jpg"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -46,9 +46,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 }
 ```
 
-## Response Fields {#response-fields}
+## ฟิลด์ในการตอบกลับ {#response-fields}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | jobId | string | ตัวระบุงานสำหรับดาวน์โหลดภาพความแตกต่าง |
 | similarity | number | เปอร์เซ็นต์ความคล้ายคลึงระหว่างภาพสองภาพ (0 ถึง 100) |
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 | originalSize | number | ขนาดรวมของภาพอินพุตทั้งสองเป็นไบต์ |
 | processedSize | number | ขนาดของภาพเอาต์พุตความแตกต่างเป็นไบต์ |
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ภาพทั้งสองจะถูกปรับขนาดให้เท่ากัน (ใช้ค่าสูงสุดของแต่ละแกน) ก่อนการเปรียบเทียบ
 - ภาพความแตกต่างเน้นความแตกต่างด้วยสีแดง โดยความทึบแสงเป็นสัดส่วนกับขนาดของการเปลี่ยนแปลง พิกเซลที่เหมือนกันหรือเกือบเหมือนกัน (ความแตกต่าง < 10) จะแสดงเป็นภาพต้นฉบับแบบกึ่งโปร่งใส

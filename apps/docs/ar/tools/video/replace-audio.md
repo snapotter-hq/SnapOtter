@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 42ed2fc6dddc
 ---
 
-# Replace Audio {#replace-audio}
+# استبدال الصوت {#replace-audio}
 
 استبدال مسار الصوت في الفيديو بملف صوتي. ارفع فيديو وملف صوت معاً.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملفين بالضبط: ملف فيديو يليه ملف صوت.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 لا توجد معلمات إعدادات لهذه الأداة. ارفع ملف فيديو وملف صوت كجزأين `file`.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يجب رفع ملفين بالضبط: يجب أن يكون الأول فيديو، ويجب أن يكون الثاني ملف صوت.
 - إذا كان ملف الصوت أطول من الفيديو، يُقتَص ليطابق مدة الفيديو. إذا كان أقصر، يُشغَّل ما تبقى من الفيديو بصمت.

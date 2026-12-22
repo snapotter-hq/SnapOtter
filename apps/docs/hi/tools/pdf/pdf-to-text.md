@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: dd2a9fba725c
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF से टेक्स्ट {#pdf-to-text}
 
 एक PDF दस्तावेज़ से सभी पठनीय सादा टेक्स्ट को एक टेक्स्ट फ़ाइल में निकालें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
 एक PDF फ़ाइल के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं हैं। एक PDF अपलोड करें और उसकी टेक्स्ट सामग्री निकाली जाएगी।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.pdf`।
 - यह एक फ़ास्ट (सिंक्रोनस) टूल है जो परिणाम सीधे लौटाता है।

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: e1b4a9323bc9
 ---
 
-# Excel to PDF {#excel-to-pdf}
+# Excel से PDF {#excel-to-pdf}
 
 Excel, OpenDocument, या CSV स्प्रेडशीट को PDF में कन्वर्ट करें। चौड़ी शीट कई पेजों में पृष्ठांकित हो सकती हैं।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/excel-to-pdf`
 
 एक Excel/ODS/CSV फ़ाइल के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। एक स्प्रेडशीट अपलोड करें और यह PDF में कन्वर्ट हो जाएगी।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
   -F "file=@budget.xlsx"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 `202 Accepted` लौटाता है। `/api/v1/jobs/{jobId}/progress` पर SSE के माध्यम से प्रगति को ट्रैक करें।
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.xlsx`, `.xls`, `.ods`, `.csv`।
 - परिणामी PDF में चौड़ी शीट कई पेजों में विभाजित हो सकती हैं।

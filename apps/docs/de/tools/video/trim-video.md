@@ -2,34 +2,34 @@
 description: "Einen Clip aus einem Video durch Angabe von Start- und Endzeiten ausschneiden."
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: 2a7ffccbecbc
+i18n_output_hash: ffc18bd51f5f
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# Video schneiden {#trim-video}
 
 Einen Clip aus einem Video ausschneiden. Entweder wird der Abschnitt zwischen einer Start- und einer Endzeit behalten, oder es wird eine feste Dauer am Anfang und am Ende abgeschnitten. Es gibt eine Option für frame-genaue Schnitte.
 
 In der App akzeptieren die Zeitfelder reine Sekunden (`90`), `MM:SS` (`1:30`) oder `HH:MM:SS` (`1:02:03.5`). Die API erwartet Sekunden.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` entgegen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` behält `startS` bis `endS`. `ends` entfernt `cutStartS` am Anfang und `cutEndS` am Ende |
-| startS | number | No | `0` | Range mode: Startzeit in Sekunden (muss >= 0 sein) |
+| mode | string | Nein | `range` | `range` behält `startS` bis `endS`. `ends` entfernt `cutStartS` am Anfang und `cutEndS` am Ende |
+| startS | number | Nein | `0` | Range mode: Startzeit in Sekunden (muss >= 0 sein) |
 | endS | number | Range mode | - | Range mode: Endzeit in Sekunden (muss nach startS liegen) |
-| cutStartS | number | No | `0` | Ends mode: Sekunden, die am Anfang entfernt werden |
-| cutEndS | number | No | `0` | Ends mode: Sekunden, die am Ende entfernt werden |
-| precise | boolean | No | `false` | Den gesamten Bereich neu kodieren, damit Start- und Endframe exakt sind, statt ab dem nächsten Keyframe zu kopieren |
+| cutStartS | number | Nein | `0` | Ends mode: Sekunden, die am Anfang entfernt werden |
+| cutEndS | number | Nein | `0` | Ends mode: Sekunden, die am Ende entfernt werden |
+| precise | boolean | Nein | `false` | Den gesamten Bereich neu kodieren, damit Start- und Endframe exakt sind, statt ab dem nächsten Keyframe zu kopieren |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
   -F 'settings={"mode": "ends", "cutStartS": 5, "cutEndS": 10}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Wenn `precise` auf `false` steht (der Standard), beginnt der Clip exakt auf dem angeforderten Frame. Nur die Frames zwischen diesem Start und dem nächsten Keyframe werden neu kodiert, der Rest wird kopiert, daher bleibt der Vorgang schnell. Das Ende kann ein Frame oder so zu lang ausfallen, weil ein kopierter Stream die Frames behält, von denen frühere Frames abhängen. Quellen, die sich so nicht sicher zusammenfügen lassen (H.264 mit 10 Bit oder Zeilensprung, andere Codecs, die einen neu kodierten Anfang brauchen, oder AVI-, FLV-, MPEG- und TS-Dateien), werden stattdessen vollständig neu kodiert.
 - Wird `precise` auf `true` gesetzt, wird immer der gesamte Bereich neu kodiert. Beide Enden sind dann exakt, aber es dauert länger.

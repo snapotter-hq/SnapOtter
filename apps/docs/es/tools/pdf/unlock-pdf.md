@@ -9,19 +9,19 @@ i18n_output_hash: c7840a025b61
 
 Elimina la protección con contraseña de un PDF cifrado proporcionando la contraseña correcta.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 Acepta datos de formulario multipart con un archivo PDF y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | password | string | Sí | - | Contraseña para descifrar el PDF (1-256 caracteres) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Se debe proporcionar la contraseña correcta; una contraseña incorrecta devuelve un error 400.
 - Tanto la contraseña de usuario como la de propietario funcionarán para el descifrado.

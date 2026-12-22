@@ -2,7 +2,7 @@
 description: "Uniformiser le volume à -16 LUFS pour le streaming et les podcasts (mesure de sonie EBU R128)."
 i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: 10b17a7210ec
+i18n_output_hash: b23f80976035
 ---
 
 # Normaliser l'audio {#normalize-audio}
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Utilise la mesure de sonie EBU R128, visant -16 LUFS pour le streaming et les podcasts.
 - Idéal pour les podcasts, les livres audio et les autres contenus de streaming où un volume constant est important.

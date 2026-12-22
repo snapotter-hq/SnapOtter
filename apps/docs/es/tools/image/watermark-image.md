@@ -9,7 +9,7 @@ i18n_output_hash: 916139c54b71
 
 Superpone un logotipo o una imagen secundaria como marca de agua sobre una imagen base. La marca de agua se escala en relación con el ancho de la imagen base y se posiciona en una esquina o en el centro.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-image`
 

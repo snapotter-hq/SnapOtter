@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 96c7770048b3
 ---
 
-# QR Code Generator {#qr-code-generator}
+# QR-code generator {#qr-code-generator}
 
 Genereer QR-code-afbeeldingen uit tekst of URL's met een instelbare grootte, niveau van foutcorrectie en aangepaste voorgrond-/achtergrondkleuren.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/qr-generate`
 
@@ -26,7 +26,7 @@ Accepteert een **JSON body** (geen multipart). Er is geen bestandsupload nodig.
 | background | string | Nee | `"#FFFFFF"` | Achtergrondkleur van de QR-code in hex (`#RRGGBB`) |
 | logoDataUri | string | Nee | - | Logo-afbeelding als data-URI (`data:image/png;base64,...` of `data:image/jpeg;base64,...`, max. 700 KB). Gecentreerd op de QR-code op 22% van de QR-grootte. Forceert foutcorrectie naar `H` |
 
-### Error Correction Levels {#error-correction-levels}
+### Foutcorrectieniveaus {#error-correction-levels}
 
 | Niveau | Herstel | Toepassing |
 |-------|----------|----------|
@@ -35,7 +35,7 @@ Accepteert een **JSON body** (geen multipart). Er is geen bestandsupload nodig.
 | `Q` | ~25% | Goed voor gedrukte codes |
 | `H` | ~30% | Best voor codes met een logo-overlay |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
@@ -53,7 +53,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
   -d '{"text": "Hello World", "size": 300, "foreground": "#1a365d", "background": "#f7fafc"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Dit endpoint accepteert JSON, geen multipart form data, aangezien er geen afbeeldingsupload nodig is.
 - De uitvoer is altijd een PNG-afbeelding.

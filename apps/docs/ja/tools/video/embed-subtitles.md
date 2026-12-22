@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 4e80ed3f3add
 ---
 
-# Embed Subtitles {#embed-subtitles}
+# 字幕埋め込み {#embed-subtitles}
 
 字幕ファイルを、視聴者がオン/オフを切り替えられるソフト字幕トラックとして動画コンテナに多重化します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/embed-subtitles`
 
 動画ファイルと字幕ファイル、および JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| language | string | No | `"eng"` | ISO 639-2/B 言語コード（小文字3文字、例: `"eng"`、`"fra"`、`"deu"`） |
+| language | string | いいえ | `"eng"` | ISO 639-2/B 言語コード（小文字3文字、例: `"eng"`、`"fra"`、`"deu"`） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
   -F 'settings={"language": "fra"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - ファイルを2つアップロードします。1つ目は動画、2つ目は字幕ファイル（.srt、.vtt、または .ass）である必要があります。
 - 埋め込まれた（ソフト）字幕は、視聴者がメディアプレーヤーで切り替えられます。常時表示される字幕には、代わりに Burn Subtitles ツールを使用してください。

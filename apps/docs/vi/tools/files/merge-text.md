@@ -2,7 +2,7 @@
 description: "Ghép nhiều tệp văn bản, Markdown hoặc email thành một, theo thứ tự bạn chọn."
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: 3a48c995490a
+i18n_output_hash: 1b0f5f215f62
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Ghép nhiều tệp văn bản, Markdown hoặc email thành một tệp duy nhất. Các tệp được nối theo thứ tự tải lên, vì vậy hãy sắp xếp lại danh sách tệp trước khi chạy nếu thứ tự quan trọng.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-text`
 
 Nhận dữ liệu biểu mẫu multipart với hai tệp văn bản trở lên và một chuỗi JSON `settings` tùy chọn.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Default | Description |
+| Tham số | Kiểu | Mặc định | Mô tả |
 |-----------|------|---------|-------------|
 | `separator` | string | `"blank-line"` | Nội dung chèn giữa các tệp: `"blank-line"`, `"rule"` (một dòng `---`) hoặc `"filename-heading"` (tên của từng tệp làm tiêu đề) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
   -F 'settings={"separator":"filename-heading"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Chấp nhận các tệp `.txt`, `.md`, `.markdown`, `.csv`, `.log` và `.eml`, từ 2 đến 50 tệp mỗi yêu cầu.
 - Mọi tệp văn bản phải là văn bản UTF-8. Tệp nhị phân hoặc tệp văn bản không phải UTF-8 sẽ bị từ chối và tên tệp xuất hiện trong lỗi.

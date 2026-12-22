@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: d637982bbc69
 ---
 
-# Convert Video {#convert-video}
+# تحويل الفيديو {#convert-video}
 
 تحويل مقاطع الفيديو بين صيغ MP4 وMOV وWebM وAVI وMKV مع إعدادات جودة مسبقة قابلة للتهيئة.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/convert-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`. هذه نقطة نهاية غير متزامنة - تُرجع `202 Accepted` فوراً ويُبَثّ التقدم عبر SSE على `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp4"` | صيغة الإخراج: `mp4` أو `mov` أو `webm` أو `avi` أو `mkv` |
-| quality | string | No | `"balanced"` | إعداد الجودة المسبق: `high` أو `balanced` أو `small` |
+| format | string | لا | `"mp4"` | صيغة الإخراج: `mp4` أو `mov` أو `webm` أو `avi` أو `mkv` |
+| quality | string | لا | `"balanced"` | إعداد الجودة المسبق: `high` أو `balanced` أو `small` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
   -F 'settings={"format": "webm", "quality": "balanced"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يُنتج إعداد الجودة المسبق `high` أفضل دقة صورة لكن بملفات أكبر. يضغط الإعداد المسبق `small` بقوة للحصول على أصغر حجم ملف.
 - يستخدم إخراج WebM ترميز VP9. يستخدم MP4 وMOV ترميز H.264. تتوفر AVI وMKV لسير العمل القديم أو الأرشفة.

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: d7f0e92faa8c
 ---
 
-# Meme Generator {#meme-generator}
+# Generator Meme {#meme-generator}
 
 Buat meme menggunakan template bawaan atau gambar kustom. Tambahkan teks dengan gaya meme klasik (teks tebal dengan garis tepi), beberapa preset tata letak, dan pilihan font.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/meme-generator`
 
@@ -17,30 +17,30 @@ Menerima salah satu dari:
 - **Multipart form data** dengan berkas gambar dan field JSON `settings` (mode gambar kustom)
 - **JSON body** dengan `templateId` (mode template, tanpa perlu unggah berkas)
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| templateId | string | No | - | ID template meme bawaan. Jika disediakan, tidak perlu mengunggah gambar |
-| textLayout | string | No | `"top-bottom"` | Tata letak kotak teks: `top-bottom`, `top-only`, `bottom-only`, `center`, `side-by-side` |
-| textBoxes | array | No | `[]` | Array objek kotak teks dengan field `id` dan `text` |
-| fontFamily | string | No | `"anton"` | Font: `anton`, `arial-black`, `comic-sans`, `montserrat`, `bebas-neue`, `permanent-marker`, `roboto` |
-| fontSize | number | No | auto | Ukuran font dalam piksel (8 hingga 200). Dihitung otomatis jika dihilangkan |
-| textColor | string | No | `"#ffffff"` | Warna isi teks |
-| strokeColor | string | No | `"#000000"` | Warna garis tepi/outline teks |
-| textAlign | string | No | `"center"` | Perataan teks: `left`, `center`, `right` |
-| allCaps | boolean | No | `true` | Ubah teks menjadi huruf besar |
+| templateId | string | Tidak | - | ID template meme bawaan. Jika disediakan, tidak perlu mengunggah gambar |
+| textLayout | string | Tidak | `"top-bottom"` | Tata letak kotak teks: `top-bottom`, `top-only`, `bottom-only`, `center`, `side-by-side` |
+| textBoxes | array | Tidak | `[]` | Array objek kotak teks dengan field `id` dan `text` |
+| fontFamily | string | Tidak | `"anton"` | Font: `anton`, `arial-black`, `comic-sans`, `montserrat`, `bebas-neue`, `permanent-marker`, `roboto` |
+| fontSize | number | Tidak | auto | Ukuran font dalam piksel (8 hingga 200). Dihitung otomatis jika dihilangkan |
+| textColor | string | Tidak | `"#ffffff"` | Warna isi teks |
+| strokeColor | string | Tidak | `"#000000"` | Warna garis tepi/outline teks |
+| textAlign | string | Tidak | `"center"` | Perataan teks: `left`, `center`, `right` |
+| allCaps | boolean | Tidak | `true` | Ubah teks menjadi huruf besar |
 
-### Text Boxes {#text-boxes}
+### Kotak Teks {#text-boxes}
 
 Setiap entri dalam array `textBoxes` harus memiliki:
 
-| Field | Type | Description |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | id | string | Pengenal kotak yang cocok dengan tata letak (mis., `"top"`, `"bottom"`, `"left"`, `"right"`, `"center"`) |
 | text | string | Teks meme yang akan ditampilkan |
 
-### Text Layout Box IDs {#text-layout-box-ids}
+### ID Kotak Tata Letak Teks {#text-layout-box-ids}
 
 | Layout | Available Box IDs |
 |--------|-------------------|
@@ -50,7 +50,7 @@ Setiap entri dalam array `textBoxes` harus memiliki:
 | `center` | `center` |
 | `side-by-side` | `left`, `right` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Gambar kustom dengan teks atas dan bawah:
 
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/meme-generator \
   -d '{"templateId": "drake", "textBoxes": [{"id": "top", "text": "Manual testing"}, {"id": "bottom", "text": "Automated tests"}]}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -81,7 +81,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/meme-generator \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Salah satu dari `templateId` atau berkas gambar yang diunggah wajib disediakan. Menyediakan keduanya akan menggunakan template.
 - Template menentukan posisi kotak teksnya sendiri; parameter `textLayout` diabaikan saat menggunakan template.

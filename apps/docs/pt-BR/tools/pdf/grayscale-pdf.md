@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 597949982c22
 ---
 
-# Grayscale PDF {#grayscale-pdf}
+# PDF em Escala de Cinza {#grayscale-pdf}
 
 Converta todas as cores de um PDF para escala de cinza, produzindo uma versão em preto e branco do documento.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/grayscale-pdf`
 
 Aceita dados de formulário multipart com um arquivo PDF. Nenhum campo `settings` é necessário.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 Esta ferramenta não tem parâmetros de configuração. Envie o arquivo PDF diretamente.
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Todos os espaços de cor (RGB, CMYK) são convertidos para escala de cinza, incluindo imagens incorporadas, gráficos vetoriais e texto.
 - O arquivo de saída costuma ser menor que o original, pois os dados em escala de cinza exigem menos bytes por pixel.

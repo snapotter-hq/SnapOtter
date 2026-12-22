@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 8f481d3df97d
 ---
 
-# Merge PDFs {#merge-pdfs}
+# Ghép PDF {#merge-pdfs}
 
 Kết hợp hai hoặc nhiều tệp PDF thành một tài liệu duy nhất, giữ nguyên thứ tự trang của mỗi tệp đầu vào.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với hai hoặc nhiều tệp PDF. Không cần trường `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số cài đặt. Chỉ cần tải lên hai hoặc nhiều tệp PDF.
 
@@ -24,7 +24,7 @@ Công cụ này không có tham số cài đặt. Chỉ cần tải lên hai ho�
 | Số tệp tối thiểu | 2 |
 | Số tệp tối đa | 20 |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Các tệp được hợp nhất theo thứ tự chúng được tải lên.
 - Cần ít nhất hai tệp PDF; yêu cầu sẽ thất bại với lỗi 400 nếu cung cấp ít hơn.

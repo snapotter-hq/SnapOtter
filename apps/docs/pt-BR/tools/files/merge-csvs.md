@@ -9,7 +9,7 @@ i18n_output_hash: c564dc63c256
 
 Combine vários arquivos CSV ou TSV com colunas correspondentes em um único arquivo mesclado. Todos os arquivos de entrada devem ter os mesmos cabeçalhos de coluna.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-csvs`
 

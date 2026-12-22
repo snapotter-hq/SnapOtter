@@ -2,31 +2,31 @@
 description: "Dodaj pola tekstowe, prostokąty i linie w dowolnym miejscu pliku PDF."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 335093dd9ef3
+i18n_output_hash: b6afe8d79284
 i18n_hash_version: 2
 ---
 
-# Annotate PDF {#annotate-pdf}
+# Dodaj adnotacje do PDF {#annotate-pdf}
 
 Dodaj nowy tekst, prostokąty i linie na stronach pliku PDF. W aplikacji kliknij **Dodaj tekst i kształty**, wybierz narzędzie i przeciągnij na stronie. Zaznacz element, aby zmienić jego tekst, czcionkę, rozmiar, kolor, wypełnienie lub grubość linii.
 
 To narzędzie dodaje wyłącznie nową zawartość. Edycja tekstu, który już jest w pliku PDF, nie jest obsługiwana. Aby usunąć istniejący tekst, użyj [Redact PDF](/pl/tools/pdf/redact-pdf).
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
 | items | object[] | Tak | - | 1-200 elementów do narysowania. Każdy ma `kind` o wartości `text`, `rect` lub `line` oraz poniższe pola rozmieszczenia |
 
 Każdy element ma rozmieszczenie, w którym używane są te same ułamki strony co w [Sign PDF](/pl/tools/pdf/sign-pdf):
 
-| Field | Type | Description |
+| Pole | Typ | Opis |
 |-------|------|-------------|
 | page | integer | Indeks strony PDF liczony od zera |
 | x, y | number | Lewy górny róg jako ułamki strony w widoku wyświetlanym (z uwzględnieniem obrotu strony i obszaru przycinania) |
@@ -34,7 +34,7 @@ Każdy element ma rozmieszczenie, w którym używane są te same ułamki strony 
 
 Elementy tekstowe (`kind: "text"`):
 
-| Field | Type | Default | Description |
+| Pole | Typ | Domyślnie | Opis |
 |-------|------|---------|-------------|
 | text | string | - | Do 2000 znaków. Tylko litery łacińskie, cyfry i typowa interpunkcja |
 | fontSize | number | `12` | Rozmiar w punktach, 4-144. Tekst, który wykraczałby poza pole, jest zmniejszany, aż się zmieści |
@@ -46,7 +46,7 @@ Elementy prostokątne (`kind: "rect"`): `color` (obrys, domyślnie `#000000`), `
 
 Elementy liniowe (`kind: "line"`): `color`, `strokeWidth` (punkty, 0.25-24, domyślnie `2`) i `flip`. Linia biegnie od lewego górnego rogu pola do prawego dolnego; `flip: true` prowadzi ją od lewego dolnego do prawego górnego.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Akceptowany format wejściowy: `.pdf`.
 - To szybkie (synchroniczne) narzędzie, które zwraca wynik bezpośrednio.

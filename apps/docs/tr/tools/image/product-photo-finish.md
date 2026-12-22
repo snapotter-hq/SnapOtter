@@ -2,11 +2,11 @@
 description: "Stüdyo ürün fotoğraflarını nesnenin çevresinden kırpın ve her görüntü için pozlamayı yükseltin; kırpma için yapay zeka ile arka plan kaldırma kullanılır."
 i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 00ae5db7733f
+i18n_output_hash: e5358b1f5708
 i18n_hash_version: 2
 ---
 
-# Product Photo Finish {#product-photo-finish}
+# Ürün Fotoğrafı Cilası {#product-photo-finish}
 
 Stüdyo ürün fotoğrafındaki nesneyi bulur, çevresinden bir kenar boşluğuyla kırpar ve her görüntünün pozlamasını yükseltir. Düz stüdyo fonunda çekilen her şey için tasarlanmıştır: kırpma arka planı değil nesneyi izler, bu yüzden gradyan fonlar, yumuşak gölgeler ve kadraj kenarına değen aksesuarlar, Smart Crop'un Auto Trim özelliğinde olabildiği gibi sonucu bozmaz.
 

@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 0f90623074bc
 ---
 
-# Crop Video {#crop-video}
+# Video zuschneiden {#crop-video}
 
 Einen rechteckigen Bereich aus einem Video ausschneiden, indem Größe und Position des Bereichs angegeben werden.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` entgegen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| width | integer | Yes | - | Breite des Zuschneidebereichs in Pixeln (Minimum 16) |
-| height | integer | Yes | - | Höhe des Zuschneidebereichs in Pixeln (Minimum 16) |
-| x | integer | No | `0` | Horizontaler Versatz von der oberen linken Ecke |
-| y | integer | No | `0` | Vertikaler Versatz von der oberen linken Ecke |
+| width | integer | Ja | - | Breite des Zuschneidebereichs in Pixeln (Minimum 16) |
+| height | integer | Ja | - | Höhe des Zuschneidebereichs in Pixeln (Minimum 16) |
+| x | integer | Nein | `0` | Horizontaler Versatz von der oberen linken Ecke |
+| y | integer | Nein | `0` | Vertikaler Versatz von der oberen linken Ecke |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Der Zuschneidebereich muss innerhalb der Videoabmessungen liegen. Wenn `x + width` oder `y + height` die Quellgröße überschreitet, gibt die Anfrage einen 400-Fehler zurück.
 - Die minimale Zuschneidegröße beträgt 16x16 Pixel.

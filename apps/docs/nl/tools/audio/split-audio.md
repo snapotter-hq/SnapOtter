@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: e2fe745a5287
 ---
 
-# Split Audio {#split-audio}
+# Audio splitsen {#split-audio}
 
 Splits een audiobestand in segmenten op vaste tijdsintervallen, gelijke delen of automatische stiltedetectie. Retourneert een ZIP-archief met de segmenten.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
@@ -25,7 +25,7 @@ Accepteert multipart-formulierdata met een audiobestand en een JSON-veld `settin
 | thresholdDb | number | Nee | `-40` | Stiltedrempel in dB, -80 tot -20 (gebruikt wanneer mode `silence` is) |
 | minSilenceS | number | Nee | `0.3` | Minimale stiltepauze in seconden, 0.1 tot 10 (gebruikt wanneer mode `silence` is) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 Splitsen in segmenten van 30 seconden:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De `downloadUrl` verwijst naar een ZIP-archief met alle segmenten.
 - Alleen de parameters die relevant zijn voor de gekozen `mode` worden gebruikt; de overige worden genegeerd.

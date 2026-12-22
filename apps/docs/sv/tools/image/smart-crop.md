@@ -2,15 +2,15 @@
 description: "Motiv-, ansikts- och entropimedveten beskärning som ramar in bilder intelligent med hjälp av Sharp och AI-ansiktsdetektering."
 i18n_source_hash: 7982e2c0ccf6
 i18n_provenance: machine
-i18n_output_hash: 99d29c55e137
+i18n_output_hash: ff2bd6baead4
 i18n_hash_version: 2
 ---
 
-# Smart Crop {#smart-crop}
+# Smart beskäring {#smart-crop}
 
 Smart motiv-, ansikts- eller trimningsbaserad beskärning. Använder Sharps strategier för uppmärksamhet/entropi och AI-ansiktsdetektering för intelligent inramning.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/smart-crop`
 
@@ -18,25 +18,25 @@ Smart motiv-, ansikts- eller trimningsbaserad beskärning. Använder Sharps stra
 
 **Model bundle:** `face-detection` (30-60 MB) - krävs endast för läget `face`
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Bildfil (multipart) |
-| mode | string | No | `"subject"` | Beskärningsläge: `subject`, `face`, `trim`. (Äldre värden `attention` och `content` mappas till `subject` och `trim`) |
-| strategy | string | No | `"attention"` | Strategi för motivläge: `attention` eller `entropy` |
-| width | integer | No | - | Målbredd i pixlar |
-| height | integer | No | - | Målhöjd i pixlar |
-| padding | integer | No | `0` | Utfyllnadsprocent runt motivet (0-50). I läget `trim` är det marginalen som behålls runt det beskurna innehållet, hämtad från originalpixlarna |
-| facePreset | string | No | `"head-shoulders"` | Förinställning för ansiktsinramning: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
-| sensitivity | number | No | `0.5` | Känslighet för ansiktsdetektering (0-1) |
-| threshold | integer | No | `30` | Tröskel för trimningsläge vid bakgrundsdetektering (0-255) |
-| padToSquare | boolean | No | `false` | Fyll ut det trimmade resultatet till en kvadrat |
-| padColor | string | No | `"#ffffff"` | Bakgrundsfärg för utfyllnad (`#rrggbb`) |
-| targetSize | integer | No | - | Målstorlek för utfylld utdata (pixlar) |
-| quality | integer | No | - | Utdatakvalitet (1-100) |
+| file | file | Ja | - | Bildfil (multipart) |
+| mode | string | Nej | `"subject"` | Beskärningsläge: `subject`, `face`, `trim`. (Äldre värden `attention` och `content` mappas till `subject` och `trim`) |
+| strategy | string | Nej | `"attention"` | Strategi för motivläge: `attention` eller `entropy` |
+| width | integer | Nej | - | Målbredd i pixlar |
+| height | integer | Nej | - | Målhöjd i pixlar |
+| padding | integer | Nej | `0` | Utfyllnadsprocent runt motivet (0-50). I läget `trim` är det marginalen som behålls runt det beskurna innehållet, hämtad från originalpixlarna |
+| facePreset | string | Nej | `"head-shoulders"` | Förinställning för ansiktsinramning: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
+| sensitivity | number | Nej | `0.5` | Känslighet för ansiktsdetektering (0-1) |
+| threshold | integer | Nej | `30` | Tröskel för trimningsläge vid bakgrundsdetektering (0-255) |
+| padToSquare | boolean | Nej | `false` | Fyll ut det trimmade resultatet till en kvadrat |
+| padColor | string | Nej | `"#ffffff"` | Bakgrundsfärg för utfyllnad (`#rrggbb`) |
+| targetSize | integer | Nej | - | Målstorlek för utfylld utdata (pixlar) |
+| quality | integer | Nej | - | Utdatakvalitet (1-100) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/smart-crop \
@@ -44,9 +44,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/smart-crop \
   -F 'settings={"mode":"face","width":1080,"height":1080,"facePreset":"head-shoulders"}'
 ```
 
-## Response {#response}
+## Svar {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Inledande svar (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -55,14 +55,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/smart-crop \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Förlopp (SSE på `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Slutresultat (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -77,18 +77,18 @@ data: {"phase":"processing","percent":50}
 }
 ```
 
-## Modes {#modes}
+## Lägen {#modes}
 
-### Subject Mode {#subject-mode}
+### Motivläge {#subject-mode}
 Använder Sharps strategi för uppmärksamhet eller entropi för att hitta det visuellt mest intressanta området och beskär runt det.
 
-### Face Mode {#face-mode}
+### Ansiktsläge {#face-mode}
 Detekterar ansikten med AI och ramar sedan in beskärningen runt de detekterade ansiktena med den angivna `facePreset`. Faller tillbaka till motivläge (uppmärksamhetsstrategi) om inga ansikten detekteras.
 
-### Trim Mode {#trim-mode}
+### Trimningsläge {#trim-mode}
 Tar bort enhetliga ramar/bakgrund från bilden. Fyller valfritt ut resultatet till en kvadrat med angiven bakgrundsfärg och målstorlek.
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Detta verktyg använder fabriken `createToolRoute` med `executionHint: "long"`, så det returnerar 202 med SSE-förlopp.
 - Ansiktsläge kräver modellpaketet `face-detection` (30-60 MB).

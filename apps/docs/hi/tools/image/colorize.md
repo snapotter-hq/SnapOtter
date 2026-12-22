@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: d52b65484357
 ---
 
-# AI Colorization {#ai-colorization}
+# AI कलराइज़ेशन {#ai-colorization}
 
 AI (OpenCV DNN फ़ॉलबैक के साथ DDColor मॉडल) का उपयोग करके श्वेत-श्याम या ग्रेस्केल तस्वीरों को पूर्ण रंग में परिवर्तित करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/colorize`
 
@@ -17,15 +17,15 @@ AI (OpenCV DNN फ़ॉलबैक के साथ DDColor मॉडल) क�
 
 **Model bundle:** `object-eraser-colorize` (1-2 GB)
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | छवि फ़ाइल (मल्टीपार्ट) |
-| intensity | number | No | `1.0` | रंग तीव्रता (0-1)। कम मान अधिक सूक्ष्म रंगीनीकरण उत्पन्न करते हैं |
-| model | string | No | `"auto"` | उपयोग करने के लिए मॉडल: `auto`, `ddcolor`, `opencv` |
+| file | file | हाँ | - | छवि फ़ाइल (मल्टीपार्ट) |
+| intensity | number | नहीं | `1.0` | रंग तीव्रता (0-1)। कम मान अधिक सूक्ष्म रंगीनीकरण उत्पन्न करते हैं |
+| model | string | नहीं | `"auto"` | उपयोग करने के लिए मॉडल: `auto`, `ddcolor`, `opencv` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
@@ -33,9 +33,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
   -F 'settings={"intensity":0.9,"model":"auto"}'
 ```
 
-## Response {#response}
+## प्रतिक्रिया {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### प्रारंभिक प्रतिक्रिया (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -44,14 +44,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### प्रगति (`/api/v1/jobs/{jobId}/progress` पर SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Colorizing...","percent":55}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### अंतिम परिणाम (SSE के माध्यम से) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Colorizing...","percent":55}
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `object-eraser-colorize` मॉडल बंडल का स्थापित होना आवश्यक है (1-2 GB)।
 - DDColor उच्च गुणवत्ता वाले परिणाम उत्पन्न करता है लेकिन धीमा है; OpenCV DNN थोड़ी कम गुणवत्ता के साथ तेज़ है। `auto` उपलब्ध होने पर DDColor का उपयोग करता है और OpenCV फ़ॉलबैक के साथ।

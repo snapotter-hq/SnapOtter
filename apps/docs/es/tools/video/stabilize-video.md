@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 18bcf6accb55
 ---
 
-# Stabilize Video {#stabilize-video}
+# Estabilizar vídeo {#stabilize-video}
 
 Reduce el temblor de la cámara en grabaciones a mano usando la estabilización vidstab de dos pasadas de FFmpeg.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`. Este es un endpoint asíncrono: devuelve `202 Accepted` de inmediato y el progreso se transmite vía SSE en `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | smoothing | integer | No | `15` | Tamaño de la ventana de suavizado en fotogramas (5-60). Los valores más altos producen un movimiento más suave |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - La estabilización es un proceso de dos pasadas: la primera pasada analiza el movimiento de la cámara y la segunda aplica la corrección. Esto tarda aproximadamente el doble que las herramientas de una sola pasada.
 - Los valores de suavizado más altos eliminan más temblor, pero pueden introducir un ligero recorte por zoom en los bordes.

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 58452a1cca33
 ---
 
-# Mute Video {#mute-video}
+# Videoyu Sessize Al {#mute-video}
 
 Ses parçasını bir videodan kaldırarak yalnızca görsel akışı bırakın.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 Bir video dosyası içeren multipart form data kabul eder. Bu aracın yapılandırılabilir ayarı yoktur.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın parametresi yoktur. Yüklenen videodan ses parçasını çıkarır.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Video akışı yeniden kodlanmadan kopyalanır, bu yüzden kalite kaybı olmaz.
 - Girdi videosunda ses parçası yoksa, dosya değiştirilmeden döndürülür.

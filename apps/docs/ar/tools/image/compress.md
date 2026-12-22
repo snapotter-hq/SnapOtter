@@ -2,7 +2,7 @@
 description: "تقليل حجم ملف الصورة حسب مستوى الجودة أو إلى حجم ملف مستهدف."
 i18n_source_hash: 78419f49d52c
 i18n_provenance: human
-i18n_output_hash: c23de5bf3635
+i18n_output_hash: 4874492f44fa
 i18n_hash_version: 2
 ---
 
@@ -14,22 +14,22 @@ i18n_hash_version: 2
 
 يعمل وضع الحد الأدنى للحجم في الاتجاه المعاكس. بعض نماذج الرفع ترفض الملف الصغير جدًا. اضبط `mode` على `minSize` واضبط `minSizeKb` على الحد الأدنى: تُبقي الأداة الملف الذي يتجاوزه أصلًا، ثم ترفع الجودة، ثم تكبّر الصورة ضمن حدود الأبعاد، وأخيرًا تحشو ملف JPEG بمقطع تعليق. تُبلغ الاستجابة بـ `minSizeAlreadyAbove` عندما كان المدخل كبيرًا بما يكفي أصلًا، وبـ `minSizeUpscaledTo` عندما جرى التكبير، وبـ `minSizePadded` عندما جرت الحشوة.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`
 
 يقبل بيانات نموذج multipart تحتوي على ملف صورة وحقل JSON باسم `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | وضع الضغط: `quality` أو `targetSize` أو `minSize` |
-| quality | number | No | `80` | مستوى الجودة (1-100). يُستخدَم عندما يكون الوضع `quality`. |
-| targetSizeKb | number | No | - | حجم الملف المستهدف بالكيلوبايت. يُستخدَم عندما يكون الوضع `targetSize`. |
-| minSizeKb | number | No | - | الحد الأدنى لحجم الملف بالكيلوبايت (1 KB = 1000 بايت). مطلوب عندما يكون الوضع `minSize`. |
+| mode | string | لا | `"quality"` | وضع الضغط: `quality` أو `targetSize` أو `minSize` |
+| quality | number | لا | `80` | مستوى الجودة (1-100). يُستخدَم عندما يكون الوضع `quality`. |
+| targetSizeKb | number | لا | - | حجم الملف المستهدف بالكيلوبايت. يُستخدَم عندما يكون الوضع `targetSize`. |
+| minSizeKb | number | لا | - | الحد الأدنى لحجم الملف بالكيلوبايت (1 KB = 1000 بايت). مطلوب عندما يكون الوضع `minSize`. |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 الضغط إلى جودة 60:
 
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 200}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - في وضع `quality`، تنتج القيم الأقل ملفات أصغر بمزيد من عيوب الضغط. القيمة 80 افتراضية جيدة للاستخدام على الويب.
 - في وضع `targetSize`، ينفّذ المحرّك ضغطًا تكراريًا للاقتراب من الهدف قدر الإمكان دون تجاوزه. بالنسبة إلى PNG المتحرك (APNG)، الذي لا يملك إعداد جودة، يقلل أولًا عدد الإطارات مع إبقاء المدة الإجمالية دون تغيير (بدمج مُدد التأخير المحذوفة في الإطارات المُبقاة) ثم يصغّر الإطارات بعد ذلك فقط؛ ولا يُبلَغ عن `resizedTo` إلا عند تصغير الأبعاد.

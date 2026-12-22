@@ -9,17 +9,17 @@ i18n_output_hash: 27ceab164538
 
 Incorpora i campi modulo interattivi e le annotazioni nel contenuto della pagina, producendo un PDF statico che appare identico ovunque.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/flatten-pdf`
 
 Accetta dati di form multipart con un file PDF.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri configurabili. Carica un PDF e tutti i moduli e le annotazioni verranno appiattiti.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
   -F "file=@form.pdf"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formato di input accettato: `.pdf`.
 - Questo è uno strumento veloce (sincrono) che restituisce direttamente il risultato.

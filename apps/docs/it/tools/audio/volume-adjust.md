@@ -9,19 +9,19 @@ i18n_output_hash: 5872c4abd11c
 
 Aumenta o riduce il volume di un file audio applicando un guadagno fisso in decibel.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/volume-adjust`
 
 Accetta dati form multipart con un file audio e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | gainDb | number | No | `3` | Regolazione del volume in decibel (da -30 a 30) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
   -F 'settings={"gainDb": 6}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - I valori positivi aumentano il volume; i valori negativi lo riducono.
 - Guadagni positivi elevati possono causare clipping. Usa normalize-audio per un livellamento sicuro rispetto al volume.

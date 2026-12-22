@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 98878f0a95d7
 ---
 
-# Pitch Shift {#pitch-shift}
+# Variazione Pitch {#pitch-shift}
 
 Alza o abbassa l'intonazione di un file audio di un certo numero di semitoni senza cambiarne la velocità di riproduzione.
 

@@ -2,32 +2,32 @@
 description: "将一组图像制作成幻灯片视频、动画 GIF 或动画 WebP。"
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 74f808f207e3
+i18n_output_hash: ab3be8b9bf9a
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# 图片转视频 {#images-to-video}
 
 将一组图像制作成幻灯片视频，并可配置每张图像的显示时长、分辨率和帧率；也可以制作成动画 GIF 或 WebP，并设置每帧的时长和循环次数。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 接受包含两个或更多图像文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | 输出格式：`mp4`、`gif`、`webp` |
-| secondsPerImage | number | No | `2` | 仅 MP4。每张图像的显示时长，单位为秒（0.5-10） |
-| resolution | string | No | `"720p"` | 仅 MP4。输出分辨率：`1080p`、`720p`、`square` |
-| fps | integer | No | `30` | 仅 MP4。输出帧率（10-60） |
-| frameDelayMs | integer | No | `500` | 仅 GIF 和 WebP。每张图像的显示时间，单位为毫秒（20-10000） |
-| loop | integer | No | `0` | 仅 GIF 和 WebP。动画播放的次数；`0` 表示无限循环（0-100） |
+| outputFormat | string | 否 | `"mp4"` | 输出格式：`mp4`、`gif`、`webp` |
+| secondsPerImage | number | 否 | `2` | 仅 MP4。每张图像的显示时长，单位为秒（0.5-10） |
+| resolution | string | 否 | `"720p"` | 仅 MP4。输出分辨率：`1080p`、`720p`、`square` |
+| fps | integer | 否 | `30` | 仅 MP4。输出帧率（10-60） |
+| frameDelayMs | integer | 否 | `500` | 仅 GIF 和 WebP。每张图像的显示时间，单位为毫秒（20-10000） |
+| loop | integer | 否 | `0` | 仅 GIF 和 WebP。动画播放的次数；`0` 表示无限循环（0-100） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 每次请求接受 2-60 个图像文件。图像按上传顺序出现在视频中。
 - 对于 MP4，图像会被缩放并填充以适应目标分辨率，同时保持宽高比。

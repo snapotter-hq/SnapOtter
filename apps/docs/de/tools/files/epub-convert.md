@@ -9,19 +9,19 @@ i18n_output_hash: 2af5c980e761
 
 Konvertiert ein EPUB-E-Book in PDF, Word (DOCX), HTML oder Markdown. Entfernte Ressourcen im Buch werden nicht abgerufen.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/epub-convert`
 
 Akzeptiert Multipart-Formulardaten mit einer EPUB-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | format | string | Ja | - | Ausgabeformat: `pdf`, `docx`, `html`, `md` |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
   -F 'settings={"format": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 Gibt `202 Accepted` zurück. Verfolge den Fortschritt per SSE unter `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Gibt `202 Accepted` zurück. Verfolge den Fortschritt per SSE unter `/api/v1/job
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptiertes Eingabeformat: `.epub`.
 - Entfernte, im EPUB eingebettete Ressourcen (externe Bilder, Schriftarten) werden aus Sicherheitsgründen nicht abgerufen.

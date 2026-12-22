@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 36860a37bf0c
 ---
 
-# PowerPoint to PDF {#powerpoint-to-pdf}
+# PowerPoint 轉 PDF {#powerpoint-to-pdf}
 
 將 PowerPoint 或 OpenDocument 簡報轉換為 PDF，每張投影片對應一頁。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/powerpoint-to-pdf`
 
 接受包含 PowerPoint/ODP 檔案的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有可設定的參數。上傳一個簡報，它就會被轉換為 PDF。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
   -F "file=@slides.pptx"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 回傳 `202 Accepted`。可透過 SSE 在 `/api/v1/jobs/{jobId}/progress` 追蹤進度。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 接受的輸入格式：`.pptx`、`.ppt`、`.odp`。
 - 每張投影片會成為 PDF 中的一頁。

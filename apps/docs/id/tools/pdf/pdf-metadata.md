@@ -2,34 +2,34 @@
 description: "Baca dan tulis metadata dokumen PDF."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: f95257211f03
+i18n_output_hash: 82b13d73d963
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# Metadata PDF {#pdf-metadata}
 
 Baca dan perbarui field metadata dokumen PDF seperti judul, penulis, subjek, dan kata kunci, atau hapus seluruh metadata dokumen. Jika tidak ada pengaturan yang diberikan, metadata yang ada dikembalikan tanpa modifikasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 Menerima data form multipart berisi file PDF dan sebuah field JSON `settings` opsional.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| title | string | No | - | Judul dokumen (maks 500 karakter) |
-| author | string | No | - | Penulis dokumen (maks 500 karakter) |
-| subject | string | No | - | Subjek dokumen (maks 500 karakter) |
-| keywords | string | No | - | Kata kunci dokumen (maks 500 karakter) |
-| stripAll | boolean | No | false | Hapus seluruh dictionary Info (tanggal, Creator, Producer, key kustom), setiap stream XMP (dokumen, halaman, gambar), dan semua data aplikasi PieceInfo, lalu tulis field yang diberikan di atas |
-| removeAttachments | boolean | No | false | Hapus juga file tersemat: daftar lampiran dokumen, anotasi lampiran file, dan file terkait (`/AF`). Membutuhkan `stripAll` |
+| title | string | Tidak | - | Judul dokumen (maks 500 karakter) |
+| author | string | Tidak | - | Penulis dokumen (maks 500 karakter) |
+| subject | string | Tidak | - | Subjek dokumen (maks 500 karakter) |
+| keywords | string | Tidak | - | Kata kunci dokumen (maks 500 karakter) |
+| stripAll | boolean | Tidak | false | Hapus seluruh dictionary Info (tanggal, Creator, Producer, key kustom), setiap stream XMP (dokumen, halaman, gambar), dan semua data aplikasi PieceInfo, lalu tulis field yang diberikan di atas |
+| removeAttachments | boolean | Tidak | false | Hapus juga file tersemat: daftar lampiran dokumen, anotasi lampiran file, dan file terkait (`/AF`). Membutuhkan `stripAll` |
 
 Semua parameter bersifat opsional. Field yang dihilangkan dibiarkan tidak berubah kecuali `stripAll` diatur.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.pdf`.
 - Ini adalah alat cepat (sinkron) yang mengembalikan hasil secara langsung.

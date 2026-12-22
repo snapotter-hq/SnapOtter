@@ -2,7 +2,7 @@
 description: "Ruota le immagini di qualsiasi angolo e capovolgile orizzontalmente o verticalmente."
 i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: 6378949a2701
+i18n_output_hash: 4d5f1a988c95
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Ruota le immagini di un angolo arbitrario e/o capovolgile orizzontalmente o verticalmente. Le operazioni di rotazione e capovolgimento possono essere combinate in un'unica richiesta.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/rotate`
 
 Accetta dati form multipart con un file immagine e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | angle | number | No | `0` | Angolo di rotazione in gradi (in senso orario). Accetta qualsiasi valore numerico. |
 | horizontal | boolean | No | `false` | Capovolgi l'immagine orizzontalmente (specchio) |
 | vertical | boolean | No | `false` | Capovolgi l'immagine verticalmente |
 | transparent | boolean | No | `false` | Riempie di trasparenza gli angoli aggiunti da una rotazione con un angolo non multiplo di 90 gradi. Solo le uscite PNG, WebP, AVIF, TIFF e JXL possono mantenere il canale alfa; JPEG e GIF restano neri opachi. Un colore di sfondo esplicito ha comunque la precedenza. |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 Ruota di 90 gradi in senso orario:
 
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
   -F 'settings={"angle": 45, "vertical": true}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La rotazione viene applicata per prima, poi le operazioni di capovolgimento.
 - Le rotazioni non a 90 gradi (ad es. 45 gradi) ingrandiscono la tela per adattarsi all'immagine ruotata. Gli angoli esposti sono trasparenti quando `transparent` è true e il formato di output supporta l'alfa (PNG, WebP, AVIF, TIFF, JXL); JPEG e GIF mantengono gli angoli neri opachi.

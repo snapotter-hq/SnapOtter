@@ -2,7 +2,7 @@
 description: "Cambia il testo in MAIUSCOLO, minuscolo, Title Case, maiuscola a inizio frase e altro."
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: d2844913403d
+i18n_output_hash: 2b62d44992e3
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 Incolla del testo, scegli una modalità e copia il risultato. Il testo va al tuo server SnapOtter e da nessun'altra parte.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 
 Accetta un corpo JSON, non dati form multipart, e risponde con il testo convertito invece di un file da scaricare.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Name | Type | Default | Description |
+| Nome | Tipo | Predefinito | Descrizione |
 |------|------|---------|-------------|
 | `text` | string | (obbligatorio) | Testo da convertire. Fino a 1.000.000 di caratteri. |
 | `mode` | string | (obbligatorio) | Una delle modalità qui sotto. |
@@ -38,7 +38,7 @@ Accetta un corpo JSON, non dati form multipart, e risponde con il testo converti
 | `snake` | `The quick brown fox` | `the_quick_brown_fox` |
 | `kebab` | `The quick brown fox` | `the-quick-brown-fox` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
   -d '{"text": "the lord of the rings", "mode": "title"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - `title` lascia in minuscolo le parole inglesi brevi (a, an, and, of, the, to e simili), a meno che non aprano o chiudano la riga. `capitalized` mette in maiuscolo ogni parola.
 - `sentence` inizia una nuova frase all'inizio del testo, dopo un a capo e dopo `.`, `!`, `?` o `…` seguiti da uno spazio, quindi il punto in `snapotter.com` o `3.5` non conta.

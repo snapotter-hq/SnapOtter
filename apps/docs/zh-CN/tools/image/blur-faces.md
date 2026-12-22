@@ -2,7 +2,7 @@
 description: "使用 AI 人脸检测自动识别并模糊图像中的人脸，用于隐私保护和符合 GDPR 的匿名化。"
 i18n_source_hash: b20c3adb62e6
 i18n_provenance: machine
-i18n_output_hash: b41315911faa
+i18n_output_hash: 150e2ab09506
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 使用 AI 驱动的人脸检测（MediaPipe）自动识别并模糊图像中的人脸。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-faces`
 
@@ -18,15 +18,15 @@ i18n_hash_version: 2
 
 **模型包：** `face-detection`（30-60 MB）
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | file | file | 是 | - | 图像文件（multipart） |
 | blurRadius | number | 否 | `30` | 应用于检测到人脸的模糊半径（1-100） |
 | sensitivity | number | 否 | `0.5` | 人脸检测灵敏度（0-1）。值越低，检测到的人脸越少但置信度越高 |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
   -F 'settings={"blurRadius":40,"sensitivity":0.3}'
 ```
 
-## Response {#response}
+## 响应 {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 初始响应（202 Accepted） {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 进度（位于 `/api/v1/jobs/{jobId}/progress` 的 SSE） {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 最终结果（通过 SSE） {#final-result-via-sse}
 
 ```json
 {
@@ -73,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 }
 ```
 
-### No Faces Detected {#no-faces-detected}
+### 未检测到人脸 {#no-faces-detected}
 
 如果未找到人脸，结果会包含一条警告：
 
@@ -88,7 +88,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 需要安装 `face-detection` 模型包（30-60 MB）。
 - 输出格式会自动与输入格式一致。

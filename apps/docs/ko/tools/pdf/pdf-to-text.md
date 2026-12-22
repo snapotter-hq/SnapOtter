@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: dc89125fead0
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF를 텍스트로 {#pdf-to-text}
 
 PDF 문서에서 읽을 수 있는 모든 일반 텍스트를 추출하여 텍스트 파일로 만듭니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
 PDF 파일이 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 구성 가능한 매개변수가 없습니다. PDF를 업로드하면 텍스트 콘텐츠가 추출됩니다.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 허용되는 입력 형식: `.pdf`.
 - 이 도구는 결과를 직접 반환하는 빠른(동기) 도구입니다.

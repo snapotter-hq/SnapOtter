@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 87b958871feb
 ---
 
-# Silence Removal {#silence-removal}
+# Видалення тиші {#silence-removal}
 
 Виявлення та видалення тихих ділянок з аудіофайлу на основі налаштовуваного порогу та мінімальної тривалості.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 Приймає дані форми multipart з аудіофайлом та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| thresholdDb | number | No | `-50` | Поріг тиші в дБ (від -80 до -20). Звук нижче цього рівня вважається тишею. |
-| minSilenceS | number | No | `0.5` | Мінімальна тривалість тиші в секундах для видалення (від 0.1 до 5) |
+| thresholdDb | number | Ні | `-50` | Поріг тиші в дБ (від -80 до -20). Звук нижче цього рівня вважається тишею. |
+| minSilenceS | number | Ні | `0.5` | Мінімальна тривалість тиші в секундах для видалення (від 0.1 до 5) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Вищий (менш від'ємний) поріг є агресивнішим і видаляє тихіші фрагменти разом зі справжньою тишею.
 - Збільште `minSilenceS`, щоб видаляти лише довші паузи, зберігаючи короткі природні проміжки.

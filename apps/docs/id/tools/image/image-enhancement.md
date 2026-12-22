@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 166ad1e1880f
 ---
 
-# Image Enhancement {#image-enhancement}
+# Peningkatan Gambar {#image-enhancement}
 
 Peningkatan otomatis sekali klik dengan analisis cerdas. Menganalisis gambar dan menerapkan koreksi eksposur, kontras, white balance, saturasi, ketajaman, dan denoising.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-enhancement`
 
@@ -17,19 +17,19 @@ Peningkatan otomatis sekali klik dengan analisis cerdas. Menganalisis gambar dan
 
 **Model bundle:** Tidak diperlukan untuk peningkatan dasar. Bundle `upscale-enhance` (5-6 GB) hanya digunakan ketika `deepEnhance` diaktifkan (untuk penghilangan noise AI melalui SCUNet).
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | File gambar (multipart) |
-| mode | string | No | `"auto"` | Mode peningkatan: `auto`, `portrait`, `landscape`, `low-light`, `food`, `document` |
-| intensity | number | No | `50` | Intensitas peningkatan keseluruhan (0-100) |
-| corrections | object | No | semua `true` | Koreksi selektif yang akan diterapkan (lihat di bawah) |
-| deepEnhance | boolean | No | `false` | Aktifkan penghilangan noise bertenaga AI (membutuhkan alat `noise-removal` terpasang) |
+| file | file | Ya | - | File gambar (multipart) |
+| mode | string | Tidak | `"auto"` | Mode peningkatan: `auto`, `portrait`, `landscape`, `low-light`, `food`, `document` |
+| intensity | number | Tidak | `50` | Intensitas peningkatan keseluruhan (0-100) |
+| corrections | object | Tidak | semua `true` | Koreksi selektif yang akan diterapkan (lihat di bawah) |
+| deepEnhance | boolean | Tidak | `false` | Aktifkan penghilangan noise bertenaga AI (membutuhkan alat `noise-removal` terpasang) |
 
-### Corrections Object {#corrections-object}
+### Objek Corrections {#corrections-object}
 
-| Field | Type | Default | Description |
+| Bidang | Tipe | Default | Deskripsi |
 |-------|------|---------|-------------|
 | exposure | boolean | `true` | Koreksi eksposur otomatis |
 | contrast | boolean | `true` | Koreksi kontras otomatis |
@@ -38,7 +38,7 @@ Peningkatan otomatis sekali klik dengan analisis cerdas. Menganalisis gambar dan
 | sharpness | boolean | `true` | Penajaman otomatis |
 | denoise | boolean | `true` | Denoising ringan |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement \
   -F 'settings={"mode":"portrait","intensity":70,"corrections":{"exposure":true,"contrast":true,"sharpness":false}}'
 ```
 
-## Response (200 OK) {#response-200-ok}
+## Respons (200 OK) {#response-200-ok}
 
 ```json
 {
@@ -57,26 +57,26 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement \
 }
 ```
 
-## Analyze Endpoint {#analyze-endpoint}
+## Endpoint Analisis {#analyze-endpoint}
 
 `POST /api/v1/tools/image/image-enhancement/analyze`
 
 Menganalisis gambar dan mengembalikan rekomendasi koreksi tanpa menerapkannya.
 
-### Parameters {#parameters-1}
+### Parameter {#parameters-1}
 
-| Parameter | Type | Required | Description |
+| Parameter | Tipe | Wajib | Deskripsi |
 |-----------|------|----------|-------------|
-| file | file | Yes | File gambar (multipart) |
+| file | file | Ya | File gambar (multipart) |
 
-### Example Request {#example-request-1}
+### Contoh Permintaan {#example-request-1}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement/analyze \
   -F "file=@photo.jpg"
 ```
 
-### Response (200 OK) {#response-200-ok-1}
+### Respons (200 OK) {#response-200-ok-1}
 
 ```json
 {
@@ -90,7 +90,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement/analyze 
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Alat ini menggunakan factory sinkron `createToolRoute`, jadi ia mengembalikan respons standar (bukan 202 async).
 - Parameter `mode` menyesuaikan bagaimana koreksi dibobotkan (mis., mode portrait lebih lembut pada rona kulit, mode landscape meningkatkan saturasi).

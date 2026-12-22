@@ -2,30 +2,30 @@
 description: "Giảm kích thước tệp video với kiểm soát chất lượng hoặc đến kích thước tệp mục tiêu."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 37873baeea42
+i18n_output_hash: 127c16dd321c
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# Nén video {#compress-video}
 
 Giảm kích thước tệp video bằng cường độ nén có thể cấu hình và giảm độ phân giải tùy chọn, hoặc nén đến kích thước tệp mục tiêu để vừa giới hạn tải lên.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`. Đây là endpoint bất đồng bộ - nó trả về `202 Accepted` ngay lập tức và tiến độ được truyền qua SSE tại `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | Chế độ nén: `quality` hoặc `targetSize` |
-| quality | string | No | `"balanced"` | Cường độ nén: `light`, `balanced`, `strong`. Dùng khi chế độ là `quality` |
-| resolution | string | No | `"original"` | Độ phân giải đầu ra: `original`, `1080p`, `720p`, `480p` |
-| targetSizeKb | number | No | - | Kích thước tệp mục tiêu tính bằng KB (1 KB = 1000 byte). Bắt buộc khi chế độ là `targetSize` |
+| mode | string | Không | `"quality"` | Chế độ nén: `quality` hoặc `targetSize` |
+| quality | string | Không | `"balanced"` | Cường độ nén: `light`, `balanced`, `strong`. Dùng khi chế độ là `quality` |
+| resolution | string | Không | `"original"` | Độ phân giải đầu ra: `original`, `1080p`, `720p`, `480p` |
+| targetSizeKb | number | Không | - | Kích thước tệp mục tiêu tính bằng KB (1 KB = 1000 byte). Bắt buộc khi chế độ là `targetSize` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 Nén với mức chất lượng và độ phân giải:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Preset `light` giữ chất lượng gần như gốc. Preset `strong` giảm kích thước file mạnh mẽ với cái giá là độ trung thực hình ảnh.
 - Giảm độ phân giải (ví dụ từ 4K xuống 720p) kết hợp với nén để giảm kích thước đáng kể.

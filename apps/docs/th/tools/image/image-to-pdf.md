@@ -5,36 +5,36 @@ i18n_provenance: human
 i18n_output_hash: 92e3ea0833c0
 ---
 
-# Image to PDF {#image-to-pdf}
+# ภาพเป็น PDF {#image-to-pdf}
 
 รวมภาพหนึ่งภาพหรือมากกว่าเป็นเอกสาร PDF รองรับขนาดหน้าหลายแบบ ทิศทาง ระยะขอบ และการกำหนดขนาดไฟล์เป้าหมายที่เป็นทางเลือกผ่านการปรับคุณภาพ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-to-pdf`
 
 รับข้อมูลแบบ multipart form data ที่มีไฟล์ภาพหนึ่งไฟล์หรือมากกว่า และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| pageSize | string | No | `"A4"` | ขนาดหน้า: `A4`, `Letter`, `A3`, `A5` |
-| orientation | string | No | `"portrait"` | ทิศทางหน้า: `portrait` หรือ `landscape` |
-| margin | number | No | `20` | ระยะขอบหน้าเป็นจุด (0-500) |
-| targetSize | object | No | - | ข้อจำกัดขนาดไฟล์เป้าหมาย (ดูด้านล่าง) |
-| collate | boolean | No | `true` | รวมภาพทั้งหมดเป็น PDF เดียว หากเป็น `false` จะสร้าง PDF หนึ่งไฟล์ต่อภาพ |
+| pageSize | string | ไม่ | `"A4"` | ขนาดหน้า: `A4`, `Letter`, `A3`, `A5` |
+| orientation | string | ไม่ | `"portrait"` | ทิศทางหน้า: `portrait` หรือ `landscape` |
+| margin | number | ไม่ | `20` | ระยะขอบหน้าเป็นจุด (0-500) |
+| targetSize | object | ไม่ | - | ข้อจำกัดขนาดไฟล์เป้าหมาย (ดูด้านล่าง) |
+| collate | boolean | ไม่ | `true` | รวมภาพทั้งหมดเป็น PDF เดียว หากเป็น `false` จะสร้าง PDF หนึ่งไฟล์ต่อภาพ |
 
-### Target Size Object {#target-size-object}
+### ออบเจ็กต์ขนาดเป้าหมาย {#target-size-object}
 
-| Field | Type | Required | Description |
+| ฟิลด์ | ชนิด | จำเป็น | คำอธิบาย |
 |-------|------|----------|-------------|
-| value | number | Yes | ค่าขนาดเป้าหมาย |
-| unit | string | Yes | หน่วย: `KB` หรือ `MB` |
+| value | number | ใช่ | ค่าขนาดเป้าหมาย |
+| unit | string | ใช่ | หน่วย: `KB` หรือ `MB` |
 
 ขนาดเป้าหมายต่ำสุดคือ 50 KB
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 PDF หลายภาพพื้นฐาน:
 
@@ -67,7 +67,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
   -F 'settings={"collate": false}'
 ```
 
-## Example Response (Collated) {#example-response-collated}
+## ตัวอย่างการตอบกลับ (เรียงเป็นชุด) {#example-response-collated}
 
 ```json
 {
@@ -79,7 +79,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
 }
 ```
 
-## Example Response (Non-Collated) {#example-response-non-collated}
+## ตัวอย่างการตอบกลับ (ไม่เรียงเป็นชุด) {#example-response-non-collated}
 
 ```json
 {
@@ -92,7 +92,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
 }
 ```
 
-## Example Response (With Target Size) {#example-response-with-target-size}
+## ตัวอย่างการตอบกลับ (กำหนดขนาดเป้าหมาย) {#example-response-with-target-size}
 
 ```json
 {
@@ -109,7 +109,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ภาพจะถูกจัดวางตรงกลางหน้าและปรับขนาดให้พอดีภายในระยะขอบในขณะที่รักษาสัดส่วนภาพ ภาพจะไม่ถูกขยาย
 - เมื่อ `collate` เป็น `false` แต่ละภาพจะกลายเป็นไฟล์ PDF แยกกัน และการดาวน์โหลดจะเป็นไฟล์ ZIP ที่มี PDF ทั้งหมด

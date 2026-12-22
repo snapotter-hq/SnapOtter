@@ -9,17 +9,17 @@ i18n_output_hash: 13fbc054b3d9
 
 Tenta di riparare un PDF danneggiato o corrotto ricostruendone la struttura interna.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 Accetta dati di form multipart con un file PDF. Non è richiesto alcun campo `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri di configurazione. Carica direttamente il file PDF danneggiato.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La validazione strutturale viene saltata in fase di input per lasciar passare i file malformati.
 - La riparazione è al meglio delle possibilità; i file gravemente corrotti potrebbero non essere completamente recuperabili.

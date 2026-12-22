@@ -9,7 +9,7 @@ i18n_output_hash: 60606de5886b
 
 Sửa các PNG trong suốt giả chỉ với một cú nhấp. Sử dụng AI matting (mô hình BiRefNet HR Matting) để tạo độ trong suốt alpha thật, với hậu xử lý defringe để dọn dẹp các cạnh.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/transparency-fixer`
 
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
   -F 'settings={"defringe":40,"outputFormat":"png"}'
 ```
 
-## Response {#response}
+## Phản hồi {#response}
 
 ### Response ban đầu (202 Accepted) {#initial-response-202-accepted}
 

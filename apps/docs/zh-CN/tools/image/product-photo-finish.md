@@ -2,11 +2,11 @@
 description: "围绕主体裁剪棚拍产品照片并逐图提升曝光,裁剪使用 AI 背景移除。"
 i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 4ba08b929e1f
+i18n_output_hash: 57409b2126a2
 i18n_hash_version: 2
 ---
 
-# Product Photo Finish {#product-photo-finish}
+# 商品图精修 {#product-photo-finish}
 
 在棚拍产品照片中找出主体,按边距围绕主体裁剪,并逐图提升曝光。它适用于在纯色影棚背景上拍摄的一切照片:裁剪跟随主体而不是背景,因此渐变背景、柔和阴影以及触及画面边缘的道具都不会像 Smart Crop 的 Auto Trim 那样造成干扰。
 

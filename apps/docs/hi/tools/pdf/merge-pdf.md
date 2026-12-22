@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: e49ae485ff9a
 ---
 
-# Merge PDFs {#merge-pdfs}
+# PDF मर्ज {#merge-pdfs}
 
 दो या अधिक PDF फ़ाइलों को एक ही दस्तावेज़ में मिलाएं, प्रत्येक इनपुट फ़ाइल के पृष्ठ क्रम को संरक्षित करते हुए।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 दो या अधिक PDF फ़ाइलों के साथ multipart form data स्वीकार करता है। कोई `settings` फ़ील्ड आवश्यक नहीं है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई सेटिंग्स पैरामीटर नहीं हैं। बस दो या अधिक PDF फ़ाइलें अपलोड करें।
 
-| Constraint | Value |
+| Constraint | मान |
 |------------|-------|
 | न्यूनतम फ़ाइलें | 2 |
 | अधिकतम फ़ाइलें | 20 |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - फ़ाइलें उसी क्रम में मिलाई जाती हैं जिस क्रम में वे अपलोड की जाती हैं।
 - कम से कम दो PDF फ़ाइलें आवश्यक हैं; यदि इससे कम प्रदान की जाती हैं तो अनुरोध 400 त्रुटि के साथ विफल हो जाएगा।

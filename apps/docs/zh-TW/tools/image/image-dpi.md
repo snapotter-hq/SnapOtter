@@ -2,7 +2,7 @@
 description: "設定或查看影像的列印解析度（DPI）。"
 i18n_source_hash: 4c0dd13b499a
 i18n_provenance: machine
-i18n_output_hash: a0cb5c7c941a
+i18n_output_hash: eb808faa13f0
 i18n_hash_version: 2
 ---
 
@@ -18,10 +18,10 @@ i18n_hash_version: 2
 
 ## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| dpi | integer | No | `300` | 列印解析度，單位為每英寸點數（1-2400） |
-| mode | string | No | `"metadataOnly"` | `metadataOnly` 只變更標籤；`resample` 會縮放像素，讓列印尺寸維持不變 |
+| dpi | integer | 否 | `300` | 列印解析度，單位為每英寸點數（1-2400） |
+| mode | string | 否 | `"metadataOnly"` | `metadataOnly` 只變更標籤；`resample` 會縮放像素，讓列印尺寸維持不變 |
 
 ### 模式 {#modes}
 

@@ -2,30 +2,30 @@
 description: "이미지의 특정 색상을 다른 색상으로 바꾸거나 투명하게 만듭니다."
 i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 9c1fa2941aa7
+i18n_output_hash: 3b44d97d11f3
 i18n_hash_version: 2
 ---
 
-# Replace & Invert Color {#replace-invert-color}
+# 색상 교체 및 반전 {#replace-invert-color}
 
 원본 색상과 일치하는 픽셀을 대상 색상으로 바꾸거나 투명하게 만듭니다. RGB 공간에서 유클리드 거리를 사용하며, 색상 경계에서 부드러운 혼합을 위해 허용 오차를 설정할 수 있습니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/replace-color`
 
 이미지 파일과 JSON `settings` 필드가 포함된 multipart form data를 허용합니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| sourceColor | string | No | `"#FF0000"` | 찾을 Hex 색상(형식: `#RRGGBB`) |
-| targetColor | string | No | `"#00FF00"` | 바꿀 Hex 색상(형식: `#RRGGBB`) |
-| makeTransparent | boolean | No | `false` | 대상 색상으로 바꾸는 대신 일치하는 픽셀을 투명하게 만듦 |
-| tolerance | number | No | `30` | 색상 매칭 허용 오차(0~255). 값이 높을수록 더 넓은 범위의 유사한 색상이 일치합니다 |
+| sourceColor | string | 아니요 | `"#FF0000"` | 찾을 Hex 색상(형식: `#RRGGBB`) |
+| targetColor | string | 아니요 | `"#00FF00"` | 바꿀 Hex 색상(형식: `#RRGGBB`) |
+| makeTransparent | boolean | 아니요 | `false` | 대상 색상으로 바꾸는 대신 일치하는 픽셀을 투명하게 만듦 |
+| tolerance | number | 아니요 | `30` | 색상 매칭 허용 오차(0~255). 값이 높을수록 더 넓은 범위의 유사한 색상이 일치합니다 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
   -F 'settings={"sourceColor": "#00FF00", "makeTransparent": true, "tolerance": 50}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 색상 매칭은 RGB 공간에서 유클리드 거리를 사용하며 `tolerance * sqrt(3)`로 스케일링됩니다.
 - 교체 혼합은 색상 거리에 비례합니다. 원본 색상에 가까운 픽셀일수록 대상 색상을 더 많이 받아 부드러운 전환을 만듭니다.

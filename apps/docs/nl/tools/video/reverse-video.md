@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 8ea84a42a438
 ---
 
-# Reverse Video {#reverse-video}
+# Video omkeren {#reverse-video}
 
 Speel een videoclip achterstevoren af. Ook het audiospoor wordt omgekeerd.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
@@ -19,7 +19,7 @@ Accepteert multipart form data met een videobestand. Deze tool heeft geen instel
 
 Deze tool heeft geen parameters. Het keert de hele video om.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Beperkt tot clips van maximaal 5 minuten. Langere video's worden afgewezen met een 400-fout.
 - Zowel het beeld- als het audiospoor worden omgekeerd. Om video zonder audio om te keren, moet je hem eerst dempen.

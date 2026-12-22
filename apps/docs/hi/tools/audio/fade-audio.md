@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 3775ce833fa5
 ---
 
-# Fade Audio {#fade-audio}
+# ऑडियो फ़ेड {#fade-audio}
 
 किसी audio फ़ाइल के आरंभ और अंत में fade-in और fade-out प्रभाव जोड़ें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/fade-audio`
 
 एक audio फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| fadeInS | number | No | `1` | सेकंड में fade-in अवधि (0 से 30) |
-| fadeOutS | number | No | `1` | सेकंड में fade-out अवधि (0 से 30) |
+| fadeInS | number | नहीं | `1` | सेकंड में fade-in अवधि (0 से 30) |
+| fadeOutS | number | नहीं | `1` | सेकंड में fade-out अवधि (0 से 30) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/fade-audio \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/fade-audio \
   -F 'settings={"fadeInS": 2, "fadeOutS": 3}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/fade-audio \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - उस fade दिशा को छोड़ने के लिए किसी भी मान को `0` पर सेट करें। कम से कम एक 0 से अधिक होना चाहिए।
 - यदि fade अवधि audio की लंबाई से अधिक हो जाती है तो इसे audio लंबाई तक सीमित कर दिया जाता है।

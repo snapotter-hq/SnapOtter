@@ -9,17 +9,17 @@ i18n_output_hash: 586b219dd3cd
 
 Converti un PDF basato su testo in un documento Word (DOCX). Ideale per PDF con testo selezionabile; le pagine scansionate richiederanno prima l'OCR.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-word`
 
 Accetta dati di form multipart con un file PDF.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri configurabili. Carica un PDF e verrà convertito in DOCX.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formato di input accettato: `.pdf`.
 - Funziona meglio con PDF basati su testo. Le pagine scansionate o solo immagine produrranno un output vuoto o minimo; usa [OCR PDF](./ocr-pdf) per aggiungere prima un livello di testo.

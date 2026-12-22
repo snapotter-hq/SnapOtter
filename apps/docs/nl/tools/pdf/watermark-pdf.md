@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 6376fffd7b48
 ---
 
-# Watermark PDF {#watermark-pdf}
+# PDF watermerken {#watermark-pdf}
 
 Stempel een tekstwatermerk op elke pagina van een PDF met configureerbare positie, grootte, dekking en rotatie.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
@@ -25,13 +25,13 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 | opacity | number | Nee | `0.3` | Watermerkdekking (0.05-1) |
 | rotation | number | Nee | `45` | Rotatiehoek in graden (-180 tot 180) |
 
-### Position Values {#position-values}
+### Positiewaarden {#position-values}
 
 - `tl` linksboven, `tc` middenboven, `tr` rechtsboven
 - `l` midden-links, `c` midden, `r` midden-rechts
 - `bl` linksonder, `bc` middenonder, `br` rechtsonder
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Het watermerk wordt weergegeven als een tekstoverlay op elke pagina.
 - Dezelfde watermerktekst, positie en stijl worden uniform op alle pagina's toegepast.

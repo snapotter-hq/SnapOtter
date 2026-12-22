@@ -9,19 +9,19 @@ i18n_output_hash: 4d06574f6787
 
 Zwiększa lub zmniejsza głośność pliku audio, stosując stałe wzmocnienie w decybelach.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/audio/volume-adjust`
 
 Przyjmuje dane formularza multipart z plikiem audio oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
 | gainDb | number | Nie | `3` | Regulacja głośności w decybelach (od -30 do 30) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
   -F 'settings={"gainDb": 6}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Wartości dodatnie zwiększają głośność; wartości ujemne ją zmniejszają.
 - Duże dodatnie wzmocnienia mogą powodować przesterowanie. Użyj normalize-audio, aby bezpiecznie wyrównać głośność.

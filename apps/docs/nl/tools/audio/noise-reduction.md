@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: c21f33d3c98f
 ---
 
-# Noise Reduction {#noise-reduction}
+# Ruisonderdrukking {#noise-reduction}
 
 Verminder achtergrondruis in een audiobestand met FFT-gebaseerde ruisonderdrukking met instelbare sterkte.
 

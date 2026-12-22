@@ -2,7 +2,7 @@
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
 i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: 7ebac58defc0
+i18n_output_hash: b1b8edaff246
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 사용자에 대해 MFA가 활성화되면 `POST /api/auth/login`는 세션 토큰 대신 `{"requiresMfa":true,"mfaToken":"..."}`를 반환합니다. 해당 `mfaToken`와 함께 TOTP 또는 복구 코드를 `/api/auth/mfa/complete`로 전송하세요.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
+`GET /api/v1/config/auth`는 모든 인스턴스에서 `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled`, `ssoEnforced`를 반환합니다. `authMode`는 `required`, `optional`, `disabled`, `sso` 중 하나이며, `breakGlassActive`는 SSO 전용 인스턴스의 시간 제한 로컬 복구 창이 열려 있는지를 알려 줍니다. 로그인 없는 인스턴스에서 제한된 익명 역할이 공유 파일 라이브러리, 저장된 파이프라인, API 키, 작업 기록 및 취소, 도구 프리셋을 허용하지 않으면 `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled`는 false입니다. `authOptional`는 앱이 로그인 없이 열려 있으면서도 로그인 항목을 표시할 때 true입니다. `oidcEnabled`, `oidcProviderName`(설정하지 않으면 null), `oidcLoginUrl`은 OIDC가 활성화된 경우에만 추가됩니다. `samlEnabled`, `samlProviderName`, `samlLoginUrl`은 SAML이 활성화되고 라이선스가 있는 경우에만 추가됩니다. `defaultCredentialsActive`는 인증이 활성화된 경우에만 포함됩니다. 인증이 비활성화되어 있거나, 인증이 선택 사항이고 아무도 로그인하지 않은 경우 `anonymousRole`와 `anonymousPermissions`가 가상 사용자를 설명합니다. 인스턴스에 SSO 강제 적용 라이선스가 없으면 `ssoEnforced`는 계속 false입니다.
 
 ### 권한 {#permissions}
 
@@ -572,7 +572,7 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 `GET /api/v1/jobs/:jobId`는 연결을 열어 두지 않고 작업의 저장된 상태를 반환합니다. `202` 응답 후에 폴링하거나 스트림이 끊겼을 때 대안으로 사용하세요. 접근 규칙은 진행률 스트림과 같습니다.
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+제한된 로그인 없는 인스턴스에서는 작업 기록(`GET /api/v1/jobs`), 작업 상태, 취소, 복원, 입력 다운로드, 진행률 스트림(`GET /api/v1/jobs/:jobId/progress`)이 코드 `JOB_CONTROL_DISABLED`와 함께 `403`을 반환합니다. `202` 응답의 `progressUrl`에는 작업별 토큰이 들어 있습니다. 이 URL을 따라가면 방문자는 다른 방문자의 작업을 노출하지 않고 자신의 실행 스트림을 계속 받을 수 있습니다. 출력 다운로드(`GET /api/v1/download/:jobId/:filename`)는 추측할 수 없는 작업 ID 덕분에 계속 열려 있습니다.
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \

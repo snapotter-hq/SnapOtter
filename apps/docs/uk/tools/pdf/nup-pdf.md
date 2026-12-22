@@ -2,7 +2,7 @@
 description: "Розміщення кількох сторінок PDF на аркуші (2-up, 4-up тощо)."
 i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: 84c19dc82baf
+i18n_output_hash: 85936aa49397
 i18n_hash_version: 2
 ---
 
@@ -10,21 +10,21 @@ i18n_hash_version: 2
 
 Розміщуйте кілька сторінок на аркуші, щоб заощадити папір під час друку, наприклад у розкладках 2-up або 4-up.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/nup-pdf`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| perSheet | integer | No | `2` | Сторінок на аркуш: `2`, `3`, `4`, `8`, `9`, `12` або `16` |
-| border | boolean | No | `true` | Малює рамку навколо кожної сторінки. Установіть `false`, щоб друкувати без ліній між сторінками |
+| perSheet | integer | Ні | `2` | Сторінок на аркуш: `2`, `3`, `4`, `8`, `9`, `12` або `16` |
+| border | boolean | Ні | `true` | Малює рамку навколо кожної сторінки. Установіть `false`, щоб друкувати без ліній між сторінками |
 | margin | number | Ні | `0` | Відступ навколо кожної розміщеної сторінки в пунктах (0-72). `0` зберігає розкладку за замовчуванням |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
   -F 'settings={"perSheet": 4}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Сторінки розміщуються в порядку читання (зліва направо, зверху вниз).
 - Розмір вихідної сторінки відповідає оригіналу; окремі сторінки масштабуються, щоб вкластися в сітку.

@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 284a38fb7722
 ---
 
-# Protect PDF {#protect-pdf}
+# Chroń PDF {#protect-pdf}
 
 Dodaj ochronę hasłem do pliku PDF przy użyciu szyfrowania AES-256.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| userPassword | string | Yes | - | Hasło wymagane do otwarcia pliku PDF (1-256 znaków) |
-| ownerPassword | string | No | Takie samo jak `userPassword` | Hasło właściciela do uprawnień (1-256 znaków) |
+| userPassword | string | Tak | - | Hasło wymagane do otwarcia pliku PDF (1-256 znaków) |
+| ownerPassword | string | Nie | Takie samo jak `userPassword` | Hasło właściciela do uprawnień (1-256 znaków) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Szyfrowanie używa AES-256.
 - Jeśli pominięto `ownerPassword`, przyjmuje domyślnie tę samą wartość co `userPassword`.

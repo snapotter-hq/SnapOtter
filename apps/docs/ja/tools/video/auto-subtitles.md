@@ -2,28 +2,28 @@
 description: "AI を使って動画の音声トラックから字幕ファイルを生成します。"
 i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 72d5422b2ab9
+i18n_output_hash: 8e5a5c25108c
 i18n_hash_version: 2
 ---
 
-# Auto Subtitles {#auto-subtitles}
+# 自動字幕 {#auto-subtitles}
 
 AI 搭載の音声認識（faster-whisper）を使って、動画の音声トラックから字幕ファイルを生成します。自動検出と 10 の明示的な言語に対応しています。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/auto-subtitles`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。これは非同期エンドポイントで、すぐに `202 Accepted` を返し、進捗は `GET /api/v1/jobs/{jobId}/progress` の SSE でストリーミングされます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| language | string | No | `"auto"` | 音声の言語: `auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`id`、`th`、`vi` |
-| format | string | No | `"srt"` | 出力する字幕形式: `srt`、`vtt` |
+| language | string | いいえ | `"auto"` | 音声の言語: `auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`id`、`th`、`vi` |
+| format | string | いいえ | `"srt"` | 出力する字幕形式: `srt`、`vtt` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
   -F 'settings={"language": "en", "format": "srt"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - これは **transcription** 機能バンドルのインストールが必要な AI ツールです。バンドルがインストールされていない場合、API は管理 UI 経由でインストールする手順とともに `409 Feature Not Installed` を返します。
 - `auto` の言語オプションは whisper の組み込み言語検出を使用します。言語を明示的に指定すると精度と速度が向上します。

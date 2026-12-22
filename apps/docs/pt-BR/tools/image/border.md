@@ -2,7 +2,7 @@
 description: "Adicione bordas, espaçamento, cantos arredondados e sombras às imagens em uma ordem previsível e controlável."
 i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: d120faeb2475
+i18n_output_hash: ed1eeeb6b115
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Adicione bordas, espaçamento, cantos arredondados e sombras às imagens. A ferramenta aplica os efeitos nesta ordem: espaçamento, borda, raio dos cantos e depois sombra.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/border`
 

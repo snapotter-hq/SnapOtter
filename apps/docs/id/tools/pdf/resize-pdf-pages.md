@@ -2,31 +2,31 @@
 description: "Ubah ukuran setiap halaman PDF menjadi A4, Letter, label pengiriman 4x6 inci, atau ukuran kustom."
 i18n_source_hash: 9db88016c07b
 i18n_provenance: machine
-i18n_output_hash: 09cfd891ce76
+i18n_output_hash: 1de6c588e992
 i18n_hash_version: 2
 ---
 
-# Resize PDF Pages {#resize-pdf-pages}
+# Ubah Ukuran Halaman PDF {#resize-pdf-pages}
 
 Ubah ukuran halaman untuk setiap halaman dalam PDF. Konten diskalakan agar muat di halaman baru dan diletakkan di tengah, sehingga teks, seni vektor, dan barcode tetap tajam. Gunakan untuk mengubah label pengiriman menjadi halaman 4x6 inci untuk printer thermal, atau memindahkan dokumen antara A4 dan US Letter.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/resize-pdf-pages`
 
 Menerima multipart form data berisi file PDF dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| pageSize | string | No | `"4x6in"` | Ukuran target: `4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, atau `custom` |
-| width | number | No | `4` | Lebar halaman kustom, dipakai saat `pageSize` adalah `custom` |
-| height | number | No | `6` | Tinggi halaman kustom, dipakai saat `pageSize` adalah `custom` |
-| unit | string | No | `"in"` | Satuan untuk ukuran kustom: `in` atau `mm` |
-| keepOrientation | boolean | No | `false` | Putar ukuran target agar sesuai dengan orientasi setiap halaman, bukan memaksakan lebar kali tinggi |
+| pageSize | string | Tidak | `"4x6in"` | Ukuran target: `4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, atau `custom` |
+| width | number | Tidak | `4` | Lebar halaman kustom, dipakai saat `pageSize` adalah `custom` |
+| height | number | Tidak | `6` | Tinggi halaman kustom, dipakai saat `pageSize` adalah `custom` |
+| unit | string | Tidak | `"in"` | Satuan untuk ukuran kustom: `in` atau `mm` |
+| keepOrientation | boolean | Tidak | `false` | Putar ukuran target agar sesuai dengan orientasi setiap halaman, bukan memaksakan lebar kali tinggi |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
@@ -35,7 +35,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
   -F 'settings={"pageSize": "4x6in"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Halaman diskalakan agar muat, tidak pernah diregangkan. Bila rasio aspek berbeda, ruang yang tersisa dibiarkan kosong.
 - Mengubah ukuran tidak memotong. Label yang dicetak di seperempat halaman Letter atau A4 tetap hanya mengisi seperempat halaman baru.

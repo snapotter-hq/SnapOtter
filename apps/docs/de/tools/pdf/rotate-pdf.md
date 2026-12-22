@@ -9,20 +9,20 @@ i18n_output_hash: 02533edb972c
 
 Drehen Sie alle oder ausgewählte Seiten in einer PDF um einen angegebenen Winkel.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/rotate-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | angle | integer | Nein | `90` | Drehwinkel: `90`, `180` oder `270` |
 | range | string | Nein | `"1-z"` | Seitenbereich in qpdf-Syntax, z. B. `"1-5,8"` (`"1-z"` = alle Seiten) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
   -F 'settings={"angle": 90, "range": "1-3"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Die Drehung erfolgt im Uhrzeigersinn.
 - Seitenbereiche verwenden die qpdf-Syntax: `1-5` für die Seiten 1 bis 5, `z` für die letzte Seite und Kommas zum Kombinieren von Bereichen.

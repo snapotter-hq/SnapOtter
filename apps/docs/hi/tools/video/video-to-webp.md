@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: bef8028f83fb
 ---
 
-# Video to WebP {#video-to-webp}
+# वीडियो से WebP {#video-to-webp}
 
 समायोज्य फ्रेम दर, चौड़ाई, और गुणवत्ता के साथ किसी वीडियो क्लिप को एनिमेटेड WebP छवि में कन्वर्ट करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 एक वीडियो फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | आउटपुट फ्रेम दर (1-30) |
-| width | integer | No | `480` | पिक्सेल में आउटपुट चौड़ाई (16-1920)। ऊँचाई आनुपातिक रूप से स्केल होती है |
-| quality | integer | No | `75` | WebP संपीड़न गुणवत्ता (1-100) |
-| loop | boolean | No | `true` | एनिमेशन को लूप करें |
+| fps | integer | नहीं | `12` | आउटपुट फ्रेम दर (1-30) |
+| width | integer | नहीं | `480` | पिक्सेल में आउटपुट चौड़ाई (16-1920)। ऊँचाई आनुपातिक रूप से स्केल होती है |
+| quality | integer | नहीं | `75` | WebP संपीड़न गुणवत्ता (1-100) |
+| loop | boolean | नहीं | `true` | एनिमेशन को लूप करें |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - एनिमेटेड WebP बेहतर रंग समर्थन (24-bit बनाम 8-bit palette) के साथ GIF से छोटी फ़ाइलें बनाता है।
 - कम `quality` मान दृश्य निष्ठा की कीमत पर छोटी फ़ाइलें बनाते हैं।

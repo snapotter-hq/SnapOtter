@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: f201196db198
 ---
 
-# Pixelate {#pixelate}
+# 픽셀화 {#pixelate}
 
 전체 이미지 또는 특정 직사각형 영역에 픽셀화 효과를 적용합니다. 얼굴, 번호판, 개인 정보 같은 민감한 콘텐츠를 가리는 데 유용합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/pixelate`
 
 이미지 파일과 JSON `settings` 필드가 포함된 multipart form data를 허용합니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| blockSize | integer | No | `12` | 픽셀 블록 크기(2~128). 값이 클수록 픽셀화가 더 거칠어집니다 |
-| region | object | No | - | 픽셀화를 직사각형으로 제한(아래 참조) |
+| blockSize | integer | 아니요 | `12` | 픽셀 블록 크기(2~128). 값이 클수록 픽셀화가 더 거칠어집니다 |
+| region | object | 아니요 | - | 픽셀화를 직사각형으로 제한(아래 참조) |
 
-### Region Object {#region-object}
+### 영역 객체 {#region-object}
 
-| Field | Type | Required | Description |
+| 필드 | 타입 | 필수 | 설명 |
 |-------|------|----------|-------------|
-| left | integer | Yes | 왼쪽 오프셋(픽셀, >= 0) |
-| top | integer | Yes | 위쪽 오프셋(픽셀, >= 0) |
-| width | integer | Yes | 영역 너비(픽셀, >= 1) |
-| height | integer | Yes | 영역 높이(픽셀, >= 1) |
+| left | integer | 예 | 왼쪽 오프셋(픽셀, >= 0) |
+| top | integer | 예 | 위쪽 오프셋(픽셀, >= 0) |
+| width | integer | 예 | 영역 너비(픽셀, >= 1) |
+| height | integer | 예 | 영역 높이(픽셀, >= 1) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 전체 이미지 픽셀화:
 
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
   -F 'settings={"blockSize": 16, "region": {"left": 100, "top": 50, "width": 200, "height": 150}}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -62,7 +62,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `region`이 생략되면 전체 이미지가 픽셀화됩니다.
 - 영역 좌표는 이미지의 왼쪽 상단 모서리를 기준으로 한 픽셀 단위입니다. 영역은 이미지 경계 내에 있어야 합니다.

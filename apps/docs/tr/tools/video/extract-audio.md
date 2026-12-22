@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 9e44015eddef
 ---
 
-# Extract Audio {#extract-audio}
+# Ses Çıkar {#extract-audio}
 
 Bir video dosyasından ses parçasını çıkarın ve MP3, WAV, M4A veya OGG olarak kaydedin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-audio`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | Çıktı ses formatı: `mp3`, `wav`, `m4a`, `ogg` |
+| format | string | Hayır | `"mp3"` | Çıktı ses formatı: `mp3`, `wav`, `m4a`, `ogg` |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
   -F 'settings={"format": "mp3"}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Videoda ses parçası yoksa, istek 400 hatası döndürür.
 - MP3 kayıplıdır ancak yaygın olarak uyumludur. WAV kayıpsızdır ancak büyüktür. M4A (AAC) kalite ile boyut arasında iyi bir denge sunar. OGG, açık codec iş akışları için mevcuttur.

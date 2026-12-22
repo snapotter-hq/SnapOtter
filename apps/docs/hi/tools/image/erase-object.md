@@ -2,15 +2,15 @@
 description: "AI इनपेंटिंग (LaMa) के साथ छवियों से अवांछित वस्तुओं को हटाएँ, मिटाने वाले क्षेत्र के मास्क द्वारा निर्देशित।"
 i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 028a8ac8ec29
+i18n_output_hash: 48c3e1ca3800
 i18n_hash_version: 2
 ---
 
-# Object Eraser {#object-eraser}
+# ऑब्जेक्ट इरेज़र {#object-eraser}
 
 AI इनपेंटिंग (LaMa मॉडल) का उपयोग करके छवियों से अवांछित वस्तुओं को हटाएँ। एक छवि और मिटाने वाले क्षेत्र को इंगित करने वाला एक मास्क स्वीकार करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/erase-object`
 
@@ -18,17 +18,17 @@ AI इनपेंटिंग (LaMa मॉडल) का उपयोग कर
 
 **Model bundle:** `object-eraser-colorize` (1-2 GB)
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | स्रोत छवि फ़ाइल (मल्टीपार्ट) |
-| mask | file | Yes | - | मास्क छवि (सफ़ेद = मिटाने का क्षेत्र, काला = रखें)। फ़ील्डनाम `mask` के साथ अपलोड किया जाना चाहिए |
-| format | string | No | `"auto"` | आउटपुट फ़ॉर्मेट: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | integer | No | `95` | आउटपुट गुणवत्ता (1-100) |
-| qualityMode | string | No | `"fast"` | `fast` LaMa का उपयोग करता है। `hq` Stable Diffusion 1.5 इनपेंटिंग का उपयोग करता है और इसके लिए `inpaint-hq` बंडल (5-7 GB) चाहिए |
+| file | file | हाँ | - | स्रोत छवि फ़ाइल (मल्टीपार्ट) |
+| mask | file | हाँ | - | मास्क छवि (सफ़ेद = मिटाने का क्षेत्र, काला = रखें)। फ़ील्डनाम `mask` के साथ अपलोड किया जाना चाहिए |
+| format | string | नहीं | `"auto"` | आउटपुट फ़ॉर्मेट: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | integer | नहीं | `95` | आउटपुट गुणवत्ता (1-100) |
+| qualityMode | string | नहीं | `"fast"` | `fast` LaMa का उपयोग करता है। `hq` Stable Diffusion 1.5 इनपेंटिंग का उपयोग करता है और इसके लिए `inpaint-hq` बंडल (5-7 GB) चाहिए |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
   -F "quality=95"
 ```
 
-## Response {#response}
+## प्रतिक्रिया {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### प्रारंभिक प्रतिक्रिया (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,14 +49,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### प्रगति (`/api/v1/jobs/{jobId}/progress` पर SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Inpainting...","percent":70}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### अंतिम परिणाम (SSE के माध्यम से) {#final-result-via-sse}
 
 ```json
 {
@@ -72,7 +72,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `object-eraser-colorize` मॉडल बंडल का स्थापित होना आवश्यक है (1-2 GB)।
 - मास्क का स्रोत छवि के समान आयाम होना चाहिए। सफ़ेद पिक्सेल मिटाने वाले क्षेत्रों को इंगित करते हैं; AI उन्हें प्रशंसनीय सामग्री से भरता है।

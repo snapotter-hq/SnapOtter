@@ -9,7 +9,7 @@ i18n_output_hash: 9aea5805437b
 
 Tambahkan efek fade-in dan fade-out ke awal dan akhir file audio.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/fade-audio`
 

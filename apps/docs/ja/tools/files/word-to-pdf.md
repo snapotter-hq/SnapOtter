@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: fa2981cd461d
 ---
 
-# Word to PDF {#word-to-pdf}
+# Word を PDF に変換 {#word-to-pdf}
 
 Word ドキュメント、OpenDocument テキスト、RTF、またはプレーンテキストファイルを PDF に変換します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/word-to-pdf`
 
 Word/ODT/RTF/TXT ファイルを含むマルチパートフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定可能なパラメータはありません。ドキュメントをアップロードすると PDF に変換されます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 `202 Accepted` を返します。進捗は `/api/v1/jobs/{jobId}/progress` の SSE で追跡できます。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.docx`、`.doc`、`.odt`、`.rtf`、`.txt`。
 - 変換はサーバー上でヘッドレス実行される LibreOffice によって処理されます。

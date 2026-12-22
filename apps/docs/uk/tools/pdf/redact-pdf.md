@@ -2,32 +2,32 @@
 description: "Остаточне видалення тексту або будь-якої намальованої області з PDF (перевірене справжнє редагування)."
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: 0836738d9035
+i18n_output_hash: 4340f622afae
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# Затирання PDF {#redact-pdf}
 
 Остаточно видаляйте вказаний текст або будь-яку позначену ділянку сторінки з PDF за допомогою перевіреного справжнього редагування. Відредагований вміст повністю видаляється з файлу, а не просто закривається чорним прямокутником.
 
 У застосунку натисніть **Draw areas**, щоб відкрити сторінки та перетягнути рамки на все, що потрібно прибрати: текст, зображення, відскановані матеріали, підписи. Перетягніть рамку, щоб перемістити її, або її кут, щоб змінити розмір. Позначені області застосовуються до одного файлу за раз.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
 | terms | string[] | Одне з `terms` або `areas` | `[]` | Текстові рядки для редагування (до 50 термінів, кожен до 200 символів) |
 | areas | object[] | Одне з `terms` або `areas` | `[]` | Області для редагування, до 200. Кожна задається як `{page, x, y, w, h}`: `page` відлічується від 0, а `x`, `y`, `w`, `h` - частки сторінки в тому вигляді, як вона відображається (початок у лівому верхньому куті, з урахуванням повороту сторінки та області обрізання) |
-| fill | string | No | `"black"` | Колір прямокутника, що залишається: `black` або `white` |
-| caseSensitive | boolean | No | `false` | Чи враховується регістр під час зіставлення |
+| fill | string | Ні | `"black"` | Колір прямокутника, що залишається: `black` або `white` |
+| caseSensitive | boolean | Ні | `false` | Чи враховується регістр під час зіставлення |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятний формат вхідних даних: `.pdf`.
 - Це швидкий (синхронний) інструмент, який повертає результат напряму.

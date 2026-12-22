@@ -2,15 +2,15 @@
 description: "Snijd alle pagina's van een PDF bij met één marge voor elke rand, een aparte marge per rand of tot een gebied."
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: d123d3dc5ef7
+i18n_output_hash: 351936d0bf1a
 i18n_hash_version: 2
 ---
 
-# Crop PDF {#crop-pdf}
+# PDF bijsnijden {#crop-pdf}
 
 Snijd alle pagina's van een PDF bij met één marge op elke rand, een aparte marge per rand, of tot een gebied zoals een verzendlabel dat in één hoek van het vel is afgedrukt.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
@@ -26,7 +26,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 | x, y | number | Nee | `0` | Modus `region`: afstand van het gebied tot de linker- en bovenrand van de pagina in punten |
 | width, height | number | Nee | `288`, `432` | Modus `region`: grootte van het gebied in punten (een label van 4x6 in) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Alle waarden zijn in PDF-punten (1 punt = 1/72 inch). Een US Letter-pagina is 612 x 792 punten.
 - Elke modus leest alleen zijn eigen velden, dus een verzoek dat alleen `margin` verstuurt blijft werken.

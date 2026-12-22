@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: ed86e083c9e3
 ---
 
-# PDF to Word {#pdf-to-word}
+# PDF를 Word로 {#pdf-to-word}
 
 텍스트 기반 PDF를 Word 문서(DOCX)로 변환합니다. 선택 가능한 텍스트가 있는 PDF에 가장 적합하며, 스캔된 페이지는 먼저 OCR이 필요합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-word`
 
 PDF 파일이 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 구성 가능한 매개변수가 없습니다. PDF를 업로드하면 DOCX로 변환됩니다.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 `202 Accepted`을(를) 반환합니다. `/api/v1/jobs/{jobId}/progress`의 SSE로 진행 상황을 추적하세요.
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 허용되는 입력 형식: `.pdf`.
 - 텍스트 기반 PDF에서 가장 잘 작동합니다. 스캔되었거나 이미지만 있는 페이지는 빈 출력이나 최소한의 출력을 생성하므로, 먼저 [PDF OCR](./ocr-pdf)로 텍스트 레이어를 추가하세요.

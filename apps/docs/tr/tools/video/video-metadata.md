@@ -2,25 +2,25 @@
 description: "Bir videodan meta verileri temizleyin ve neler bulunduğunu raporlayın."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: 0311b28d2909
+i18n_output_hash: f046c4346382
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# Video Meta Verilerini Temizle {#clean-video-metadata}
 
 Bir videodan meta verileri (oluşturma tarihi, GPS koordinatları, kamera modeli, yazılım etiketleri vb.) temizleyin ve nelerin kaldırıldığını raporlayın.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 Bir video dosyası içeren multipart form data kabul eder. Bu aracın yapılandırılabilir ayarı yoktur.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın parametresi yoktur. Video konteynerinden tüm meta verileri temizler.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - `metadata.removed`, kaldırılan konteyner etiketlerinin adlarını listeler. Değerler döndürülmez. Boş bir dizi, hiçbir şeyin kaldırılmadığı anlamına gelir.
 - Temizlenen meta veriler; oluşturma zaman damgalarını, GPS/konum verilerini, kamera/cihaz bilgilerini ve yazılım etiketlerini içerir.

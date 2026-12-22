@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: b0e7ea4d0593
 ---
 
-# Create ZIP {#create-zip}
+# Skapa ZIP {#create-zip}
 
 Bunta ihop flera filer av valfri typ till ett enda ZIP-arkiv. Dubbletter av filnamn dedupliceras automatiskt.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
 Tar emot multipart-formulärdata med två eller flera filer. Inget inställningsfält krävs.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga konfigurerbara parametrar. Ladda upp 2-50 filer av valfri typ att bunta ihop.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Kräver mellan 2 och 50 indatafiler.
 - Alla filtyper godtas; det finns inga begränsningar för indataformat.

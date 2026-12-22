@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: fe6a5a4d5453
 ---
 
-# Convert Video {#convert-video}
+# Converti Video {#convert-video}
 
 Converti i video tra i formati MP4, MOV, WebM, AVI e MKV con preset di qualità configurabili.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/convert-video`
 
 Accetta dati form multipart con un file video e un campo JSON `settings`. Questo è un endpoint asincrono: restituisce `202 Accepted` immediatamente e l'avanzamento viene trasmesso tramite SSE su `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | format | string | No | `"mp4"` | Formato di output: `mp4`, `mov`, `webm`, `avi`, `mkv` |
 | quality | string | No | `"balanced"` | Preset di qualità: `high`, `balanced`, `small` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
   -F 'settings={"format": "webm", "quality": "balanced"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Il preset di qualità `high` produce la migliore fedeltà visiva ma file più grandi. Il preset `small` comprime in modo aggressivo per ottenere la dimensione minima del file.
 - L'output WebM usa la codifica VP9. MP4 e MOV usano H.264. AVI e MKV sono disponibili per flussi di lavoro legacy o di archiviazione.

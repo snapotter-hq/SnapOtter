@@ -2,23 +2,23 @@
 description: "Remova permanentemente texto, ou qualquer área desenhada, de um PDF (redação verdadeira verificada)."
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: f112e0b26fb3
+i18n_output_hash: 72aa964477cb
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# Tarjar PDF {#redact-pdf}
 
 Remova permanentemente texto especificado, ou qualquer região de uma página que você marcar, de um PDF usando redação verdadeira verificada. O conteúdo redigido é completamente removido do arquivo, não apenas coberto com uma caixa preta.
 
 No aplicativo, clique em **Draw areas** para abrir as páginas e arrastar caixas sobre tudo o que precisa sumir: texto, imagens, conteúdo digitalizado, assinaturas. Arraste uma caixa para movê-la, ou o canto dela para redimensionar. As áreas marcadas valem para um arquivo por vez.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -27,7 +27,7 @@ Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settin
 | fill | string | Não | `"black"` | Cor da caixa deixada no lugar: `black` ou `white` |
 | caseSensitive | boolean | Não | `false` | Se a correspondência diferencia maiúsculas de minúsculas |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada aceito: `.pdf`.
 - Esta é uma ferramenta rápida (síncrona) que retorna o resultado diretamente.

@@ -40,7 +40,7 @@ i18n_hash_version: 2
 - ฟีเจอร์ที่ไม่ได้ถูกอภิปรายและอนุมัติก่อน
 - การเปลี่ยนแปลง `packages/ai/` โดยไม่มีการอภิปรายก่อน
 
-## Contributor License Agreement {#contributor-license-agreement}
+## ข้อตกลงสิทธิ์การใช้งานสำหรับผู้ร่วมพัฒนา {#contributor-license-agreement}
 
 ก่อนที่เราจะรวม PR แรกของคุณได้ คุณต้องลงนาม [Individual CLA](https://github.com/snapotter-hq/snapotter/blob/main/CLA.md) ของเรา นี่เป็นข้อกำหนดที่ทำเพียงครั้งเดียว
 

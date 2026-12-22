@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: e1f0fb6c6432
 ---
 
-# Excel to PDF {#excel-to-pdf}
+# Excel naar PDF {#excel-to-pdf}
 
 Converteer Excel-, OpenDocument- of CSV-spreadsheets naar PDF. Brede bladen kunnen over meerdere pagina's worden gepagineerd.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/excel-to-pdf`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formulierdata met een Excel-/ODS-/CSV-bestand.
 
 Deze tool heeft geen instelbare parameters. Upload een spreadsheet en deze wordt naar PDF geconverteerd.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
   -F "file=@budget.xlsx"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/p
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerde invoerformaten: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Brede bladen kunnen over meerdere pagina's worden opgesplitst in de resulterende PDF.

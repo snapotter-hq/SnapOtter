@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: d44e297b1317
 ---
 
-# Sprite Sheet {#sprite-sheet}
+# Spriteark {#sprite-sheet}
 
 Kombinera flera bilder till ett enda sprite sheet-rutnät. Varje bild storleksändras för att matcha den första bildens dimensioner och placeras i rutnätet. Returnerar sprite sheet-bilden tillsammans med koordinatinformation per bildruta.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/sprite-sheet`
 
 Tar emot multipart-formulärdata med två eller fler bildfiler och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| columns | integer | No | `4` | Antal kolumner i rutnätet (1-16) |
-| padding | integer | No | `0` | Utfyllnad mellan celler i pixlar (0-64) |
-| background | string | No | `"#ffffff"` | Bakgrundsfärg i hex |
-| format | string | No | `"png"` | Utdataformat: `png`, `webp` eller `jpeg` |
-| quality | integer | No | `90` | Utdatakvalitet (1-100) |
+| columns | integer | Nej | `4` | Antal kolumner i rutnätet (1-16) |
+| padding | integer | Nej | `0` | Utfyllnad mellan celler i pixlar (0-64) |
+| background | string | Nej | `"#ffffff"` | Bakgrundsfärg i hex |
+| format | string | Nej | `"png"` | Utdataformat: `png`, `webp` eller `jpeg` |
+| quality | integer | Nej | `90` | Utdatakvalitet (1-100) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
   -F 'settings={"columns": 2, "padding": 4, "format": "png"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Tar emot 2 till 64 bilder. Alla bilder storleksändras för att matcha dimensionerna på den första uppladdade bilden.
 - Arrayen `frames` tillhandahåller de exakta pixelkoordinaterna för varje bildruta i utdata, lämpliga för CSS-spritedefinitioner eller bildrutekartor i spelmotorer.

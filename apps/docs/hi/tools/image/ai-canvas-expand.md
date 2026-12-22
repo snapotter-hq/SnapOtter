@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 4313b48bf882
 ---
 
-# AI Canvas Expand {#ai-canvas-expand}
+# AI कैनवास एक्सपैंड {#ai-canvas-expand}
 
 AI-संचालित फिल (आउटपेंटिंग) से किसी छवि के कैनवास का विस्तार करें। छवि को किसी भी दिशा में बढ़ाता है और नए क्षेत्रों को मौजूदा छवि से मेल खाने वाली AI-जनित सामग्री से भरता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/ai-canvas-expand`
 
@@ -17,22 +17,22 @@ AI-संचालित फिल (आउटपेंटिंग) से क�
 
 **Model bundle:** `object-eraser-colorize` (1-2 GB)
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | छवि फ़ाइल (multipart) |
-| extendTop | integer | No | `0` | शीर्ष पर विस्तार करने के लिए पिक्सेल |
-| extendRight | integer | No | `0` | दाईं ओर विस्तार करने के लिए पिक्सेल |
-| extendBottom | integer | No | `0` | नीचे विस्तार करने के लिए पिक्सेल |
-| extendLeft | integer | No | `0` | बाईं ओर विस्तार करने के लिए पिक्सेल |
-| tier | string | No | `"balanced"` | गुणवत्ता श्रेणी: `fast`, `balanced`, `high` |
-| format | string | No | `"auto"` | आउटपुट प्रारूप: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | integer | No | `95` | आउटपुट गुणवत्ता (1-100) |
+| file | file | हाँ | - | छवि फ़ाइल (multipart) |
+| extendTop | integer | नहीं | `0` | शीर्ष पर विस्तार करने के लिए पिक्सेल |
+| extendRight | integer | नहीं | `0` | दाईं ओर विस्तार करने के लिए पिक्सेल |
+| extendBottom | integer | नहीं | `0` | नीचे विस्तार करने के लिए पिक्सेल |
+| extendLeft | integer | नहीं | `0` | बाईं ओर विस्तार करने के लिए पिक्सेल |
+| tier | string | नहीं | `"balanced"` | गुणवत्ता श्रेणी: `fast`, `balanced`, `high` |
+| format | string | नहीं | `"auto"` | आउटपुट प्रारूप: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | integer | नहीं | `95` | आउटपुट गुणवत्ता (1-100) |
 
 कम से कम एक विस्तार दिशा 0 से अधिक होनी चाहिए।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
@@ -40,9 +40,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
   -F 'settings={"extendTop":200,"extendBottom":200,"extendLeft":100,"extendRight":100,"tier":"balanced"}'
 ```
 
-## Response {#response}
+## प्रतिक्रिया {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### प्रारंभिक प्रतिक्रिया (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -51,14 +51,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### प्रगति (`/api/v1/jobs/{jobId}/progress` पर SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### अंतिम परिणाम (SSE के माध्यम से) {#final-result-via-sse}
 
 ```json
 {
@@ -74,7 +74,7 @@ data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - इसके लिए `object-eraser-colorize` मॉडल बंडल का इंस्टॉल होना आवश्यक है (1-2 GB)।
 - विस्तारित क्षेत्रों के लिए सामग्री उत्पन्न करने हेतु LaMa-आधारित आउटपेंटिंग का उपयोग करता है।

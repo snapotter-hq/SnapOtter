@@ -9,17 +9,17 @@ i18n_output_hash: e960d9244e1a
 
 Chuyển đổi giữa các định dạng YAML và JSON theo cả hai chiều. Tải lên một tệp YAML để nhận JSON, hoặc tải lên một tệp JSON để nhận YAML.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/yaml-json`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp YAML hoặc JSON. Không cần trường settings.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số nào có thể cấu hình. Chiều chuyển đổi được xác định bởi phần mở rộng của tệp đầu vào.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 YAML sang JSON:
 
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/yaml-json \
   -F "file=@config.json"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/yaml-json \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Chiều chuyển đổi được tự động phát hiện từ phần mở rộng của tệp đầu vào: `.yaml` hoặc `.yml` tạo ra `.json`, và `.json` tạo ra `.yaml`.
 - Cả hai phần mở rộng `.yaml` và `.yml` đều được chấp nhận.

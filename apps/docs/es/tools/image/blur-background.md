@@ -2,7 +2,7 @@
 description: "Desenfoca el fondo manteniendo el sujeto nítido usando IA."
 i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: f886cc68f42a
+i18n_output_hash: 3da2cc87eae7
 i18n_hash_version: 2
 ---
 
@@ -10,21 +10,21 @@ i18n_hash_version: 2
 
 Desenfoca el fondo de una imagen manteniendo el sujeto nítido. El modelo de IA aísla el sujeto, aplica un desenfoque al fondo original y compone el sujeto nítido encima.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-background`
 
 Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | intensity | integer | No | `50` | Intensidad del desenfoque (1-100) |
 | feather | integer | No | `0` | Radio de suavizado de bordes (0-20) |
 | format | string | No | `"png"` | Formato de salida: `png` o `webp` |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
   -F 'settings={"intensity": 75, "feather": 3}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
 
 Sigue el progreso mediante SSE en `GET /api/v1/jobs/{jobId}/progress`. Cuando el trabajo se completa, el flujo SSE emite un evento `completed` con la URL de descarga.
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Esta es una herramienta impulsada por IA que devuelve `202 Accepted` y procesa de forma asíncrona. Conéctate al endpoint SSE para recibir las actualizaciones de progreso y el resultado final.
 - Requiere que esté instalado el paquete de funciones **background-removal**. Devuelve `409` si el paquete no está disponible.

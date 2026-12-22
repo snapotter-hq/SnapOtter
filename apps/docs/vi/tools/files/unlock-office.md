@@ -2,7 +2,7 @@
 description: "Xóa bảo vệ trang tính và sổ làm việc khỏi tệp Office, hoặc giải mã tệp bằng mật khẩu đã biết."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 269280433620
+i18n_output_hash: 184fe87d7dd2
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Xóa bảo vệ trang tính và sổ làm việc khỏi tệp Excel, hoặc giải mã tệp .xlsx, .docx hay .pptx khi bạn biết mật khẩu.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Chấp nhận dữ liệu biểu mẫu multipart với tệp Office và trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | Mật khẩu để giải mã tệp được mã hóa (1-256 ký tự) |
+| password | string | Không | - | Mật khẩu để giải mã tệp được mã hóa (1-256 ký tự) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Bảo vệ trang tính và sổ làm việc không phải là mã hóa. Để trống mật khẩu để xóa bảo vệ mà không cần mật khẩu.
 - Với tệp được mã hóa bằng mật khẩu mở, nhập mật khẩu đó vào trường cài đặt.

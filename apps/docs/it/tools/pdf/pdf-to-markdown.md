@@ -2,7 +2,7 @@
 description: "Converti un PDF in Markdown, mantenendo titoli, elenchi e tabelle dove il PDF li contiene."
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: 9195c2997c74
+i18n_output_hash: 02d6ec221829
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 Trasforma un PDF in un file Markdown che puoi inserire in una wiki, in un sito statico o in una pipeline LLM.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 Accetta dati di form multipart con un file PDF.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri configurabili. Carica un PDF e ricevi un file `.md`.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -53,7 +53,7 @@ Un PDF memorizza testo posizionato, non struttura, quindi il convertitore la ded
 
 Le immagini vengono scartate. I layout a più colonne e i design di pagina insoliti sono gestiti al meglio possibile, quindi controlla il risultato prima di farci affidamento.
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formato di input accettato: `.pdf`.
 - Il campo `chars` nella risposta è la lunghezza dell'output Markdown.

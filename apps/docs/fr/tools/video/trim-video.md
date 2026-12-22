@@ -2,34 +2,34 @@
 description: "Découpe un clip d'une vidéo en spécifiant les temps de début et de fin."
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: d5fda0c10b89
+i18n_output_hash: 0f5680b8f5ce
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# Couper une vidéo {#trim-video}
 
 Découpe un clip d'une vidéo. Vous pouvez conserver la partie comprise entre un temps de début et un temps de fin, ou retirer une durée fixe au début et à la fin. Une option permet des coupes précises à l'image près.
 
 Dans l'application, les champs de temps acceptent des secondes simples (`90`), `MM:SS` (`1:30`) ou `HH:MM:SS` (`1:02:03.5`). L'API accepte des secondes.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` conserve de `startS` à `endS`. `ends` retire `cutStartS` au début et `cutEndS` à la fin |
-| startS | number | No | `0` | Range mode : temps de début en secondes (doit être >= 0) |
+| mode | string | Non | `range` | `range` conserve de `startS` à `endS`. `ends` retire `cutStartS` au début et `cutEndS` à la fin |
+| startS | number | Non | `0` | Range mode : temps de début en secondes (doit être >= 0) |
 | endS | number | Range mode | - | Range mode : temps de fin en secondes (doit être postérieur à startS) |
-| cutStartS | number | No | `0` | Ends mode : secondes à retirer au début |
-| cutEndS | number | No | `0` | Ends mode : secondes à retirer à la fin |
-| precise | boolean | No | `false` | Réencode toute la plage pour obtenir des images de début et de fin exactes, au lieu de copier à partir de l'image clé suivante |
+| cutStartS | number | Non | `0` | Ends mode : secondes à retirer au début |
+| cutEndS | number | Non | `0` | Ends mode : secondes à retirer à la fin |
+| precise | boolean | Non | `false` | Réencode toute la plage pour obtenir des images de début et de fin exactes, au lieu de copier à partir de l'image clé suivante |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
   -F 'settings={"mode": "ends", "cutStartS": 5, "cutEndS": 10}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Lorsque `precise` vaut `false` (par défaut), le clip commence exactement sur l'image demandée. Seules les images situées entre ce début et l'image clé suivante sont réencodées, le reste est copié, ce qui reste rapide. La fin peut déborder d'une image environ, car un flux copié conserve les images dont dépendent les précédentes. Les sources qui ne peuvent pas être raccordées en toute sécurité de cette manière (H.264 en 10 bits ou entrelacé, autres codecs nécessitant un début réencodé, ou fichiers AVI, FLV, MPEG et TS) sont réencodées intégralement.
 - Définir `precise` sur `true` réencode toujours toute la plage, de sorte que les deux extrémités sont exactes, mais cela prend plus de temps.

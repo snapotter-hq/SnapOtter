@@ -9,48 +9,48 @@ i18n_output_hash: 476b3bfa39e7
 
 حرّر حقول البيانات الوصفية للصورة بما في ذلك EXIF وIPTC وإحداثيات GPS والتواريخ والكلمات المفتاحية. يستخدم ExifTool خلف الكواليس، لذا تُكتَب البيانات الوصفية في مكانها دون إعادة ترميز البكسلات، مع الحفاظ على جودة الصورة الكاملة.
 
-## API Endpoints {#api-endpoints}
+## نقاط نهاية الـ API {#api-endpoints}
 
-### Edit Metadata {#edit-metadata-1}
+### تعديل البيانات الوصفية {#edit-metadata-1}
 
 `POST /api/v1/tools/image/edit-metadata`
 
 يكتب حقول البيانات الوصفية إلى الصورة ويعيد الملف المعدّل.
 
-### Inspect Metadata {#inspect-metadata}
+### فحص البيانات الوصفية {#inspect-metadata}
 
 `POST /api/v1/tools/image/edit-metadata/inspect`
 
 يعيد البيانات الوصفية الكاملة من الصورة عبر ExifTool بصيغة JSON. لا يعدّل الصورة.
 
-## Parameters (Edit) {#parameters-edit}
+## المعاملات (التعديل) {#parameters-edit}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| title | string | No | - | عنوان الصورة (XMP/EXIF) |
-| author | string | No | - | اسم المؤلف |
-| artist | string | No | - | اسم الفنان (وسم EXIF Artist) |
-| copyright | string | No | - | إشعار حقوق النشر |
-| imageDescription | string | No | - | وصف الصورة (EXIF) |
-| software | string | No | - | وسم البرنامج |
-| dateTime | string | No | - | قيمة EXIF DateTime |
-| dateTimeOriginal | string | No | - | قيمة EXIF DateTimeOriginal |
-| setAllDates | string | No | - | تعيين جميع حقول التاريخ دفعة واحدة |
-| dateShift | string | No | - | إزاحة جميع التواريخ بمقدار محدد (الصيغة: `+HH:MM` أو `-HH:MM`) |
-| clearGps | boolean | No | `false` | إزالة جميع بيانات GPS |
-| gpsLatitude | number | No | - | تعيين خط عرض GPS (-90 إلى 90) |
-| gpsLongitude | number | No | - | تعيين خط طول GPS (-180 إلى 180) |
-| gpsAltitude | number | No | - | تعيين ارتفاع GPS بالأمتار |
-| keywords | string[] | No | - | الكلمات المفتاحية/الوسوم المراد إضافتها أو تعيينها |
-| keywordsMode | string | No | `"add"` | كيفية التعامل مع الكلمات المفتاحية: `add` (إلحاق) أو `set` (استبدال) |
-| fieldsToRemove | string[] | No | `[]` | قائمة بأسماء حقول بيانات وصفية محددة لإزالتها |
-| iptcTitle | string | No | - | IPTC Object Name |
-| iptcHeadline | string | No | - | IPTC Headline |
-| iptcCity | string | No | - | IPTC City |
-| iptcState | string | No | - | IPTC Province/State |
-| iptcCountry | string | No | - | IPTC Country |
+| title | string | لا | - | عنوان الصورة (XMP/EXIF) |
+| author | string | لا | - | اسم المؤلف |
+| artist | string | لا | - | اسم الفنان (وسم EXIF Artist) |
+| copyright | string | لا | - | إشعار حقوق النشر |
+| imageDescription | string | لا | - | وصف الصورة (EXIF) |
+| software | string | لا | - | وسم البرنامج |
+| dateTime | string | لا | - | قيمة EXIF DateTime |
+| dateTimeOriginal | string | لا | - | قيمة EXIF DateTimeOriginal |
+| setAllDates | string | لا | - | تعيين جميع حقول التاريخ دفعة واحدة |
+| dateShift | string | لا | - | إزاحة جميع التواريخ بمقدار محدد (الصيغة: `+HH:MM` أو `-HH:MM`) |
+| clearGps | boolean | لا | `false` | إزالة جميع بيانات GPS |
+| gpsLatitude | number | لا | - | تعيين خط عرض GPS (-90 إلى 90) |
+| gpsLongitude | number | لا | - | تعيين خط طول GPS (-180 إلى 180) |
+| gpsAltitude | number | لا | - | تعيين ارتفاع GPS بالأمتار |
+| keywords | string[] | لا | - | الكلمات المفتاحية/الوسوم المراد إضافتها أو تعيينها |
+| keywordsMode | string | لا | `"add"` | كيفية التعامل مع الكلمات المفتاحية: `add` (إلحاق) أو `set` (استبدال) |
+| fieldsToRemove | string[] | لا | `[]` | قائمة بأسماء حقول بيانات وصفية محددة لإزالتها |
+| iptcTitle | string | لا | - | IPTC Object Name |
+| iptcHeadline | string | لا | - | IPTC Headline |
+| iptcCity | string | لا | - | IPTC City |
+| iptcState | string | لا | - | IPTC Province/State |
+| iptcCountry | string | لا | - | IPTC Country |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 تعيين المؤلف وحقوق النشر:
 
@@ -87,7 +87,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/edit-metadata/inspect \
   -F "file=@photo.jpg"
 ```
 
-## Example Response (Edit) {#example-response-edit}
+## مثال على الاستجابة (التعديل) {#example-response-edit}
 
 ```json
 {
@@ -98,7 +98,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/edit-metadata/inspect \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - تتطلب هذه الأداة تثبيت ExifTool على الخادم. وهو مضمّن في صورة Docker.
 - تُكتَب البيانات الوصفية في مكانها، لذا لا يحدث أي إعادة ترميز للبكسلات. تغيّر حجم الملف ضئيل (فقط بايتات البيانات الوصفية).

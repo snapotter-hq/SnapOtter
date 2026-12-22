@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 30c99b9780d4
 ---
 
-# Noise Removal {#noise-removal}
+# Ruisverwijdering {#noise-removal}
 
 AI-aangedreven verwijdering van ruis en korrel met kwaliteitsopties in meerdere niveaus, via de Python-sidecar (SCUNet-model).
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/noise-removal`
 
@@ -29,7 +29,7 @@ AI-aangedreven verwijdering van ruis en korrel met kwaliteitsopties in meerdere 
 | format | string | Nee | `"original"` | Uitvoerformaat: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
 | quality | number | Nee | `90` | Coderingskwaliteit van de uitvoer (1-100) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
@@ -37,9 +37,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
   -F 'settings={"tier":"quality","strength":60,"detailPreservation":70,"colorNoise":40}'
 ```
 
-## Response {#response}
+## Antwoord {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Eerste antwoord (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -48,14 +48,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Voortgang (SSE op `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Denoising...","percent":65}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Eindresultaat (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Denoising...","percent":65}
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Vereist dat de modelbundel `upscale-enhance` is geïnstalleerd (5-6 GB).
 - Kwaliteitsniveaus wisselen snelheid uit tegen kwaliteit: `quick` is het snelst met basale ruisonderdrukking, `maximum` gebruikt de meest grondige multi-pass-aanpak.

@@ -2,33 +2,33 @@
 description: "開始時刻と終了時刻を指定して、音声ファイルの一部を切り出します。"
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: ea59d87f9b0f
+i18n_output_hash: 6160599994f5
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# 音声トリミング {#trim-audio}
 
 音声ファイルの一部を切り出します。開始時刻と終了時刻の間の部分を残すか、先頭と末尾から決まった長さを削除できます。
 
 アプリでは、時刻フィールドに秒の数値（`90`）、`MM:SS`（`1:30`）、または `HH:MM:SS`（`1:02:03.5`）を入力できます。API は秒で指定します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 音声ファイルと JSON `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` は `startS` から `endS` までを残します。`ends` は先頭から `cutStartS`、末尾から `cutEndS` を削除します |
-| startS | number | No | `0` | range モード: 開始時刻（秒、最小 0） |
+| mode | string | いいえ | `range` | `range` は `startS` から `endS` までを残します。`ends` は先頭から `cutStartS`、末尾から `cutEndS` を削除します |
+| startS | number | いいえ | `0` | range モード: 開始時刻（秒、最小 0） |
 | endS | number | Range mode | - | range モード: 終了時刻（秒、開始時刻より後である必要があります） |
-| cutStartS | number | No | `0` | ends モード: 先頭から削除する秒数 |
-| cutEndS | number | No | `0` | ends モード: 末尾から削除する秒数 |
+| cutStartS | number | いいえ | `0` | ends モード: 先頭から削除する秒数 |
+| cutEndS | number | いいえ | `0` | ends モード: 末尾から削除する秒数 |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 時刻は秒で指定し、小数を含めることができます（例: `10.5`）。
 - range モードでは、`endS` が `startS` より大きい必要があります。`endS` が音声の長さを超える場合、ファイルは末尾まで切り出されます。

@@ -2,7 +2,7 @@
 description: "여러 텍스트, Markdown 또는 이메일 파일을 원하는 순서대로 하나로 합칩니다."
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: e8fa3fbecb41
+i18n_output_hash: 5561f9124ed8
 i18n_hash_version: 2
 ---
 
@@ -18,7 +18,7 @@ i18n_hash_version: 2
 
 ## 매개변수 {#parameters}
 
-| Parameter | Type | Default | Description |
+| 매개변수 | 타입 | 기본값 | 설명 |
 |-----------|------|---------|-------------|
 | `separator` | string | `"blank-line"` | 파일 사이에 넣을 내용: `"blank-line"`, `"rule"`(`---` 줄) 또는 `"filename-heading"`(각 파일 이름을 제목으로) |
 

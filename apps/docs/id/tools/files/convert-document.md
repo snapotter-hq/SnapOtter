@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 172c038b8cec
 ---
 
-# Convert Document {#convert-document}
+# Konversi Dokumen {#convert-document}
 
 Konversi dokumen antar format Word (DOCX), OpenDocument (ODT), RTF, dan teks biasa menggunakan LibreOffice.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-document`
 
 Menerima multipart form data berisi file Word/ODT/RTF/TXT dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Format output: `docx`, `odt`, `rtf`, `txt` |
+| format | string | Ya | - | Format output: `docx`, `odt`, `rtf`, `txt` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
   -F 'settings={"format": "odt"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.docx`, `.doc`, `.odt`, `.rtf`, `.txt`.
 - Konversi ditangani oleh LibreOffice yang berjalan headless di server.

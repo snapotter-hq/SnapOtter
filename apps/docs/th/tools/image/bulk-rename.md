@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: bebb1083900d
 ---
 
-# Bulk Rename {#bulk-rename}
+# เปลี่ยนชื่อเป็นชุด {#bulk-rename}
 
 เปลี่ยนชื่อรูปภาพหลายรูปโดยใช้เทมเพลตรูปแบบพร้อมตัวยึดตำแหน่งสำหรับดัชนี, ดัชนีที่เติมเลขศูนย์ และชื่อไฟล์ต้นฉบับ ส่งคืนไฟล์เก็บถาวร ZIP ที่มีรูปภาพที่เปลี่ยนชื่อทั้งหมด
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/bulk-rename`
 
@@ -17,16 +17,16 @@ i18n_output_hash: bebb1083900d
 
 การอัปโหลดทุกไฟล์ต้องเป็นรูปภาพ ระบบจะตรวจสอบส่วนหัวของแต่ละไฟล์ก่อนเริ่มสร้าง ZIP จากนั้นจะบีบอัดไบต์ลงใน ZIP โดยไม่เปลี่ยนแปลง (ไม่เข้ารหัสใหม่) หากมีไฟล์ใดไม่ใช่รูปภาพที่รู้จัก หรือเกิน `MAX_MEGAPIXELS` คำขอทั้งหมดจะล้มเหลวด้วย `400` พร้อมข้อผิดพลาดที่ระบุชื่อไฟล์นั้น เช่น `Invalid file "notes.txt": Unrecognized image format`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| pattern | string | No | `"image-{{index}}"` | รูปแบบการตั้งชื่อพร้อมตัวยึดตำแหน่ง (สูงสุด 1000 ตัวอักษร) |
-| startIndex | number | No | `1` | หมายเลขดัชนีเริ่มต้น |
+| pattern | string | ไม่ | `"image-{{index}}"` | รูปแบบการตั้งชื่อพร้อมตัวยึดตำแหน่ง (สูงสุด 1000 ตัวอักษร) |
+| startIndex | number | ไม่ | `1` | หมายเลขดัชนีเริ่มต้น |
 
-### Pattern Placeholders {#pattern-placeholders}
+### ตัวยึดตำแหน่งในรูปแบบ {#pattern-placeholders}
 
-| Placeholder | Description | Example |
+| Placeholder | คำอธิบาย | Example |
 |-------------|-------------|---------|
 | `{{index}}` | หมายเลขลำดับที่เริ่มจาก `startIndex` | `1`, `2`, `3` |
 | `{{padded}}` | หมายเลขลำดับที่เติมเลขศูนย์ | `01`, `02`, `03` |
@@ -34,7 +34,7 @@ i18n_output_hash: bebb1083900d
 
 นามสกุลไฟล์ต้นฉบับจะถูกรักษาไว้เสมอ
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/bulk-rename \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/bulk-rename \
 
 นี่จะผลิต: `2024-trip-IMG_001-1.jpg`, `2024-trip-IMG_002-2.jpg`
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 การตอบสนองเป็นไฟล์ ZIP ที่สตรีมโดยตรง (ไม่ใช่การตอบสนอง JSON) ส่วนหัวของการตอบสนองคือ:
 
@@ -68,7 +68,7 @@ Content-Type: application/zip
 Content-Disposition: attachment; filename="renamed-a1b2c3d4.zip"
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - เครื่องมือนี้ไม่ประมวลผลรูปภาพ เพียงเปลี่ยนชื่อไฟล์และแพ็กลงในไฟล์เก็บถาวร ZIP เท่านั้น
 - ความกว้างของการเติมเลขศูนย์สำหรับ `{{padded}}` กำหนดโดยอัตโนมัติตามจำนวนไฟล์ทั้งหมด (เช่น 100 ไฟล์จะใช้การเติม 3 หลัก: `001`, `002` เป็นต้น)

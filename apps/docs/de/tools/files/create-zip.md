@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: b89a01fbf2f0
 ---
 
-# Create ZIP {#create-zip}
+# ZIP erstellen {#create-zip}
 
 Bündelt mehrere Dateien beliebigen Typs in einem einzigen ZIP-Archiv. Doppelte Dateinamen werden automatisch dedupliziert.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
 Akzeptiert Multipart-Formulardaten mit zwei oder mehr Dateien. Es ist kein Einstellungsfeld erforderlich.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine konfigurierbaren Parameter. Lade 2-50 Dateien beliebigen Typs zum Bündeln hoch.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Erfordert zwischen 2 und 50 Eingabedateien.
 - Jeder Dateityp wird akzeptiert; es gibt keine Einschränkungen beim Eingabeformat.

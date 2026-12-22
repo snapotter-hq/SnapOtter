@@ -2,21 +2,21 @@
 description: "Чтение и запись метаданных документа PDF."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: 27a0420b0783
+i18n_output_hash: 3e6b079f9c70
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# Метаданные PDF {#pdf-metadata}
 
 Читайте и обновляйте поля метаданных документа PDF, такие как заголовок, автор, тема и ключевые слова, или полностью удаляйте метаданные документа. Если настройки не переданы, существующие метаданные возвращаются без изменений.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 Принимает данные multipart form с PDF-файлом и необязательным JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
@@ -29,7 +29,7 @@ i18n_hash_version: 2
 
 Все параметры необязательны. Пропущенные поля остаются без изменений, если не задан `stripAll`.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Принимаемый входной формат: `.pdf`.
 - Это быстрый (синхронный) инструмент, который возвращает результат напрямую.

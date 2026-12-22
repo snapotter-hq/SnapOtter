@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 0493f22917c8
 ---
 
-# Excel to PDF {#excel-to-pdf}
+# Excel 转 PDF {#excel-to-pdf}
 
 将 Excel、OpenDocument 或 CSV 电子表格转换为 PDF。较宽的工作表可能会分页到多页。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/excel-to-pdf`
 
 接受包含 Excel/ODS/CSV 文件的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。上传电子表格即可将其转换为 PDF。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
   -F "file=@budget.xlsx"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 返回 `202 Accepted`。通过 `/api/v1/jobs/{jobId}/progress` 处的 SSE 跟踪进度。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.xlsx`、`.xls`、`.ods`、`.csv`。
 - 较宽的工作表在生成的 PDF 中可能被拆分到多页。

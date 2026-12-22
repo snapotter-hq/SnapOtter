@@ -2,10 +2,10 @@
 description: "CSV와 JSON 간 양방향 변환."
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: a4687ded7748
+i18n_output_hash: 2ec670e6960c
 ---
 
-# CSV to JSON {#csv-to-json}
+# CSV와 JSON 변환 {#csv-to-json}
 
 CSV와 JSON 형식 간에 양방향으로 변환합니다. CSV 또는 TSV 파일을 업로드하여 객체의 JSON 배열을 얻거나, JSON(객체의 배열 또는 그것을 감싼 객체)을 업로드하여 CSV 파일을 얻으세요.
 

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 8a4005429508
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown을 Word로 {#markdown-to-word}
 
 Markdown 파일을 Word 문서(DOCX)로 변환하여 제목, 목록, 코드 블록, 기타 서식을 유지합니다.
 

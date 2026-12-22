@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 2432be5c41e9
 ---
 
-# Unlock PDF {#unlock-pdf}
+# PDF ロック解除 {#unlock-pdf}
 
 正しいパスワードを指定することで、暗号化された PDF からパスワード保護を解除します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 PDF ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| password | string | Yes | - | PDF を復号するためのパスワード（1〜256 文字） |
+| password | string | はい | - | PDF を復号するためのパスワード（1〜256 文字） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 正しいパスワードを指定する必要があります。誤ったパスワードは 400 エラーを返します。
 - 復号にはユーザーパスワードとオーナーパスワードのどちらでも機能します。

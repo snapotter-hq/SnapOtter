@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: fdaf2335d43a
 ---
 
-# Merge CSVs {#merge-csvs}
+# CSV 結合 {#merge-csvs}
 
 一致する列を持つ複数の CSV または TSV ファイルを 1 つの結合ファイルにまとめます。すべての入力ファイルは同じ列ヘッダーを持っている必要があります。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-csvs`
 
 2 つ以上の CSV ファイルを含むマルチパートフォームデータを受け付けます。設定フィールドは不要です。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定可能なパラメータはありません。一致する列ヘッダーを持つ 2 ～ 20 個の CSV または TSV ファイルをアップロードしてください。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
   -F "file=@march.csv"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 2 個以上 20 個以下の入力ファイルが必要です。
 - すべてのファイルは同じ列ヘッダーを共有している必要があります。列が一致しない場合、結合は失敗します。

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 3e8941a1600e
 ---
 
-# Excel to PDF {#excel-to-pdf}
+# Excel in PDF {#excel-to-pdf}
 
 Converte i fogli di calcolo Excel, OpenDocument o CSV in PDF. I fogli larghi possono essere impaginati su più pagine.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/excel-to-pdf`
 
 Accetta dati form multipart con un file Excel/ODS/CSV.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri configurabili. Carica un foglio di calcolo e verrà convertito in PDF.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
   -F "file=@budget.xlsx"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formati di input accettati: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - I fogli larghi possono essere suddivisi su più pagine nel PDF risultante.

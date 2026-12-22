@@ -2,7 +2,7 @@
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
 i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: 1069e25c0d1d
+i18n_output_hash: 12bb6157dc2a
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Klucze są poprzedzone przedrostkiem `si_` i przechowywane jako skróty scrypt -
 
 Gdy MFA jest włączone dla użytkownika, `POST /api/auth/login` zwraca `{"requiresMfa":true,"mfaToken":"..."}` zamiast tokena sesji. Wyślij ten `mfaToken` wraz z kodem TOTP lub kodem odzyskiwania do `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
+`GET /api/v1/config/auth` zwraca na każdej instancji `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` i `ssoEnforced`. `authMode` ma wartość `required`, `optional`, `disabled` lub `sso`, a `breakGlassActive` informuje, czy na instancji wyłącznie z SSO otwarte jest ograniczone czasowo okno lokalnego odzyskiwania. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` i `toolPresetsEnabled` mają wartość false na instancji bez logowania, której ograniczona rola anonimowa nie daje dostępu do wspólnej biblioteki plików, zapisanych potoków, kluczy API, historii i anulowania zadań lub presetów narzędzi. `authOptional` ma wartość true, gdy aplikacja działa bez logowania, ale nadal pokazuje opcję zalogowania się. OIDC dodaje `oidcEnabled`, `oidcProviderName` (null, gdy nie ustawiono) i `oidcLoginUrl` tylko wtedy, gdy OIDC jest włączone. SAML dodaje `samlEnabled`, `samlProviderName` i `samlLoginUrl` tylko wtedy, gdy SAML jest włączone i objęte licencją. `defaultCredentialsActive` występuje tylko przy włączonym uwierzytelnianiu. Gdy uwierzytelnianie jest wyłączone albo opcjonalne i nikt się nie zalogował, `anonymousRole` i `anonymousPermissions` opisują użytkownika syntetycznego. `ssoEnforced` pozostaje false, chyba że instancja ma licencję na wymuszanie SSO.
 
 ### Uprawnienia {#permissions}
 
@@ -572,7 +572,7 @@ Możesz zażądać anulowania zadania w kolejce lub uruchomionego za pomocą `PO
 
 `GET /api/v1/jobs/:jobId` zwraca zapisany stan zadania bez utrzymywania otwartego połączenia. Odpytuj go po odpowiedzi `202` albo wróć do niego, gdy strumień się zerwie. Obowiązują te same zasady dostępu co dla strumienia postępu.
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+Na ograniczonej instancji bez logowania historia zadań (`GET /api/v1/jobs`), status zadania, anulowanie, przywracanie, pobieranie plików wejściowych i strumień postępu (`GET /api/v1/jobs/:jobId/progress`) zwracają `403` z kodem `JOB_CONTROL_DISABLED`. Odpowiedź `202` zawiera w `progressUrl` token dla danego zadania; korzystając z tego adresu, odwiedzający dalej śledzi własne zadanie bez ujawniania zadania innej osoby. Pobieranie wyniku (`GET /api/v1/download/:jobId/:filename`) pozostaje dostępne dzięki niemożliwemu do odgadnięcia identyfikatorowi zadania.
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
@@ -593,7 +593,7 @@ Narzędzie `sign-pdf` może pobrać podpis z telefonu. Utwórz sesję przekazani
 | `GET` | `/api/v1/sign-pdf-handoff/:token` | Publiczny | Telefon sprawdzi łącze. Zwraca status pending lub used oraz datę wygaśnięcia. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publiczny | Prześlij jeden podpis PNG, do 1 MB. Zwraca `{"ok":true}`. |
 
-Token to całość możliwości, jakie otrzymuje telefon. Jest ważny jednorazowo, wygasa po pięciu minutach i nie obejmuje żadnego dokumentu, wiersza zadania ani danych użytkownika. Link umożliwia jedno przesłanie; pierwsza ankieta, która znajdzie podpis, zużywa go. `404` oznacza, że ​​link nigdy nie istniał, `409` oznacza, że ​​był już używany, a `410` oznacza, że ​​wygasł. Przesyłanie w formacie innym niż PNG otrzymuje `415`, brakujący lub nieprawidłowy obraz otrzymuje `400`, a przesyłanie przekraczające 1 MB otrzymuje `413`. Na tych trasach nie ma limitu stawek za trasę; globalny limiter nadal obowiązuje.
+Token to całość możliwości, jakie otrzymuje telefon. Jest ważny jednorazowo, wygasa po pięciu minutach i nie obejmuje żadnego dokumentu, wiersza zadania ani danych użytkownika. Link umożliwia jedno przesłanie; pierwsza ankieta, która znajdzie podpis, zużywa go. `404` oznacza, że link nigdy nie istniał, `409` oznacza, że był już używany, a `410` oznacza, że wygasł. Przesyłanie w formacie innym niż PNG otrzymuje `415`, brakujący lub nieprawidłowy obraz otrzymuje `400`, a przesyłanie przekraczające 1 MB otrzymuje `413`. Na tych trasach nie ma limitu stawek za trasę; globalny limiter nadal obowiązuje.
 
 ```bash
 # Desktop: create the session, then poll it

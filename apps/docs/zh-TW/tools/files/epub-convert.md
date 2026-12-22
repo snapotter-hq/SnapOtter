@@ -9,19 +9,19 @@ i18n_output_hash: bd20a836a10a
 
 將 EPUB 電子書轉換為 PDF、Word（DOCX）、HTML 或 Markdown。書中的遠端資源不會被抓取。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/epub-convert`
 
 接受包含一個 EPUB 檔案以及一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | 輸出格式：`pdf`、`docx`、`html`、`md` |
+| format | string | 是 | - | 輸出格式：`pdf`、`docx`、`html`、`md` |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
   -F 'settings={"format": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 回傳 `202 Accepted`。透過 `/api/v1/jobs/{jobId}/progress` 的 SSE 追蹤進度。
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 接受的輸入格式：`.epub`。
 - EPUB 中內嵌的遠端資源（外部影像、字型）基於安全考量不會被抓取。

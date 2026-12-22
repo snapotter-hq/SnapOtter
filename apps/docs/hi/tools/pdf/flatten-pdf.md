@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: f1996c4948a4
 ---
 
-# Flatten PDF {#flatten-pdf}
+# PDF फ़्लैटन {#flatten-pdf}
 
 इंटरैक्टिव फ़ॉर्म फ़ील्ड और एनोटेशन को पृष्ठ सामग्री में बेक करें, जिससे एक स्थिर PDF बने जो हर जगह एक जैसा दिखे।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/flatten-pdf`
 
 एक PDF फ़ाइल के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं हैं। एक PDF अपलोड करें और सभी फ़ॉर्म और एनोटेशन फ़्लैट कर दिए जाएंगे।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
   -F "file=@form.pdf"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.pdf`।
 - यह एक फ़ास्ट (सिंक्रोनस) टूल है जो परिणाम सीधे लौटाता है।

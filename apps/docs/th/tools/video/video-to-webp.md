@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 1259ed8ae506
 ---
 
-# Video to WebP {#video-to-webp}
+# วิดีโอเป็น WebP {#video-to-webp}
 
 แปลงคลิปวิดีโอเป็นภาพ WebP แบบเคลื่อนไหว พร้อมกำหนดค่าอัตราเฟรม ความกว้าง และคุณภาพได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | อัตราเฟรมเอาต์พุต (1-30) |
-| width | integer | No | `480` | ความกว้างเอาต์พุตเป็นพิกเซล (16-1920) ความสูงจะปรับสเกลตามสัดส่วน |
-| quality | integer | No | `75` | คุณภาพการบีบอัด WebP (1-100) |
-| loop | boolean | No | `true` | วนเล่นภาพเคลื่อนไหว |
+| fps | integer | ไม่ | `12` | อัตราเฟรมเอาต์พุต (1-30) |
+| width | integer | ไม่ | `480` | ความกว้างเอาต์พุตเป็นพิกเซล (16-1920) ความสูงจะปรับสเกลตามสัดส่วน |
+| quality | integer | ไม่ | `75` | คุณภาพการบีบอัด WebP (1-100) |
+| loop | boolean | ไม่ | `true` | วนเล่นภาพเคลื่อนไหว |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - WebP แบบเคลื่อนไหวสร้างไฟล์ที่เล็กกว่า GIF พร้อมรองรับสีได้ดีกว่า (พาเลตต์ 24-bit เทียบกับ 8-bit)
 - ค่า `quality` ที่ต่ำลงจะสร้างไฟล์ที่เล็กกว่าโดยแลกกับความคมชัดของภาพ

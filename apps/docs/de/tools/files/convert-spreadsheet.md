@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: bd9adfbc6a69
 ---
 
-# Convert Spreadsheet {#convert-spreadsheet}
+# Tabelle konvertieren {#convert-spreadsheet}
 
 Konvertiert Tabellenkalkulationen zwischen den Formaten Excel (XLSX), OpenDocument Spreadsheet (ODS) und CSV. Bei Arbeitsmappen mit mehreren Blättern wird beim Konvertieren nach CSV das erste Blatt exportiert.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-spreadsheet`
 
 Akzeptiert Multipart-Formulardaten mit einer Excel-/ODS-/CSV-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | format | string | Ja | - | Ausgabeformat: `xlsx`, `ods`, `csv` |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
   -F 'settings={"format": "csv"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 Gibt `202 Accepted` zurück. Verfolge den Fortschritt per SSE unter `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Gibt `202 Accepted` zurück. Verfolge den Fortschritt per SSE unter `/api/v1/job
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptierte Eingabeformate: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Beim Konvertieren einer Arbeitsmappe mit mehreren Blättern nach CSV wird nur das erste Blatt exportiert.

@@ -2,7 +2,7 @@
 description: "Convierte voz en texto con transcripción impulsada por IA."
 i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 091cdea8c9ba
+i18n_output_hash: b8142897413b
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Convierte voz en texto mediante transcripción impulsada por IA (faster-whisper). Admite formatos de salida de texto plano, SRT y VTT con selección de idioma automática o manual.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/audio/transcribe-audio`
 

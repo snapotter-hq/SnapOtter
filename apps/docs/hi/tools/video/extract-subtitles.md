@@ -2,29 +2,29 @@
 description: "किसी वीडियो में से सबटाइटल ट्रैक को SRT, WebVTT या ASS फ़ाइल के रूप में निकालें।"
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: 31cdacf38b99
+i18n_output_hash: bb758f3f34ac
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# सबटाइटल निकालें {#extract-subtitles}
 
 किसी वीडियो कंटेनर में से एम्बेडेड सबटाइटल ट्रैक निकालें और उसे SRT, WebVTT या ASS फ़ाइल के रूप में डाउनलोड करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 एक वीडियो फ़ाइल और एक वैकल्पिक `settings` JSON स्ट्रिंग के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Name | Type | Default | Description |
+| नाम | प्रकार | डिफ़ॉल्ट | विवरण |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | आउटपुट फ़ॉर्मैट: `srt`, `vtt` (WebVTT) या `ass` |
 
 वीडियो कंटेनर में मिला पहला सबटाइटल ट्रैक निकाला जाता है।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - वीडियो में एक एम्बेडेड सबटाइटल ट्रैक होना चाहिए। यदि कोई सबटाइटल ट्रैक नहीं मिलता, तो अनुरोध 400 त्रुटि लौटाता है।
 - यदि वीडियो में कई सबटाइटल ट्रैक हैं, तो पहला निकाला जाता है।

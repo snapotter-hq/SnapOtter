@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: ba9c03e72009
 ---
 
-# Create ZIP {#create-zip}
+# Buat ZIP {#create-zip}
 
 Gabungkan beberapa file dari jenis apa pun menjadi satu arsip ZIP. Nama file duplikat secara otomatis dideduplikasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
 Menerima multipart form data berisi dua file atau lebih. Tidak diperlukan field settings.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Tool ini tidak memiliki parameter yang dapat dikonfigurasi. Unggah 2-50 file dari jenis apa pun untuk digabungkan.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Memerlukan antara 2 hingga 50 file input.
 - Jenis file apa pun diterima; tidak ada batasan pada format input.

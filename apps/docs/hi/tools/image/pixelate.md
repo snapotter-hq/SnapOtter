@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 068c54ad3f49
 ---
 
-# Pixelate {#pixelate}
+# पिक्सलेट {#pixelate}
 
 एक पूरी इमेज या किसी विशिष्ट आयताकार क्षेत्र पर पिक्सेलेशन प्रभाव लागू करें। चेहरे, लाइसेंस प्लेट, या व्यक्तिगत जानकारी जैसी संवेदनशील सामग्री को छिपाने के लिए उपयोगी।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/pixelate`
 
 एक इमेज फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| blockSize | integer | No | `12` | पिक्सेल ब्लॉक आकार (2-128); बड़े मान अधिक मोटी पिक्सेलेशन उत्पन्न करते हैं |
-| region | object | No | - | पिक्सेलेशन को एक आयत तक सीमित करें (नीचे देखें) |
+| blockSize | integer | नहीं | `12` | पिक्सेल ब्लॉक आकार (2-128); बड़े मान अधिक मोटी पिक्सेलेशन उत्पन्न करते हैं |
+| region | object | नहीं | - | पिक्सेलेशन को एक आयत तक सीमित करें (नीचे देखें) |
 
-### Region Object {#region-object}
+### क्षेत्र ऑब्जेक्ट {#region-object}
 
-| Field | Type | Required | Description |
+| फ़ील्ड | प्रकार | आवश्यक | विवरण |
 |-------|------|----------|-------------|
-| left | integer | Yes | पिक्सेल में बायाँ ऑफ़सेट (>= 0) |
-| top | integer | Yes | पिक्सेल में शीर्ष ऑफ़सेट (>= 0) |
-| width | integer | Yes | पिक्सेल में क्षेत्र चौड़ाई (>= 1) |
-| height | integer | Yes | पिक्सेल में क्षेत्र ऊँचाई (>= 1) |
+| left | integer | हाँ | पिक्सेल में बायाँ ऑफ़सेट (>= 0) |
+| top | integer | हाँ | पिक्सेल में शीर्ष ऑफ़सेट (>= 0) |
+| width | integer | हाँ | पिक्सेल में क्षेत्र चौड़ाई (>= 1) |
+| height | integer | हाँ | पिक्सेल में क्षेत्र ऊँचाई (>= 1) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 पूरी इमेज को पिक्सेलेट करें:
 
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
   -F 'settings={"blockSize": 16, "region": {"left": 100, "top": 50, "width": 200, "height": 150}}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -62,7 +62,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - जब `region` को छोड़ दिया जाता है, तो पूरी इमेज को पिक्सेलेट किया जाता है।
 - क्षेत्र निर्देशांक इमेज के ऊपरी-बाएँ कोने के सापेक्ष पिक्सेल में होते हैं। क्षेत्र इमेज की सीमाओं के भीतर होना चाहिए।

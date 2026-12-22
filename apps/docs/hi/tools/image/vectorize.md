@@ -2,32 +2,32 @@
 description: "श्वेत-श्याम (potrace) और पूर्ण-रंगीन मल्टी-लेयर वेक्टराइज़ेशन के साथ रास्टर छवियों को SVG में बदलें।"
 i18n_source_hash: 223bec15e889
 i18n_provenance: machine
-i18n_output_hash: 2310505465c5
+i18n_output_hash: 23150669c521
 i18n_hash_version: 2
 ---
 
-# Image to SVG {#image-to-svg}
+# इमेज से SVG {#image-to-svg}
 
 ट्रेसिंग एल्गोरिदम का उपयोग करके रास्टर छवियों को SVG में वेक्टराइज़ करें। श्वेत-श्याम ट्रेसिंग (potrace) और पूर्ण-रंगीन मल्टी-लेयर वेक्टराइज़ेशन का समर्थन करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/vectorize`
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| colorMode | string | No | `"bw"` | ट्रेसिंग मोड: `bw` (श्वेत और श्याम) या `color` (मल्टी-कलर लेयर) |
-| threshold | number | No | 128 | B&W मोड के लिए चमक थ्रेशोल्ड (0 से 255)। इससे नीचे के पिक्सेल काले हो जाते हैं। |
-| colorPrecision | number | No | 6 | कलर मोड के लिए कलर क्वांटाइज़ेशन परिशुद्धता (1 से 16)। उच्च मान अधिक विशिष्ट कलर लेयर उत्पन्न करते हैं। |
-| layerDifference | number | No | 6 | कलर मोड में लेयर के बीच न्यूनतम कलर अंतर (1 से 128) |
-| filterSpeckle | number | No | 4 | पिक्सेल में ट्रेस किए गए आकारों के लिए न्यूनतम क्षेत्रफल (1 से 256)। शोर/धब्बे हटाता है। |
-| pathMode | string | No | `"spline"` | पथ स्मूदिंग: `none` (दांतेदार), `polygon` (सीधे खंड), `spline` (स्मूद वक्र) |
-| cornerThreshold | number | No | 60 | कलर मोड में कॉर्नर डिटेक्शन के लिए कोण थ्रेशोल्ड (0 से 180 डिग्री) |
-| invert | boolean | No | `false` | ट्रेसिंग से पहले छवि को उलटें (काला/सफ़ेद अदला-बदली) |
+| colorMode | string | नहीं | `"bw"` | ट्रेसिंग मोड: `bw` (श्वेत और श्याम) या `color` (मल्टी-कलर लेयर) |
+| threshold | number | नहीं | 128 | B&W मोड के लिए चमक थ्रेशोल्ड (0 से 255)। इससे नीचे के पिक्सेल काले हो जाते हैं। |
+| colorPrecision | number | नहीं | 6 | कलर मोड के लिए कलर क्वांटाइज़ेशन परिशुद्धता (1 से 16)। उच्च मान अधिक विशिष्ट कलर लेयर उत्पन्न करते हैं। |
+| layerDifference | number | नहीं | 6 | कलर मोड में लेयर के बीच न्यूनतम कलर अंतर (1 से 128) |
+| filterSpeckle | number | नहीं | 4 | पिक्सेल में ट्रेस किए गए आकारों के लिए न्यूनतम क्षेत्रफल (1 से 256)। शोर/धब्बे हटाता है। |
+| pathMode | string | नहीं | `"spline"` | पथ स्मूदिंग: `none` (दांतेदार), `polygon` (सीधे खंड), `spline` (स्मूद वक्र) |
+| cornerThreshold | number | नहीं | 60 | कलर मोड में कॉर्नर डिटेक्शन के लिए कोण थ्रेशोल्ड (0 से 180 डिग्री) |
+| invert | boolean | नहीं | `false` | ट्रेसिंग से पहले छवि को उलटें (काला/सफ़ेद अदला-बदली) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
@@ -35,7 +35,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
   -F 'settings={"colorMode":"bw","threshold":128,"filterSpeckle":4,"pathMode":"spline"}'
 ```
 
-### Color Vectorization {#color-vectorization}
+### रंगीन वेक्टराइज़ेशन {#color-vectorization}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
   -F 'settings={"colorMode":"color","colorPrecision":8,"layerDifference":6,"filterSpeckle":4}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
 
 कोई बड़ा या विस्तृत कलर ट्रेस सिंक्रोनस प्रतीक्षा अवधि से अधिक समय ले सकता है। तब रूट `{"jobId":"...","async":true,"statusUrl":"...","progressUrl":"..."}` के बजाय `202` लौटाता है। SSE पर `progressUrl` को फ़ॉलो करें (या `statusUrl` को पोल करें) और जॉब पूरा होने पर SVG डाउनलोड करें। [Progress Tracking](/hi/api/rest#progress-tracking) देखें।
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - इनपुट फ़ॉर्मेट की परवाह किए बिना आउटपुट हमेशा एक SVG फ़ाइल होता है।
 - HEIC, RAW, PSD, और SVG इनपुट फ़ॉर्मेट का समर्थन करता है (ट्रेसिंग से पहले स्वचालित रूप से रास्टर में डिकोड किया जाता है)।

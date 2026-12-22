@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: a0eddef99d35
 ---
 
-# Optimize for Web {#optimize-for-web}
+# Optimasi untuk Web {#optimize-for-web}
 
 Optimalkan gambar untuk pengiriman web dalam satu langkah. Menggabungkan konversi format, penyesuaian kualitas, pengubahan ukuran opsional, enkode progresif, dan penghapusan metadata.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/optimize-for-web`
 
@@ -17,18 +17,18 @@ Menerima multipart form data dengan berkas gambar dan field JSON `settings`.
 
 Endpoint live preview juga tersedia di `POST /api/v1/tools/image/optimize-for-web/preview`, yang mengembalikan gambar yang telah diproses secara langsung sebagai biner (tanpa membuat workspace) untuk penyetelan parameter secara real-time.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"webp"` | Format output: `webp`, `jpeg`, `avif`, `png`, `jxl` |
-| quality | number | No | `80` | Kualitas output (1-100) |
-| maxWidth | number | No | - | Lebar maksimum dalam piksel. Gambar diperkecil jika lebih lebar. |
-| maxHeight | number | No | - | Tinggi maksimum dalam piksel. Gambar diperkecil jika lebih tinggi. |
-| progressive | boolean | No | `true` | Aktifkan enkode progresif/interlaced |
-| stripMetadata | boolean | No | `true` | Hapus metadata EXIF, GPS, ICC, dan XMP |
+| format | string | Tidak | `"webp"` | Format output: `webp`, `jpeg`, `avif`, `png`, `jxl` |
+| quality | number | Tidak | `80` | Kualitas output (1-100) |
+| maxWidth | number | Tidak | - | Lebar maksimum dalam piksel. Gambar diperkecil jika lebih lebar. |
+| maxHeight | number | Tidak | - | Tinggi maksimum dalam piksel. Gambar diperkecil jika lebih tinggi. |
+| progressive | boolean | Tidak | `true` | Aktifkan enkode progresif/interlaced |
+| stripMetadata | boolean | Tidak | `true` | Hapus metadata EXIF, GPS, ICC, dan XMP |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
   -F 'settings={"format": "avif", "quality": 50, "maxWidth": 1200, "maxHeight": 800}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
 }
 ```
 
-### Preview Endpoint Response {#preview-endpoint-response}
+### Respons Endpoint Pratinjau {#preview-endpoint-response}
 
 Endpoint preview (`/api/v1/tools/image/optimize-for-web/preview`) mengembalikan gambar biner secara langsung dengan header informasional:
 
@@ -65,7 +65,7 @@ Endpoint preview (`/api/v1/tools/image/optimize-for-web/preview`) mengembalikan 
 - `X-Processed-Size` - Ukuran berkas yang telah diproses dalam byte
 - `X-Output-Filename` - Nama berkas output yang telah di-encode URL
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Alat ini dirancang sebagai pipeline optimasi satu-atap untuk aset web. Alat ini menangani konversi format, penyetelan kualitas, pembatasan dimensi maksimum, dan penghapusan metadata dalam satu lintasan.
 - Ekstensi nama berkas output diperbarui agar sesuai dengan format yang dipilih.

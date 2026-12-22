@@ -2,10 +2,10 @@
 description: "Ses yüksekliğini akış ve podcast'ler için -16 LUFS değerine eşitleyin (EBU R128 ses yüksekliği ölçümü)."
 i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: 34db3bfce57a
+i18n_output_hash: 49b01fbde91b
 ---
 
-# Normalize Audio {#normalize-audio}
+# Ses Normalleştir {#normalize-audio}
 
 EBU R128 normalleştirmesini kullanarak ses yüksekliğini, akış ve podcast'ler için bir hedef olan -16 LUFS değerine eşitleyin.
 

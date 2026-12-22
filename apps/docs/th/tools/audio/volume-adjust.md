@@ -9,19 +9,19 @@ i18n_output_hash: 17ef005cb8a2
 
 เพิ่มหรือลดระดับเสียงของไฟล์เสียงโดยใช้เกนคงที่เป็นเดซิเบล
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/volume-adjust`
 
 รับข้อมูล multipart form ที่มีไฟล์เสียงและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| gainDb | number | No | `3` | การปรับระดับเสียงเป็นเดซิเบล (-30 ถึง 30) |
+| gainDb | number | ไม่ | `3` | การปรับระดับเสียงเป็นเดซิเบล (-30 ถึง 30) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
   -F 'settings={"gainDb": 6}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ค่าบวกจะเพิ่มระดับเสียง ค่าลบจะลดระดับเสียง
 - เกนบวกที่สูงอาจทำให้เกิดการตัดยอด (clipping) ใช้ normalize-audio สำหรับการปรับระดับความดังอย่างปลอดภัย

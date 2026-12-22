@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 39aa5bc2b67b
 ---
 
-# Video to WebP {#video-to-webp}
+# Video sang WebP {#video-to-webp}
 
 Chuyển đổi một clip video thành ảnh WebP động với tốc độ khung hình, chiều rộng và chất lượng có thể cấu hình.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | Tốc độ khung hình đầu ra (1-30) |
-| width | integer | No | `480` | Chiều rộng đầu ra tính bằng pixel (16-1920). Chiều cao đổi tỷ lệ theo tương ứng |
-| quality | integer | No | `75` | Chất lượng nén WebP (1-100) |
-| loop | boolean | No | `true` | Lặp lại hoạt ảnh |
+| fps | integer | Không | `12` | Tốc độ khung hình đầu ra (1-30) |
+| width | integer | Không | `480` | Chiều rộng đầu ra tính bằng pixel (16-1920). Chiều cao đổi tỷ lệ theo tương ứng |
+| quality | integer | Không | `75` | Chất lượng nén WebP (1-100) |
+| loop | boolean | Không | `true` | Lặp lại hoạt ảnh |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - WebP động tạo ra file nhỏ hơn GIF với khả năng hỗ trợ màu tốt hơn (bảng màu 24-bit so với 8-bit).
 - Giá trị `quality` thấp hơn tạo ra file nhỏ hơn với cái giá là độ trung thực hình ảnh.

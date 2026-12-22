@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: 04f877f58cab
 ---
 
-# QR Code Generator {#qr-code-generator}
+# สร้างคิวอาร์โค้ด {#qr-code-generator}
 
 สร้างรูปภาพ QR code จากข้อความหรือ URL พร้อมกำหนดขนาด ระดับการแก้ไขข้อผิดพลาด และสีพื้นหน้า/พื้นหลังที่กำหนดเองได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/qr-generate`
 
 รับ **JSON body** (ไม่ใช่ multipart) ไม่จำเป็นต้องอัปโหลดไฟล์
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | เนื้อหาที่จะเข้ารหัสใน QR code (1 ถึง 7089 อักขระ) |
-| size | number | No | `400` | ความกว้าง/ความสูงของรูปภาพเอาต์พุตเป็นพิกเซล (100 ถึง 10000) |
-| errorCorrection | string | No | `"M"` | ระดับการแก้ไขข้อผิดพลาด: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
-| foreground | string | No | `"#000000"` | สีพื้นหน้า/โมดูลของ QR code แบบ hex (`#RRGGBB`) |
-| background | string | No | `"#FFFFFF"` | สีพื้นหลังของ QR code แบบ hex (`#RRGGBB`) |
-| logoDataUri | string | No | - | รูปภาพโลโก้เป็น data URI (`data:image/png;base64,...` หรือ `data:image/jpeg;base64,...` สูงสุด 700 KB) จัดวางไว้ตรงกลาง QR code ที่ 22% ของขนาด QR บังคับการแก้ไขข้อผิดพลาดเป็น `H` |
+| text | string | ใช่ | - | เนื้อหาที่จะเข้ารหัสใน QR code (1 ถึง 7089 อักขระ) |
+| size | number | ไม่ | `400` | ความกว้าง/ความสูงของรูปภาพเอาต์พุตเป็นพิกเซล (100 ถึง 10000) |
+| errorCorrection | string | ไม่ | `"M"` | ระดับการแก้ไขข้อผิดพลาด: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
+| foreground | string | ไม่ | `"#000000"` | สีพื้นหน้า/โมดูลของ QR code แบบ hex (`#RRGGBB`) |
+| background | string | ไม่ | `"#FFFFFF"` | สีพื้นหลังของ QR code แบบ hex (`#RRGGBB`) |
+| logoDataUri | string | ไม่ | - | รูปภาพโลโก้เป็น data URI (`data:image/png;base64,...` หรือ `data:image/jpeg;base64,...` สูงสุด 700 KB) จัดวางไว้ตรงกลาง QR code ที่ 22% ของขนาด QR บังคับการแก้ไขข้อผิดพลาดเป็น `H` |
 
-### Error Correction Levels {#error-correction-levels}
+### ระดับการแก้ไขข้อผิดพลาด {#error-correction-levels}
 
 | Level | Recovery | Use Case |
 |-------|----------|----------|
@@ -35,7 +35,7 @@ i18n_output_hash: 04f877f58cab
 | `Q` | ~25% | เหมาะกับโค้ดที่พิมพ์ |
 | `H` | ~30% | ดีที่สุดสำหรับโค้ดที่มีโลโก้ซ้อนทับ |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
@@ -53,7 +53,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
   -d '{"text": "Hello World", "size": 300, "foreground": "#1a365d", "background": "#f7fafc"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - endpoint นี้รับ JSON ไม่ใช่ multipart form data เนื่องจากไม่ต้องอัปโหลดรูปภาพ
 - เอาต์พุตเป็นรูปภาพ PNG เสมอ

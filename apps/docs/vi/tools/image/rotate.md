@@ -2,7 +2,7 @@
 description: "Xoay ảnh theo bất kỳ góc nào và lật ngang hoặc dọc."
 i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: 63bde86073a0
+i18n_output_hash: 535016abda5b
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Xoay ảnh theo một góc bất kỳ và/hoặc lật chúng theo chiều ngang hoặc dọc. Các thao tác xoay và lật có thể kết hợp trong một yêu cầu duy nhất.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/rotate`
 
 Chấp nhận multipart form data với một tệp ảnh và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| angle | number | No | `0` | Góc xoay tính bằng độ (theo chiều kim đồng hồ). Chấp nhận bất kỳ giá trị số nào. |
-| horizontal | boolean | No | `false` | Lật ảnh theo chiều ngang (đối xứng gương) |
-| vertical | boolean | No | `false` | Lật ảnh theo chiều dọc |
-| transparent | boolean | No | `false` | Tô trong suốt các góc mà phép xoay ở góc không phải bội số của 90 độ tạo thêm. Chỉ đầu ra PNG, WebP, AVIF, TIFF và JXL mới giữ được kênh alpha; JPEG và GIF vẫn đen đặc. Màu nền được chỉ định rõ ràng vẫn được ưu tiên. |
+| angle | number | Không | `0` | Góc xoay tính bằng độ (theo chiều kim đồng hồ). Chấp nhận bất kỳ giá trị số nào. |
+| horizontal | boolean | Không | `false` | Lật ảnh theo chiều ngang (đối xứng gương) |
+| vertical | boolean | Không | `false` | Lật ảnh theo chiều dọc |
+| transparent | boolean | Không | `false` | Tô trong suốt các góc mà phép xoay ở góc không phải bội số của 90 độ tạo thêm. Chỉ đầu ra PNG, WebP, AVIF, TIFF và JXL mới giữ được kênh alpha; JPEG và GIF vẫn đen đặc. Màu nền được chỉ định rõ ràng vẫn được ưu tiên. |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 Xoay 90 độ theo chiều kim đồng hồ:
 
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
   -F 'settings={"angle": 45, "vertical": true}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Xoay được áp dụng trước, rồi đến các thao tác lật.
 - Các góc xoay không phải 90 độ (ví dụ 45 độ) sẽ mở rộng khung để vừa với ảnh đã xoay. Các góc lộ ra sẽ trong suốt khi `transparent` là true và định dạng đầu ra hỗ trợ alpha (PNG, WebP, AVIF, TIFF, JXL); JPEG và GIF vẫn giữ các góc đen đặc.

@@ -2,7 +2,7 @@
 description: "Convertir l'audio entre les formats MP3, WAV, OGG, FLAC et M4A, ou vers une taille de fichier cible."
 i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 3f63874e85b6
+i18n_output_hash: 97f4b84c75e9
 i18n_hash_version: 2
 ---
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/convert-audio \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Les formats d'entrée pris en charge incluent MP3, WAV, OGG, FLAC, AAC, M4A, WMA, AIFF et OPUS.
 - Le débit ne s'applique qu'aux formats avec perte (MP3, OGG, M4A). Les formats sans perte comme WAV et FLAC ignorent ce paramètre.

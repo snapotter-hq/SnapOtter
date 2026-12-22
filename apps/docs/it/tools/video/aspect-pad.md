@@ -2,7 +2,7 @@
 description: "Adatta un video a un rapporto d'aspetto social con barre a tinta unita, un riempimento sfocato o un ritaglio."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: 53225d6de866
+i18n_output_hash: 3ea640ee0e0f
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 Adatta un video a un rapporto d'aspetto di destinazione. Lo strumento può aggiungere barre a tinta unita, riempire lo spazio extra con una copia sfocata del video o ritagliare il fotogramma alla forma di destinazione.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 Accetta dati di form multipart con un file video e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | target | string | No | `"9:16"` | Rapporto d'aspetto di destinazione: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` o `custom` |
 | ratioW | integer | No | `1` | Larghezza del rapporto personalizzato (1-100), usata quando `target` è `custom` |
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Se la sorgente corrisponde già al rapporto di destinazione, non ci sono barre da aggiungere e l'output mantiene le dimensioni della sorgente.
 - Usa `9:16` per i formati verticali/ritratto dei social media (TikTok, Reels, Shorts) e `4:5` per i post del feed di Instagram, che mostrano più spazio verticale del 1:1 senza l'altezza di un Reel completo.

@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 6fcc828495a7
 ---
 
-# Watermark Video {#watermark-video}
+# Videoya Filigran {#watermark-video}
 
 Bir videonun her karesine yapılandırılabilir konum, boyut, saydamlık ve renkle bir metin filigranı işleyin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Filigran metni (1-200 karakter) |
-| position | string | No | `"br"` | Karedeki konum: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `36` | Piksel cinsinden yazı tipi boyutu (8-120) |
-| opacity | number | No | `0.5` | Filigran saydamlığı (0.05-1) |
-| color | string | No | `"#ffffff"` | Metin için hex renk (örneğin `"#ffffff"`) |
+| text | string | Evet | - | Filigran metni (1-200 karakter) |
+| position | string | Hayır | `"br"` | Karedeki konum: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | Hayır | `36` | Piksel cinsinden yazı tipi boyutu (8-120) |
+| opacity | number | Hayır | `0.5` | Filigran saydamlığı (0.05-1) |
+| color | string | Hayır | `"#ffffff"` | Metin için hex renk (örneğin `"#ffffff"`) |
 
-### Position Values {#position-values}
+### Konum Değerleri {#position-values}
 
 - **tl** - Sol üst, **tc** - Üst orta, **tr** - Sağ üst
 - **l** - Orta sol, **c** - Orta, **r** - Orta sağ
 - **bl** - Sol alt, **bc** - Alt orta, **br** - Sağ alt
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Filigran, video karelerine kalıcı olarak işlenir ve işlemden sonra kaldırılamaz.
 - Filigran, FFmpeg'e yerleşik bir sans-serif yazı tipi kullanır.

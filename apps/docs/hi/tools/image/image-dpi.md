@@ -2,7 +2,7 @@
 description: "किसी इमेज का प्रिंट रेज़ोल्यूशन (DPI) सेट या जाँचें।"
 i18n_source_hash: 4c0dd13b499a
 i18n_provenance: machine
-i18n_output_hash: 0bddf969a10a
+i18n_output_hash: f0cd2247b95b
 i18n_hash_version: 2
 ---
 
@@ -10,20 +10,20 @@ i18n_hash_version: 2
 
 इमेज में संग्रहीत प्रिंट रेज़ोल्यूशन सेट करें, या उसके पिक्सेल को रीसैंपल करें ताकि नए रेज़ोल्यूशन पर भी उसका भौतिक आकार वही रहे। प्रतिक्रिया में वह डेंसिटी भी बताई जाती है जो बदलाव से पहले फ़ाइल में थी।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/image-dpi`
 
 एक इमेज फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| dpi | integer | No | `300` | डॉट्स प्रति इंच में प्रिंट रेज़ोल्यूशन (1-2400) |
-| mode | string | No | `"metadataOnly"` | `metadataOnly` केवल टैग बदलता है; `resample` पिक्सेल को स्केल करता है ताकि प्रिंट आकार वही रहे |
+| dpi | integer | नहीं | `300` | डॉट्स प्रति इंच में प्रिंट रेज़ोल्यूशन (1-2400) |
+| mode | string | नहीं | `"metadataOnly"` | `metadataOnly` केवल टैग बदलता है; `resample` पिक्सेल को स्केल करता है ताकि प्रिंट आकार वही रहे |
 
-### Modes {#modes}
+### मोड {#modes}
 
 - `metadataOnly` एक नया डेंसिटी टैग लिखता है और किसी भी पिक्सेल को नहीं छूता। प्रिंट आकार बदलता है, पिक्सेल की संख्या नहीं।
 - `resample` नए रेज़ोल्यूशन पर भौतिक आकार बनाए रखने के लिए पिक्सेल को स्केल करता है। अगर इनपुट में डेंसिटी नहीं है, तो बनाए रखने के लिए कोई भौतिक आकार नहीं है, इसलिए टूल रीसैंपल किए बिना टैग लिख देता है।
@@ -36,7 +36,7 @@ PNG, JPEG और TIFF डेंसिटी संग्रहीत करत�
 
 एनिमेटेड APNG अस्वीकार कर दिया जाता है क्योंकि उसकी डेंसिटी बदलने से एनिमेशन एक फ़्रेम में समतल हो जाएगा। पहले उसे स्थिर PNG में बदलें।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 पिक्सेल को छुए बिना टैग को 300 DPI पर सेट करें:
 
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-dpi \
   -F 'settings={"dpi": 300, "mode": "metadataOnly"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -68,7 +68,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-dpi \
 - `inputDpi` तब `null` होता है जब इनपुट में कोई डेंसिटी नहीं थी।
 - `resampled` केवल तब `true` होता है जब `mode` `resample` था और पिक्सेल स्केल किए गए।
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `metadataOnly` सुरक्षित डिफ़ॉल्ट है: यह कभी पिक्सेल नहीं बदलता और इमेज को दोबारा कंप्रेस नहीं करता।
 - रीसैंपलिंग प्रति भुजा 16,383 पिक्सेल की सीमा और आउटपुट पिक्सेल सीमा का भी पालन करती है, और जब स्केल की गई इमेज इनमें से किसी को पार करे तो `RESULT_TOO_LARGE` के साथ विफल हो जाती है।

@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/lqip-placeholder \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Le champ `dataUri` contient l'URI de données complet, prêt à l'emploi dans les attributs `src` ou en CSS sans aucune requête supplémentaire.
 - Les champs `html` et `css` fournissent des extraits à copier-coller pour les cas d'usage courants.

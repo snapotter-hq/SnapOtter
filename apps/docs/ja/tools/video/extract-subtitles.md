@@ -2,29 +2,29 @@
 description: "動画から字幕トラックを SRT、WebVTT、ASS のいずれかのファイルとして取り出します。"
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: 9a7c6d3c2330
+i18n_output_hash: 3c5b0607654c
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# 字幕抽出 {#extract-subtitles}
 
 動画コンテナから埋め込まれた字幕トラックを抽出し、SRT、WebVTT、ASS のいずれかのファイルとしてダウンロードします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 動画ファイルと任意の `settings` JSON 文字列を含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Name | Type | Default | Description |
+| 名前 | 型 | デフォルト | 説明 |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | 出力フォーマット: `srt`、`vtt`（WebVTT）、`ass` |
 
 動画コンテナ内で見つかった最初の字幕トラックを抽出します。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 動画には埋め込み字幕トラックが含まれている必要があります。字幕トラックが見つからない場合、リクエストは 400 エラーを返します。
 - 動画に複数の字幕トラックがある場合、最初の1つが抽出されます。

@@ -2,7 +2,7 @@
 description: "Ändert die Größe jeder PDF-Seite auf A4, Letter, ein 4x6-in-Versandetikett oder ein benutzerdefiniertes Maß."
 i18n_source_hash: 9db88016c07b
 i18n_provenance: machine
-i18n_output_hash: 2c3e2ebce3b9
+i18n_output_hash: f56877b5f1b4
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Ändert die Seitengröße aller Seiten einer PDF. Der Inhalt wird skaliert, passt auf die neue Seite und wird zentriert, sodass Text, Vektorgrafiken und Barcodes scharf bleiben. Damit machst du aus einem Versandetikett eine 4x6-in-Seite für einen Thermodrucker oder wechselst bei einem Dokument zwischen A4 und US Letter.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/resize-pdf-pages`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -26,7 +26,7 @@ Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `sett
 | unit | string | Nein | `"in"` | Einheit für die benutzerdefinierte Größe: `in` oder `mm` |
 | keepOrientation | boolean | Nein | `false` | Dreht die Zielgröße passend zur Ausrichtung jeder Seite, statt Breite mal Höhe zu erzwingen |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
@@ -35,7 +35,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
   -F 'settings={"pageSize": "4x6in"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Seiten werden passend skaliert, nie verzerrt. Weicht das Seitenverhältnis ab, bleibt der übrige Platz leer.
 - Das Ändern der Größe schneidet nichts zu. Ein Etikett, das auf einem Viertel einer Letter- oder A4-Seite gedruckt ist, füllt auch auf der neuen Seite nur ein Viertel.

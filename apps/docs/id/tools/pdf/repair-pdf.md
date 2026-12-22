@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 79ffed775a51
 ---
 
-# Repair PDF {#repair-pdf}
+# Perbaiki PDF {#repair-pdf}
 
 Coba perbaiki PDF yang rusak atau korup dengan merekonstruksi struktur internalnya.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 Menerima data form multipart berisi file PDF. Tidak diperlukan field `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter pengaturan. Unggah file PDF yang rusak secara langsung.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Validasi struktural dilewati pada input untuk memungkinkan file yang cacat lolos.
 - Perbaikan bersifat upaya terbaik; file yang rusak parah mungkin tidak dapat dipulihkan sepenuhnya.

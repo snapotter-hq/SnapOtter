@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 0f43c195ee85
 ---
 
-# Change FPS {#change-fps}
+# Zmień FPS {#change-fps}
 
 Zmienia liczbę klatek na sekundę wideo na wartość docelową z zakresu od 1 do 120 fps.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
 | fps | number | Nie | `30` | Docelowa liczba klatek na sekundę (1-120) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Obniżenie liczby klatek pomija klatki i zmniejsza rozmiar pliku. Zwiększenie jej powiela klatki, aby wypełnić lukę, ale nie dodaje rzeczywistych szczegółów ruchu.
 - Typowe wartości docelowe: 24 (kino), 30 (web/transmisja), 60 (płynne odtwarzanie).

@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 29f652943b37
 ---
 
-# Change FPS {#change-fps}
+# Изменение FPS {#change-fps}
 
 Изменение частоты кадров видео до целевого значения от 1 до 120 fps.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 Принимает multipart form data с файлом видео и полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
-| fps | number | No | `30` | Целевая частота кадров (1-120) |
+| fps | number | Нет | `30` | Целевая частота кадров (1-120) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Понижение частоты кадров отбрасывает кадры и уменьшает размер файла. Повышение дублирует кадры, чтобы заполнить пробел, но не добавляет реальной детализации движения.
 - Распространённые целевые значения: 24 (кино), 30 (веб/вещание), 60 (плавное воспроизведение).

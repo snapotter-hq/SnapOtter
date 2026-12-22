@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 0abab82913d2
 ---
 
-# PDF to Word {#pdf-to-word}
+# PDF у Word {#pdf-to-word}
 
 Перетворюйте текстовий PDF на документ Word (DOCX). Найкраще підходить для PDF із текстом, що виділяється; скановані сторінки спочатку потребують OCR.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-word`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має налаштовуваних параметрів. Завантажте PDF, і його буде перетворено на DOCX.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 Повертає `202 Accepted`. Відстежуйте перебіг через SSE за адресою `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятний формат вхідних даних: `.pdf`.
 - Найкраще працює з текстовими PDF. Скановані сторінки або сторінки лише із зображень дадуть порожній чи мінімальний результат; використовуйте [PDF OCR](./ocr-pdf), щоб спочатку додати текстовий шар.

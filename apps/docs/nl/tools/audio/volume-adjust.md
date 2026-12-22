@@ -9,7 +9,7 @@ i18n_output_hash: 43dca36f14df
 
 Verhoog of verlaag het volume van een audiobestand door een vaste versterking in decibel toe te passen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/audio/volume-adjust`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formulierdata met een audiobestand en een JSON-veld `settin
 |-----------|------|----------|---------|-------------|
 | gainDb | number | Nee | `3` | Volumeaanpassing in decibel (-30 tot 30) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
   -F 'settings={"gainDb": 6}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Positieve waarden verhogen het volume; negatieve waarden verlagen het.
 - Grote positieve versterkingen kunnen clipping veroorzaken. Gebruik normalize-audio voor luidheidsveilige nivellering.

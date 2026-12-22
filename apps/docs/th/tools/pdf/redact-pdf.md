@@ -2,32 +2,32 @@
 description: "ลบข้อความ หรือพื้นที่ใดก็ตามที่คุณวาด ออกจาก PDF อย่างถาวร (การลบข้อมูลจริงที่ตรวจสอบได้)"
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: 1eaf7a70e9f5
+i18n_output_hash: 775d4b8a801f
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# ปกปิดข้อมูล PDF {#redact-pdf}
 
 ลบข้อความที่ระบุ หรือบริเวณใดก็ตามของหน้าที่คุณทำเครื่องหมายไว้ ออกจาก PDF อย่างถาวรโดยใช้การลบข้อมูลจริงที่ตรวจสอบได้ เนื้อหาที่ลบจะถูกนำออกจากไฟล์อย่างสมบูรณ์ ไม่ใช่แค่ปิดทับด้วยกล่องสีดำ
 
 ในแอป คลิก **Draw areas** เพื่อเปิดหน้าต่างๆ แล้วลากกล่องคลุมทุกอย่างที่ต้องการลบ ไม่ว่าจะเป็นข้อความ รูปภาพ เนื้อหาที่สแกน หรือลายเซ็น ลากกล่องเพื่อย้าย หรือลากมุมของกล่องเพื่อปรับขนาด พื้นที่ที่ทำเครื่องหมายใช้กับไฟล์ครั้งละหนึ่งไฟล์
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
 | terms | string[] | อย่างใดอย่างหนึ่งระหว่าง `terms` หรือ `areas` | `[]` | สตริงข้อความที่จะลบ (สูงสุด 50 รายการ แต่ละรายการสูงสุด 200 อักขระ) |
 | areas | object[] | อย่างใดอย่างหนึ่งระหว่าง `terms` หรือ `areas` | `[]` | บริเวณที่จะลบ สูงสุด 200 บริเวณ แต่ละบริเวณคือ `{page, x, y, w, h}`: `page` เริ่มนับจาก 0 ส่วน `x`, `y`, `w`, `h` เป็นสัดส่วนของหน้าตามที่แสดงผล (จุดเริ่มอยู่มุมซ้ายบน โดยคำนึงถึงการหมุนหน้าและ crop box) |
-| fill | string | No | `"black"` | สีของกล่องที่เหลือไว้: `black` หรือ `white` |
-| caseSensitive | boolean | No | `false` | การจับคู่คำนึงถึงตัวพิมพ์ใหญ่-เล็กหรือไม่ |
+| fill | string | ไม่ | `"black"` | สีของกล่องที่เหลือไว้: `black` หรือ `white` |
+| caseSensitive | boolean | ไม่ | `false` | การจับคู่คำนึงถึงตัวพิมพ์ใหญ่-เล็กหรือไม่ |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบอินพุตที่รองรับ: `.pdf`
 - นี่เป็นเครื่องมือแบบเร็ว (ซิงโครนัส) ที่คืนผลลัพธ์โดยตรง

@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 0d70f319dab0
 ---
 
-# Unlock PDF {#unlock-pdf}
+# Снятие защиты PDF {#unlock-pdf}
 
 Удалите защиту паролем из зашифрованного PDF, указав правильный пароль.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 Принимает данные multipart form с PDF-файлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
 | password | string | Да | - | Пароль для расшифровки PDF (1-256 символов) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Необходимо указать правильный пароль; неверный пароль вернёт ошибку 400.
 - Для расшифровки подойдёт пароль пользователя или пароль владельца.

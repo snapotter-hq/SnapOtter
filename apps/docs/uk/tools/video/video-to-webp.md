@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 9ae05b03c6a3
 ---
 
-# Video to WebP {#video-to-webp}
+# Відео у WebP {#video-to-webp}
 
 Конвертує відеокліп в анімоване зображення WebP із налаштовуваною частотою кадрів, шириною та якістю.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 Приймає дані форми multipart із відеофайлом і полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | Вихідна частота кадрів (1-30) |
-| width | integer | No | `480` | Вихідна ширина в пікселях (16-1920). Висота масштабується пропорційно |
-| quality | integer | No | `75` | Якість стиснення WebP (1-100) |
-| loop | boolean | No | `true` | Зациклити анімацію |
+| fps | integer | Ні | `12` | Вихідна частота кадрів (1-30) |
+| width | integer | Ні | `480` | Вихідна ширина в пікселях (16-1920). Висота масштабується пропорційно |
+| quality | integer | Ні | `75` | Якість стиснення WebP (1-100) |
+| loop | boolean | Ні | `true` | Зациклити анімацію |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Анімований WebP створює менші файли, ніж GIF, із кращою підтримкою кольорів (24-бітна проти 8-бітної палітри).
 - Нижчі значення `quality` дають менші файли за рахунок візуальної точності.

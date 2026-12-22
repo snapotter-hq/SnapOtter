@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 8e9b667463f8
 ---
 
-# PDF to Word {#pdf-to-word}
+# PDF sang Word {#pdf-to-word}
 
 Chuyển đổi một PDF dựa trên văn bản thành tài liệu Word (DOCX). Phù hợp nhất cho các PDF có văn bản chọn được; các trang quét sẽ cần OCR trước.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-word`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số nào có thể cấu hình. Tải lên một PDF và nó sẽ được chuyển đổi thành DOCX.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 Trả về `202 Accepted`. Theo dõi tiến độ qua SSE tại `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Trả về `202 Accepted`. Theo dõi tiến độ qua SSE tại `/api/v1/jobs/{j
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Định dạng đầu vào được chấp nhận: `.pdf`.
 - Hoạt động tốt nhất với các PDF dựa trên văn bản. Các trang quét hoặc chỉ có hình ảnh sẽ tạo ra đầu ra rỗng hoặc tối thiểu; hãy dùng [PDF OCR](./ocr-pdf) để thêm một lớp văn bản trước.

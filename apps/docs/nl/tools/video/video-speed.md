@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 22019df131c1
 ---
 
-# Video Speed {#video-speed}
+# Videosnelheid {#video-speed}
 
 Versnel of vertraag een video met een optie om de toonhoogte van de audio te behouden.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/video-speed`
 
@@ -22,7 +22,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 | factor | number | Nee | `2` | Snelheidsvermenigvuldiger (0.25-4). Waarden boven 1 versnellen, onder 1 vertragen |
 | keepPitch | boolean | Nee | `true` | Toonhoogte van de audio behouden bij het wijzigen van de snelheid |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
   -F 'settings={"factor": 0.5, "keepPitch": true}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Een factor van `2` verdubbelt de afspeelsnelheid (halveert de duur). Een factor van `0.5` halveert de afspeelsnelheid (verdubbelt de duur).
 - Wanneer `keepPitch` `true` is, wordt de audio in tijd gerekt zodat stemmen natuurlijk klinken. Bij `false` verschuift de toonhoogte proportioneel met de snelheid.

@@ -2,7 +2,7 @@
 description: "KI-Engine-Referenz mit allen lokalen ML-Werkzeugen. Hintergrundentfernung, Hochskalierung, OCR, Gesichtserkennung, Fotorestaurierung und mehr."
 i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: c884eb8efc79
+i18n_output_hash: 57f86d11c31d
 i18n_hash_version: 2
 ---
 
@@ -198,8 +198,8 @@ Zeichnet den Hintergrund weich und hält das Motiv scharf.
 |-----------|------|---------|-------------|
 | `quality` | `"fast"` \| `"balanced"` \| `"best"` | Dynamisch | Verarbeitungsstufe. Ohne Angabe wird die höchste verfügbare Stufe in dieser Reihenfolge gewählt: `best`, `balanced`, `fast`. Für Koreanisch und Arabisch wird `fast` nie gewählt; ohne genaue Stufe wird der Installations- bzw. Kompatibilitätsfehler der genauen Laufzeit zurückgegeben |
 | `language` | string | `"auto"` | Sprache: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast unterstützt `ko` und `ar` nicht |
-| `enhance` | Boolescher Wert | Tierabhängig | Verbessern Sie den lokalen Kontrast. Fast wendet es direkt an; Genaue Stufen behalten die Variante nur bei, wenn die kalibrierte Bewertung OCR verbessert. Standardmäßig ist „Best“ aktiviert |
-| `engine` | Zeichenfolge | - | Veralteter Kompatibilitätsalias. Ordnet `tesseract` `fast` und den alten `paddleocr`-Wert `balanced` zu; PaddlePaddle wird nicht geladen |
+| `enhance` | boolean | Tierabhängig | Verbessern Sie den lokalen Kontrast. Fast wendet es direkt an; Genaue Stufen behalten die Variante nur bei, wenn die kalibrierte Bewertung OCR verbessert. Standardmäßig ist „Best“ aktiviert |
+| `engine` | string | - | Veralteter Kompatibilitätsalias. Ordnet `tesseract` `fast` und den alten `paddleocr`-Wert `balanced` zu; PaddlePaddle wird nicht geladen |
 
 Gibt extrahierten Text plus Herkunftsmetadaten zurück: Engine, angeforderte und tatsächliche Qualität, Gerät, Anbieter, Verschlechterungsstatus, Warnungen und ggf. genaue Laufzeit-/Modellversionen. Explizite Qualitätsanforderungen fallen nie auf eine andere Ebene zurück. Wenn `balanced` oder `best` nicht verfügbar ist, gibt API `FEATURE_NOT_INSTALLED` oder `FEATURE_INCOMPATIBLE` zurück, anstatt `fast` stillschweigend auszuführen. Explizites Fast oder das alte `tesseract` mit Koreanisch oder Arabisch gibt vor dem Einreihen eines Jobs `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` oder `fast-arabic-unsupported` und einen Hinweis auf das genaue Paket zurück.
 
@@ -215,8 +215,8 @@ Extrahiert Text aus gescannten PDF-Dokumenten mittels KI-gestützter OCR, Seite 
 | `quality` | `"fast"` \| `"balanced"` \| `"best"` | Dynamisch | Verarbeitungsstufe. Ohne Angabe wird die höchste verfügbare Stufe in dieser Reihenfolge gewählt: `best`, `balanced`, `fast`. Für Koreanisch und Arabisch wird `fast` nie gewählt; ohne genaue Stufe wird der Installations- bzw. Kompatibilitätsfehler der genauen Laufzeit zurückgegeben |
 | `language` | string | `"auto"` | Sprache: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast unterstützt `ko` und `ar` nicht |
 | `pages` | string | `"all"` | Seitenauswahl: `"all"`, `"1-3"`, `"1,3,5"` |
-| `enhance` | Boolescher Wert | Tierabhängig | Verbessern Sie den lokalen Kontrast. Fast wendet es direkt an; Genaue Stufen behalten die Variante nur bei, wenn die kalibrierte Bewertung OCR verbessert. Standardmäßig ist „Best“ aktiviert |
-| `engine` | Zeichenfolge | - | Veralteter Kompatibilitätsalias. Ordnet `tesseract` `fast` und den alten `paddleocr`-Wert `balanced` zu; PaddlePaddle wird nicht geladen |
+| `enhance` | boolean | Tierabhängig | Verbessern Sie den lokalen Kontrast. Fast wendet es direkt an; Genaue Stufen behalten die Variante nur bei, wenn die kalibrierte Bewertung OCR verbessert. Standardmäßig ist „Best“ aktiviert |
+| `engine` | string | - | Veralteter Kompatibilitätsalias. Ordnet `tesseract` `fast` und den alten `paddleocr`-Wert `balanced` zu; PaddlePaddle wird nicht geladen |
 
 Die gleiche No-Downgrade-Regel und die gleichen Kompatibilitätsregeln für Koreanisch und Arabisch gelten für PDF OCR. PDF Seiten werden vor der Erkennung gerastert und eine Anfrage kann höchstens `MAX_OCR_PDF_PAGES` Seiten auswählen (Standard 50; 0 bedeutet unbegrenzt).
 

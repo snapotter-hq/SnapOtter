@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 9a9b8271d46b
 ---
 
-# Unlock PDF {#unlock-pdf}
+# PDF ontgrendelen {#unlock-pdf}
 
 Verwijder wachtwoordbeveiliging van een versleutelde PDF door het juiste wachtwoord op te geven.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 |-----------|------|----------|---------|-------------|
 | password | string | Ja | - | Wachtwoord om de PDF te ontsleutelen (1-256 tekens) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Het juiste wachtwoord moet worden opgegeven; een onjuist wachtwoord geeft een 400-fout terug.
 - Zowel het gebruikerswachtwoord als het eigenaarswachtwoord werkt voor ontsleuteling.

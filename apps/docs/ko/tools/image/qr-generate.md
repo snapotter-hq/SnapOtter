@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: 3280f77117cb
 ---
 
-# QR Code Generator {#qr-code-generator}
+# QR 코드 생성기 {#qr-code-generator}
 
 텍스트나 URL로부터 크기, 오류 정정 수준, 사용자 지정 전경/배경 색상을 설정할 수 있는 QR 코드 이미지를 생성합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/qr-generate`
 
 **JSON body**를 허용합니다(multipart 아님). 파일 업로드가 필요 없습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | QR 코드에 인코딩할 콘텐츠(1~7089자) |
-| size | number | No | `400` | 출력 이미지 너비/높이(픽셀, 100~10000) |
-| errorCorrection | string | No | `"M"` | 오류 정정 수준: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
-| foreground | string | No | `"#000000"` | QR 코드 전경/모듈 색상(hex, `#RRGGBB`) |
-| background | string | No | `"#FFFFFF"` | QR 코드 배경 색상(hex, `#RRGGBB`) |
-| logoDataUri | string | No | - | 데이터 URI 형식의 로고 이미지(`data:image/png;base64,...` 또는 `data:image/jpeg;base64,...`, 최대 700 KB). QR 크기의 22%로 QR 코드 중앙에 배치됩니다. 오류 정정을 `H`으로 강제합니다 |
+| text | string | 예 | - | QR 코드에 인코딩할 콘텐츠(1~7089자) |
+| size | number | 아니요 | `400` | 출력 이미지 너비/높이(픽셀, 100~10000) |
+| errorCorrection | string | 아니요 | `"M"` | 오류 정정 수준: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
+| foreground | string | 아니요 | `"#000000"` | QR 코드 전경/모듈 색상(hex, `#RRGGBB`) |
+| background | string | 아니요 | `"#FFFFFF"` | QR 코드 배경 색상(hex, `#RRGGBB`) |
+| logoDataUri | string | 아니요 | - | 데이터 URI 형식의 로고 이미지(`data:image/png;base64,...` 또는 `data:image/jpeg;base64,...`, 최대 700 KB). QR 크기의 22%로 QR 코드 중앙에 배치됩니다. 오류 정정을 `H`으로 강제합니다 |
 
-### Error Correction Levels {#error-correction-levels}
+### 오류 정정 수준 {#error-correction-levels}
 
 | Level | Recovery | Use Case |
 |-------|----------|----------|
@@ -35,7 +35,7 @@ i18n_output_hash: 3280f77117cb
 | `Q` | ~25% | 인쇄된 코드에 적합 |
 | `H` | ~30% | 로고 오버레이가 있는 코드에 최적 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
@@ -53,7 +53,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
   -d '{"text": "Hello World", "size": 300, "foreground": "#1a365d", "background": "#f7fafc"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 이 엔드포인트는 이미지 업로드가 필요 없으므로 multipart form data가 아니라 JSON을 허용합니다.
 - 출력은 항상 PNG 이미지입니다.

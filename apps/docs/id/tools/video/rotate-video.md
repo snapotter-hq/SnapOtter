@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 1ab72e809197
 ---
 
-# Rotate Video {#rotate-video}
+# Putar Video {#rotate-video}
 
 Memutar video sebesar 90, 180, atau 270 derajat, atau membaliknya secara horizontal maupun vertikal.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
 Menerima multipart form data dengan file video dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| transform | string | Yes | - | Transformasi yang diterapkan: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
+| transform | string | Ya | - | Transformasi yang diterapkan: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
 
-### Transform Values {#transform-values}
+### Nilai Transformasi {#transform-values}
 
 - **cw90** - Putar 90 derajat searah jarum jam
 - **ccw90** - Putar 90 derajat berlawanan arah jarum jam
@@ -29,7 +29,7 @@ Menerima multipart form data dengan file video dan field JSON `settings`.
 - **hflip** - Balik secara horizontal (cermin)
 - **vflip** - Balik secara vertikal
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Rotasi sebesar 90 atau 270 derajat menukar lebar dan tinggi video.
 - Operasi balik (hflip, vflip) tidak mengubah dimensi video.

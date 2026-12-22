@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: 54ebf125ba81
 ---
 
-# Image Composition {#image-composition}
+# จัดองค์ประกอบภาพ {#image-composition}
 
 ซ้อนภาพโอเวอร์เลย์ทับบนภาพพื้นฐานด้วยตำแหน่ง ความทึบแสง และโหมดผสมที่ปรับแต่งได้ มีประโยชน์สำหรับการประกอบโลโก้ กราฟิก หรือการรวมภาพหลายภาพเข้าด้วยกัน
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/compose`
 
 รับข้อมูลฟอร์ม multipart พร้อมไฟล์ภาพ **สอง** ไฟล์และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| x | number | No | `0` | ระยะออฟเซ็ตแนวนอนของโอเวอร์เลย์จากมุมบนซ้ายเป็นพิกเซล (ต่ำสุด 0) |
-| y | number | No | `0` | ระยะออฟเซ็ตแนวตั้งของโอเวอร์เลย์จากมุมบนซ้ายเป็นพิกเซล (ต่ำสุด 0) |
-| opacity | number | No | `100` | เปอร์เซ็นต์ความทึบแสงของโอเวอร์เลย์ (0 ถึง 100) |
-| blendMode | string | No | `"over"` | โหมดผสมสำหรับการประกอบภาพ |
+| x | number | ไม่ | `0` | ระยะออฟเซ็ตแนวนอนของโอเวอร์เลย์จากมุมบนซ้ายเป็นพิกเซล (ต่ำสุด 0) |
+| y | number | ไม่ | `0` | ระยะออฟเซ็ตแนวตั้งของโอเวอร์เลย์จากมุมบนซ้ายเป็นพิกเซล (ต่ำสุด 0) |
+| opacity | number | ไม่ | `100` | เปอร์เซ็นต์ความทึบแสงของโอเวอร์เลย์ (0 ถึง 100) |
+| blendMode | string | ไม่ | `"over"` | โหมดผสมสำหรับการประกอบภาพ |
 
-### Blend Modes {#blend-modes}
+### โหมดผสม {#blend-modes}
 
-| Value | Description |
+| ค่า | คำอธิบาย |
 |-------|-------------|
 | `over` | โอเวอร์เลย์แบบปกติ (ค่าเริ่มต้น) |
 | `multiply` | ทำให้เข้มขึ้นโดยการคูณค่าพิกเซล |
@@ -39,14 +39,14 @@ i18n_output_hash: 54ebf125ba81
 | `difference` | ความแตกต่างสัมบูรณ์ระหว่างเลเยอร์ |
 | `exclusion` | คล้าย difference แต่คอนทราสต์ต่ำกว่า |
 
-### File Fields {#file-fields}
+### ฟิลด์ไฟล์ {#file-fields}
 
-| Field Name | Required | Description |
+| Field Name | จำเป็น | คำอธิบาย |
 |------------|----------|-------------|
-| file | Yes | ภาพพื้นฐาน/พื้นหลัง |
-| overlay | Yes | ภาพโอเวอร์เลย์/ส่วนหน้า |
+| file | ใช่ | ภาพพื้นฐาน/พื้นหลัง |
+| overlay | ใช่ | ภาพโอเวอร์เลย์/ส่วนหน้า |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/compose \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compose \
   -F 'settings={"x": 0, "y": 0, "opacity": 50, "blendMode": "multiply"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compose \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ภาพทั้งสองจะถูกตรวจสอบและถอดรหัส (รองรับ HEIC, RAW, PSD, SVG) ก่อนการประกอบภาพ
 - โอเวอร์เลย์จะถูกวางที่พิกัดพิกเซลที่ระบุโดย `x` และ `y` อย่างแม่นยำ โดยจะไม่ถูกปรับขนาดให้พอดี

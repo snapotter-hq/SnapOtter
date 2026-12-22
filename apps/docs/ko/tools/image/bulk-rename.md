@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 0fb2e63efe9d
 ---
 
-# Bulk Rename {#bulk-rename}
+# 일괄 이름 변경 {#bulk-rename}
 
 인덱스, 자릿수를 맞춘 인덱스, 원본 파일명에 대한 자리 표시자가 있는 패턴 템플릿을 사용하여 여러 이미지의 이름을 바꿉니다. 이름이 바뀐 모든 이미지를 담은 ZIP 아카이브를 반환합니다.
 

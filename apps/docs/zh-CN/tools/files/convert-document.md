@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 3c8b42693a30
 ---
 
-# Convert Document {#convert-document}
+# 转换文档 {#convert-document}
 
 使用 LibreOffice 在 Word（DOCX）、OpenDocument（ODT）、RTF 和纯文本格式之间转换文档。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-document`
 
 接受包含 Word/ODT/RTF/TXT 文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | 输出格式：`docx`、`odt`、`rtf`、`txt` |
+| format | string | 是 | - | 输出格式：`docx`、`odt`、`rtf`、`txt` |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
   -F 'settings={"format": "odt"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 返回 `202 Accepted`。通过 `/api/v1/jobs/{jobId}/progress` 处的 SSE 跟踪进度。
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.docx`、`.doc`、`.odt`、`.rtf`、`.txt`。
 - 转换由服务器上以无头模式运行的 LibreOffice 处理。

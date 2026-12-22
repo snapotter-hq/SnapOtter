@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: f82647098fa7
 ---
 
-# Pitch Shift {#pitch-shift}
+# Tonhöjdsändring {#pitch-shift}
 
 Höj eller sänk tonhöjden i en ljudfil med ett antal halvtoner utan att ändra dess uppspelningshastighet.
 

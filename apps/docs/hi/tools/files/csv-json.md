@@ -2,26 +2,26 @@
 description: "CSV और JSON के बीच, दोनों दिशाओं में कन्वर्ट करें।"
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: 32b309022614
+i18n_output_hash: 7abb108f30f8
 ---
 
-# CSV to JSON {#csv-to-json}
+# CSV से JSON {#csv-to-json}
 
 CSV और JSON फ़ॉर्मेट के बीच दोनों दिशाओं में कन्वर्ट करें। ऑब्जेक्ट्स का एक JSON ऐरे पाने के लिए एक CSV या TSV फ़ाइल अपलोड करें, या CSV फ़ाइल पाने के लिए JSON (ऑब्जेक्ट्स का ऐरे, या उसे समेटे हुए एक ऑब्जेक्ट) अपलोड करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 
 एक CSV, TSV, या JSON फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | इंडेंटेशन के साथ JSON आउटपुट को Pretty-print करें |
+| pretty | boolean | नहीं | `true` | इंडेंटेशन के साथ JSON आउटपुट को Pretty-print करें |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 CSV to JSON:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - कन्वर्ज़न दिशा इनपुट फ़ाइल एक्सटेंशन से स्वतः पहचानी जाती है: `.csv` या `.tsv` `.json` उत्पन्न करता है, और `.json` `.csv` उत्पन्न करता है।
 - `pretty` पैरामीटर केवल JSON आउटपुट को प्रभावित करता है। जब `false` पर सेट किया जाता है, तो आउटपुट एक कॉम्पैक्ट सिंगल-लाइन JSON स्ट्रिंग होता है।

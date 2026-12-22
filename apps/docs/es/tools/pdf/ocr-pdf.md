@@ -2,7 +2,7 @@
 description: "Extraiga texto de archivos PDF escaneados localmente con Tesseract integrado o el tiempo de ejecución opcional de alta precisión RapidOCR."
 i18n_source_hash: 9eaea1789626
 i18n_provenance: human
-i18n_output_hash: 537b92ee8eda
+i18n_output_hash: 202815b97331
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Extraiga texto de documentos PDF escaneados página por página sin enviar el PDF a un servicio externo. El nivel `fast` integrado utiliza Tesseract. Los niveles opcionales `balanced` y `best` utilizan RapidOCR con modelos PP-OCR ONNX con clavijas.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/ocr-pdf`
 
 Acepta datos de formulario multipart con un archivo PDF y un campo JSON `settings` opcional.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
@@ -26,11 +26,11 @@ Acepta datos de formulario multipart con un archivo PDF y un campo JSON `setting
 | pages | string | No | `"all"` | Selección de páginas, p. ej. `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | No | Dependiente del nivel | Mejorar el contraste local antes del reconocimiento. Fast lo aplica directamente; Equilibrado y Mejor conservan la variante solo cuando la puntuación calibrada mejora el resultado. El valor predeterminado es `true` para `best` y `false` para `fast`/`balanced`. |
 | outputFormat | string | No | `"text"` | Formato de salida: `text` devuelve una transcripción en texto plano (`.txt`). `pdf` devuelve las páginas seleccionadas como un PDF con búsqueda que tiene una capa de texto invisible (`.pdf`). `pdf` funciona con todos los niveles; `balanced` y `best` necesitan un paquete OCR preciso con soporte de capa de texto |
-| engine | string | No | - | Alias ​​de compatibilidad obsoleto. Utilice `quality` en su lugar. `tesseract` se asigna a `fast`; el valor `paddleocr` heredado se asigna a `balanced` pero no carga PaddlePaddle |
+| engine | string | No | - | Alias de compatibilidad obsoleto. Utilice `quality` en su lugar. `tesseract` se asigna a `fast`; el valor `paddleocr` heredado se asigna a `balanced` pero no carga PaddlePaddle |
 
 Si se omiten `quality` y `engine`, SnapOtter elige el mejor nivel disponible en este orden: `best`, `balanced`, `fast`. Para coreano y árabe nunca elige `fast`: usa `best`, luego `balanced`, o devuelve el error de instalación o compatibilidad del entorno preciso.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 Devuelve `202 Accepted`. Sigue el progreso mediante SSE en `/api/v1/jobs/{jobId}/progress`.
 
@@ -59,7 +59,7 @@ Devuelve `202 Accepted`. Sigue el progreso mediante SSE en `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada aceptado: `.pdf`.
 - `fast` está integrado y agrega alrededor de 25 MiB a la imagen oficial. `balanced` y `best` requieren el paquete OCR preciso opcional (alrededor de 208-234 MiB para descargar y 409-488 MiB instalado, según el objetivo).

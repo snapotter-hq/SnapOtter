@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 35c373360bd5
 ---
 
-# Barcode Reader {#barcode-reader}
+# 條碼讀取器 {#barcode-reader}
 
 掃描上傳的影像中所有類型的條碼與 QR code。針對每個偵測到的碼回傳解碼後的文字、條碼類型及位置資料。同時產生一張標註影像，在偵測到的碼周圍加上彩色邊界框。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-read`
 
 接受包含影像檔案及選用 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| tryHarder | boolean | No | `true` | 針對較難讀取的條碼啟用積極掃描模式（較慢但更徹底） |
+| tryHarder | boolean | 否 | `true` | 針對較難讀取的條碼啟用積極掃描模式（較慢但更徹底） |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
   -F 'settings={"tryHarder": true}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -62,30 +62,30 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
 }
 ```
 
-## Response Fields {#response-fields}
+## 回應欄位 {#response-fields}
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
 | filename | string | 原始檔名 |
 | barcodes | array | 偵測到的條碼物件陣列 |
 | annotatedUrl | string or null | 下載標註影像的 URL（若未找到條碼則為 null） |
 | previewUrl | string or null | 與 annotatedUrl 相同（供前端預覽相容性使用） |
 
-### Barcode Object {#barcode-object}
+### 條碼物件 {#barcode-object}
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
 | type | string | 條碼格式（QRCode、EAN-13、Code128、DataMatrix、PDF417 等） |
 | text | string | 條碼解碼後的內容 |
 | position | object | 含 topLeft、topRight、bottomLeft、bottomRight 座標的邊界框 |
 
-## Supported Barcode Types {#supported-barcode-types}
+## 支援的條碼類型 {#supported-barcode-types}
 
 1D 條碼：Code128、Code39、Code93、Codabar、EAN-8、EAN-13、ITF、UPC-A、UPC-E
 
 2D 條碼：QRCode、DataMatrix、PDF417、Aztec、MaxiCode
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 使用 zxing-wasm 函式庫進行條碼偵測。
 - 標註影像會在每個偵測到的條碼上疊加彩色多邊形邊界框及編號標籤。

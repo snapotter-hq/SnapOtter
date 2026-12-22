@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 0d10017ccf23
 ---
 
-# Convert to EPUB {#convert-to-epub}
+# แปลงเป็น EPUB {#convert-to-epub}
 
 แปลงเอกสาร Word, Markdown, HTML หรือไฟล์ข้อความล้วนเป็นรูปแบบหนังสืออิเล็กทรอนิกส์ EPUB
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/to-epub`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ Word/Markdown/HTML/TXT
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ที่กำหนดค่าได้ อัปโหลดเอกสารแล้วจะถูกแปลงเป็น EPUB
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
   -F "file=@manuscript.docx"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ส่งคืน `202 Accepted` ติดตามความคืบหน้าผ่าน SSE ที่ `/api/v1/jobs/{jobId}/progress`
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบไฟล์อินพุตที่รองรับ: `.docx`, `.md`, `.html`, `.txt`
 - เอาต์พุต EPUB เป็นไปตามข้อกำหนด EPUB 3

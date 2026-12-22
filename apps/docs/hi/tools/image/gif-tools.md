@@ -2,51 +2,51 @@
 description: "एक ही टूल में animated GIFs का आकार बदलें, अनुकूलित करें, गति बदलें, उलटें, घुमाएँ और फ़्रेम निकालें।"
 i18n_source_hash: 1b2831fe24f0
 i18n_provenance: human
-i18n_output_hash: 604bb6f831bb
+i18n_output_hash: babf308ace99
 ---
 
-# GIF Tools {#gif-tools}
+# GIF टूल्स {#gif-tools}
 
 animated GIFs का आकार बदलें, अनुकूलित करें, गति बदलें, उलटें, फ़्रेम निकालें और घुमाएँ। एक ही टूल में कई ऑपरेशन मोड प्रदान करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/gif-tools`
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-### Common Parameters {#common-parameters}
+### सामान्य पैरामीटर {#common-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | mode | string | नहीं | `"resize"` | ऑपरेशन मोड: `resize`, `optimize`, `speed`, `reverse`, `extract`, `rotate` |
 | loop | number | नहीं | 0 | आउटपुट GIF के लिए Loop गणना (0 = अनंत, 1-100 = परिमित लूप) |
 
-### Resize Mode Parameters {#resize-mode-parameters}
+### आकार बदलने के मोड के पैरामीटर {#resize-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | width | integer | नहीं | - | लक्ष्य चौड़ाई पिक्सेल में (1 से 16384) |
 | height | integer | नहीं | - | लक्ष्य ऊँचाई पिक्सेल में (1 से 16384) |
 | percentage | number | नहीं | - | प्रतिशत के अनुसार स्केल करें (1 से 500)। सेट होने पर width/height को ओवरराइड करता है। |
 
-### Optimize Mode Parameters {#optimize-mode-parameters}
+### ऑप्टिमाइज़ मोड के पैरामीटर {#optimize-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | colors | number | नहीं | 256 | पैलेट में रंगों की अधिकतम संख्या (2, 4, 16, या 256) |
 | dither | number | नहीं | 1.0 | Dithering ताकत (0 से 1, जहाँ 0 dithering को अक्षम करता है) |
 | effort | number | नहीं | 7 | अनुकूलन प्रयास स्तर (1 से 10, अधिक = धीमा लेकिन छोटा) |
 
-### Speed Mode Parameters {#speed-mode-parameters}
+### स्पीड मोड के पैरामीटर {#speed-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | speedFactor | number | नहीं | 1.0 | गति गुणक (0.1 से 10)। 1 से अधिक मान गति बढ़ाते हैं, 1 से कम गति घटाते हैं। |
 
-### Extract Mode Parameters {#extract-mode-parameters}
+### एक्सट्रैक्ट मोड के पैरामीटर {#extract-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | extractMode | string | नहीं | `"single"` | निष्कर्षण मोड: `single`, `range`, `all` |
 | frameNumber | number | नहीं | 0 | `single` मोड में निकालने के लिए फ़्रेम अनुक्रमणिका (0-आधारित) |
@@ -54,17 +54,17 @@ animated GIFs का आकार बदलें, अनुकूलित क�
 | frameEnd | number | नहीं | - | `range` मोड के लिए अंतिम फ़्रेम अनुक्रमणिका (0-आधारित, समावेशी) |
 | extractFormat | string | नहीं | `"png"` | निकाले गए फ़्रेमों के लिए प्रारूप: `png`, `webp` |
 
-### Rotate Mode Parameters {#rotate-mode-parameters}
+### घुमाने के मोड के पैरामीटर {#rotate-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | angle | number | नहीं | - | घूर्णन कोण: `90`, `180`, या `270` डिग्री |
 | flipH | boolean | नहीं | `false` | क्षैतिज रूप से फ़्लिप करें |
 | flipV | boolean | नहीं | `false` | लंबवत रूप से फ़्लिप करें |
 
-## Example Requests {#example-requests}
+## अनुरोधों के उदाहरण {#example-requests}
 
-### Resize {#resize}
+### आकार बदलें {#resize}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"resize","percentage":50}'
 ```
 
-### Optimize {#optimize}
+### ऑप्टिमाइज़ करें {#optimize}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -80,7 +80,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"optimize","colors":16,"effort":9}'
 ```
 
-### Speed Up {#speed-up}
+### गति बढ़ाएँ {#speed-up}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"speed","speedFactor":2.0}'
 ```
 
-### Extract Single Frame {#extract-single-frame}
+### एक फ़्रेम निकालें {#extract-single-frame}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -96,7 +96,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"extract","extractMode":"single","frameNumber":5,"extractFormat":"png"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -107,20 +107,20 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## जानकारी उप-रूट {#info-sub-route}
 
 `POST /api/v1/tools/image/gif-tools/info`
 
 संसाधित किए बिना किसी animated GIF के बारे में मेटाडेटा लौटाता है।
 
-### Info Request {#info-request}
+### जानकारी अनुरोध {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools/info \
   -F "file=@animation.gif"
 ```
 
-### Info Response {#info-response}
+### जानकारी प्रतिक्रिया {#info-response}
 
 ```json
 {
@@ -134,7 +134,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools/info \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - मुख्य प्रसंस्करण endpoint के लिए मानक `createToolRoute` factory का उपयोग करता है।
 - info endpoint को केवल एक फ़ाइल अपलोड की आवश्यकता होती है (किसी सेटिंग की ज़रूरत नहीं)।

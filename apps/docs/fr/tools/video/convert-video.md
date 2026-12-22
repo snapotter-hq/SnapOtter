@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: c01c65915056
 ---
 
-# Convert Video {#convert-video}
+# Convertir une vidéo {#convert-video}
 
 Convertit des vidéos entre les formats MP4, MOV, WebM, AVI et MKV avec des préréglages de qualité configurables.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/convert-video`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un champ JSON `settings`. Il s'agit d'un point de terminaison asynchrone : il renvoie immédiatement `202 Accepted` et la progression est diffusée via SSE sur `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp4"` | Format de sortie : `mp4`, `mov`, `webm`, `avi`, `mkv` |
-| quality | string | No | `"balanced"` | Préréglage de qualité : `high`, `balanced`, `small` |
+| format | string | Non | `"mp4"` | Format de sortie : `mp4`, `mov`, `webm`, `avi`, `mkv` |
+| quality | string | Non | `"balanced"` | Préréglage de qualité : `high`, `balanced`, `small` |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
   -F 'settings={"format": "webm", "quality": "balanced"}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Le préréglage de qualité `high` produit la meilleure fidélité visuelle mais des fichiers plus volumineux. Le préréglage `small` compresse agressivement pour une taille de fichier minimale.
 - La sortie WebM utilise l'encodage VP9. MP4 et MOV utilisent H.264. AVI et MKV sont disponibles pour les workflows hérités ou d'archivage.

@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 10ed166a9871
 ---
 
-# Watermark Video {#watermark-video}
+# Video-Wasserzeichen {#watermark-video}
 
 Ein Text-Wasserzeichen mit konfigurierbarer Position, Größe, Deckkraft und Farbe in jeden Frame eines Videos einbrennen.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` entgegen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Wasserzeichentext (1-200 Zeichen) |
-| position | string | No | `"br"` | Position auf dem Frame: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `36` | Schriftgröße in Pixeln (8-120) |
-| opacity | number | No | `0.5` | Deckkraft des Wasserzeichens (0.05-1) |
-| color | string | No | `"#ffffff"` | Hex-Farbe für den Text (z. B. `"#ffffff"`) |
+| text | string | Ja | - | Wasserzeichentext (1-200 Zeichen) |
+| position | string | Nein | `"br"` | Position auf dem Frame: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | Nein | `36` | Schriftgröße in Pixeln (8-120) |
+| opacity | number | Nein | `0.5` | Deckkraft des Wasserzeichens (0.05-1) |
+| color | string | Nein | `"#ffffff"` | Hex-Farbe für den Text (z. B. `"#ffffff"`) |
 
-### Position Values {#position-values}
+### Positionswerte {#position-values}
 
 - **tl** - Oben links, **tc** - Oben mittig, **tr** - Oben rechts
 - **l** - Mitte links, **c** - Mitte, **r** - Mitte rechts
 - **bl** - Unten links, **bc** - Unten mittig, **br** - Unten rechts
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Das Wasserzeichen wird dauerhaft in die Videoframes gerendert und kann nach der Verarbeitung nicht mehr entfernt werden.
 - Das Wasserzeichen verwendet eine in FFmpeg integrierte serifenlose Schrift.

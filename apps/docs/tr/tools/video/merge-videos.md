@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: d352ffd30d9b
 ---
 
-# Merge Videos {#merge-videos}
+# Videoları Birleştir {#merge-videos}
 
 Birden fazla video klibini tek bir MP4 dosyasında birleştirin. Tüm girdiler, ilk videonun çözünürlüğüne ve 30 fps'ye normalize edilir.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/merge-videos`
 
 İki veya daha fazla video dosyası içeren multipart form data kabul eder. Bu asenkron bir uç noktadır; hemen `202 Accepted` döndürür ve ilerleme `GET /api/v1/jobs/{jobId}/progress` adresinde SSE ile aktarılır.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın ayar parametresi yoktur. 2-10 video dosyasını birden fazla `file` parçası olarak yükleyin.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
   -F "file=@outro.mp4"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Klipler yüklendikleri sıraya göre birleştirilir.
 - Tüm klipler, ilk klibin çözünürlüğüne, kare hızına (30 fps) ve codec'ine (H.264) uyacak şekilde yeniden kodlanır. Uyumsuz girdiler otomatik olarak normalize edilir.

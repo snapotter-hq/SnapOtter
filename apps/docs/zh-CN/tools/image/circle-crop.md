@@ -2,23 +2,23 @@
 description: "将图像裁剪为居中的圆形，四角透明。"
 i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: cfa45ca631aa
+i18n_output_hash: a1c4a5374c2b
 i18n_hash_version: 2
 ---
 
-# Circle Crop {#circle-crop}
+# 圆形裁剪 {#circle-crop}
 
 将图像裁剪为居中的圆形，四角透明。支持可调的缩放、偏移、边框和输出尺寸。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/image/circle-crop`
 
 接受包含图像文件和一个 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | zoom | number | 否 | `1` | 缩放系数（1-5）；值越高裁剪越紧 |
 | offsetX | number | 否 | `0.5` | 水平中心位置（0-1） |
@@ -28,7 +28,7 @@ i18n_hash_version: 2
 | background | string | 否 | `"transparent"` | 四角填充：`"transparent"` 或十六进制颜色 |
 | outputSize | integer | 否 | - | 最终正方形尺寸（像素，16-16383）。输出还受输出像素上限限制。 |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
   -F 'settings={"zoom": 1.2, "borderWidth": 4, "borderColor": "#333333"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 静态图像输出为 PNG（`_circle.png`），多帧输入则输出为动态 WebP（`_circle.webp`）：两者都保留透明四角的 8 位 alpha 通道，而 WebP 还能完整保留所有动画帧（文件扩展名取决于输入的帧数）。
 - 圆形内切于图像较短的一边。使用 `zoom` 裁剪更紧，使用 `offsetX`/`offsetY` 平移可见区域。

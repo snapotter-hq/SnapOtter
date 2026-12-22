@@ -2,7 +2,7 @@
 description: "गोपनीयता और GDPR-अनुरूप गुमनामीकरण के लिए AI चेहरा पहचान से छवियों में चेहरों को स्वतः पहचानें और धुंधला करें।"
 i18n_source_hash: b20c3adb62e6
 i18n_provenance: machine
-i18n_output_hash: b9dac9fb9f71
+i18n_output_hash: 59aa6fff8ae1
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 AI-संचालित चेहरा पहचान (MediaPipe) का उपयोग करके छवियों में चेहरों को स्वतः पहचानें और धुंधला करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-faces`
 
@@ -18,15 +18,15 @@ AI-संचालित चेहरा पहचान (MediaPipe) का उ�
 
 **Model bundle:** `face-detection` (30-60 MB)
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | छवि फ़ाइल (multipart) |
-| blurRadius | number | No | `30` | पहचाने गए चेहरों पर लागू ब्लर त्रिज्या (1-100) |
-| sensitivity | number | No | `0.5` | चेहरा पहचान संवेदनशीलता (0-1)। कम मान अधिक आत्मविश्वास के साथ कम चेहरे पहचानते हैं |
+| file | file | हाँ | - | छवि फ़ाइल (multipart) |
+| blurRadius | number | नहीं | `30` | पहचाने गए चेहरों पर लागू ब्लर त्रिज्या (1-100) |
+| sensitivity | number | नहीं | `0.5` | चेहरा पहचान संवेदनशीलता (0-1)। कम मान अधिक आत्मविश्वास के साथ कम चेहरे पहचानते हैं |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
   -F 'settings={"blurRadius":40,"sensitivity":0.3}'
 ```
 
-## Response {#response}
+## प्रतिक्रिया {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### प्रारंभिक प्रतिक्रिया (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### प्रगति (`/api/v1/jobs/{jobId}/progress` पर SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### अंतिम परिणाम (SSE के माध्यम से) {#final-result-via-sse}
 
 ```json
 {
@@ -73,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 }
 ```
 
-### No Faces Detected {#no-faces-detected}
+### कोई चेहरा नहीं मिला {#no-faces-detected}
 
 यदि कोई चेहरा नहीं मिलता है, तो परिणाम में एक चेतावनी शामिल होती है:
 
@@ -88,7 +88,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - इसके लिए `face-detection` मॉडल बंडल का इंस्टॉल होना आवश्यक है (30-60 MB)।
 - आउटपुट प्रारूप स्वचालित रूप से इनपुट प्रारूप से मेल खाता है।

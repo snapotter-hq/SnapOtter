@@ -2,34 +2,34 @@
 description: "قص مقطع من الفيديو بتحديد وقتي البداية والنهاية."
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: 48b2eb1bd989
+i18n_output_hash: 52bca88f72cb
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# قص الفيديو {#trim-video}
 
 قص مقطعاً من فيديو. احتفظ بالجزء الواقع بين وقتي البداية والنهاية، أو احذف مقداراً ثابتاً من بداية الفيديو ونهايته. يتوفر خيار للقص الدقيق على مستوى الإطار.
 
 في التطبيق، تقبل حقول الوقت الثواني فقط (`90`)، أو `MM:SS` (`1:30`)، أو `HH:MM:SS` (`1:02:03.5`). أما واجهة API فتقبل الثواني.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` يحتفظ بالجزء من `startS` إلى `endS`. `ends` يحذف `cutStartS` من البداية و`cutEndS` من النهاية |
-| startS | number | No | `0` | Range mode: وقت البداية بالثواني (يجب أن يكون >= 0) |
+| mode | string | لا | `range` | `range` يحتفظ بالجزء من `startS` إلى `endS`. `ends` يحذف `cutStartS` من البداية و`cutEndS` من النهاية |
+| startS | number | لا | `0` | Range mode: وقت البداية بالثواني (يجب أن يكون >= 0) |
 | endS | number | Range mode | - | Range mode: وقت النهاية بالثواني (يجب أن يكون بعد startS) |
-| cutStartS | number | No | `0` | Ends mode: عدد الثواني المراد حذفها من البداية |
-| cutEndS | number | No | `0` | Ends mode: عدد الثواني المراد حذفها من النهاية |
-| precise | boolean | No | `false` | إعادة ترميز النطاق بأكمله للحصول على إطاري بداية ونهاية دقيقين بدلاً من النسخ من الإطار المفتاحي التالي |
+| cutStartS | number | لا | `0` | Ends mode: عدد الثواني المراد حذفها من البداية |
+| cutEndS | number | لا | `0` | Ends mode: عدد الثواني المراد حذفها من النهاية |
+| precise | boolean | لا | `false` | إعادة ترميز النطاق بأكمله للحصول على إطاري بداية ونهاية دقيقين بدلاً من النسخ من الإطار المفتاحي التالي |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
   -F 'settings={"mode": "ends", "cutStartS": 5, "cutEndS": 10}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - عندما تكون قيمة `precise` هي `false` (الافتراضي)، يبدأ المقطع من الإطار الدقيق الذي طلبته. تتم إعادة ترميز الإطارات الواقعة بين نقطة البداية والإطار المفتاحي التالي فقط، ويُنسخ الباقي، لذلك تبقى العملية سريعة. قد تمتد النهاية إطاراً أو نحوه، لأن التدفق المنسوخ يحتفظ بالإطارات التي تعتمد عليها الإطارات السابقة. المصادر التي لا يمكن وصلها بأمان بهذه الطريقة (فيديو H.264 بعمق 10 بت أو متداخل، أو ترميزات أخرى تحتاج إلى بداية معاد ترميزها، أو ملفات AVI وFLV وMPEG وTS) تُعاد ترميزها بالكامل بدلاً من ذلك.
 - تعيين `precise` إلى `true` يعيد ترميز النطاق بأكمله دائماً، فيكون طرفا المقطع دقيقين، لكن العملية تستغرق وقتاً أطول.

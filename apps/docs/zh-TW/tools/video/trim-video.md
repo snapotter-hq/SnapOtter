@@ -2,34 +2,34 @@
 description: "透過指定開始和結束時間，從影片中剪出一個片段。"
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: 10518c09d20f
+i18n_output_hash: 5a568acb4bb3
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# 剪輯影片 {#trim-video}
 
 從影片中剪出一個片段。可以保留開始與結束時間之間的部分，也可以從開頭和結尾各裁掉固定長度。另外也提供影格精準剪輯的選項。
 
 在應用程式中，時間欄位可以直接填秒數（`90`），也可以填 `MM:SS`（`1:30`）或 `HH:MM:SS`（`1:02:03.5`）。API 只接受秒數。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 接受包含一個影片檔案和一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` 會保留 `startS` 到 `endS` 之間的部分。`ends` 會從開頭移除 `cutStartS`，並從結尾移除 `cutEndS` |
-| startS | number | No | `0` | 範圍模式：開始時間（以秒為單位，必須 >= 0） |
+| mode | string | 否 | `range` | `range` 會保留 `startS` 到 `endS` 之間的部分。`ends` 會從開頭移除 `cutStartS`，並從結尾移除 `cutEndS` |
+| startS | number | 否 | `0` | 範圍模式：開始時間（以秒為單位，必須 >= 0） |
 | endS | number | Range mode | - | 範圍模式：結束時間（以秒為單位，必須晚於 startS） |
-| cutStartS | number | No | `0` | 兩端模式：從開頭移除的秒數 |
-| cutEndS | number | No | `0` | 兩端模式：從結尾移除的秒數 |
-| precise | boolean | No | `false` | 重新編碼整個範圍，讓起訖影格都精準，而不是從下一個關鍵影格開始複製 |
+| cutStartS | number | 否 | `0` | 兩端模式：從開頭移除的秒數 |
+| cutEndS | number | 否 | `0` | 兩端模式：從結尾移除的秒數 |
+| precise | boolean | 否 | `false` | 重新編碼整個範圍，讓起訖影格都精準，而不是從下一個關鍵影格開始複製 |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
   -F 'settings={"mode": "ends", "cutStartS": 5, "cutEndS": 10}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 當 `precise` 為 `false`（預設值）時，片段會從您指定的那個影格精準開始。只有該起點到下一個關鍵影格之間的影格會被重新編碼，其餘部分直接複製，因此速度依然很快。結尾可能會多出一個影格左右，因為複製的串流會保留前面影格所依賴的影格。無法安全接合的來源（10 位元或交錯式的 H.264、起點需要重新編碼的其他編解碼器，以及 AVI、FLV、MPEG 和 TS 檔案）則會改為整段重新編碼。
 - 將 `precise` 設為 `true` 一律會重新編碼整個範圍，因此兩端都精準，但需要更長時間。

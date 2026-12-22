@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 2b5129d77eaa
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF na tekst {#pdf-to-text}
 
 Wyodrębnij cały czytelny zwykły tekst z dokumentu PDF do pliku tekstowego.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
 Przyjmuje dane formularza multipart z plikiem PDF.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma konfigurowalnych parametrów. Prześlij plik PDF, a jego treść tekstowa zostanie wyodrębniona.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Akceptowany format wejściowy: `.pdf`.
 - To szybkie (synchroniczne) narzędzie, które zwraca wynik bezpośrednio.

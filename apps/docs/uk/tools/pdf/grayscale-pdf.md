@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: cf42301b6a5b
 ---
 
-# Grayscale PDF {#grayscale-pdf}
+# PDF у відтінках сірого {#grayscale-pdf}
 
 Перетворюйте всі кольори в PDF на відтінки сірого, отримуючи чорно-білу версію документа.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/grayscale-pdf`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF. Поле `settings` не потрібне.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має параметрів налаштувань. Завантажте файл PDF напряму.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Усі колірні простори (RGB, CMYK) перетворюються на відтінки сірого, включно з вбудованими зображеннями, векторною графікою та текстом.
 - Вихідний файл часто менший за оригінал, оскільки дані у відтінках сірого потребують менше байтів на піксель.

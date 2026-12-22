@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: f063390c8496
 ---
 
-# Flatten PDF {#flatten-pdf}
+# PDF 평탄화 {#flatten-pdf}
 
 대화형 양식 필드와 주석을 페이지 콘텐츠에 구워 넣어, 어디서나 동일하게 보이는 정적 PDF를 생성합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/flatten-pdf`
 
 PDF 파일이 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 구성 가능한 매개변수가 없습니다. PDF를 업로드하면 모든 양식과 주석이 평탄화됩니다.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
   -F "file=@form.pdf"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 허용되는 입력 형식: `.pdf`.
 - 이 도구는 결과를 직접 반환하는 빠른(동기) 도구입니다.

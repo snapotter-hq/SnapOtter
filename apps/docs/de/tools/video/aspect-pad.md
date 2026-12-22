@@ -2,7 +2,7 @@
 description: "Ein Video mit einfarbigen Balken, einer unscharfen Füllung oder einem Zuschnitt an ein sociales Seitenverhältnis anpassen."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: 558c8d07b2ae
+i18n_output_hash: 7bcacae29339
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Passen Sie ein Video in ein Zielseitenverhältnis ein. Das Tool kann einfarbige Balken hinzufügen, den zusätzlichen Platz mit einer unscharfen Kopie des Videos füllen oder das Bild auf die Zielform zuschneiden.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 Akzeptiert Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Wenn die Quelle bereits dem Zielverhältnis entspricht, gibt es keine Balken hinzuzufügen und die Ausgabe behält die Abmessungen der Quelle.
 - Verwenden Sie `9:16` für vertikale/Hochformat-Social-Media-Formate (TikTok, Reels, Shorts) und `4:5` für Instagram-Feed-Beiträge, die mehr vertikalen Platz als 1:1 bieten, ohne die Höhe eines ganzen Reels.

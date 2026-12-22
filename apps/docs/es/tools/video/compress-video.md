@@ -2,30 +2,30 @@
 description: "Reduce el tamaño de archivo del vídeo con control de calidad o a un tamaño de archivo objetivo."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 0c2b06fa6c74
+i18n_output_hash: ba15e9fa6d43
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# Comprimir vídeo {#compress-video}
 
 Reduce el tamaño de los archivos de vídeo con una intensidad de compresión configurable y una reducción opcional de resolución, o comprímelos a un tamaño de archivo objetivo para que el resultado quepa en un límite de subida.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`. Este es un endpoint asíncrono: devuelve `202 Accepted` de inmediato y el progreso se transmite vía SSE en `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | mode | string | No | `"quality"` | Modo de compresión: `quality` o `targetSize` |
 | quality | string | No | `"balanced"` | Intensidad de compresión: `light`, `balanced`, `strong`. Se usa cuando el modo es `quality` |
 | resolution | string | No | `"original"` | Resolución de salida: `original`, `1080p`, `720p`, `480p` |
 | targetSizeKb | number | No | - | Tamaño de archivo objetivo en KB (1 KB = 1000 bytes). Obligatorio cuando el modo es `targetSize` |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 Comprimir con un nivel de calidad y una resolución:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - El preajuste `light` conserva una calidad casi original. El preajuste `strong` reduce el tamaño de archivo de forma agresiva a costa de la fidelidad visual.
 - Reducir la resolución (por ejemplo, de 4K a 720p) se combina con la compresión para lograr una reducción de tamaño considerable.

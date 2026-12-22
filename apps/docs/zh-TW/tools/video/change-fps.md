@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 19fe422d205e
 ---
 
-# Change FPS {#change-fps}
+# 變更幀率 {#change-fps}
 
 將影片的影格率變更為介於 1 到 120 fps 之間的目標值。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 接受包含一個影片檔案和一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| fps | number | No | `30` | 目標影格率（1-120） |
+| fps | number | 否 | `30` | 目標影格率（1-120） |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 降低影格率會捨棄影格並縮小檔案大小。提高影格率會複製影格來填補空缺，但不會增加真實的動態細節。
 - 常見的目標值：24（電影）、30（網路／廣播）、60（流暢播放）。

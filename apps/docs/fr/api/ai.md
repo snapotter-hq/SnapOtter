@@ -2,7 +2,7 @@
 description: "Référence du moteur d'IA avec tous les outils de ML locaux. Suppression d'arrière-plan, agrandissement, OCR, détection de visages, restauration de photos, et plus encore."
 i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 191cc366cc8c
+i18n_output_hash: 98c40e7e8e3f
 i18n_hash_version: 2
 ---
 
@@ -198,8 +198,8 @@ Applique un flou à l'arrière-plan tout en gardant le sujet net.
 |-----------|------|---------|-------------|
 | `quality` | `"fast"` \| `"balanced"` \| `"best"` | Dynamique | Niveau de traitement. Une qualité omise sélectionne le niveau disponible le plus élevé dans cet ordre : `best`, `balanced`, `fast`. Le coréen et l'arabe ne sélectionnent jamais `fast` ; sans niveau précis, la requête renvoie l'erreur d'installation ou de compatibilité du runtime précis |
 | `language` | string | `"auto"` | Langue : `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast ne prend pas en charge `ko` ni `ar` |
-| `enhance` | booléen | Dépend du niveau | Améliorer le contraste local. Fast l'applique directement ; les niveaux précis conservent la variante uniquement lorsque la notation calibrée améliore OCR. Activé par défaut pour le meilleur |
-| `engine` | chaîne | - | Alias ​​de compatibilité obsolète. Mappe `tesseract` à `fast` et la valeur `paddleocr` héritée à `balanced` ; il ne charge pas PaddlePaddle |
+| `enhance` | boolean | Dépend du niveau | Améliorer le contraste local. Fast l'applique directement ; les niveaux précis conservent la variante uniquement lorsque la notation calibrée améliore OCR. Activé par défaut pour le meilleur |
+| `engine` | string | - | Alias de compatibilité obsolète. Mappe `tesseract` à `fast` et la valeur `paddleocr` héritée à `balanced` ; il ne charge pas PaddlePaddle |
 
 Renvoie le texte extrait ainsi que les métadonnées de provenance : moteur, qualité demandée et réelle, appareil, fournisseur, état de dégradation, avertissements et versions d'exécution/modèle précises, le cas échéant. Les demandes de qualité explicites ne retombent jamais sur un autre niveau. Si `balanced` ou `best` n'est pas disponible, API renvoie `FEATURE_NOT_INSTALLED` ou `FEATURE_INCOMPATIBLE` au lieu d'exécuter silencieusement `fast`. Un Fast explicite, ou l'alias historique `tesseract`, avec le coréen ou l'arabe renvoie `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` ou `fast-arabic-unsupported` et des instructions sur le pack précis avant la mise en file de la tâche.
 
@@ -215,8 +215,8 @@ Extrait le texte de documents PDF numérisés à l'aide d'un OCR alimenté par I
 | `quality` | `"fast"` \| `"balanced"` \| `"best"` | Dynamique | Niveau de traitement. Une qualité omise sélectionne le niveau disponible le plus élevé dans cet ordre : `best`, `balanced`, `fast`. Le coréen et l'arabe ne sélectionnent jamais `fast` ; sans niveau précis, la requête renvoie l'erreur d'installation ou de compatibilité du runtime précis |
 | `language` | string | `"auto"` | Langue : `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast ne prend pas en charge `ko` ni `ar` |
 | `pages` | string | `"all"` | Sélection de pages : `"all"`, `"1-3"`, `"1,3,5"` |
-| `enhance` | booléen | Dépend du niveau | Améliorer le contraste local. Fast l'applique directement ; les niveaux précis conservent la variante uniquement lorsque la notation calibrée améliore OCR. Activé par défaut pour le meilleur |
-| `engine` | chaîne | - | Alias ​​de compatibilité obsolète. Mappe `tesseract` à `fast` et la valeur `paddleocr` héritée à `balanced` ; il ne charge pas PaddlePaddle |
+| `enhance` | boolean | Dépend du niveau | Améliorer le contraste local. Fast l'applique directement ; les niveaux précis conservent la variante uniquement lorsque la notation calibrée améliore OCR. Activé par défaut pour le meilleur |
+| `engine` | string | - | Alias de compatibilité obsolète. Mappe `tesseract` à `fast` et la valeur `paddleocr` héritée à `balanced` ; il ne charge pas PaddlePaddle |
 
 Les mêmes règles de non-rétrogradation et de compatibilité pour le coréen et l'arabe s'appliquent à PDF OCR. Les pages PDF sont rastérisées avant la reconnaissance, et une requête peut sélectionner au maximum `MAX_OCR_PDF_PAGES` pages (50 par défaut ; 0 signifie illimité).
 

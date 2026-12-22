@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: dbad2fe62e7b
 ---
 
-# Silence Removal {#silence-removal}
+# Sessizlik Kaldırma {#silence-removal}
 
 Yapılandırılabilir bir eşik ve minimum süreye göre bir ses dosyasındaki sessiz bölümleri algılayın ve kaldırın.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 Bir ses dosyası ve JSON `settings` alanı içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| thresholdDb | number | No | `-50` | dB cinsinden sessizlik eşiği (-80 ile -20 arası). Bu seviyenin altındaki ses sessiz kabul edilir. |
-| minSilenceS | number | No | `0.5` | Kaldırılacak saniye cinsinden minimum sessizlik süresi (0.1 ile 5 arası) |
+| thresholdDb | number | Hayır | `-50` | dB cinsinden sessizlik eşiği (-80 ile -20 arası). Bu seviyenin altındaki ses sessiz kabul edilir. |
+| minSilenceS | number | Hayır | `0.5` | Kaldırılacak saniye cinsinden minimum sessizlik süresi (0.1 ile 5 arası) |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Daha yüksek (daha az negatif) bir eşik daha agresiftir ve gerçek sessizliğin yanı sıra daha sessiz pasajları da kaldırır.
 - Yalnızca daha uzun duraklamaları çıkarmak, kısa doğal boşlukları korumak için `minSilenceS` değerini artırın.

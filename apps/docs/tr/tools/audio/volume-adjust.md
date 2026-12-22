@@ -9,19 +9,19 @@ i18n_output_hash: 7103af0b532c
 
 Desibel cinsinden sabit bir kazanç uygulayarak bir ses dosyasının ses seviyesini artırın veya azaltın.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/audio/volume-adjust`
 
 Bir ses dosyası ve JSON `settings` alanı içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| gainDb | number | No | `3` | Desibel cinsinden ses ayarı (-30 ile 30 arası) |
+| gainDb | number | Hayır | `3` | Desibel cinsinden ses ayarı (-30 ile 30 arası) |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
   -F 'settings={"gainDb": 6}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Pozitif değerler ses seviyesini artırır; negatif değerler azaltır.
 - Büyük pozitif kazançlar kırpılmaya (clipping) neden olabilir. Ses seviyesi açısından güvenli dengeleme için normalize-audio kullanın.

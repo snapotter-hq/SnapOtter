@@ -6,33 +6,33 @@ i18n_output_hash: 39464a0d4fd3
 i18n_hash_version: 2
 ---
 
-# Text Overlay {#text-overlay}
+# Overlay Teks {#text-overlay}
 
 Menambahkan teks bergaya ke gambar dengan bayangan jatuh opsional dan kotak latar belakang semi-transparan. Cocok untuk judul, keterangan, atau anotasi pada foto.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/text-overlay`
 
 Menerima data formulir multipart dengan sebuah file gambar dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Teks yang di-overlay. Tidak ada batas panjang tetap; ukuran payload pengaturan adalah batasnya. |
-| fontSize | number | No | `48` | Ukuran font dalam piksel (8 hingga 200) |
-| color | string | No | `"#FFFFFF"` | Warna teks dalam format hex (`#RRGGBB`) |
-| position | string | No | `"bottom"` | Penempatan: `top`, `center`, `bottom`, atau `custom` untuk menempatkan teks di `x` dan `y` |
-| x | number | No | `50` | Titik tengah horizontal blok teks sebagai persentase lebar gambar (0 hingga 100). Hanya dipakai saat `position` adalah `custom` |
-| y | number | No | `50` | Titik tengah vertikal blok teks sebagai persentase tinggi gambar (0 hingga 100). Hanya dipakai saat `position` adalah `custom` |
-| wrap | boolean | No | `true` | Bungkus teks panjang menjadi beberapa baris |
-| maxWidth | number | No | `90` | Lebar maksimum satu baris yang dibungkus, sebagai persentase lebar gambar (10 hingga 100) |
-| backgroundBox | boolean | No | `false` | Menampilkan persegi panjang latar belakang semi-transparan di belakang teks |
-| backgroundColor | string | No | `"#000000"` | Warna kotak latar belakang dalam format hex (`#RRGGBB`) |
-| shadow | boolean | No | `true` | Menerapkan bayangan jatuh di belakang teks |
+| text | string | Ya | - | Teks yang di-overlay. Tidak ada batas panjang tetap; ukuran payload pengaturan adalah batasnya. |
+| fontSize | number | Tidak | `48` | Ukuran font dalam piksel (8 hingga 200) |
+| color | string | Tidak | `"#FFFFFF"` | Warna teks dalam format hex (`#RRGGBB`) |
+| position | string | Tidak | `"bottom"` | Penempatan: `top`, `center`, `bottom`, atau `custom` untuk menempatkan teks di `x` dan `y` |
+| x | number | Tidak | `50` | Titik tengah horizontal blok teks sebagai persentase lebar gambar (0 hingga 100). Hanya dipakai saat `position` adalah `custom` |
+| y | number | Tidak | `50` | Titik tengah vertikal blok teks sebagai persentase tinggi gambar (0 hingga 100). Hanya dipakai saat `position` adalah `custom` |
+| wrap | boolean | Tidak | `true` | Bungkus teks panjang menjadi beberapa baris |
+| maxWidth | number | Tidak | `90` | Lebar maksimum satu baris yang dibungkus, sebagai persentase lebar gambar (10 hingga 100) |
+| backgroundBox | boolean | Tidak | `false` | Menampilkan persegi panjang latar belakang semi-transparan di belakang teks |
+| backgroundColor | string | Tidak | `"#000000"` | Warna kotak latar belakang dalam format hex (`#RRGGBB`) |
+| shadow | boolean | Tidak | `true` | Menerapkan bayangan jatuh di belakang teks |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
   -F 'settings={"text": "Caption", "fontSize": 36, "position": "bottom", "backgroundBox": true, "backgroundColor": "#000000"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Dengan `top`, `center`, atau `bottom`, teks diletakkan di tengah secara horizontal. `top` dan `bottom` menyisakan margin dari tepi sebesar ukuran font.
 - Dengan `custom`, blok berpusat di `x` dan `y` serta dijaga tetap di dalam gambar jika muat.

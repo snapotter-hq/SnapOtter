@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: b450c442bf2f
 ---
 
-# HTML to PDF {#html-to-pdf}
+# HTML in PDF {#html-to-pdf}
 
 Converte un file HTML in un documento PDF con stile. Le risorse remote (immagini, fogli di stile e script esterni) sono disabilitate per privacy.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/html-to-pdf`
 
 Accetta dati form multipart con un file HTML.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri configurabili. Carica un file HTML e verrà convertito in PDF.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
   -F "file=@page.html"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formati di input accettati: `.html`, `.htm`.
 - Le risorse remote (immagini, fogli di stile e script referenziati tramite URL) non vengono recuperate per privacy e sicurezza.

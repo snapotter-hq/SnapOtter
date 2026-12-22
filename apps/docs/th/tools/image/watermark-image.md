@@ -5,32 +5,32 @@ i18n_provenance: human
 i18n_output_hash: f62cb4fc84b6
 ---
 
-# Image Watermark {#image-watermark}
+# ลายน้ำรูปภาพ {#image-watermark}
 
 ซ้อนโลโก้หรือภาพรองเป็นลายน้ำบนภาพหลัก ลายน้ำจะถูกปรับขนาดสัมพันธ์กับความกว้างของภาพหลักและวางที่มุมหรือกึ่งกลาง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-image`
 
 รับ multipart form data พร้อมไฟล์ภาพ **สอง** ไฟล์และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bottom-right"` | ตำแหน่งลายน้ำ: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
-| opacity | number | No | `50` | เปอร์เซ็นต์ความทึบของลายน้ำ (0 ถึง 100) |
-| scale | number | No | `25` | ความกว้างลายน้ำเป็นเปอร์เซ็นต์ของความกว้างภาพหลัก (1 ถึง 100) |
+| position | string | ไม่ | `"bottom-right"` | ตำแหน่งลายน้ำ: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| opacity | number | ไม่ | `50` | เปอร์เซ็นต์ความทึบของลายน้ำ (0 ถึง 100) |
+| scale | number | ไม่ | `25` | ความกว้างลายน้ำเป็นเปอร์เซ็นต์ของความกว้างภาพหลัก (1 ถึง 100) |
 
-### File Fields {#file-fields}
+### ฟิลด์ไฟล์ {#file-fields}
 
-| Field Name | Required | Description |
+| Field Name | จำเป็น | คำอธิบาย |
 |------------|----------|-------------|
-| file | Yes | ภาพหลัก/ภาพพื้นฐาน |
-| watermark | Yes | ภาพลายน้ำ/โลโก้ |
+| file | ใช่ | ภาพหลัก/ภาพพื้นฐาน |
+| watermark | ใช่ | ภาพลายน้ำ/โลโก้ |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
   -F 'settings={"position": "bottom-right", "opacity": 60, "scale": 20}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ภาพทั้งสองจะถูกตรวจสอบและถอดรหัส (รองรับ HEIC, RAW, PSD, SVG)
 - ลายน้ำจะถูกปรับขนาดตามสัดส่วนให้ความกว้างเท่ากับ `scale`% ของความกว้างภาพหลัก

@@ -17,9 +17,9 @@ i18n_output_hash: d92378e7556a
 
 ## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `1.5` | 速度倍率（0.25 到 4）。低于 1 的值减慢；高于 1 的值加快。 |
+| factor | number | 否 | `1.5` | 速度倍率（0.25 到 4）。低于 1 的值减慢；高于 1 的值加快。 |
 
 ## 请求示例 {#example-request}
 

@@ -2,28 +2,28 @@
 description: "AI를 사용하여 비디오 오디오 트랙에서 자막 파일을 생성합니다."
 i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 1313dae89dad
+i18n_output_hash: 418a4a127d42
 i18n_hash_version: 2
 ---
 
-# Auto Subtitles {#auto-subtitles}
+# 자동 자막 {#auto-subtitles}
 
 AI 기반 음성 인식(faster-whisper)을 사용하여 비디오의 오디오 트랙에서 자막 파일을 생성합니다. 자동 감지와 10개의 명시적 언어를 지원합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/auto-subtitles`
 
 비디오 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다. 이는 비동기 엔드포인트로, 즉시 `202 Accepted`을(를) 반환하며 진행 상황은 `GET /api/v1/jobs/{jobId}/progress`의 SSE로 스트리밍됩니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| language | string | No | `"auto"` | 음성 언어: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
-| format | string | No | `"srt"` | 출력 자막 형식: `srt`, `vtt` |
+| language | string | 아니요 | `"auto"` | 음성 언어: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| format | string | 아니요 | `"srt"` | 출력 자막 형식: `srt`, `vtt` |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
   -F 'settings={"language": "en", "format": "srt"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 이 도구는 **transcription** 기능 번들이 설치되어 있어야 하는 AI 도구입니다. 번들이 설치되어 있지 않으면 API가 관리자 UI를 통해 설치하라는 안내와 함께 `409 Feature Not Installed`을(를) 반환합니다.
 - `auto` 언어 옵션은 whisper에 내장된 언어 감지를 사용합니다. 언어를 명시적으로 지정하면 정확도와 속도가 향상됩니다.

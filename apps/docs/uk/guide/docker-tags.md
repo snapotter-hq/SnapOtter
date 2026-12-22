@@ -2,11 +2,11 @@
 description: "Теги образів Docker для SnapOtter, GPU-бенчмарки, фіксація версій і підтримка кількох платформ для AMD64 та ARM64."
 i18n_source_hash: a5871d76250c
 i18n_provenance: machine
-i18n_output_hash: 584f7fd79fdb
+i18n_output_hash: c5117d2219cd
 i18n_hash_version: 2
 ---
 
-# Docker Image {#docker-image}
+# Образ Docker {#docker-image}
 
 SnapOtter постачається як єдиний образ Docker. Запущений окремо, він стартує вбудовані PostgreSQL 17 і Redis на інтерфейсі loopback (вбудований режим); для production запускайте його разом з окремими контейнерами PostgreSQL 17 і Redis 8 через Compose. Образ застосунку працює на всіх платформах.
 

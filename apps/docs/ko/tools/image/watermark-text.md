@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: 99f9b8d3da11
 ---
 
-# Text Watermark {#text-watermark}
+# 텍스트 워터마크 {#text-watermark}
 
 이미지에 텍스트 워터마크 오버레이를 추가합니다. 모서리/중앙 단일 배치 또는 전체 이미지에 걸친 타일 반복을 지원하며, 구성 가능한 글꼴 크기, 색상, 불투명도, 회전을 제공합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-text`
 
 이미지 파일과 JSON `settings` 필드를 담은 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | 워터마크 텍스트 (1 ~ 500자) |
-| fontSize | number | No | `48` | 글꼴 크기(픽셀) (8 ~ 16383) |
-| color | string | No | `"#000000"` | 텍스트 색상(hex 형식, `#RRGGBB`) |
-| opacity | number | No | `50` | 텍스트 불투명도 백분율 (0 ~ 100) |
-| position | string | No | `"center"` | 배치: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |
-| rotation | number | No | `0` | 텍스트 회전 각도(도) (-360 ~ 360) |
+| text | string | 예 | - | 워터마크 텍스트 (1 ~ 500자) |
+| fontSize | number | 아니요 | `48` | 글꼴 크기(픽셀) (8 ~ 16383) |
+| color | string | 아니요 | `"#000000"` | 텍스트 색상(hex 형식, `#RRGGBB`) |
+| opacity | number | 아니요 | `50` | 텍스트 불투명도 백분율 (0 ~ 100) |
+| position | string | 아니요 | `"center"` | 배치: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |
+| rotation | number | 아니요 | `0` | 텍스트 회전 각도(도) (-360 ~ 360) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
   -F 'settings={"text": "DRAFT", "fontSize": 36, "opacity": 20, "position": "tiled", "rotation": -45}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 워터마크는 SVG 텍스트로 렌더링되어 이미지에 합성되므로 출력 품질이 보존됩니다.
 - 타일 모드는 글꼴 크기를 기준으로 텍스트 요소의 간격을 정하며(가로 6배, 세로 4배 간격), 최대 500개 요소로 제한됩니다.

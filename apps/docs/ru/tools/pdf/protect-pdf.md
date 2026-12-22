@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 2323b2502c4a
 ---
 
-# Protect PDF {#protect-pdf}
+# Защита PDF {#protect-pdf}
 
 Добавьте защиту паролем к PDF с помощью шифрования AES-256.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 Принимает данные multipart form с PDF-файлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
 | userPassword | string | Да | - | Пароль, необходимый для открытия PDF (1-256 символов) |
 | ownerPassword | string | Нет | Тот же, что `userPassword` | Пароль владельца для разрешений (1-256 символов) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Шифрование использует AES-256.
 - Если `ownerPassword` пропущен, он по умолчанию принимает то же значение, что и `userPassword`.

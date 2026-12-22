@@ -2,7 +2,7 @@
 description: "Увеличивает видео в 2 или 4 раза с помощью Real-ESRGAN, кадр за кадром, с сохранением исходного звука."
 i18n_source_hash: 0ffb265e39f3
 i18n_provenance: machine
-i18n_output_hash: 78a500830623
+i18n_output_hash: e58690dfc71d
 i18n_hash_version: 2
 ---
 
@@ -16,19 +16,19 @@ i18n_hash_version: 2
 - GPU NVIDIA, доступный ИИ-сайдкару. На сервере только с CPU инструмент отказывается запускаться (HTTP 400), а не начинает задание, которое заняло бы часы на клип. Веб-страница сообщает об этом до загрузки. Инструмент «Увеличение изображения» по-прежнему работает на CPU.
 - Увеличение видео всегда выполняется на собственном сайдкаре сервера, а не на [удалённом ИИ-воркере](/ru/guide/configuration).
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/upscale-video`
 
 Принимает multipart-данные с видеофайлом и полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
 | scale | number | Нет | `2` | Коэффициент увеличения: `2` или `4` |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
   -F 'settings={"scale": 2}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {

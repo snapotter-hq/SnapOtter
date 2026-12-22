@@ -2,7 +2,7 @@
 description: "Codifica il testo in Base64 o decodifica il Base64 in testo."
 i18n_source_hash: 0e26f17348d3
 i18n_provenance: machine
-i18n_output_hash: 16049d6ab1ab
+i18n_output_hash: b146858df19b
 i18n_hash_version: 2
 ---
 
@@ -12,21 +12,21 @@ Incolla del testo per ottenere il Base64, oppure incolla del Base64 per riavere 
 
 Per trasformare un'immagine in Base64, usa invece [Image to Base64](/it/tools/image/image-to-base64).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/base64`
 
 Accetta un corpo JSON, non dati form multipart, e risponde con il testo convertito invece di un file da scaricare.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Name | Type | Default | Description |
+| Nome | Tipo | Predefinito | Descrizione |
 |------|------|---------|-------------|
 | `text` | string | (obbligatorio) | Testo da codificare, oppure Base64 da decodificare. Fino a 1.000.000 di caratteri. |
 | `mode` | string | (obbligatorio) | `encode` o `decode`. |
 | `urlSafe` | boolean | `false` | In codifica, usa l'alfabeto sicuro per gli URL (`-` e `_`) e omette il padding `=`. Ignorato in decodifica. |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 Codifica:
 
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
   -d '{"text": "SGVsbG8sIFdvcmxkIQ==", "mode": "decode"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Il testo viene codificato come UTF-8, quindi lettere accentate, CJK ed emoji sopravvivono all'andata e ritorno.
 - La decodifica ignora spazi e a capo, quindi il Base64 spezzato a 76 colonne (email, corpi PEM) si decodifica così come è stato incollato.

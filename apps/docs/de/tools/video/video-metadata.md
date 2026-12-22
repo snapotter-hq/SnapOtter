@@ -2,25 +2,25 @@
 description: "Metadaten aus einem Video entfernen und melden, was gefunden wurde."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: a11b53b77cd1
+i18n_output_hash: 375a84c79747
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# Video-Metadaten bereinigen {#clean-video-metadata}
 
 Metadaten (Erstellungsdatum, GPS-Koordinaten, Kameramodell, Software-Tags usw.) aus einem Video entfernen und melden, was entfernt wurde.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei entgegen. Dieses Tool hat keine konfigurierbaren Einstellungen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine Parameter. Es entfernt alle Metadaten aus dem Videocontainer.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - `metadata.removed` listet die Namen der entfernten Container-Tags auf. Werte werden nicht zurückgegeben. Ein leeres Array bedeutet, dass nichts entfernt wurde.
 - Zu den entfernten Metadaten gehören Erstellungszeitstempel, GPS-/Standortdaten, Kamera-/Geräteinformationen und Software-Tags.

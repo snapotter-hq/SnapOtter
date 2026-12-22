@@ -2,7 +2,7 @@
 description: "Обʼєднайте одне або кілька зображень у документ PDF з опціями розміру сторінки, орієнтації та цільового розміру файлу."
 i18n_source_hash: 666b54821528
 i18n_provenance: human
-i18n_output_hash: 5c1145ae37c3
+i18n_output_hash: 031d6e7ab9ef
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Обʼєднайте одне або кілька зображень у документ PDF. Підтримує кілька розмірів сторінки, орієнтацій, полів та необовʼязкове націлювання на розмір файлу через регулювання якості.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-to-pdf`
 

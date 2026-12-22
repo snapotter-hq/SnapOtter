@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: d4fdbfdb8ca1
 ---
 
-# Repair PDF {#repair-pdf}
+# 修复 PDF {#repair-pdf}
 
 通过重建 PDF 的内部结构来尝试修复受损或损坏的 PDF。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 接受包含一个 PDF 文件的 multipart 表单数据。无需 `settings` 字段。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有设置参数。直接上传受损的 PDF 文件即可。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 对输入会跳过结构验证，以允许格式错误的文件通过。
 - 修复是尽力而为的；严重损坏的文件可能无法完全恢复。

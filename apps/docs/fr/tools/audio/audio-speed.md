@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/audio-speed \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Un facteur de `0.25` lit à quart de vitesse (4x plus long). Un facteur de `4` lit à quadruple vitesse (4x plus court).
 - La hauteur est préservée pendant les changements de vitesse (time-stretch). Utilisez le pitch-shift pour ajuster la hauteur indépendamment.

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: c4ccca38ac60
 ---
 
-# Fade Audio {#fade-audio}
+# 오디오 페이드 {#fade-audio}
 
 오디오 파일의 시작과 끝에 페이드 인 및 페이드 아웃 효과를 추가합니다.
 
@@ -17,10 +17,10 @@ i18n_output_hash: c4ccca38ac60
 
 ## 파라미터 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| fadeInS | number | No | `1` | 페이드 인 길이(초 단위, 0 ~ 30) |
-| fadeOutS | number | No | `1` | 페이드 아웃 길이(초 단위, 0 ~ 30) |
+| fadeInS | number | 아니요 | `1` | 페이드 인 길이(초 단위, 0 ~ 30) |
+| fadeOutS | number | 아니요 | `1` | 페이드 아웃 길이(초 단위, 0 ~ 30) |
 
 ## 요청 예시 {#example-request}
 

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 3cfaa58fa5a1
 ---
 
-# Photo Restoration {#photo-restoration}
+# กู้คืนภาพถ่าย {#photo-restoration}
 
 ซ่อมรอยขีดข่วน รอยฉีก และความเสียหายบนภาพถ่ายเก่าโดยใช้ไปป์ไลน์ AI แบบหลายขั้นตอน รวมการซ่อมรอยขีดข่วน การปรับแต่งใบหน้า การลดสัญญาณรบกวน และการลงสีตามต้องการ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/restore-photo`
 
@@ -17,20 +17,20 @@ i18n_output_hash: 3cfaa58fa5a1
 
 **Model bundle:** `photo-restoration` (4-5 GB)
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์รูปภาพ (multipart) |
-| scratchRemoval | boolean | No | `true` | ลบรอยขีดข่วนและความเสียหายบนพื้นผิว |
-| faceEnhancement | boolean | No | `true` | ปรับแต่งใบหน้าในภาพที่ฟื้นฟูแล้ว |
-| fidelity | number | No | `0.7` | ความแม่นยำในการปรับแต่งใบหน้า (0-1) ค่ายิ่งสูงยิ่งรักษาลักษณะดั้งเดิมไว้มากขึ้น |
-| denoise | boolean | No | `true` | ใช้การลดสัญญาณรบกวนกับผลลัพธ์ที่ฟื้นฟูแล้ว |
-| denoiseStrength | number | No | `25` | ความเข้มในการลดสัญญาณรบกวน (0-100) |
-| colorize | boolean | No | `false` | ลงสีภาพที่ฟื้นฟูแล้ว (สำหรับภาพขาวดำ) |
-| colorizeStrength | number | No | `85` | ความเข้มของการลงสี (0-100) |
+| file | file | ใช่ | - | ไฟล์รูปภาพ (multipart) |
+| scratchRemoval | boolean | ไม่ | `true` | ลบรอยขีดข่วนและความเสียหายบนพื้นผิว |
+| faceEnhancement | boolean | ไม่ | `true` | ปรับแต่งใบหน้าในภาพที่ฟื้นฟูแล้ว |
+| fidelity | number | ไม่ | `0.7` | ความแม่นยำในการปรับแต่งใบหน้า (0-1) ค่ายิ่งสูงยิ่งรักษาลักษณะดั้งเดิมไว้มากขึ้น |
+| denoise | boolean | ไม่ | `true` | ใช้การลดสัญญาณรบกวนกับผลลัพธ์ที่ฟื้นฟูแล้ว |
+| denoiseStrength | number | ไม่ | `25` | ความเข้มในการลดสัญญาณรบกวน (0-100) |
+| colorize | boolean | ไม่ | `false` | ลงสีภาพที่ฟื้นฟูแล้ว (สำหรับภาพขาวดำ) |
+| colorizeStrength | number | ไม่ | `85` | ความเข้มของการลงสี (0-100) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
   -F 'settings={"scratchRemoval":true,"faceEnhancement":true,"fidelity":0.6,"colorize":true}'
 ```
 
-## Response {#response}
+## การตอบกลับ {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### การตอบกลับเริ่มต้น (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### ความคืบหน้า (SSE ที่ `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
@@ -61,7 +61,7 @@ event: progress
 data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### ผลลัพธ์สุดท้าย (ผ่าน SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -84,7 +84,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต้องติดตั้ง model bundle `photo-restoration` (4-5 GB)
 - ไปป์ไลน์รันขั้นตอน AI หลายขั้นตอนตามลำดับ: การซ่อมรอยขีดข่วน การปรับแต่งใบหน้า (GFPGAN) การลดสัญญาณรบกวน และการลงสีตามต้องการ

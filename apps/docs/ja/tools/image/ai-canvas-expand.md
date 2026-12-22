@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 1d19a538f275
 ---
 
-# AI Canvas Expand {#ai-canvas-expand}
+# AIキャンバス拡張 {#ai-canvas-expand}
 
 AI 対応のフィル (アウトペインティング) で画像のキャンバスを拡張します。任意の方向に画像を広げ、既存の画像に合わせた AI 生成コンテンツで新しい領域を埋めます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/ai-canvas-expand`
 
@@ -17,22 +17,22 @@ AI 対応のフィル (アウトペインティング) で画像のキャンバ�
 
 **モデルバンドル:** `object-eraser-colorize` (1 ～ 2 GB)
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 画像ファイル (マルチパート) |
-| extendTop | integer | No | `0` | 上方向に拡張するピクセル数 |
-| extendRight | integer | No | `0` | 右方向に拡張するピクセル数 |
-| extendBottom | integer | No | `0` | 下方向に拡張するピクセル数 |
-| extendLeft | integer | No | `0` | 左方向に拡張するピクセル数 |
-| tier | string | No | `"balanced"` | 品質ティア: `fast`、`balanced`、`high` |
-| format | string | No | `"auto"` | 出力形式: `auto`、`png`、`jpg`、`jpeg`、`webp`、`tiff`、`gif`、`avif`、`heic`、`heif`、`jxl` |
-| quality | integer | No | `95` | 出力品質 (1 ～ 100) |
+| file | file | はい | - | 画像ファイル (マルチパート) |
+| extendTop | integer | いいえ | `0` | 上方向に拡張するピクセル数 |
+| extendRight | integer | いいえ | `0` | 右方向に拡張するピクセル数 |
+| extendBottom | integer | いいえ | `0` | 下方向に拡張するピクセル数 |
+| extendLeft | integer | いいえ | `0` | 左方向に拡張するピクセル数 |
+| tier | string | いいえ | `"balanced"` | 品質ティア: `fast`、`balanced`、`high` |
+| format | string | いいえ | `"auto"` | 出力形式: `auto`、`png`、`jpg`、`jpeg`、`webp`、`tiff`、`gif`、`avif`、`heic`、`heif`、`jxl` |
+| quality | integer | いいえ | `95` | 出力品質 (1 ～ 100) |
 
 拡張方向のうち少なくとも 1 つは 0 より大きくする必要があります。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
@@ -40,9 +40,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
   -F 'settings={"extendTop":200,"extendBottom":200,"extendLeft":100,"extendRight":100,"tier":"balanced"}'
 ```
 
-## Response {#response}
+## レスポンス {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 初期レスポンス（202 Accepted） {#initial-response-202-accepted}
 
 ```json
 {
@@ -51,14 +51,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 進捗（`/api/v1/jobs/{jobId}/progress` の SSE） {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 最終結果（SSE 経由） {#final-result-via-sse}
 
 ```json
 {
@@ -74,7 +74,7 @@ data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `object-eraser-colorize` モデルバンドルのインストールが必要です (1 ～ 2 GB)。
 - LaMa ベースのアウトペインティングを使用して、拡張された領域のコンテンツを生成します。

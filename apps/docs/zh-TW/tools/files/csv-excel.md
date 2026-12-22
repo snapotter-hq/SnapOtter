@@ -9,19 +9,19 @@ i18n_output_hash: 8104b315b8cc
 
 在 CSV 與 Excel（XLSX）格式之間雙向轉換。上傳 CSV 或 TSV 檔案以取得 XLSX，或上傳 XLSX 檔案以取得 CSV。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-excel`
 
 接受包含一個 CSV、TSV 或 XLSX 檔案以及一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| sheet | integer | No | `1` | 從 XLSX 轉換時要匯出的工作表編號（最小值 1） |
+| sheet | integer | 否 | `1` | 從 XLSX 轉換時要匯出的工作表編號（最小值 1） |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 CSV 轉 Excel：
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
   -F 'settings={"sheet": 2}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 轉換方向會依輸入檔案的副檔名自動偵測：`.csv` 或 `.tsv` 會產生 `.xlsx`，而 `.xlsx` 會產生 `.csv`。
 - `sheet` 參數只在從 XLSX 轉換時適用。它會選擇要匯出哪個工作表。

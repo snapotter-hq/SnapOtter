@@ -17,10 +17,10 @@ i18n_output_hash: ca2d92ccd760
 
 ## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| startS | number | No | `0` | 起始時間（秒）（最小為 0） |
-| durationS | number | No | `30` | 片段時長（秒）（1 至 30） |
+| startS | number | 否 | `0` | 起始時間（秒）（最小為 0） |
+| durationS | number | 否 | `30` | 片段時長（秒）（1 至 30） |
 
 ## 範例請求 {#example-request}
 

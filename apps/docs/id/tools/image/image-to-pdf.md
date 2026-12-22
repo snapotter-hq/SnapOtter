@@ -5,36 +5,36 @@ i18n_provenance: human
 i18n_output_hash: 968ad5429bc4
 ---
 
-# Image to PDF {#image-to-pdf}
+# Gambar ke PDF {#image-to-pdf}
 
 Gabungkan satu atau lebih gambar menjadi dokumen PDF. Mendukung beberapa ukuran halaman, orientasi, margin, dan penargetan ukuran file opsional melalui penyesuaian kualitas.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-to-pdf`
 
 Menerima multipart form data dengan satu atau lebih file gambar dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| pageSize | string | No | `"A4"` | Ukuran halaman: `A4`, `Letter`, `A3`, `A5` |
-| orientation | string | No | `"portrait"` | Orientasi halaman: `portrait` atau `landscape` |
-| margin | number | No | `20` | Margin halaman dalam poin (0-500) |
-| targetSize | object | No | - | Batasan ukuran file target (lihat di bawah) |
-| collate | boolean | No | `true` | Gabungkan semua gambar menjadi satu PDF. Bila `false`, membuat satu PDF per gambar. |
+| pageSize | string | Tidak | `"A4"` | Ukuran halaman: `A4`, `Letter`, `A3`, `A5` |
+| orientation | string | Tidak | `"portrait"` | Orientasi halaman: `portrait` atau `landscape` |
+| margin | number | Tidak | `20` | Margin halaman dalam poin (0-500) |
+| targetSize | object | Tidak | - | Batasan ukuran file target (lihat di bawah) |
+| collate | boolean | Tidak | `true` | Gabungkan semua gambar menjadi satu PDF. Bila `false`, membuat satu PDF per gambar. |
 
-### Target Size Object {#target-size-object}
+### Objek Ukuran Target {#target-size-object}
 
-| Field | Type | Required | Description |
+| Bidang | Tipe | Wajib | Deskripsi |
 |-------|------|----------|-------------|
-| value | number | Yes | Nilai ukuran target |
-| unit | string | Yes | Unit: `KB` atau `MB` |
+| value | number | Ya | Nilai ukuran target |
+| unit | string | Ya | Unit: `KB` atau `MB` |
 
 Ukuran target minimum adalah 50 KB.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 PDF multi-gambar dasar:
 
@@ -67,7 +67,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
   -F 'settings={"collate": false}'
 ```
 
-## Example Response (Collated) {#example-response-collated}
+## Contoh Respons (Disusun per Set) {#example-response-collated}
 
 ```json
 {
@@ -79,7 +79,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
 }
 ```
 
-## Example Response (Non-Collated) {#example-response-non-collated}
+## Contoh Respons (Tidak Disusun per Set) {#example-response-non-collated}
 
 ```json
 {
@@ -92,7 +92,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
 }
 ```
 
-## Example Response (With Target Size) {#example-response-with-target-size}
+## Contoh Respons (Dengan Ukuran Target) {#example-response-with-target-size}
 
 ```json
 {
@@ -109,7 +109,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Gambar dipusatkan pada halaman dan diskalakan agar pas di dalam margin sambil mempertahankan rasio aspek. Gambar tidak pernah diperbesar.
 - Ketika `collate` adalah `false`, setiap gambar menjadi file PDF terpisah, dan unduhannya berupa arsip ZIP yang berisi semua PDF.

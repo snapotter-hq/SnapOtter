@@ -21,13 +21,13 @@ Python サイドカー（SCUNet モデル）を使用した、複数の品質テ
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 画像ファイル（マルチパート） |
-| tier | string | No | `"balanced"` | 品質ティア: `quick`, `balanced`, `quality`, `maximum` |
-| strength | number | No | `50` | ノイズ除去の強度（0～100） |
-| detailPreservation | number | No | `50` | 保持するディテールの量（0～100）。値が高いほどテクスチャがより多く保持される |
-| colorNoise | number | No | `30` | カラーノイズ低減の強度（0～100） |
-| format | string | No | `"original"` | 出力フォーマット: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | `90` | 出力エンコード品質（1～100） |
+| file | file | はい | - | 画像ファイル（マルチパート） |
+| tier | string | いいえ | `"balanced"` | 品質ティア: `quick`, `balanced`, `quality`, `maximum` |
+| strength | number | いいえ | `50` | ノイズ除去の強度（0～100） |
+| detailPreservation | number | いいえ | `50` | 保持するディテールの量（0～100）。値が高いほどテクスチャがより多く保持される |
+| colorNoise | number | いいえ | `30` | カラーノイズ低減の強度（0～100） |
+| format | string | いいえ | `"original"` | 出力フォーマット: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | いいえ | `90` | 出力エンコード品質（1～100） |
 
 ## リクエスト例 {#example-request}
 

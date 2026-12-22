@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: e493ab34b33d
 ---
 
-# Stabilize Video {#stabilize-video}
+# تثبيت الفيديو {#stabilize-video}
 
 تقليل اهتزاز الكاميرا في اللقطات المحمولة باليد باستخدام تثبيت vidstab من مرحلتين في FFmpeg.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`. هذه نقطة نهاية غير متزامنة - تُرجع `202 Accepted` فوراً ويُبَثّ التقدم عبر SSE على `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| smoothing | integer | No | `15` | حجم نافذة التنعيم بالإطارات (5-60). القيم الأعلى تنتج حركة أكثر نعومة |
+| smoothing | integer | لا | `15` | حجم نافذة التنعيم بالإطارات (5-60). القيم الأعلى تنتج حركة أكثر نعومة |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - التثبيت عملية من مرحلتين: تحلل المرحلة الأولى حركة الكاميرا، وتطبق المرحلة الثانية التصحيح. يستغرق هذا نحو ضعف وقت الأدوات ذات المرحلة الواحدة.
 - تزيل قيم التنعيم الأعلى مزيداً من الاهتزاز لكنها قد تُدخل اقتصاص تكبير طفيفاً عند الحواف.

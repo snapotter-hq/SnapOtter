@@ -2,33 +2,33 @@
 description: "Klipp ut ett avsnitt ur en ljudfil genom att ange start- och sluttider."
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: 466c7be459b7
+i18n_output_hash: 186ca080eaf9
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# Klipp ljud {#trim-audio}
 
 Klipp ut ett avsnitt ur en ljudfil. Behåll antingen delen mellan en start- och sluttid, eller klipp bort en fast tid i början och slutet.
 
 I appen tar tidsfälten vanliga sekunder (`90`), `MM:SS` (`1:30`) eller `HH:MM:SS` (`1:02:03.5`). API:et tar sekunder.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 Tar emot multipart-formulärdata med en ljudfil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` behåller `startS` till `endS`. `ends` tar bort `cutStartS` från början och `cutEndS` från slutet |
-| startS | number | No | `0` | Intervallläge: starttid i sekunder (minst 0) |
+| mode | string | Nej | `range` | `range` behåller `startS` till `endS`. `ends` tar bort `cutStartS` från början och `cutEndS` från slutet |
+| startS | number | Nej | `0` | Intervallläge: starttid i sekunder (minst 0) |
 | endS | number | Range mode | - | Intervallläge: sluttid i sekunder (måste vara efter start) |
-| cutStartS | number | No | `0` | Ändläge: sekunder att ta bort från början |
-| cutEndS | number | No | `0` | Ändläge: sekunder att ta bort från slutet |
+| cutStartS | number | Nej | `0` | Ändläge: sekunder att ta bort från början |
+| cutEndS | number | Nej | `0` | Ändläge: sekunder att ta bort från slutet |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Tider anges i sekunder och kan innehålla decimaler (t.ex. `10.5`).
 - I intervallläge måste `endS` vara större än `startS`. Om `endS` överstiger ljudets varaktighet trimmas filen till slutet.

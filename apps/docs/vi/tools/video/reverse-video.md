@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 26e70b4998ec
 ---
 
-# Reverse Video {#reverse-video}
+# Đảo ngược video {#reverse-video}
 
 Phát ngược một clip video. Track âm thanh cũng được đảo ngược.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 Nhận multipart form data gồm một file video. Công cụ này không có cài đặt nào có thể cấu hình.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số nào. Nó đảo ngược toàn bộ video.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Giới hạn ở các clip dài tối đa 5 phút. Các video dài hơn bị từ chối với lỗi 400.
 - Cả track video và âm thanh đều được đảo ngược. Để đảo ngược video mà không có âm thanh, hãy mute nó trước.

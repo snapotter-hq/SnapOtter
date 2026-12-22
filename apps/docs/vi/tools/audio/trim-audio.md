@@ -2,33 +2,33 @@
 description: "Cắt một đoạn ra khỏi tệp âm thanh bằng cách chỉ định thời gian bắt đầu và kết thúc."
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: ad741ffaf886
+i18n_output_hash: 732d4cd68328
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# Cắt âm thanh {#trim-audio}
 
 Cắt một đoạn ra khỏi tệp âm thanh. Bạn có thể giữ phần nằm giữa thời gian bắt đầu và kết thúc, hoặc cắt bớt một lượng cố định ở đầu và cuối.
 
 Trong ứng dụng, các trường thời gian nhận số giây thuần (`90`), `MM:SS` (`1:30`) hoặc `HH:MM:SS` (`1:02:03.5`). API nhận số giây.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 Nhận dữ liệu multipart form với một tệp âm thanh và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` giữ từ `startS` đến `endS`. `ends` xóa `cutStartS` ở đầu và `cutEndS` ở cuối |
-| startS | number | No | `0` | Chế độ range: thời gian bắt đầu tính bằng giây (tối thiểu 0) |
+| mode | string | Không | `range` | `range` giữ từ `startS` đến `endS`. `ends` xóa `cutStartS` ở đầu và `cutEndS` ở cuối |
+| startS | number | Không | `0` | Chế độ range: thời gian bắt đầu tính bằng giây (tối thiểu 0) |
 | endS | number | Range mode | - | Chế độ range: thời gian kết thúc tính bằng giây (phải sau thời gian bắt đầu) |
-| cutStartS | number | No | `0` | Chế độ ends: số giây cần xóa ở đầu |
-| cutEndS | number | No | `0` | Chế độ ends: số giây cần xóa ở cuối |
+| cutStartS | number | Không | `0` | Chế độ ends: số giây cần xóa ở đầu |
+| cutEndS | number | Không | `0` | Chế độ ends: số giây cần xóa ở cuối |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Thời gian được chỉ định bằng giây và có thể bao gồm phần thập phân (ví dụ `10.5`).
 - Ở chế độ range, `endS` phải lớn hơn `startS`. Nếu `endS` vượt quá thời lượng âm thanh, tệp sẽ được cắt đến cuối.

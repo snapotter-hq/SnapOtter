@@ -40,7 +40,7 @@ Aceitamos pull requests para:
 - Recursos que não foram discutidos e aprovados antes
 - Mudanças em `packages/ai/` sem discussão prévia
 
-## Contributor License Agreement {#contributor-license-agreement}
+## Contrato de Licença de Contribuidor {#contributor-license-agreement}
 
 Antes de podermos fazer merge do seu primeiro PR, você precisa assinar nosso [CLA Individual](https://github.com/snapotter-hq/snapotter/blob/main/CLA.md). Este é um requisito único.
 

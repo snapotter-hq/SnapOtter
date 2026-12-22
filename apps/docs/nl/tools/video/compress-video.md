@@ -2,15 +2,15 @@
 description: "Verklein de videobestandsgrootte met kwaliteitscontrole of naar een doelbestandsgrootte."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 23fb6031dd65
+i18n_output_hash: c265e87cf158
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# Video comprimeren {#compress-video}
 
 Verklein videobestanden met instelbare compressiesterkte en optionele resolutieverlaging, of comprimeer naar een doelbestandsgrootte zodat het resultaat binnen een uploadlimiet past.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
@@ -25,7 +25,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 | resolution | string | Nee | `"original"` | Uitvoerresolutie: `original`, `1080p`, `720p`, `480p` |
 | targetSizeKb | number | Nee | - | Doelbestandsgrootte in KB (1 KB = 1000 bytes). Vereist wanneer de modus `targetSize` is |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 Comprimeer met een kwaliteitsniveau en resolutie:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De preset `light` behoudt een kwaliteit die bijna gelijk is aan het origineel. De preset `strong` verkleint de bestandsgrootte agressief ten koste van de visuele getrouwheid.
 - Het verlagen van de resolutie (bijvoorbeeld van 4K naar 720p) versterkt in combinatie met compressie de vermindering van de bestandsgrootte aanzienlijk.

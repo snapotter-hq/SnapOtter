@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: 7baab029b033
 ---
 
-# Text Watermark {#text-watermark}
+# Watermark Teks {#text-watermark}
 
 Menambahkan overlay watermark teks ke gambar. Mendukung penempatan tunggal di sudut/tengah atau pengulangan berubin di seluruh gambar, dengan ukuran font, warna, opasitas, dan rotasi yang dapat dikonfigurasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-text`
 
 Menerima data formulir multipart dengan sebuah file gambar dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Teks watermark (1 hingga 500 karakter) |
-| fontSize | number | No | `48` | Ukuran font dalam piksel (8 hingga 16383) |
-| color | string | No | `"#000000"` | Warna teks dalam format hex (`#RRGGBB`) |
-| opacity | number | No | `50` | Persentase opasitas teks (0 hingga 100) |
-| position | string | No | `"center"` | Penempatan: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |
-| rotation | number | No | `0` | Sudut rotasi teks dalam derajat (-360 hingga 360) |
+| text | string | Ya | - | Teks watermark (1 hingga 500 karakter) |
+| fontSize | number | Tidak | `48` | Ukuran font dalam piksel (8 hingga 16383) |
+| color | string | Tidak | `"#000000"` | Warna teks dalam format hex (`#RRGGBB`) |
+| opacity | number | Tidak | `50` | Persentase opasitas teks (0 hingga 100) |
+| position | string | Tidak | `"center"` | Penempatan: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |
+| rotation | number | Tidak | `0` | Sudut rotasi teks dalam derajat (-360 hingga 360) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
   -F 'settings={"text": "DRAFT", "fontSize": 36, "opacity": 20, "position": "tiled", "rotation": -45}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Watermark di-render sebagai teks SVG dan dikomposit ke gambar, mempertahankan kualitas keluaran.
 - Mode berubin memberi jarak elemen teks berdasarkan ukuran font (jarak 6x horizontal, 4x vertikal), dibatasi maksimum 500 elemen.

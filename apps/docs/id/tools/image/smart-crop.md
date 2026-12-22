@@ -2,15 +2,15 @@
 description: "Pemangkasan yang sadar-subjek, sadar-wajah, dan sadar-entropi yang membingkai gambar secara cerdas menggunakan Sharp dan deteksi wajah AI."
 i18n_source_hash: 7982e2c0ccf6
 i18n_provenance: machine
-i18n_output_hash: a64d842f367e
+i18n_output_hash: 207c197e10ea
 i18n_hash_version: 2
 ---
 
-# Smart Crop {#smart-crop}
+# Potong Cerdas {#smart-crop}
 
 Pemangkasan cerdas yang sadar-subjek, sadar-wajah, atau berbasis trim. Menggunakan strategi attention/entropy dari Sharp dan deteksi wajah AI untuk pembingkaian yang cerdas.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/smart-crop`
 
@@ -18,25 +18,25 @@ Pemangkasan cerdas yang sadar-subjek, sadar-wajah, atau berbasis trim. Menggunak
 
 **Model bundle:** `face-detection` (30-60 MB) - hanya diperlukan untuk mode `face`
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | File gambar (multipart) |
-| mode | string | No | `"subject"` | Mode pemangkasan: `subject`, `face`, `trim`. (Nilai lama `attention` dan `content` dipetakan ke `subject` dan `trim`) |
-| strategy | string | No | `"attention"` | Strategi untuk mode subject: `attention` atau `entropy` |
-| width | integer | No | - | Lebar target dalam piksel |
-| height | integer | No | - | Tinggi target dalam piksel |
-| padding | integer | No | `0` | Persentase padding di sekitar subjek (0-50). Pada mode `trim`, ini adalah margin yang dipertahankan di sekitar konten yang dipangkas, diambil dari piksel asli |
-| facePreset | string | No | `"head-shoulders"` | Preset pembingkaian wajah: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
-| sensitivity | number | No | `0.5` | Sensitivitas deteksi wajah (0-1) |
-| threshold | integer | No | `30` | Ambang mode trim untuk deteksi latar belakang (0-255) |
-| padToSquare | boolean | No | `false` | Melapisi hasil yang di-trim menjadi persegi |
-| padColor | string | No | `"#ffffff"` | Warna latar belakang untuk padding (`#rrggbb`) |
-| targetSize | integer | No | - | Ukuran target untuk keluaran yang dipadding (piksel) |
-| quality | integer | No | - | Kualitas keluaran (1-100) |
+| file | file | Ya | - | File gambar (multipart) |
+| mode | string | Tidak | `"subject"` | Mode pemangkasan: `subject`, `face`, `trim`. (Nilai lama `attention` dan `content` dipetakan ke `subject` dan `trim`) |
+| strategy | string | Tidak | `"attention"` | Strategi untuk mode subject: `attention` atau `entropy` |
+| width | integer | Tidak | - | Lebar target dalam piksel |
+| height | integer | Tidak | - | Tinggi target dalam piksel |
+| padding | integer | Tidak | `0` | Persentase padding di sekitar subjek (0-50). Pada mode `trim`, ini adalah margin yang dipertahankan di sekitar konten yang dipangkas, diambil dari piksel asli |
+| facePreset | string | Tidak | `"head-shoulders"` | Preset pembingkaian wajah: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
+| sensitivity | number | Tidak | `0.5` | Sensitivitas deteksi wajah (0-1) |
+| threshold | integer | Tidak | `30` | Ambang mode trim untuk deteksi latar belakang (0-255) |
+| padToSquare | boolean | Tidak | `false` | Melapisi hasil yang di-trim menjadi persegi |
+| padColor | string | Tidak | `"#ffffff"` | Warna latar belakang untuk padding (`#rrggbb`) |
+| targetSize | integer | Tidak | - | Ukuran target untuk keluaran yang dipadding (piksel) |
+| quality | integer | Tidak | - | Kualitas keluaran (1-100) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/smart-crop \
@@ -44,9 +44,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/smart-crop \
   -F 'settings={"mode":"face","width":1080,"height":1080,"facePreset":"head-shoulders"}'
 ```
 
-## Response {#response}
+## Respons {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Respons Awal (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -55,14 +55,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/smart-crop \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Progres (SSE di `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Hasil Akhir (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -77,18 +77,18 @@ data: {"phase":"processing","percent":50}
 }
 ```
 
-## Modes {#modes}
+## Mode {#modes}
 
-### Subject Mode {#subject-mode}
+### Mode Subjek {#subject-mode}
 Menggunakan strategi attention atau entropy dari Sharp untuk menemukan area yang paling menarik secara visual dan memangkas di sekitarnya.
 
-### Face Mode {#face-mode}
+### Mode Wajah {#face-mode}
 Mendeteksi wajah menggunakan AI, lalu membingkai pemangkasan di sekitar wajah yang terdeteksi menggunakan `facePreset` yang ditentukan. Kembali ke mode subject (strategi attention) jika tidak ada wajah yang terdeteksi.
 
-### Trim Mode {#trim-mode}
+### Mode Pangkas {#trim-mode}
 Menghapus tepi/latar belakang yang seragam dari gambar. Secara opsional melapisi hasil menjadi persegi dengan warna latar belakang dan ukuran target yang ditentukan.
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Alat ini menggunakan factory `createToolRoute` dengan `executionHint: "long"`, sehingga mengembalikan 202 dengan progres SSE.
 - Mode face memerlukan model bundle `face-detection` (30-60 MB).

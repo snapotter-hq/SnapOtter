@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 78e097ceb639
 ---
 
-# Merge Audio {#merge-audio}
+# Ses Birleştir {#merge-audio}
 
 İki veya daha fazla ses dosyasını, yüklendikleri sırada birleştirilmiş tek bir ardışık parçada birleştirin.
 

@@ -9,7 +9,7 @@ i18n_output_hash: f79cac860287
 
 Converteer SVG-bestanden naar rasterafbeeldingsformaten (PNG, JPEG, WebP, AVIF, TIFF, GIF, HEIF of JXL) met aangepaste resolutie en DPI. Ondersteunt ook batchconversie van meerdere SVG's.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster`
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
 }
 ```
 
-## Batch Endpoint {#batch-endpoint}
+## Batch-eindpunt {#batch-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster/batch`
 

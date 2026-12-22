@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 9e5aabfad8b3
 ---
 
-# Audio Metadata {#audio-metadata}
+# Ljudmetadata {#audio-metadata}
 
 Visa, redigera eller ta bort ljudmetadatataggar som titel, artist och album (ID3 och liknande taggformat).
 

@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: afeedde0c38a
 ---
 
-# Sprite Sheet {#sprite-sheet}
+# 스프라이트 시트 {#sprite-sheet}
 
 여러 이미지를 하나의 스프라이트 시트 격자로 결합합니다. 각 이미지는 첫 번째 이미지의 크기에 맞게 리사이즈되어 격자에 배치됩니다. 스프라이트 시트 이미지와 함께 프레임별 좌표 메타데이터를 반환합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/sprite-sheet`
 
 두 개 이상의 이미지 파일과 JSON `settings` 필드를 담은 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| columns | integer | No | `4` | 격자의 열 개수 (1-16) |
-| padding | integer | No | `0` | 셀 사이 여백(픽셀) (0-64) |
-| background | string | No | `"#ffffff"` | 배경 hex 색상 |
-| format | string | No | `"png"` | 출력 형식: `png`, `webp`, 또는 `jpeg` |
-| quality | integer | No | `90` | 출력 품질 (1-100) |
+| columns | integer | 아니요 | `4` | 격자의 열 개수 (1-16) |
+| padding | integer | 아니요 | `0` | 셀 사이 여백(픽셀) (0-64) |
+| background | string | 아니요 | `"#ffffff"` | 배경 hex 색상 |
+| format | string | 아니요 | `"png"` | 출력 형식: `png`, `webp`, 또는 `jpeg` |
+| quality | integer | 아니요 | `90` | 출력 품질 (1-100) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
   -F 'settings={"columns": 2, "padding": 4, "format": "png"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 2개에서 64개의 이미지를 받습니다. 모든 이미지는 첫 번째로 업로드된 이미지의 크기에 맞게 리사이즈됩니다.
 - `frames` 배열은 출력에서 각 프레임의 정확한 픽셀 좌표를 제공하며, CSS 스프라이트 정의나 게임 엔진 프레임 맵에 적합합니다.

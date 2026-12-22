@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 88c95b97a32d
 ---
 
-# PNG Transparency Fixer {#png-transparency-fixer}
+# PNG透過修正 {#png-transparency-fixer}
 
 偽の透過PNGをワンクリックで修正します。AIマッティング（BiRefNet HR Mattingモデル）を用いて本物のアルファ透過を生成し、後処理のフリンジ除去でエッジをクリーンアップします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/transparency-fixer`
 
@@ -17,16 +17,16 @@ i18n_output_hash: 88c95b97a32d
 
 **モデルバンドル:** `background-removal`（4〜5 GB）
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 画像ファイル（multipart） |
-| defringe | number | No | `30` | フリンジ除去の強度（0〜100）。エッジ周辺の半透明なフリンジピクセルを除去します |
-| outputFormat | string | No | `"png"` | 出力フォーマット: `png`または`webp` |
-| removeWatermark | boolean | No | `false` | ウォーターマーク除去の前処理（メディアンフィルター）を適用します |
+| file | file | はい | - | 画像ファイル（multipart） |
+| defringe | number | いいえ | `30` | フリンジ除去の強度（0〜100）。エッジ周辺の半透明なフリンジピクセルを除去します |
+| outputFormat | string | いいえ | `"png"` | 出力フォーマット: `png`または`webp` |
+| removeWatermark | boolean | いいえ | `false` | ウォーターマーク除去の前処理（メディアンフィルター）を適用します |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
   -F 'settings={"defringe":40,"outputFormat":"png"}'
 ```
 
-## Response {#response}
+## レスポンス {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 初期レスポンス（202 Accepted） {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 進捗（`/api/v1/jobs/{jobId}/progress` の SSE） {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 最終結果（SSE 経由） {#final-result-via-sse}
 
 ```json
 {
@@ -68,7 +68,7 @@ data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `background-removal`モデルバンドルのインストールが必要です（4〜5 GB）。
 - 高品質なアルファマッティングの主モデルとして`birefnet-hr-matting`を使用します。HRモデルがメモリ不足になった場合は`birefnet-general`にフォールバックします。

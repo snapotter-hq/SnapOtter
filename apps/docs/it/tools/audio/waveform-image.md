@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 7219960b7892
 ---
 
-# Waveform Image {#waveform-image}
+# Immagine Forma d'Onda {#waveform-image}
 
 Genera una visualizzazione della forma d'onda come immagine PNG da un file audio, con dimensioni e colore configurabili.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 
 Accetta dati form multipart con un file audio e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | width | integer | No | `1024` | Larghezza dell'immagine in pixel (da 256 a 3840) |
 | height | integer | No | `256` | Altezza dell'immagine in pixel (da 64 a 1080) |
 | color | string | No | `"#4f46e5"` | Colore esadecimale della forma d'onda (ad esempio `"#4f46e5"`) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
   -F 'settings={"width": 1920, "height": 400, "color": "#e07832"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - L'output è sempre un'immagine PNG, indipendentemente dal formato audio di input.
 - La forma d'onda viene renderizzata su uno sfondo trasparente.

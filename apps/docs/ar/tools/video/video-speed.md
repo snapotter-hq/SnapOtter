@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 80e3732ba3f5
 ---
 
-# Video Speed {#video-speed}
+# سرعة الفيديو {#video-speed}
 
 تسريع الفيديو أو إبطاؤه مع خيار للحفاظ على طبقة الصوت.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-speed`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `2` | مضاعِف السرعة (0.25-4). القيم الأعلى من 1 تُسرّع، والأقل من 1 تُبطئ |
-| keepPitch | boolean | No | `true` | الحفاظ على طبقة الصوت عند تغيير السرعة |
+| factor | number | لا | `2` | مضاعِف السرعة (0.25-4). القيم الأعلى من 1 تُسرّع، والأقل من 1 تُبطئ |
+| keepPitch | boolean | لا | `true` | الحفاظ على طبقة الصوت عند تغيير السرعة |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
   -F 'settings={"factor": 0.5, "keepPitch": true}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - عامل `2` يضاعف سرعة التشغيل (يقلل المدة إلى النصف). عامل `0.5` يقلل سرعة التشغيل إلى النصف (يضاعف المدة).
 - عندما يكون `keepPitch` هو `true`، يُمَدّ الصوت زمنياً بحيث تبدو الأصوات طبيعية. عندما يكون `false`، تتغير طبقة الصوت بشكل متناسب مع السرعة.

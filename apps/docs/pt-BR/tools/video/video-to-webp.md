@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 275276831ce5
 ---
 
-# Video to WebP {#video-to-webp}
+# Vídeo para WebP {#video-to-webp}
 
 Converte um clipe de vídeo em uma imagem WebP animada com taxa de quadros, largura e qualidade configuráveis.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `
 | quality | integer | Não | `75` | Qualidade de compressão WebP (1-100) |
 | loop | boolean | Não | `true` | Repete a animação em loop |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - O WebP animado produz arquivos menores que o GIF com melhor suporte a cores (paleta de 24 bits vs 8 bits).
 - Valores mais baixos de `quality` produzem arquivos menores à custa da fidelidade visual.

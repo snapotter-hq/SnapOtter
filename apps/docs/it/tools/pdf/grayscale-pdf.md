@@ -9,17 +9,17 @@ i18n_output_hash: 8078ee2592d7
 
 Converti tutti i colori di un PDF in scala di grigi, producendo una versione in bianco e nero del documento.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/grayscale-pdf`
 
 Accetta dati di form multipart con un file PDF. Non è richiesto alcun campo `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri di configurazione. Carica direttamente il file PDF.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Tutti gli spazi colore (RGB, CMYK) vengono convertiti in scala di grigi, incluse le immagini incorporate, la grafica vettoriale e il testo.
 - Il file di output è spesso più piccolo dell'originale perché i dati in scala di grigi richiedono meno byte per pixel.

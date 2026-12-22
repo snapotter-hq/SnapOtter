@@ -2,32 +2,32 @@
 description: "تحويل مقطع فيديو إلى صورة AVIF متحركة."
 i18n_source_hash: 824c23e5d184
 i18n_provenance: machine
-i18n_output_hash: 8ed6f9f09d8b
+i18n_output_hash: ad6ec1be843e
 i18n_hash_version: 2
 ---
 
-# Video to AVIF {#video-to-avif}
+# فيديو إلى AVIF {#video-to-avif}
 
 تحويل مقطع فيديو إلى صورة AVIF متحركة مع معدل إطارات وعرض وجودة ونطاق مقطع قابلة للتهيئة.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-avif`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | معدل إطارات الإخراج (1-30) |
-| width | integer | No | `480` | عرض الإخراج بالبكسل (64-1280). يتغير الارتفاع بشكل متناسب |
-| startS | number | No | `0` | نقطة بداية المقطع بالثواني |
-| durationS | number | No | `5` | طول المقطع بالثواني (حتى 60) |
-| quality | integer | No | `50` | جودة AVIF (1-100) |
-| loop | boolean | No | `true` | تكرار الرسوم المتحركة |
+| fps | integer | لا | `12` | معدل إطارات الإخراج (1-30) |
+| width | integer | لا | `480` | عرض الإخراج بالبكسل (64-1280). يتغير الارتفاع بشكل متناسب |
+| startS | number | لا | `0` | نقطة بداية المقطع بالثواني |
+| durationS | number | لا | `5` | طول المقطع بالثواني (حتى 60) |
+| quality | integer | لا | `50` | جودة AVIF (1-100) |
+| loop | boolean | لا | `true` | تكرار الرسوم المتحركة |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
   -F 'settings={"fps": 15, "width": 640, "durationS": 4}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ترميز AV1 أبطأ من GIF أو WebP، لذلك تستجيب هذه الأداة عادةً بالرمز `202` مع مهمة يمكن متابعتها عبر SSE على `/api/v1/jobs/{jobId}/progress`. قد ينتهي المقطع القصير داخل نافذة الانتظار المتزامن ويعيد النتيجة مباشرة:
 
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - صيغة AVIF المتحركة خالية من رسوم الترخيص، وعادةً ما تكون أصغر من WebP أو GIF المتحرك بنفس الجودة المرئية.
 - تشغّل المتصفحات الحالية صور AVIF المتحركة. بعض عارضات الصور على سطح المكتب تعرض الإطار الأول فقط.

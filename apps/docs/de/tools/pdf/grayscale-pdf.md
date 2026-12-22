@@ -9,17 +9,17 @@ i18n_output_hash: 5945ef5df97e
 
 Wandeln Sie alle Farben in einer PDF in Graustufen um und erzeugen Sie eine Schwarz-Weiß-Version des Dokuments.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/grayscale-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei. Es ist kein Feld `settings` erforderlich.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine Einstellungsparameter. Laden Sie die PDF-Datei direkt hoch.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Alle Farbräume (RGB, CMYK) werden in Graustufen umgewandelt, einschließlich eingebetteter Bilder, Vektorgrafiken und Text.
 - Die Ausgabedatei ist oft kleiner als das Original, da Graustufendaten weniger Bytes pro Pixel benötigen.

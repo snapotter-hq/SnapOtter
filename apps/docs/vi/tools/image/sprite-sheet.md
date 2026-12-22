@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: db7a6243150c
 ---
 
-# Sprite Sheet {#sprite-sheet}
+# Bảng Sprite {#sprite-sheet}
 
 Kết hợp nhiều ảnh thành một lưới sprite sheet duy nhất. Mỗi ảnh được đổi kích thước để khớp với kích thước của ảnh đầu tiên và đặt vào lưới. Trả về ảnh sprite sheet kèm metadata tọa độ của từng khung hình.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/sprite-sheet`
 

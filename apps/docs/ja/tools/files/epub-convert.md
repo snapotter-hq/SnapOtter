@@ -9,19 +9,19 @@ i18n_output_hash: daf3628358aa
 
 EPUB 電子書籍を PDF、Word（DOCX）、HTML、または Markdown に変換します。書籍内のリモートリソースは取得されません。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/epub-convert`
 
 EPUB ファイルと JSON `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | 出力形式: `pdf`、`docx`、`html`、`md` |
+| format | string | はい | - | 出力形式: `pdf`、`docx`、`html`、`md` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
   -F 'settings={"format": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 `202 Accepted` を返します。`/api/v1/jobs/{jobId}/progress` の SSE で進捗を追跡します。
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.epub`。
 - EPUB に埋め込まれたリモートリソース（外部の画像、フォント）は、セキュリティのため取得されません。

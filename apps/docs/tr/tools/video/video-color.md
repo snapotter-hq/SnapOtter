@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 64d5e9c516a7
 ---
 
-# Video Color {#video-color}
+# Video Renk {#video-color}
 
 Bir videonun parlaklığını, kontrastını, doygunluğunu ve gama düzeltmesini ayarlayın.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | Parlaklık ayarı (-1 ile 1 arası) |
-| contrast | number | No | `1` | Kontrast çarpanı (0-4) |
-| saturation | number | No | `1` | Doygunluk çarpanı (0-3). Gri tonlama için 0'a ayarlayın |
-| gamma | number | No | `1` | Gama düzeltmesi (0.1-10) |
+| brightness | number | Hayır | `0` | Parlaklık ayarı (-1 ile 1 arası) |
+| contrast | number | Hayır | `1` | Kontrast çarpanı (0-4) |
+| saturation | number | Hayır | `1` | Doygunluk çarpanı (0-3). Gri tonlama için 0'a ayarlayın |
+| gamma | number | Hayır | `1` | Gama düzeltmesi (0.1-10) |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Tüm değerler varsayılanlarında (parlaklık 0, kontrast 1, doygunluk 1, gama 1) hiçbir değişiklik üretmez.
 - Doygunluğu `0` değerine ayarlamak videoyu gri tonlamaya dönüştürür.

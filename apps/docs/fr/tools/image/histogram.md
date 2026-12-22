@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/histogram \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Le champ `downloadUrl` pointe vers un graphique d'histogramme PNG rendu montrant les distributions R, V, B et de luminance.
 - `bins` contient des tableaux bruts de 256 valeurs pour chaque canal (rouge, vert, bleu, luminance), adaptés au rendu de visualisations personnalisées.

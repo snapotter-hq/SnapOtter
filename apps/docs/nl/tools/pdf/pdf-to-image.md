@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: b50664331b9b
 ---
 
-# PDF to Image {#pdf-to-image}
+# PDF naar afbeelding {#pdf-to-image}
 
 Converteer PDF-pagina's naar hoogwaardige rasterafbeeldingen. Ondersteunt paginaselectie, meerdere uitvoerformaten, DPI-instelling en kleurmodi. Bevat info- en preview-subroutes om PDF's te inspecteren vóór conversie.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-image`
 
@@ -23,7 +23,7 @@ Converteer PDF-pagina's naar hoogwaardige rasterafbeeldingen. Ondersteunt pagina
 | colorMode | string | Nee | `"color"` | Kleurmodus: `color`, `grayscale`, `bw` (zwart-witdrempel) |
 | pages | string | Nee | `"all"` | Paginaselectie: `all`, enkele pagina (`3`), bereik (`1-5`), of door komma's gescheiden (`1,3,5-8`) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
   -F 'settings={"format":"png","dpi":300,"pages":"1-3","colorMode":"color"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -61,20 +61,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## Info-subroute {#info-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/info`
 
 Geeft het aantal pagina's van een PDF terug zonder pagina's te renderen.
 
-### Info Request {#info-request}
+### Info-verzoek {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
   -F "file=@document.pdf"
 ```
 
-### Info Response {#info-response}
+### Info-antwoord {#info-response}
 
 ```json
 {
@@ -82,20 +82,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
 }
 ```
 
-## Preview Sub-Route {#preview-sub-route}
+## Subroute voor voorbeeld {#preview-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/preview`
 
 Geeft JPEG-miniaturen met lage resolutie van alle pagina's terug als base64-data-URL's. Handig voor het bouwen van een paginaselectie-UI.
 
-### Preview Request {#preview-request}
+### Voorbeeldverzoek {#preview-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
   -F "file=@document.pdf"
 ```
 
-### Preview Response {#preview-response}
+### Voorbeeldrespons {#preview-response}
 
 ```json
 {
@@ -117,7 +117,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Gebruikt MuPDF voor PDF-rendering, wat hoogwaardige uitvoer levert met correcte lettertypeweergave en vectorafbeeldingen.
 - Met een wachtwoord beveiligde PDF's worden niet ondersteund en geven een 400-fout terug.

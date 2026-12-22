@@ -9,22 +9,22 @@ i18n_output_hash: 59d8521bc5bc
 
 Dela en enda bild i rutnätsplattor efter antal kolumner/rader eller efter specifika pixeldimensioner. Returnerar ett ZIP-arkiv som innehåller alla plattor.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/split`
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| columns | integer | No | 3 | Antal kolumner att dela upp i (1 till 100) |
-| rows | integer | No | 3 | Antal rader att dela upp i (1 till 100) |
-| tileWidth | integer | No | - | Plattbredd i pixlar (min 10). Åsidosätter `columns` när både `tileWidth` och `tileHeight` är angivna. |
-| tileHeight | integer | No | - | Platthöjd i pixlar (min 10). Åsidosätter `rows` när både `tileWidth` och `tileHeight` är angivna. |
-| outputFormat | string | No | `"original"` | Utdataformat för plattor: `original`, `png`, `jpg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | Utdatakvalitet för destruktiva format (1 till 100) |
+| columns | integer | Nej | 3 | Antal kolumner att dela upp i (1 till 100) |
+| rows | integer | Nej | 3 | Antal rader att dela upp i (1 till 100) |
+| tileWidth | integer | Nej | - | Plattbredd i pixlar (min 10). Åsidosätter `columns` när både `tileWidth` och `tileHeight` är angivna. |
+| tileHeight | integer | Nej | - | Platthöjd i pixlar (min 10). Åsidosätter `rows` när både `tileWidth` och `tileHeight` är angivna. |
+| outputFormat | string | Nej | `"original"` | Utdataformat för plattor: `original`, `png`, `jpg`, `webp`, `avif`, `jxl` |
+| quality | number | Nej | 90 | Utdatakvalitet för destruktiva format (1 till 100) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/split \
@@ -33,13 +33,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/split \
   --output split-tiles.zip
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 Svaret strömmas direkt som en ZIP-fil med `Content-Type: application/zip`. Filnamnet följer mönstret `split-<jobId>.zip`.
 
 Varje platta inuti ZIP-filen namnges `<originalBaseName>_r<row>_c<col>.<ext>` (t.ex. `photo_r1_c1.png`, `photo_r2_c3.webp`).
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Tar emot en enda bildfil.
 - Stöder indataformaten HEIC, RAW, PSD och SVG (avkodas automatiskt).

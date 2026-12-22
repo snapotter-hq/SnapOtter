@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 4ecd476154c8
 ---
 
-# Audio Channels {#audio-channels}
+# Kanal Audio {#audio-channels}
 
 Konversi audio antara tata letak mono dan stereo, atau tukar saluran kiri dan kanan dari file stereo.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/audio-channels`
 

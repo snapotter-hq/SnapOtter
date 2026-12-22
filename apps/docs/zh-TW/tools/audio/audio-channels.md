@@ -17,9 +17,9 @@ i18n_output_hash: fc0f08fae5fd
 
 ## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | Yes | - | 聲道操作：`stereo-to-mono`、`mono-to-stereo`、`swap` |
+| mode | string | 是 | - | 聲道操作：`stereo-to-mono`、`mono-to-stereo`、`swap` |
 
 ## 範例請求 {#example-request}
 

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 70a363ab5d2a
 ---
 
-# Extract ZIP {#extract-zip}
+# Ekstrak ZIP {#extract-zip}
 
 Ekstrak file dari arsip ZIP dengan aman. Arsip berisi satu file mengembalikan file yang terkandung secara langsung; arsip berisi banyak file mengembalikan ZIP datar dengan konten yang telah diekstrak.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/extract-zip`
 
 Menerima multipart form data berisi file ZIP. Tidak diperlukan field settings.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Tool ini tidak memiliki parameter yang dapat dikonfigurasi. Unggah file `.zip` untuk diekstrak.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
   -F "file=@archive.zip"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Hanya file `.zip` yang diterima sebagai input.
 - Jika arsip berisi satu file, file tersebut dikembalikan secara langsung (tidak dibungkus dalam ZIP).

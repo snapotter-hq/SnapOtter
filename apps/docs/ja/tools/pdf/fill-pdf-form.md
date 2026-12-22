@@ -2,7 +2,7 @@
 description: "PDF のフォームフィールドに入力し、結果をフラット化します。"
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: ca3997b358cd
+i18n_output_hash: b8f22b7cfb68
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 PDF の AcroForm フィールドに値を入力し、既定ではページに焼き込むため、ダウンロードしたファイルは編集可能なフォームではなくなります。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 PDF ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 | パラメーター | 型 | 必須 | 既定値 | 説明 |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ PDF ファイルと JSON の `settings` フィールドを含む multipart フ�
 
 Web アプリは PDF をアップロードすると同じ名前を読み取ります。すべてのフィールドを表示し、読み取り専用フィールドは無効のままにし、署名をスキップして、編集可能な値を `fields` として送信します。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.pdf`。
 - これは高速（同期）ツールで、結果を直接返します。

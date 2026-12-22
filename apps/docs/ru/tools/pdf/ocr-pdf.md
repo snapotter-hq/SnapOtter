@@ -2,21 +2,21 @@
 description: "Извлекайте текст из отсканированных PDF-файлов локально с помощью встроенного Tesseract или дополнительной высокоточной среды выполнения RapidOCR."
 i18n_source_hash: 9eaea1789626
 i18n_provenance: human
-i18n_output_hash: 358c55ef979f
+i18n_output_hash: 20eade207230
 i18n_hash_version: 2
 ---
 
-# PDF OCR {#pdf-ocr}
+# OCR PDF {#pdf-ocr}
 
 Извлекайте текст из отсканированных документов PDF постранично, не отправляя PDF во внешнюю службу. Встроенный уровень `fast` использует Tesseract. Дополнительные уровни `balanced` и `best` используют RapidOCR с закрепленными моделями PP-OCR ONNX.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/ocr-pdf`
 
 Принимает данные multipart form с PDF-файлом и необязательным JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
@@ -30,7 +30,7 @@ i18n_hash_version: 2
 
 Если `quality` и `engine` не заданы, SnapOtter выбирает лучший доступный уровень в порядке `best`, `balanced`, `fast`. Для корейского и арабского языков `fast` никогда не выбирается: используется `best`, затем `balanced`, либо возвращается ошибка установки или совместимости точной среды выполнения.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 Возвращает `202 Accepted`. Отслеживайте прогресс через SSE по адресу `/api/v1/jobs/{jobId}/progress`.
 
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Принимаемый входной формат: `.pdf`.
 - `fast` встроен и добавляет к официальному образу около 25 MiB. Для `balanced` и `best` требуется дополнительный точный пакет OCR (около 208-234 MiB для загрузки и 409-488 MiB, установленный, в зависимости от цели).

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 9cad30dc4363
 ---
 
-# Mute Video {#mute-video}
+# Tắt tiếng video {#mute-video}
 
 Loại bỏ track âm thanh khỏi video, chỉ để lại luồng hình ảnh.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 Nhận multipart form data gồm một file video. Công cụ này không có cài đặt nào có thể cấu hình.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số nào. Nó tách track âm thanh khỏi video được tải lên.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Luồng video được sao chép mà không mã hóa lại, nên không có mất mát chất lượng.
 - Nếu video đầu vào không có track âm thanh, file được trả về không thay đổi.

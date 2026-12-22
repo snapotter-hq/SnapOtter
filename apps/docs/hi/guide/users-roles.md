@@ -2,7 +2,7 @@
 description: "SnapOtter में उपयोगकर्ता, बिल्ट-इन और कस्टम roles, permissions, API keys, teams, sessions, और ऑडिट लॉग प्रबंधित करें।"
 i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 2dd7a4023717
+i18n_output_hash: 9b6c156afd73
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ SnapOtter तीन बिल्ट-इन roles, 17 सूक्ष्म permi
 
 पहली बार स्टार्टअप पर SnapOtter एक डिफ़ॉल्ट एडमिन अकाउंट बनाता है। क्रेडेंशियल एनवायरनमेंट वेरिएबल से आते हैं:
 
-| Variable | Default | Description |
+| वेरिएबल | डिफ़ॉल्ट | विवरण |
 |---|---|---|
 | `DEFAULT_USERNAME` | `admin` | प्रारंभिक एडमिन अकाउंट के लिए उपयोगकर्ता नाम |
 | `DEFAULT_PASSWORD` | `admin` | प्रारंभिक एडमिन अकाउंट के लिए पासवर्ड |
@@ -78,7 +78,7 @@ SnapOtter में तीन बिल्ट-इन roles शामिल ह�
 
 ## Permissions संदर्भ {#permissions-reference}
 
-| Permission | Description |
+| अनुमति | विवरण |
 |---|---|
 | `tools:use` | किसी भी प्रोसेसिंग टूल का उपयोग करना |
 | `files:own` | अपनी फ़ाइलें देखना और प्रबंधित करना |
@@ -164,11 +164,11 @@ Role नाम 2-30 अक्षरों के होने चाहिए, �
 }
 ```
 
-## Teams {#teams}
+## टीमें {#teams}
 
 Teams स्टोरेज और रिटेंशन प्रबंधन के लिए उपयोगकर्ताओं को समूहित करती हैं। पहली बार स्टार्टअप पर एक `Default` टीम बनाई जाती है।
 
-| Field | Type | Description |
+| फ़ील्ड | प्रकार | विवरण |
 |---|---|---|
 | `name` | string | अद्वितीय टीम नाम (1-50 अक्षर) |
 | `storageQuota` | number | बाइट्स में प्रति-टीम स्टोरेज सीमा (enterprise के बिना काम करती है) |
@@ -179,7 +179,7 @@ Teams स्टोरेज और रिटेंशन प्रबंधन �
 `Default` टीम को हटाया नहीं जा सकता। जिन teams में अब भी सदस्य हैं उन्हें हटाया नहीं जा सकता। पहले सदस्यों को पुनः-असाइन करें।
 :::
 
-## API keys {#api-keys}
+## API कुंजियाँ {#api-keys}
 
 उपयोगकर्ता प्रोग्रामेटिक एक्सेस के लिए API keys जनरेट कर सकते हैं। हर key `si_` प्रीफ़िक्स का उपयोग करती है और निर्माण के समय केवल एक बार दिखाई जाती है।
 
@@ -247,7 +247,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 
 ### घटना संदर्भ {#event-reference}
 
-| Event | Category |
+| Event | श्रेणी |
 |---|---|
 | `LOGIN_SUCCESS`, `LOGIN_FAILED` | Authentication |
 | `OIDC_LOGIN_SUCCESS`, `OIDC_LOGIN_FAILED` | Authentication |

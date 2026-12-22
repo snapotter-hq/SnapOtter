@@ -2,15 +2,15 @@
 description: "Genereer ondertitelbestanden uit de audiotracks van video's met AI."
 i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 9e05582dc003
+i18n_output_hash: 5442b9265660
 i18n_hash_version: 2
 ---
 
-# Auto Subtitles {#auto-subtitles}
+# Automatische ondertiteling {#auto-subtitles}
 
 Genereer ondertitelbestanden uit de audiotrack van een video met AI-gedreven spraakherkenning (faster-whisper). Ondersteunt automatische detectie en 10 expliciete talen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/auto-subtitles`
 
@@ -23,7 +23,7 @@ Accepteert multipart-formuliergegevens met een videobestand en een JSON-veld `se
 | language | string | Nee | `"auto"` | Spraaktaal: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
 | format | string | Nee | `"srt"` | Uitvoerformaat voor ondertitels: `srt`, `vtt` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
   -F 'settings={"language": "en", "format": "srt"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Dit is een AI-hulpmiddel dat vereist dat de **transcription**-functiebundel is geïnstalleerd. Als de bundel niet is geïnstalleerd, geeft de API `409 Feature Not Installed` terug met instructies om deze via de admin-UI te installeren.
 - De taaloptie `auto` gebruikt de ingebouwde taaldetectie van whisper. Het expliciet opgeven van de taal verbetert de nauwkeurigheid en snelheid.

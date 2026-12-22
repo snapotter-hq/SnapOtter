@@ -9,7 +9,7 @@ i18n_output_hash: 23334a058404
 
 Converta documentos do Word, Markdown, HTML ou arquivos de texto simples no formato de e-book EPUB.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/files/to-epub`
 

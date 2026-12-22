@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 734c22101670
 ---
 
-# Protect PDF {#protect-pdf}
+# Захист PDF {#protect-pdf}
 
 Додавайте парольний захист до PDF за допомогою шифрування AES-256.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| userPassword | string | Yes | - | Пароль, необхідний для відкриття PDF (1-256 символів) |
-| ownerPassword | string | No | Той самий, що й `userPassword` | Пароль власника для дозволів (1-256 символів) |
+| userPassword | string | Так | - | Пароль, необхідний для відкриття PDF (1-256 символів) |
+| ownerPassword | string | Ні | Той самий, що й `userPassword` | Пароль власника для дозволів (1-256 символів) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Шифрування використовує AES-256.
 - Якщо `ownerPassword` пропущено, він за замовчуванням дорівнює тому самому значенню, що й `userPassword`.

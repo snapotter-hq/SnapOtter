@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-webp \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Seuls les fichiers `.gif` et `.webp` sont acceptés. Les autres formats d'image ne sont pas pris en charge par cet outil.
 - Le sens de la conversion est automatique : une entrée GIF produit une sortie WebP, et une entrée WebP produit une sortie GIF.

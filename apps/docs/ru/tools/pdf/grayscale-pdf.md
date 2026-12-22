@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 9f9828be4de8
 ---
 
-# Grayscale PDF {#grayscale-pdf}
+# PDF в градациях серого {#grayscale-pdf}
 
 Преобразуйте все цвета в PDF в оттенки серого, получив чёрно-белую версию документа.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/grayscale-pdf`
 
 Принимает данные multipart form с PDF-файлом. Поле `settings` не требуется.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 У этого инструмента нет параметров настроек. Загрузите PDF-файл напрямую.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Все цветовые пространства (RGB, CMYK) преобразуются в оттенки серого, включая встроенные изображения, векторную графику и текст.
 - Выходной файл часто меньше исходного, поскольку данные в оттенках серого требуют меньше байтов на пиксель.

@@ -2,11 +2,11 @@
 description: "Kadruj studyjne zdjęcia produktów wokół obiektu i podbijaj ekspozycję dla każdego obrazu, używając usuwania tła AI do kadrowania."
 i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 35dfbed39662
+i18n_output_hash: 7a4060ee4536
 i18n_hash_version: 2
 ---
 
-# Product Photo Finish {#product-photo-finish}
+# Wykończenie zdjęcia produktu {#product-photo-finish}
 
 Znajduje obiekt na studyjnym zdjęciu produktu, kadruje wokół niego z marginesem i podbija ekspozycję każdego obrazu. Narzędzie jest przeznaczone do wszystkiego, co sfotografowano na jednolitym tle studyjnym: kadr podąża za obiektem, a nie za tłem, więc gradientowe tła, miękkie cienie i rekwizyty dotykające krawędzi kadru nie zaburzają wyniku tak jak w przypadku Auto Trim w Smart Crop.
 

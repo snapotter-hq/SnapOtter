@@ -2,7 +2,7 @@
 description: "Hitung lebar atau tinggi yang hilang agar rasio aspek tetap sama, dan sederhanakan rasionya."
 i18n_source_hash: 2f975049563e
 i18n_provenance: machine
-i18n_output_hash: 2ad53a2cd99a
+i18n_output_hash: 351e12ca5368
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Masukkan lebar dan tinggi asli, lalu lebar baru atau tinggi baru, dan sisi lainnya akan dihitung agar proporsinya tetap sama. Rasio ditampilkan dalam bentuk paling sederhana, jadi 1920 × 1080 menjadi 16:9. Di aplikasi web, Anda bisa mulai dari rasio umum (16:9, 4:3, 3:2, 1:1, 21:9, 9:16, 4:5) dan beralih antara lanskap dan potret.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/aspect-ratio-calculator`
 

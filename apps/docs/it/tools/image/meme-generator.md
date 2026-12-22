@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: e388bab0e131
 ---
 
-# Meme Generator {#meme-generator}
+# Generatore di Meme {#meme-generator}
 
 Crea meme usando i template integrati o immagini personalizzate. Aggiungi testo con lo stile classico dei meme (testo in grassetto con contorno), diversi preset di layout e scelte di font.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/meme-generator`
 
@@ -17,9 +17,9 @@ Accetta uno tra:
 - **Dati form multipart** con un file immagine e un campo JSON `settings` (modalità immagine personalizzata)
 - **Corpo JSON** con un `templateId` (modalità template, senza bisogno di caricare un file)
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | templateId | string | No | - | ID del template di meme integrato. Se fornito, non serve caricare un'immagine |
 | textLayout | string | No | `"top-bottom"` | Layout delle caselle di testo: `top-bottom`, `top-only`, `bottom-only`, `center`, `side-by-side` |
@@ -31,16 +31,16 @@ Accetta uno tra:
 | textAlign | string | No | `"center"` | Allineamento del testo: `left`, `center`, `right` |
 | allCaps | boolean | No | `true` | Converti il testo in maiuscolo |
 
-### Text Boxes {#text-boxes}
+### Caselle di testo {#text-boxes}
 
 Ogni voce nell'array `textBoxes` dovrebbe avere:
 
-| Field | Type | Description |
+| Campo | Tipo | Descrizione |
 |-------|------|-------------|
 | id | string | Identificatore della casella corrispondente al layout (ad es. `"top"`, `"bottom"`, `"left"`, `"right"`, `"center"`) |
 | text | string | Il testo del meme da visualizzare |
 
-### Text Layout Box IDs {#text-layout-box-ids}
+### ID delle caselle di layout del testo {#text-layout-box-ids}
 
 | Layout | Available Box IDs |
 |--------|-------------------|
@@ -50,7 +50,7 @@ Ogni voce nell'array `textBoxes` dovrebbe avere:
 | `center` | `center` |
 | `side-by-side` | `left`, `right` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 Immagine personalizzata con testo in alto e in basso:
 
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/meme-generator \
   -d '{"templateId": "drake", "textBoxes": [{"id": "top", "text": "Manual testing"}, {"id": "bottom", "text": "Automated tests"}]}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -81,7 +81,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/meme-generator \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - È richiesto o un `templateId` o un file immagine caricato. Se si forniscono entrambi, viene usato il template.
 - I template definiscono le posizioni delle proprie caselle di testo; il parametro `textLayout` viene ignorato quando si usano i template.

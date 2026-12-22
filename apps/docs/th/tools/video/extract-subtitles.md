@@ -2,29 +2,29 @@
 description: "ดึงแทร็กคำบรรยายออกจากวิดีโอเป็นไฟล์ SRT, WebVTT หรือ ASS"
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: 35f6854c5799
+i18n_output_hash: 2d079929ba14
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# แยกคำบรรยาย {#extract-subtitles}
 
 ดึงแทร็กคำบรรยายที่ฝังอยู่ออกจากคอนเทนเนอร์วิดีโอและดาวน์โหลดเป็นไฟล์ SRT, WebVTT หรือ ASS
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและสตริง JSON `settings` ที่ไม่บังคับ
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Name | Type | Default | Description |
+| ชื่อ | ชนิด | ค่าเริ่มต้น | คำอธิบาย |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | รูปแบบเอาต์พุต: `srt`, `vtt` (WebVTT) หรือ `ass` |
 
 ระบบจะดึงแทร็กคำบรรยายแทร็กแรกที่พบในคอนเทนเนอร์วิดีโอ
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - วิดีโอต้องมีแทร็กคำบรรยายที่ฝังอยู่ หากไม่พบแทร็กคำบรรยาย คำขอจะคืนค่าข้อผิดพลาด 400
 - หากวิดีโอมีแทร็กคำบรรยายหลายแทร็ก จะดึงแทร็กแรกออกมา

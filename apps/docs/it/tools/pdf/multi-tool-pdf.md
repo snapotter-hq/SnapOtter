@@ -2,29 +2,29 @@
 description: "Riordina, ruota, elimina pagine e prendi pagine da altri PDF in un editor o tramite l'API."
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 5a8dc994bba5
+i18n_output_hash: 3f0b4c64c48b
 i18n_hash_version: 2
 ---
 
-# PDF Multi-Tool {#multi-tool-pdf}
+# Strumento multifunzione PDF {#multi-tool-pdf}
 
 Assembla un PDF da un piano di pagine esplicito: riordina, duplica, ruota o elimina pagine e prendi pagine da PDF aggiuntivi, tutto in un'unica richiesta.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/multi-tool-pdf`
 
 Accetta dati di form multipart con uno o più file PDF e un campo JSON `settings`.
 Sono supportati fino a 20 documenti di input e 1.200 pagine di output per richiesta.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Description |
+| Parametro | Tipo | Obbligatorio | Descrizione |
 |-----------|------|----------|-------------|
-| items | array | Yes | Piano di pagine di output, in ordine di output. Ogni elemento è `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`. `doc` indicizza i file caricati in ordine di caricamento (base 0); `page` è un numero di pagina base 1 in quel documento. |
-| pageCounts | array | Yes | Numero reale di pagine di ogni documento caricato, nello stesso ordine. Una pagina del piano oltre il conteggio del suo documento viene rifiutata con 400. |
+| items | array | Sì | Piano di pagine di output, in ordine di output. Ogni elemento è `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`. `doc` indicizza i file caricati in ordine di caricamento (base 0); `page` è un numero di pagina base 1 in quel documento. |
+| pageCounts | array | Sì | Numero reale di pagine di ogni documento caricato, nello stesso ordine. Una pagina del piano oltre il conteggio del suo documento viene rifiutata con 400. |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 Prendi le pagine 3 e 1 del primo documento, poi le pagine 1 e 2 del secondo, ruotando la prima pagina di output di 90° in senso orario:
 
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
   -F 'settings={"items":[{"doc":0,"page":3,"rot":90},{"doc":0,"page":1},{"doc":1,"page":1},{"doc":1,"page":2}],"pageCounts":[3,2]}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La stessa pagina può apparire più volte in `items` per duplicarla.
 - Le pagine assenti da `items` sono omesse dall'output.

@@ -9,19 +9,19 @@ i18n_output_hash: 46f1d9a0017f
 
 แปลงหนังสืออิเล็กทรอนิกส์ EPUB เป็น PDF, Word (DOCX), HTML หรือ Markdown ทรัพยากรระยะไกลภายในหนังสือจะไม่ถูกดึงมา
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/epub-convert`
 
 รับข้อมูล multipart form ที่มีไฟล์ EPUB และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | รูปแบบผลลัพธ์: `pdf`, `docx`, `html`, `md` |
+| format | string | ใช่ | - | รูปแบบผลลัพธ์: `pdf`, `docx`, `html`, `md` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
   -F 'settings={"format": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ส่งคืน `202 Accepted` ติดตามความคืบหน้าผ่าน SSE ที่ `/api/v1/jobs/{jobId}/progress`
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบอินพุตที่รับได้: `.epub`
 - ทรัพยากรระยะไกลที่ฝังอยู่ใน EPUB (ภาพภายนอก ฟอนต์) จะไม่ถูกดึงมาเพื่อความปลอดภัย

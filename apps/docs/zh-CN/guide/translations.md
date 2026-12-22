@@ -2,7 +2,7 @@
 description: "SnapOtter 支持的 21 种语言，以及如何使用受 TypeScript 强制约束的 i18n 系统创建或改进翻译。"
 i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 0649707ef0d5
+i18n_output_hash: 4b53ca7be4ae
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ SnapOtter 开箱即支持 21 种语言。i18n 系统采用轻量级自定义运�
 
 ## 支持的语言 {#supported-languages}
 
-| Code | Language | Native Name | Direction |
+| 代码 | Language | Native Name | Direction |
 |------|----------|-------------|-----------|
 | `en` | English | English | LTR |
 | `zh-CN` | Chinese (Simplified) | 简体中文 | LTR |
@@ -169,7 +169,7 @@ DEFAULT_LOCALE: "de"  # German as the default for all new users
 
 ## 文件参考 {#file-reference}
 
-| File | Purpose |
+| File | 用途 |
 |------|---------|
 | `packages/shared/src/i18n/en.ts` | 英语字符串（参考语言，约 1500 个键）|
 | `packages/shared/src/i18n/index.ts` | `SUPPORTED_LOCALES`、`loadTranslations()`、类型导出 |

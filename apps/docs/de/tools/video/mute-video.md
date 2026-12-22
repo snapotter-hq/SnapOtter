@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: fecf07ecb196
 ---
 
-# Mute Video {#mute-video}
+# Video stummschalten {#mute-video}
 
 Die Audiospur aus einem Video entfernen, sodass nur der visuelle Stream übrig bleibt.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei entgegen. Dieses Tool hat keine konfigurierbaren Einstellungen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine Parameter. Es entfernt die Audiospur aus dem hochgeladenen Video.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Der Videostream wird ohne Neukodierung kopiert, sodass kein Qualitätsverlust auftritt.
 - Wenn das Eingabevideo keine Audiospur hat, wird die Datei unverändert zurückgegeben.

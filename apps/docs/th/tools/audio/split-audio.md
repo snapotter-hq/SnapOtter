@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: f158c2e432af
 ---
 
-# Split Audio {#split-audio}
+# แยกเสียง {#split-audio}
 
 แยกไฟล์เสียงออกเป็นเซกเมนต์ตามช่วงเวลาคงที่ ส่วนที่เท่ากัน หรือการตรวจจับความเงียบอัตโนมัติ ส่งคืนไฟล์เก็บถาวร ZIP ของเซกเมนต์
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 รับข้อมูล multipart form ที่มีไฟล์เสียงและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"time"` | กลยุทธ์การแยก: `time`, `parts`, `silence` |
-| segmentS | number | No | `60` | ความยาวเซกเมนต์เป็นวินาที 1 ถึง 3600 (ใช้เมื่อ mode เป็น `time`) |
-| parts | integer | No | `2` | จำนวนส่วนที่เท่ากัน 2 ถึง 20 (ใช้เมื่อ mode เป็น `parts`) |
-| thresholdDb | number | No | `-40` | เกณฑ์ความเงียบเป็น dB -80 ถึง -20 (ใช้เมื่อ mode เป็น `silence`) |
-| minSilenceS | number | No | `0.3` | ช่องว่างความเงียบต่ำสุดเป็นวินาที 0.1 ถึง 10 (ใช้เมื่อ mode เป็น `silence`) |
+| mode | string | ไม่ | `"time"` | กลยุทธ์การแยก: `time`, `parts`, `silence` |
+| segmentS | number | ไม่ | `60` | ความยาวเซกเมนต์เป็นวินาที 1 ถึง 3600 (ใช้เมื่อ mode เป็น `time`) |
+| parts | integer | ไม่ | `2` | จำนวนส่วนที่เท่ากัน 2 ถึง 20 (ใช้เมื่อ mode เป็น `parts`) |
+| thresholdDb | number | ไม่ | `-40` | เกณฑ์ความเงียบเป็น dB -80 ถึง -20 (ใช้เมื่อ mode เป็น `silence`) |
+| minSilenceS | number | ไม่ | `0.3` | ช่องว่างความเงียบต่ำสุดเป็นวินาที 0.1 ถึง 10 (ใช้เมื่อ mode เป็น `silence`) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 แยกเป็นเซกเมนต์ละ 30 วินาที:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - `downloadUrl` ชี้ไปยังไฟล์เก็บถาวร ZIP ที่มีเซกเมนต์ทั้งหมด
 - ใช้เฉพาะพารามิเตอร์ที่เกี่ยวข้องกับ `mode` ที่เลือกเท่านั้น ส่วนที่เหลือจะถูกละเว้น

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 8cc287aab9bc
 ---
 
-# Convert to EPUB {#convert-to-epub}
+# EPUB으로 변환 {#convert-to-epub}
 
 Word 문서, Markdown, HTML 또는 일반 텍스트 파일을 EPUB 전자책 형식으로 변환합니다.
 

@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: e36d1f752c58
 ---
 
-# Video to Frames {#video-to-frames}
+# वीडियो से फ़्रेम {#video-to-frames}
 
 किसी वीडियो से अलग-अलग फ्रेम निकालें और उन्हें PNG या JPG छवियों के ZIP आर्काइव के रूप में डाउनलोड करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 एक वीडियो फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | निष्कर्षण मोड: `all`, `nth`, `timestamps` |
-| n | integer | No | `10` | हर Nवाँ फ्रेम निकालें (2-1000)। केवल तब उपयोग होता है जब mode `"nth"` हो |
-| timestamps | string | No | `""` | सेकंड में अल्पविराम-पृथक टाइमस्टैम्प। तब आवश्यक जब mode `"timestamps"` हो |
-| format | string | No | `"png"` | निकाले गए फ्रेम के लिए छवि फ़ॉर्मैट: `png`, `jpg` |
+| mode | string | नहीं | `"all"` | निष्कर्षण मोड: `all`, `nth`, `timestamps` |
+| n | integer | नहीं | `10` | हर Nवाँ फ्रेम निकालें (2-1000)। केवल तब उपयोग होता है जब mode `"nth"` हो |
+| timestamps | string | नहीं | `""` | सेकंड में अल्पविराम-पृथक टाइमस्टैम्प। तब आवश्यक जब mode `"timestamps"` हो |
+| format | string | नहीं | `"png"` | निकाले गए फ्रेम के लिए छवि फ़ॉर्मैट: `png`, `jpg` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 हर 30वाँ फ्रेम JPG के रूप में निकालें:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `all` मोड हर फ्रेम निकालता है और लंबे वीडियो के लिए बहुत बड़ी ZIP फ़ाइलें बना सकता है। चयनात्मक निष्कर्षण के लिए `nth` या `timestamps` मोड का उपयोग करें।
 - PNG पूरी गुणवत्ता बनाए रखता है लेकिन बड़ी फ़ाइलें बनाता है। JPG छोटा है लेकिन लॉसी है।

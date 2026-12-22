@@ -2,11 +2,11 @@
 description: "Seiten in PDFs in einem Editor oder über die API neu anordnen, drehen, löschen und aus anderen PDFs übernehmen."
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 6f93964bdbbb
+i18n_output_hash: c09d54e0fb96
 i18n_hash_version: 2
 ---
 
-# PDF Multi-Tool {#multi-tool-pdf}
+# PDF-Multi-Tool {#multi-tool-pdf}
 
 Stelle ein PDF aus einem expliziten Seitenplan zusammen: ordne Seiten neu an, dupliziere, drehe oder lösche sie und übernimm Seiten aus zusätzlichen PDFs – alles in einer Anfrage.
 

@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 0452f122f360
 ---
 
-# Organize PDF {#organize-pdf}
+# PDF 정리 {#organize-pdf}
 
 원하는 페이지 순서를 지정하여 PDF의 페이지를 재정렬합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 PDF 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| order | string | Yes | - | qpdf 문법의 원하는 페이지 순서, 예: `"3,1,2,5-z"` |
+| order | string | 예 | - | qpdf 문법의 원하는 페이지 순서, 예: `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 페이지 범위는 qpdf 문법을 사용합니다: `3,1,2`은(는) 처음 세 페이지를 재정렬하고, `5-z`은(는) 5페이지부터 마지막 페이지까지를 추가합니다.
 - 페이지를 두 번 이상 나열하여 복제할 수 있습니다(예: `"1,1,2,3"`은(는) 1페이지를 복제합니다).

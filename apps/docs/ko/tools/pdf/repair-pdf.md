@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 2217c6d5bf5a
 ---
 
-# Repair PDF {#repair-pdf}
+# PDF 복구 {#repair-pdf}
 
 내부 구조를 재구성하여 손상되거나 깨진 PDF의 복구를 시도합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 PDF 파일이 포함된 multipart form data를 받습니다. `settings` 필드는 필요하지 않습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 설정 매개변수가 없습니다. 손상된 PDF 파일을 직접 업로드하세요.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 잘못된 형식의 파일을 통과시키기 위해 입력 시 구조 검증을 건너뜁니다.
 - 복구는 최선 노력 방식입니다. 심하게 손상된 파일은 완전히 복구되지 않을 수 있습니다.

@@ -2,7 +2,7 @@
 description: "Dauerhaft Text oder einen beliebigen selbst gezeichneten Bereich aus einer PDF entfernen (verifizierte echte Schwärzung)."
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: 289b10bd35e6
+i18n_output_hash: 10f089e0af65
 i18n_hash_version: 2
 ---
 
@@ -12,13 +12,13 @@ Entfernen Sie angegebenen Text oder einen beliebigen markierten Bereich einer Se
 
 Klicken Sie in der App auf **Draw areas**, um die Seiten zu öffnen, und ziehen Sie Rahmen über alles, was entfernt werden muss: Text, Bilder, gescannte Inhalte, Signaturen. Ziehen Sie einen Rahmen, um ihn zu verschieben, oder an seiner Ecke, um die Größe zu ändern. Markierte Bereiche gelten jeweils für eine Datei.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -27,7 +27,7 @@ Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `sett
 | fill | string | Nein | `"black"` | Farbe des zurückbleibenden Kastens: `black` oder `white` |
 | caseSensitive | boolean | Nein | `false` | Ob die Übereinstimmung Groß- und Kleinschreibung beachtet |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptiertes Eingabeformat: `.pdf`.
 - Dies ist ein schnelles (synchrones) Tool, das das Ergebnis direkt zurückgibt.

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 721dce121c48
 ---
 
-# Merge Videos {#merge-videos}
+# دمج الفيديوهات {#merge-videos}
 
 دمج عدة مقاطع فيديو في ملف MP4 واحد. تُوحَّد جميع المدخلات لتطابق دقة الفيديو الأول و30 إطاراً في الثانية.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/merge-videos`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملفي فيديو أو أكثر. هذه نقطة نهاية غير متزامنة - تُرجع `202 Accepted` فوراً ويُبَثّ التقدم عبر SSE على `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 لا توجد معلمات إعدادات لهذه الأداة. ارفع 2-10 ملفات فيديو كأجزاء `file` متعددة.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
   -F "file=@outro.mp4"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - تُسلسَل المقاطع بالترتيب الذي رُفعت به.
 - يُعاد ترميز جميع المقاطع لتطابق دقة المقطع الأول، ومعدل إطاراته (30 إطاراً في الثانية)، وترميزه (H.264). تُوحَّد المدخلات غير المتطابقة تلقائياً.

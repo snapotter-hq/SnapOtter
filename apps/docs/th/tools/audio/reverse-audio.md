@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 5731614fa612
 ---
 
-# Reverse Audio {#reverse-audio}
+# กลับเสียง {#reverse-audio}
 
 กลับไฟล์เสียงให้เล่นย้อนหลัง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/reverse-audio`
 

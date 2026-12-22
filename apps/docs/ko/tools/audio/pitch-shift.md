@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 47d9f3295a37
 ---
 
-# Pitch Shift {#pitch-shift}
+# 피치 변환 {#pitch-shift}
 
 재생 속도를 바꾸지 않고 오디오 파일의 피치를 반음 단위로 올리거나 내립니다.
 
@@ -17,9 +17,9 @@ i18n_output_hash: 47d9f3295a37
 
 ## 파라미터 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| semitones | integer | No | `3` | 이동할 반음 수(-12 ~ 12). 0이 아니어야 합니다. |
+| semitones | integer | 아니요 | `3` | 이동할 반음 수(-12 ~ 12). 0이 아니어야 합니다. |
 
 ## 요청 예시 {#example-request}
 

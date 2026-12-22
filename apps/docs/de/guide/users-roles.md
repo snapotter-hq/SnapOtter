@@ -2,7 +2,7 @@
 description: "Verwalte Benutzer, integrierte und benutzerdefinierte Rollen, Berechtigungen, API-Schlüssel, Teams, Sitzungen und das Audit-Log in SnapOtter."
 i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 64989dad4e66
+i18n_output_hash: 8d54df272d1b
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ curl -X POST http://localhost:1349/api/v1/api-keys \
 
 Schlüssel akzeptieren einen optionalen `expiresAt`-Zeitstempel. Abgelaufene Schlüssel werden bei der Authentifizierung abgewiesen.
 
-## Audit log {#audit-log}
+## Audit-Protokoll {#audit-log}
 
 SnapOtter zeichnet sicherheitsrelevante Ereignisse in einem strukturierten Audit-Log auf, das in der Datenbanktabelle `audit_log` gespeichert wird.
 

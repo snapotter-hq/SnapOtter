@@ -40,7 +40,7 @@ Kami menerima pull request untuk:
 - Fitur yang tidak didiskusikan dan disetujui terlebih dahulu
 - Perubahan pada `packages/ai/` tanpa diskusi sebelumnya
 
-## Contributor License Agreement {#contributor-license-agreement}
+## Perjanjian Lisensi Kontributor {#contributor-license-agreement}
 
 Sebelum kami dapat menggabungkan PR pertama Anda, Anda harus menandatangani [Individual CLA](https://github.com/snapotter-hq/snapotter/blob/main/CLA.md) kami. Ini adalah persyaratan satu kali.
 

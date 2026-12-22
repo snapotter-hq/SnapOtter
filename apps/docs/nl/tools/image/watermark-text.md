@@ -9,7 +9,7 @@ i18n_output_hash: b67e778f2041
 
 Voeg een tekstwatermerkoverlay toe aan afbeeldingen. Ondersteunt enkele plaatsing in de hoeken/het midden of een herhaald tegelpatroon over de hele afbeelding, met configureerbare lettergrootte, kleur, dekking en rotatie.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-text`
 

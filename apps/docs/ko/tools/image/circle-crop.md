@@ -2,11 +2,11 @@
 description: "이미지를 투명한 모서리를 가진 중앙 정렬된 원으로 자릅니다."
 i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 8e92e7f5a83c
+i18n_output_hash: 5e862b0e9993
 i18n_hash_version: 2
 ---
 
-# Circle Crop {#circle-crop}
+# 원형 크롭 {#circle-crop}
 
 이미지를 투명한 모서리를 가진 중앙 정렬된 원으로 자릅니다. 조정 가능한 확대/축소, 오프셋, 테두리, 출력 크기를 지원합니다.
 

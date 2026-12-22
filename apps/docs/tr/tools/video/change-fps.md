@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 7c8f64ebc7f6
 ---
 
-# Change FPS {#change-fps}
+# FPS Değiştir {#change-fps}
 
 Bir videonun kare hızını 1 ile 120 fps arasında bir hedef değere değiştirin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| fps | number | No | `30` | Hedef kare hızı (1-120) |
+| fps | number | Hayır | `30` | Hedef kare hızı (1-120) |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Kare hızını düşürmek kareleri atar ve dosya boyutunu azaltır. Artırmak, boşluğu doldurmak için kareleri çoğaltır ancak gerçek hareket ayrıntısı eklemez.
 - Yaygın hedef değerler: 24 (sinema), 30 (web/yayın), 60 (akıcı oynatma).

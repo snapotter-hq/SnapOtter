@@ -2,32 +2,32 @@
 description: "將一組圖片變成幻燈片影片、動畫 GIF 或動畫 WebP。"
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: d100170f08a6
+i18n_output_hash: 4ca046592120
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# 圖片轉影片 {#images-to-video}
 
 將一組圖片變成幻燈片影片,並可設定每張圖片的顯示時長、解析度和影格率;也可以變成動畫 GIF 或 WebP,並設定每個影格的時間與循環次數。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 接受包含兩個或以上圖片檔案和一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | 輸出格式:`mp4`、`gif`、`webp` |
-| secondsPerImage | number | No | `2` | 僅限 MP4。每張圖片的顯示時長(以秒為單位,0.5-10) |
-| resolution | string | No | `"720p"` | 僅限 MP4。輸出解析度:`1080p`、`720p`、`square` |
-| fps | integer | No | `30` | 僅限 MP4。輸出影格率(10-60) |
-| frameDelayMs | integer | No | `500` | 僅限 GIF 與 WebP。每張圖片的顯示時間(以毫秒為單位,20-10000) |
-| loop | integer | No | `0` | 僅限 GIF 與 WebP。動畫播放的次數;`0` 表示無限循環(0-100) |
+| outputFormat | string | 否 | `"mp4"` | 輸出格式:`mp4`、`gif`、`webp` |
+| secondsPerImage | number | 否 | `2` | 僅限 MP4。每張圖片的顯示時長(以秒為單位,0.5-10) |
+| resolution | string | 否 | `"720p"` | 僅限 MP4。輸出解析度:`1080p`、`720p`、`square` |
+| fps | integer | 否 | `30` | 僅限 MP4。輸出影格率(10-60) |
+| frameDelayMs | integer | 否 | `500` | 僅限 GIF 與 WebP。每張圖片的顯示時間(以毫秒為單位,20-10000) |
+| loop | integer | 否 | `0` | 僅限 GIF 與 WebP。動畫播放的次數;`0` 表示無限循環(0-100) |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 每次請求接受 2-60 個圖片檔案。圖片會依上傳順序出現在影片中。
 - 對於 MP4,圖片會在保留長寬比的前提下,調整大小並加上填充以符合目標解析度。

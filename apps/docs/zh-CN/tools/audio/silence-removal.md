@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 23718306c561
 ---
 
-# Silence Removal {#silence-removal}
+# 静音移除 {#silence-removal}
 
 根据可配置的阈值和最小时长，检测并删除音频文件中的静音片段。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 接受包含音频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| thresholdDb | number | No | `-50` | 静音阈值（单位 dB，-80 到 -20）。低于此电平的音频被视为静音。 |
-| minSilenceS | number | No | `0.5` | 需要删除的最小静音时长（单位秒，0.1 到 5） |
+| thresholdDb | number | 否 | `-50` | 静音阈值（单位 dB，-80 到 -20）。低于此电平的音频被视为静音。 |
+| minSilenceS | number | 否 | `0.5` | 需要删除的最小静音时长（单位秒，0.1 到 5） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 阈值越高（负值越小）越激进，会连同较安静的段落和真正的静音一起删除。
 - 增大 `minSilenceS` 可只删除较长的停顿，同时保留短暂的自然间隙。

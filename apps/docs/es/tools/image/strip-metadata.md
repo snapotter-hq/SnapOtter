@@ -9,7 +9,7 @@ i18n_output_hash: a5c840a8408d
 
 Elimina los metadatos EXIF, GPS, perfiles de color ICC y XMP de las imágenes. Útil para la privacidad (eliminar coordenadas GPS, información de la cámara) y para reducir el tamaño del archivo.
 
-## API Endpoints {#api-endpoints}
+## Endpoints de la API {#api-endpoints}
 
 ### Eliminar metadatos {#strip-metadata}
 

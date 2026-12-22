@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 5881232fabdc
 ---
 
-# PNG Transparency Fixer {#png-transparency-fixer}
+# Perbaikan Transparansi PNG {#png-transparency-fixer}
 
 Memperbaiki PNG transparan palsu dengan satu klik. Menggunakan matting AI (model BiRefNet HR Matting) untuk menghasilkan transparansi alfa sejati, dengan pemrosesan pascanya defringe untuk membersihkan tepi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/transparency-fixer`
 
@@ -17,16 +17,16 @@ Memperbaiki PNG transparan palsu dengan satu klik. Menggunakan matting AI (model
 
 **Model bundle:** `background-removal` (4-5 GB)
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | File gambar (multipart) |
-| defringe | number | No | `30` | Intensitas defringe (0-100). Menghapus piksel fringe semi-transparan di sekitar tepi |
-| outputFormat | string | No | `"png"` | Format keluaran: `png` atau `webp` |
-| removeWatermark | boolean | No | `false` | Menerapkan pemrosesan awal penghapusan watermark (median filter) |
+| file | file | Ya | - | File gambar (multipart) |
+| defringe | number | Tidak | `30` | Intensitas defringe (0-100). Menghapus piksel fringe semi-transparan di sekitar tepi |
+| outputFormat | string | Tidak | `"png"` | Format keluaran: `png` atau `webp` |
+| removeWatermark | boolean | Tidak | `false` | Menerapkan pemrosesan awal penghapusan watermark (median filter) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
   -F 'settings={"defringe":40,"outputFormat":"png"}'
 ```
 
-## Response {#response}
+## Respons {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Respons Awal (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Progres (SSE di `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Hasil Akhir (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -68,7 +68,7 @@ data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Memerlukan model bundle `background-removal` untuk diinstal (4-5 GB).
 - Menggunakan `birefnet-hr-matting` sebagai model utama untuk alpha matting berkualitas tinggi. Kembali ke `birefnet-general` jika model HR kehabisan memori.

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 2864ac73375f
 ---
 
-# Markdown to PDF {#markdown-to-pdf}
+# Markdown 转 PDF {#markdown-to-pdf}
 
 将 Markdown 文件转换为带样式的 PDF 文档。出于隐私考虑，远程资源已被禁用。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-pdf`
 
 接受包含 Markdown 文件的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。上传一个 Markdown 文件即可将其转换为 PDF。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-pdf \
   -F "file=@document.md"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 返回 `202 Accepted`。通过 `/api/v1/jobs/{jobId}/progress` 处的 SSE 跟踪进度。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.md`、`.markdown`。
 - 出于隐私和安全考虑，不会获取远程资源（通过 URL 引用的图像、样式表）。

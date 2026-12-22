@@ -2,30 +2,30 @@
 description: "Sostituisci un colore specifico in un'immagine con un altro colore o rendilo trasparente."
 i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: e355df706e50
+i18n_output_hash: a7ece0d50bcb
 i18n_hash_version: 2
 ---
 
-# Replace & Invert Color {#replace-invert-color}
+# Sostituisci e inverti colore {#replace-invert-color}
 
 Sostituisci i pixel che corrispondono a un colore di origine con un colore di destinazione, oppure rendili trasparenti. Usa la distanza euclidea nello spazio RGB con tolleranza configurabile per una fusione fluida ai confini dei colori.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/replace-color`
 
 Accetta dati form multipart con un file immagine e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | sourceColor | string | No | `"#FF0000"` | Colore esadecimale da cercare (formato: `#RRGGBB`) |
 | targetColor | string | No | `"#00FF00"` | Colore esadecimale con cui sostituire (formato: `#RRGGBB`) |
 | makeTransparent | boolean | No | `false` | Rendi trasparenti i pixel corrispondenti invece di sostituirli con il colore di destinazione |
 | tolerance | number | No | `30` | Tolleranza di corrispondenza dei colori (da 0 a 255). Valori più alti fanno corrispondere una gamma più ampia di colori simili |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
   -F 'settings={"sourceColor": "#00FF00", "makeTransparent": true, "tolerance": 50}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La corrispondenza dei colori usa la distanza euclidea nello spazio RGB, scalata da `tolerance * sqrt(3)`.
 - La fusione della sostituzione è proporzionale alla distanza dei colori: i pixel più vicini al colore di origine ricevono più colore di destinazione, creando transizioni fluide.

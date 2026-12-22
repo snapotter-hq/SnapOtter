@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: c79e7c794d0f
 ---
 
-# Create ZIP {#create-zip}
+# Tạo ZIP {#create-zip}
 
 Gộp nhiều tệp thuộc bất kỳ loại nào thành một tệp lưu trữ ZIP duy nhất. Tên tệp trùng lặp được tự động khử trùng.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
 Nhận dữ liệu multipart form với hai tệp trở lên. Không cần trường settings.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số cấu hình. Tải lên 2-50 tệp thuộc bất kỳ loại nào để gộp.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Yêu cầu từ 2 đến 50 tệp đầu vào.
 - Chấp nhận mọi loại tệp; không có giới hạn về định dạng đầu vào.

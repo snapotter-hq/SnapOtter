@@ -6,33 +6,33 @@ i18n_output_hash: 2a9e26970b72
 i18n_hash_version: 2
 ---
 
-# Text Overlay {#text-overlay}
+# テキストオーバーレイ {#text-overlay}
 
 画像に、オプションのドロップシャドウと半透明の背景ボックスを備えたスタイル付きテキストを追加します。写真のタイトル、キャプション、注釈に適しています。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/text-overlay`
 
 画像ファイルとJSON形式の`settings`フィールドを含むmultipartフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | オーバーレイするテキスト。固定の長さ上限はありません。設定ペイロードのサイズが上限です。 |
-| fontSize | number | No | `48` | フォントサイズ（ピクセル、8〜200） |
-| color | string | No | `"#FFFFFF"` | テキストの色（16進形式、`#RRGGBB`） |
-| position | string | No | `"bottom"` | 配置: `top`、`center`、`bottom`、またはテキストを `x` と `y` に置く `custom` |
-| x | number | No | `50` | テキストブロックの水平方向の中心。画像の幅に対する割合（0〜100）。`position` が `custom` の場合のみ使用されます |
-| y | number | No | `50` | テキストブロックの垂直方向の中心。画像の高さに対する割合（0〜100）。`position` が `custom` の場合のみ使用されます |
-| wrap | boolean | No | `true` | 長いテキストを複数行に折り返します |
-| maxWidth | number | No | `90` | 折り返した行の最大幅。画像の幅に対する割合（10〜100） |
-| backgroundBox | boolean | No | `false` | テキストの背後に半透明の背景矩形を表示します |
-| backgroundColor | string | No | `"#000000"` | 背景ボックスの色（16進形式、`#RRGGBB`） |
-| shadow | boolean | No | `true` | テキストの背後にドロップシャドウを適用します |
+| text | string | はい | - | オーバーレイするテキスト。固定の長さ上限はありません。設定ペイロードのサイズが上限です。 |
+| fontSize | number | いいえ | `48` | フォントサイズ（ピクセル、8〜200） |
+| color | string | いいえ | `"#FFFFFF"` | テキストの色（16進形式、`#RRGGBB`） |
+| position | string | いいえ | `"bottom"` | 配置: `top`、`center`、`bottom`、またはテキストを `x` と `y` に置く `custom` |
+| x | number | いいえ | `50` | テキストブロックの水平方向の中心。画像の幅に対する割合（0〜100）。`position` が `custom` の場合のみ使用されます |
+| y | number | いいえ | `50` | テキストブロックの垂直方向の中心。画像の高さに対する割合（0〜100）。`position` が `custom` の場合のみ使用されます |
+| wrap | boolean | いいえ | `true` | 長いテキストを複数行に折り返します |
+| maxWidth | number | いいえ | `90` | 折り返した行の最大幅。画像の幅に対する割合（10〜100） |
+| backgroundBox | boolean | いいえ | `false` | テキストの背後に半透明の背景矩形を表示します |
+| backgroundColor | string | いいえ | `"#000000"` | 背景ボックスの色（16進形式、`#RRGGBB`） |
+| shadow | boolean | いいえ | `true` | テキストの背後にドロップシャドウを適用します |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
   -F 'settings={"text": "Caption", "fontSize": 36, "position": "bottom", "backgroundBox": true, "backgroundColor": "#000000"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `top`、`center`、`bottom` では、テキストは水平方向に中央揃えされます。`top` と `bottom` では、端からフォントサイズと同じ余白が保たれます。
 - `custom` では、ブロックは `x` と `y` を中心に配置され、収まる場合は画像の内側に保たれます。

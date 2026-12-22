@@ -2,15 +2,15 @@
 description: "Zet een set afbeeldingen om naar een diavoorstellingsvideo, een geanimeerde GIF of een geanimeerde WebP."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 4f21874d74de
+i18n_output_hash: f917c8e25e76
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# Afbeeldingen naar video {#images-to-video}
 
 Zet een set afbeeldingen om naar een diavoorstellingsvideo met een instelbare duur per afbeelding, resolutie en framerate, of naar een geanimeerde GIF of WebP met een vaste tijd per frame en een aantal herhalingen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
@@ -27,7 +27,7 @@ Accepteert multipart form data met twee of meer afbeeldingsbestanden en een JSON
 | frameDelayMs | integer | Nee | `500` | Alleen GIF en WebP. Hoe lang elke afbeelding zichtbaar is, in milliseconden (20-10000) |
 | loop | integer | Nee | `0` | Alleen GIF en WebP. Hoe vaak de animatie wordt afgespeeld; `0` herhaalt eindeloos (0-100) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Accepteert 2-60 afbeeldingsbestanden per verzoek. Afbeeldingen verschijnen in de video in de volgorde waarin ze zijn geüpload.
 - Bij MP4 worden afbeeldingen geschaald en opgevuld om binnen de doelresolutie te passen, met behoud van de beeldverhouding.

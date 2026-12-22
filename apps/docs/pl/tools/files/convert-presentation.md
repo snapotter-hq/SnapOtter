@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 30ef3616cb4e
 ---
 
-# Convert Presentation {#convert-presentation}
+# Konwertuj prezentację {#convert-presentation}
 
 Konwertuje prezentacje między formatami PowerPoint (PPTX) i OpenDocument Presentation (ODP).
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-presentation`
 
 Przyjmuje dane formularza multipart z plikiem PowerPoint/ODP oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
 | format | string | Tak | - | Format wyjściowy: `pptx`, `odp` |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
   -F 'settings={"format": "odp"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 Zwraca `202 Accepted`. Śledź postęp przez SSE pod `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Zwraca `202 Accepted`. Śledź postęp przez SSE pod `/api/v1/jobs/{jobId}/progr
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Akceptowane formaty wejściowe: `.pptx`, `.ppt`, `.odp`.
 - Konwersję obsługuje LibreOffice działający w trybie headless na serwerze.

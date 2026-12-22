@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: d9177db5a861
 ---
 
-# Markdown to HTML {#markdown-to-html}
+# Markdown у HTML {#markdown-to-html}
 
 Конвертація файлу Markdown у самодостатню сторінку HTML. Віддалені зображення, на які посилається джерело, залишаються без змін у виводі.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-html`
 
 Приймає дані форми multipart з файлом Markdown.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має налаштовуваних параметрів. Завантажте файл Markdown, і його буде конвертовано в HTML.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
   -F "file=@notes.md"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятні вхідні формати: `.md`, `.markdown`.
 - Це швидкий (синхронний) інструмент, який повертає результат безпосередньо.

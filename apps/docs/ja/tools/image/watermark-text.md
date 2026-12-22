@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: 472dcfef6f9f
 ---
 
-# Text Watermark {#text-watermark}
+# テキストウォーターマーク {#text-watermark}
 
 画像にテキストウォーターマークのオーバーレイを追加します。角/中央への単一配置、または画像全体へのタイル状の繰り返しに対応し、フォントサイズ、色、不透明度、回転を設定できます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-text`
 
 画像ファイルとJSON形式の`settings`フィールドを含むmultipartフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | ウォーターマークのテキスト（1〜500文字） |
-| fontSize | number | No | `48` | フォントサイズ（ピクセル、8〜16383） |
-| color | string | No | `"#000000"` | テキストの色（16進形式、`#RRGGBB`） |
-| opacity | number | No | `50` | テキストの不透明度の割合（0〜100） |
-| position | string | No | `"center"` | 配置: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |
-| rotation | number | No | `0` | テキストの回転角度（度、-360〜360） |
+| text | string | はい | - | ウォーターマークのテキスト（1〜500文字） |
+| fontSize | number | いいえ | `48` | フォントサイズ（ピクセル、8〜16383） |
+| color | string | いいえ | `"#000000"` | テキストの色（16進形式、`#RRGGBB`） |
+| opacity | number | いいえ | `50` | テキストの不透明度の割合（0〜100） |
+| position | string | いいえ | `"center"` | 配置: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |
+| rotation | number | いいえ | `0` | テキストの回転角度（度、-360〜360） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
   -F 'settings={"text": "DRAFT", "fontSize": 36, "opacity": 20, "position": "tiled", "rotation": -45}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - ウォーターマークはSVGテキストとしてレンダリングされ画像に合成されるため、出力品質が保たれます。
 - タイルモードは、フォントサイズに基づいてテキスト要素の間隔を決めます（水平6倍、垂直4倍の間隔）。最大500要素に制限されます。

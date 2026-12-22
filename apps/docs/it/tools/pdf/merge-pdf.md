@@ -9,22 +9,22 @@ i18n_output_hash: 5308873ba0e9
 
 Combina due o più file PDF in un unico documento, preservando l'ordine delle pagine di ciascun file di input.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 Accetta dati di form multipart con due o più file PDF. Non è richiesto alcun campo `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri di configurazione. Basta caricare due o più file PDF.
 
-| Constraint | Value |
+| Constraint | Valore |
 |------------|-------|
 | File minimi | 2 |
 | File massimi | 20 |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - I file vengono uniti nell'ordine in cui vengono caricati.
 - Sono richiesti almeno due file PDF; la richiesta fallirà con un errore 400 se ne vengono forniti meno.

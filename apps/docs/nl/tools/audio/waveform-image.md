@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 4f317f4f3b35
 ---
 
-# Waveform Image {#waveform-image}
+# Golfvormafbeelding {#waveform-image}
 
 Genereer een golfvormvisualisatie als een PNG-afbeelding uit een audiobestand, met instelbare afmetingen en kleur.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 
@@ -23,7 +23,7 @@ Accepteert multipart-formulierdata met een audiobestand en een JSON-veld `settin
 | height | integer | Nee | `256` | Afbeeldingshoogte in pixels (64 tot 1080) |
 | color | string | Nee | `"#4f46e5"` | Hexkleur van de golfvorm (bijv. `"#4f46e5"`) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
   -F 'settings={"width": 1920, "height": 400, "color": "#e07832"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De uitvoer is altijd een PNG-afbeelding, ongeacht het audioformaat van de invoer.
 - De golfvorm wordt weergegeven op een transparante achtergrond.

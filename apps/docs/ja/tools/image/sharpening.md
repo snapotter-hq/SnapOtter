@@ -9,31 +9,31 @@ i18n_output_hash: d5113ae4e40c
 
 3つの手法を備えた高度なシャープ化ツールです。アダプティブ（スマートなエッジ認識）、アンシャープマスク（従来のradius/amount指定）、ハイパス（テクスチャ強調）に対応します。シャープ化によるアーティファクトを防ぐノイズ低減機能を内蔵しています。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/sharpening`
 
 画像ファイルとJSON形式の`settings`フィールドを含むmultipartフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| method | string | No | `"adaptive"` | シャープ化アルゴリズム: `adaptive`, `unsharp-mask`, `high-pass` |
-| sigma | number | No | `1.0` | アダプティブ: ガウシアンのsigma（0.5〜10） |
-| m1 | number | No | `1.0` | アダプティブ: 平坦領域のシャープ化（0〜10） |
-| m2 | number | No | `3.0` | アダプティブ: ギザギザ領域のシャープ化（0〜20） |
-| x1 | number | No | `2.0` | アダプティブ: 平坦/ギザギザのしきい値（0〜10） |
-| y2 | number | No | `12` | アダプティブ: 平坦領域の最大シャープ化（0〜50） |
-| y3 | number | No | `20` | アダプティブ: ギザギザ領域の最大シャープ化（0〜50） |
-| amount | number | No | `100` | アンシャープマスク: シャープ化の強さ（0〜100000000） |
-| radius | number | No | `1.0` | アンシャープマスク: ぼかし半径（ピクセル、0.1〜5） |
-| threshold | number | No | `0` | アンシャープマスク: シャープ化する最小の明度差（0〜255） |
-| strength | number | No | `50` | ハイパス: フィルター強度（0〜100） |
-| kernelSize | number | No | `3` | ハイパス: 畳み込みカーネルサイズ（3または5） |
-| denoise | string | No | `"off"` | シャープ化前のノイズ低減: `off`, `light`, `medium`, `strong` |
+| method | string | いいえ | `"adaptive"` | シャープ化アルゴリズム: `adaptive`, `unsharp-mask`, `high-pass` |
+| sigma | number | いいえ | `1.0` | アダプティブ: ガウシアンのsigma（0.5〜10） |
+| m1 | number | いいえ | `1.0` | アダプティブ: 平坦領域のシャープ化（0〜10） |
+| m2 | number | いいえ | `3.0` | アダプティブ: ギザギザ領域のシャープ化（0〜20） |
+| x1 | number | いいえ | `2.0` | アダプティブ: 平坦/ギザギザのしきい値（0〜10） |
+| y2 | number | いいえ | `12` | アダプティブ: 平坦領域の最大シャープ化（0〜50） |
+| y3 | number | いいえ | `20` | アダプティブ: ギザギザ領域の最大シャープ化（0〜50） |
+| amount | number | いいえ | `100` | アンシャープマスク: シャープ化の強さ（0〜100000000） |
+| radius | number | いいえ | `1.0` | アンシャープマスク: ぼかし半径（ピクセル、0.1〜5） |
+| threshold | number | いいえ | `0` | アンシャープマスク: シャープ化する最小の明度差（0〜255） |
+| strength | number | いいえ | `50` | ハイパス: フィルター強度（0〜100） |
+| kernelSize | number | いいえ | `3` | ハイパス: 畳み込みカーネルサイズ（3または5） |
+| denoise | string | いいえ | `"off"` | シャープ化前のノイズ低減: `off`, `light`, `medium`, `strong` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/sharpening \
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sharpening \
   -F 'settings={"method": "unsharp-mask", "amount": 150, "radius": 1.5, "threshold": 10}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -62,7 +62,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sharpening \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 選択した手法に関連するパラメータだけが使用されます。たとえば`method`が`adaptive`の場合、`amount`、`radius`、`threshold`は無視されます。
 - アダプティブ手法は、平坦/ギザギザ領域の挙動を設定できるSharp組み込みのアダプティブシャープ化を使用します。

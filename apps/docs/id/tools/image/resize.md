@@ -2,7 +2,7 @@
 description: "Ubah ukuran gambar berdasarkan piksel, persentase, ukuran fisik pada DPI pilihan, atau dengan mode fit."
 i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: c0051149530a
+i18n_output_hash: 7bcb93dccb08
 i18n_hash_version: 2
 ---
 
@@ -10,29 +10,29 @@ i18n_hash_version: 2
 
 Ubah ukuran gambar dengan menentukan dimensi piksel persis, ukuran fisik dalam sentimeter, milimeter, atau inci pada DPI pilihan, faktor skala persentase, atau mode fit yang mengontrol bagaimana gambar menyesuaikan dengan dimensi target.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/resize`
 
 Menerima multipart form data dengan berkas gambar dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| width | number | No | - | Lebar target dalam piksel saat `unit` adalah `px` (maks 16383), atau ukuran fisik dalam unit yang dipilih |
-| height | number | No | - | Tinggi target dalam piksel saat `unit` adalah `px` (maks 16383), atau ukuran fisik dalam unit yang dipilih |
-| unit | string | No | `"px"` | Unit untuk `width` dan `height`: `px`, `cm`, `mm`, atau `in`. Unit fisik dikonversi ke piksel pada `dpi` dan tidak dapat digabungkan dengan `percentage` atau `preset` |
-| dpi | integer | No | `300` | Resolusi cetak yang digunakan untuk mengonversi unit fisik dan ditulis ke output, dari 1 hingga 2400 |
-| fit | string | No | `"contain"` | Bagaimana gambar disesuaikan dengan dimensi: `contain`, `cover`, `fill`, `inside`, `outside` |
-| withoutEnlargement | boolean | No | `false` | Cegah pembesaran jika gambar lebih kecil dari target |
-| percentage | number | No | - | Skalakan berdasarkan persentase (mis. 50 untuk setengah ukuran) |
-| preset | string | No | - | ID kanvas media sosial dari daftar di bawah. Menetapkan lebar dan tinggi, dan membuat `fit` default ke `cover`. |
-| background | string | No | - | Warna padding hex enam digit untuk `fit: "contain"` (mis. `"#ffffff"`). Tanpa ini, format beralfa tetap transparan dan JPEG diberi padding hitam. |
+| width | number | Tidak | - | Lebar target dalam piksel saat `unit` adalah `px` (maks 16383), atau ukuran fisik dalam unit yang dipilih |
+| height | number | Tidak | - | Tinggi target dalam piksel saat `unit` adalah `px` (maks 16383), atau ukuran fisik dalam unit yang dipilih |
+| unit | string | Tidak | `"px"` | Unit untuk `width` dan `height`: `px`, `cm`, `mm`, atau `in`. Unit fisik dikonversi ke piksel pada `dpi` dan tidak dapat digabungkan dengan `percentage` atau `preset` |
+| dpi | integer | Tidak | `300` | Resolusi cetak yang digunakan untuk mengonversi unit fisik dan ditulis ke output, dari 1 hingga 2400 |
+| fit | string | Tidak | `"contain"` | Bagaimana gambar disesuaikan dengan dimensi: `contain`, `cover`, `fill`, `inside`, `outside` |
+| withoutEnlargement | boolean | Tidak | `false` | Cegah pembesaran jika gambar lebih kecil dari target |
+| percentage | number | Tidak | - | Skalakan berdasarkan persentase (mis. 50 untuk setengah ukuran) |
+| preset | string | Tidak | - | ID kanvas media sosial dari daftar di bawah. Menetapkan lebar dan tinggi, dan membuat `fit` default ke `cover`. |
+| background | string | Tidak | - | Warna padding hex enam digit untuk `fit: "contain"` (mis. `"#ffffff"`). Tanpa ini, format beralfa tetap transparan dan JPEG diberi padding hitam. |
 
 Setidaknya salah satu dari `width`, `height`, `percentage`, atau `preset` harus disediakan. Preset menetapkan ukuran, jadi tidak dapat dikirim bersama `width`, `height`, atau `percentage`.
 
-### Fit Modes {#fit-modes}
+### Mode Penyesuaian {#fit-modes}
 
 - **contain** - Ubah ukuran agar pas di dalam dimensi, mempertahankan rasio aspek (mungkin menyisakan ruang kosong)
 - **cover** - Ubah ukuran agar menutupi dimensi, mempertahankan rasio aspek (mungkin memotong)
@@ -40,7 +40,7 @@ Setidaknya salah satu dari `width`, `height`, `percentage`, atau `preset` harus 
 - **inside** - Seperti `contain`, tetapi hanya memperkecil, tidak pernah memperbesar
 - **outside** - Seperti `cover`, tetapi hanya memperkecil, tidak pernah memperbesar
 
-### Social Media Presets {#social-media-presets}
+### Preset Media Sosial {#social-media-presets}
 
 `preset` menamai kanvas sebuah platform dan menyediakan lebar serta tingginya yang persis, jadi Anda tidak perlu menghitung pikselnya sendiri. Preset saja mengisi kanvas dengan memotong (`fit: "cover"`). Atur `fit: "contain"` untuk letterbox, dan atur `background` untuk memilih warna padding. API menolak ID preset yang tidak dikenal.
 
@@ -62,7 +62,7 @@ Mode fisik menerapkan batas sisi 16383 piksel dan batas total piksel pada ukuran
 
 Ukuran fisik tidak dapat digabungkan dengan `percentage` atau `preset`. Ukuran ini juga ditolak untuk APNG animasi, TIFF multi-halaman, dan format output yang tidak dapat menyimpan tag kepadatan (WebP, GIF, AVIF, JXL). Konversi file ke PNG, JPEG, atau TIFF terlebih dahulu, atau ubah ukuran berdasarkan piksel.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \
@@ -89,7 +89,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -100,7 +100,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Dimensi maksimum adalah 16383 piksel pada salah satu sumbu (batas Sharp/libvips).
 - Format output mengikuti format input. Input HEIC, RAW, PSD, dan SVG didekode secara otomatis sebelum diproses.

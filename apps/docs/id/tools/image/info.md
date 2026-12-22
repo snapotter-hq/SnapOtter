@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: d007549742c9
 ---
 
-# Image Info {#image-info}
+# Info Gambar {#image-info}
 
 Alat analisis read-only yang mengembalikan metadata gambar komprehensif termasuk dimensi, format, ruang warna, keberadaan EXIF/ICC/XMP, dan statistik histogram per-channel. Tidak menghasilkan file output yang telah diproses.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/info`
 
 Menerima multipart form data dengan file gambar. Tidak diperlukan field pengaturan.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter yang dapat dikonfigurasi. Cukup unggah file gambar.
 
-| Field | Type | Required | Description |
+| Bidang | Tipe | Wajib | Deskripsi |
 |-------|------|----------|-------------|
-| file | file | Yes | Gambar yang akan dianalisis |
+| file | file | Ya | Gambar yang akan dianalisis |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/info \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/info \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -60,9 +60,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/info \
 }
 ```
 
-## Response Fields {#response-fields}
+## Field Respons {#response-fields}
 
-| Field | Type | Description |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | filename | string | Nama file yang telah disanitasi |
 | fileSize | number | Ukuran file dalam byte |
@@ -83,7 +83,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/info \
 | pages | number | Jumlah halaman (untuk format multi-halaman seperti TIFF, GIF) |
 | histogram | array | Statistik per-channel (min, max, mean, deviasi standar) |
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Ini adalah endpoint read-only. Ia tidak menghasilkan file output yang dapat diunduh atau sebuah `jobId`.
 - Untuk gambar format RAW (DNG, CR2, NEF, ARW, dll.), ExifTool digunakan untuk mengekstrak dimensi sensor asli dan flag metadata yang tidak dapat dibaca Sharp secara langsung.

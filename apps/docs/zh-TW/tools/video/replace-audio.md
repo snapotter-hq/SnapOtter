@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 1ce24d60f423
 ---
 
-# Replace Audio {#replace-audio}
+# 替換音軌 {#replace-audio}
 
 用一個音訊檔案替換影片的音訊軌。同時上傳一個影片和一個音訊檔案。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 接受包含剛好兩個檔案的 multipart form data：一個影片檔案後接一個音訊檔案。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有設定參數。以兩個 `file` 部分上傳一個影片檔案和一個音訊檔案。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 必須剛好上傳兩個檔案：第一個必須是影片，第二個必須是音訊檔案。
 - 若音訊檔案比影片長，會被裁剪以符合影片時長。若較短，剩餘的影片則會以靜音播放。

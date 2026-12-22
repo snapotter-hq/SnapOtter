@@ -2,7 +2,7 @@
 description: "Combina varios archivos de texto, Markdown o correo en uno, en el orden que elijas."
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: 981b55968ae9
+i18n_output_hash: 4b524673a39d
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Combina varios archivos de texto, Markdown o correo en un solo archivo. Los archivos se unen en el orden en que se suben, así que reordénalos en la lista antes de ejecutar si el orden importa.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-text`
 
 Acepta datos de formulario multipart con dos o más archivos de texto y una cadena JSON `settings` opcional.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Predeterminado | Descripción |
 |-----------|------|---------|-------------|
 | `separator` | string | `"blank-line"` | Lo que va entre los archivos: `"blank-line"`, `"rule"` (una línea `---`) o `"filename-heading"` (el nombre de cada archivo como encabezado) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
   -F 'settings={"separator":"filename-heading"}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Acepta archivos `.txt`, `.md`, `.markdown`, `.csv`, `.log` y `.eml`, entre 2 y 50 por solicitud.
 - Cada archivo de texto debe ser texto UTF-8. Un archivo binario o que no sea UTF-8 se rechaza y su nombre aparece en el error.

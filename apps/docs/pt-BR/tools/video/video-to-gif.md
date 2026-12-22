@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: ff4f8c864094
 ---
 
-# Video to GIF {#video-to-gif}
+# Vídeo para GIF {#video-to-gif}
 
 Transforma um clipe de vídeo em um GIF animado com taxa de quadros, largura, tempo de início e duração configuráveis.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-gif`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`. Este é um endpoint assíncrono - ele retorna `202 Accepted` imediatamente e o progresso é transmitido via SSE em `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `
 | startS | number | Não | `0` | Tempo de início em segundos (deve ser >= 0) |
 | durationS | number | Não | `5` | Duração em segundos (acima de 0, máx 60) |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
   -F 'settings={"fps": 15, "width": 320, "startS": 2, "durationS": 8}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Valores mais baixos de `fps` e `width` produzem arquivos GIF menores. Um GIF de 480px de largura a 12 fps costuma ser um bom equilíbrio.
 - A duração máxima é de 60 segundos. Clipes mais longos produzem arquivos muito grandes.

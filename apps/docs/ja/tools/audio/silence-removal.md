@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 1f44089600e6
 ---
 
-# Silence Removal {#silence-removal}
+# 無音除去 {#silence-removal}
 
 設定可能なしきい値と最小継続時間に基づいて、音声ファイルから無音区間を検出して除去します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 音声ファイルと JSON `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| thresholdDb | number | No | `-50` | 無音のしきい値（dB、-80 から -20）。このレベルを下回る音声は無音とみなされます。 |
-| minSilenceS | number | No | `0.5` | 除去する無音の最小継続時間（秒、0.1 から 5） |
+| thresholdDb | number | いいえ | `-50` | 無音のしきい値（dB、-80 から -20）。このレベルを下回る音声は無音とみなされます。 |
+| minSilenceS | number | いいえ | `0.5` | 除去する無音の最小継続時間（秒、0.1 から 5） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - しきい値が高い（負の値が小さい）ほど処理が積極的になり、本当の無音だけでなく、より静かな箇所も除去されます。
 - `minSilenceS` を大きくすると、短い自然な間を残しつつ、より長いポーズだけを取り除けます。

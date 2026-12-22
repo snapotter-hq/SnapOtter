@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 5098f0bdd631
 ---
 
-# Extract ZIP {#extract-zip}
+# 解压 ZIP {#extract-zip}
 
 安全地从 ZIP 压缩包中提取文件。单文件压缩包直接返回其中包含的文件；多文件压缩包返回一个包含所提取内容的扁平 ZIP。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/extract-zip`
 
 接受包含 ZIP 文件的 multipart 表单数据。不需要 settings 字段。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。上传要提取的 `.zip` 文件。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
   -F "file=@archive.zip"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 只接受 `.zip` 文件作为输入。
 - 如果压缩包只包含一个文件，则直接返回该文件（不再包裹在 ZIP 中）。

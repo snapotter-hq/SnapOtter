@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 0a16b0475670
 ---
 
-# Unlock PDF {#unlock-pdf}
+# Buka Kunci PDF {#unlock-pdf}
 
 Hapus perlindungan kata sandi dari PDF terenkripsi dengan memberikan kata sandi yang benar.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 Menerima data form multipart berisi file PDF dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| password | string | Yes | - | Kata sandi untuk mendekripsi PDF (1-256 karakter) |
+| password | string | Ya | - | Kata sandi untuk mendekripsi PDF (1-256 karakter) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Kata sandi yang benar harus diberikan; kata sandi yang salah mengembalikan error 400.
 - Baik kata sandi pengguna maupun kata sandi pemilik dapat digunakan untuk dekripsi.

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 6ed64a89617f
 ---
 
-# Optimize for Web {#optimize-for-web}
+# Optimaliseren voor web {#optimize-for-web}
 
 Optimaliseer afbeeldingen voor levering op het web in één stap. Combineert formaatconversie, kwaliteitsaanpassing, optioneel verkleinen, progressieve codering en het strippen van metadata.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/optimize-for-web`
 
@@ -28,7 +28,7 @@ Er is ook een live-voorbeeld-endpoint beschikbaar op `POST /api/v1/tools/image/o
 | progressive | boolean | Nee | `true` | Progressieve/interlaced codering inschakelen |
 | stripMetadata | boolean | Nee | `true` | EXIF-, GPS-, ICC- en XMP-metadata verwijderen |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
   -F 'settings={"format": "avif", "quality": 50, "maxWidth": 1200, "maxHeight": 800}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
 }
 ```
 
-### Preview Endpoint Response {#preview-endpoint-response}
+### Respons van het voorbeeld-eindpunt {#preview-endpoint-response}
 
 Het voorbeeld-endpoint (`/api/v1/tools/image/optimize-for-web/preview`) geeft de binaire afbeelding rechtstreeks terug met informatieve headers:
 
@@ -65,7 +65,7 @@ Het voorbeeld-endpoint (`/api/v1/tools/image/optimize-for-web/preview`) geeft de
 - `X-Processed-Size` - Verwerkte bestandsgrootte in bytes
 - `X-Output-Filename` - URL-gecodeerde uitvoerbestandsnaam
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Deze tool is ontworpen als een alles-in-één optimalisatiepijplijn voor webassets. Deze verzorgt formaatconversie, kwaliteitsafstemming, het begrenzen van de maximale afmetingen en het verwijderen van metadata in één keer.
 - De extensie van de uitvoerbestandsnaam wordt bijgewerkt om overeen te komen met het gekozen formaat.

@@ -2,14 +2,14 @@
 description: "ปรับความดังให้เท่ากันที่ -16 LUFS สำหรับสตรีมมิ่งและพอดแคสต์ (การวัดความดัง EBU R128)"
 i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: ada99dc99885
+i18n_output_hash: da98f60427c4
 ---
 
-# Normalize Audio {#normalize-audio}
+# นอร์มอลไลซ์เสียง {#normalize-audio}
 
 ปรับความดังของเสียงให้เท่ากันที่ -16 LUFS โดยใช้การนอร์มัลไลซ์ EBU R128 ซึ่งเป็นเป้าหมายสำหรับสตรีมมิ่งและพอดแคสต์
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/normalize-audio`
 

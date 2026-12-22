@@ -2,21 +2,21 @@
 description: "Đưa video về một tỷ lệ khung hình mạng xã hội bằng thanh màu đơn sắc, nền mờ hoặc cắt xén."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: b63bfe244ea4
+i18n_output_hash: b811bc381357
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# Thêm viền tỷ lệ {#aspect-pad}
 
 Đưa video vào một tỷ lệ khung hình mục tiêu. Công cụ có thể thêm thanh màu đơn sắc, lấp khoảng trống bằng bản sao mờ của video hoặc cắt khung hình theo hình dạng mục tiêu.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Nếu nguồn đã khớp với tỷ lệ mục tiêu, không có thanh nào để thêm và đầu ra giữ nguyên kích thước của nguồn.
 - Dùng `9:16` cho các định dạng mạng xã hội dọc/khổ đứng (TikTok, Reels, Shorts) và `4:5` cho bài đăng bảng tin Instagram, vốn cho nhiều không gian dọc hơn 1:1 mà không cần chiều cao của cả một Reel.

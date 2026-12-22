@@ -2,31 +2,31 @@
 description: "PDF पर कहीं भी टेक्स्ट बॉक्स, आयत और रेखाएं जोड़ें।"
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 9ee3e752f614
+i18n_output_hash: 3b1d65427aeb
 i18n_hash_version: 2
 ---
 
-# Annotate PDF {#annotate-pdf}
+# PDF एनोटेट {#annotate-pdf}
 
 PDF के पृष्ठों में नया टेक्स्ट, आयत और रेखाएं जोड़ें। ऐप में **Add text and shapes** पर क्लिक करें, एक टूल चुनें और पृष्ठ पर ड्रैग करें। किसी आइटम को चुनकर उसका टेक्स्ट, फ़ॉन्ट, आकार, रंग, भराव या रेखा की मोटाई बदलें।
 
 यह टूल केवल नई सामग्री जोड़ता है। PDF में पहले से मौजूद टेक्स्ट को संपादित करना समर्थित नहीं है। मौजूदा टेक्स्ट हटाने के लिए [Redact PDF](/hi/tools/pdf/redact-pdf) का उपयोग करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| items | object[] | Yes | - | बनाने के लिए 1-200 आइटम। प्रत्येक में `kind` होता है, जिसका मान `text`, `rect` या `line` है, साथ ही नीचे दिए गए प्लेसमेंट फ़ील्ड |
+| items | object[] | हाँ | - | बनाने के लिए 1-200 आइटम। प्रत्येक में `kind` होता है, जिसका मान `text`, `rect` या `line` है, साथ ही नीचे दिए गए प्लेसमेंट फ़ील्ड |
 
 प्रत्येक आइटम के साथ एक प्लेसमेंट होता है, जिसमें [Sign PDF](/hi/tools/pdf/sign-pdf) जैसे ही पृष्ठ भिन्न उपयोग होते हैं:
 
-| Field | Type | Description |
+| फ़ील्ड | प्रकार | विवरण |
 |-------|------|-------------|
 | page | integer | शून्य-आधारित PDF पृष्ठ इंडेक्स |
 | x, y | number | ऊपरी-बायां कोना, पृष्ठ के प्रदर्शित रूप के भिन्न के रूप में (पृष्ठ रोटेशन और क्रॉप बॉक्स लागू) |
@@ -34,7 +34,7 @@ PDF के पृष्ठों में नया टेक्स्ट, आ�
 
 टेक्स्ट आइटम (`kind: "text"`):
 
-| Field | Type | Default | Description |
+| फ़ील्ड | प्रकार | डिफ़ॉल्ट | विवरण |
 |-------|------|---------|-------------|
 | text | string | - | 2000 अक्षरों तक। केवल लैटिन अक्षर, अंक और सामान्य विराम चिह्न |
 | fontSize | number | `12` | पॉइंट में आकार, 4-144। जो टेक्स्ट अपने बॉक्स से बाहर निकलेगा, वह समाने तक छोटा हो जाता है |
@@ -46,7 +46,7 @@ PDF के पृष्ठों में नया टेक्स्ट, आ�
 
 रेखा आइटम (`kind: "line"`): `color`, `strokeWidth` (पॉइंट, 0.25-24, डिफ़ॉल्ट `2`) और `flip`। रेखा अपने बॉक्स के ऊपरी-बाएं कोने से निचले-दाएं कोने तक जाती है; `flip: true` उसे निचले-बाएं से ऊपरी-दाएं ले जाता है।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.pdf`।
 - यह एक तेज़ (सिंक्रोनस) टूल है जो परिणाम सीधे लौटाता है।

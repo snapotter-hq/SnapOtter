@@ -2,7 +2,7 @@
 description: "Real-ESRGAN으로 비디오를 2배 또는 4배로 확대합니다. 프레임 단위로 처리하며 원본 오디오를 유지합니다."
 i18n_source_hash: 0ffb265e39f3
 i18n_provenance: machine
-i18n_output_hash: 080cd7a54255
+i18n_output_hash: 28897f2a3859
 i18n_hash_version: 2
 ---
 
@@ -16,19 +16,19 @@ i18n_hash_version: 2
 - AI 사이드카에서 사용할 수 있는 NVIDIA GPU. CPU 전용 서버에서는 클립당 몇 시간이 걸리는 작업을 시작하는 대신 도구가 시작을 거부합니다(HTTP 400). 웹 페이지는 업로드하기 전에 이를 알려 줍니다. 이미지 업스케일 도구는 CPU에서도 동작합니다.
 - 비디오 업스케일은 항상 서버 자체 사이드카에서 실행되며 [원격 AI 워커](/ko/guide/configuration)에서는 실행되지 않습니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/upscale-video`
 
 비디오 파일과 JSON `settings` 필드가 포함된 multipart 폼 데이터를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 | 매개변수 | 유형 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| scale | number | No | `2` | 업스케일 배율. `2` 또는 `4` |
+| scale | number | 아니요 | `2` | 업스케일 배율. `2` 또는 `4` |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
   -F 'settings={"scale": 2}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
 }
 ```
 
-## Limits {#limits}
+## 제한 사항 {#limits}
 
 모든 한도는 환경 변수이며, `0`으로 설정하면 해당 한도가 꺼집니다.
 
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
 
 한도를 넘는 클립은 작업이 시작되기 전에 400을 반환합니다. 작업이 실행되는 동안 프레임은 PNG 파일로 디스크에 저장되므로, 한도를 올릴 때는 임시 디렉터리의 여유 디스크 공간을 고려하세요. `MAX_VIDEO_DURATION_S`와 작업 제한 시간도 계속 적용됩니다.
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 출력은 원본의 컨테이너와 프레임 레이트를 유지합니다. 모든 오디오 스트림은 다시 인코딩하지 않고 복사되므로 동기화가 어긋나지 않습니다. 자막 및 데이터 스트림은 옮겨지지 않습니다.
 - 출력은 8비트 H.264(또는 컨테이너의 기본 코덱)입니다. HDR 및 10비트 소스는 8비트 SDR로 나옵니다.

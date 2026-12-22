@@ -2,7 +2,7 @@
 description: "Convertissez les images entre formats, y compris les formats modernes comme AVIF, JXL et HEIC."
 i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: 152515c35bf6
+i18n_output_hash: 7d2ec73e1d87
 i18n_hash_version: 2
 ---
 
@@ -10,20 +10,20 @@ i18n_hash_version: 2
 
 Convertissez les images entre formats. Prend en charge les formats web courants ainsi que les formats spécialisés comme HEIC, JXL, BMP, ICO, JP2, QOI et PSD.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/convert`
 
 Accepte des données de formulaire multipart avec un fichier image et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
 | format | string | Oui | - | Format cible : `jpg`, `png`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl`, `bmp`, `ico`, `jp2`, `qoi`, `psd`, `ppm`, `eps`, `tga` |
 | quality | number | Non | - | Qualité de sortie (1-100). S'applique aux formats avec perte comme jpg, webp, avif, heic. |
 
-## Supported Output Formats {#supported-output-formats}
+## Formats de sortie pris en charge {#supported-output-formats}
 
 | Format | Type | Remarques |
 |--------|------|-------|
@@ -44,7 +44,7 @@ Accepte des données de formulaire multipart avec un fichier image et un champ J
 | eps | Vectoriel | Encapsulated PostScript |
 | tga | Sans perte | Format d'image Targa |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 Convertir en WebP :
 
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
   -F 'settings={"format": "png"}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -75,7 +75,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - L'extension du nom de fichier de sortie est automatiquement mise à jour pour correspondre au format cible.
 - Un GIF ou WebP animé conserve toutes ses images lorsque la cible est GIF, WebP ou AVIF. L'AVIF animé est encodé avec FFmpeg. Les autres cibles reçoivent la première image.

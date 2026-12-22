@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 606045456618
 ---
 
-# Convert to EPUB {#convert-to-epub}
+# 转换为 EPUB {#convert-to-epub}
 
 将 Word 文档、Markdown、HTML 或纯文本文件转换为 EPUB 电子书格式。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/to-epub`
 
 接受包含 Word/Markdown/HTML/TXT 文件的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。上传一个文档即可将其转换为 EPUB。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
   -F "file=@manuscript.docx"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 返回 `202 Accepted`。通过 `/api/v1/jobs/{jobId}/progress` 处的 SSE 跟踪进度。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.docx`、`.md`、`.html`、`.txt`。
 - EPUB 输出遵循 EPUB 3 规范。

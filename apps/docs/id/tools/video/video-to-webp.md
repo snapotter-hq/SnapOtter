@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: a91d22f8854f
 ---
 
-# Video to WebP {#video-to-webp}
+# Video ke WebP {#video-to-webp}
 
 Mengonversi klip video menjadi gambar WebP animasi dengan frame rate, lebar, dan kualitas yang dapat dikonfigurasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 Menerima multipart form data dengan file video dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | Frame rate keluaran (1-30) |
-| width | integer | No | `480` | Lebar keluaran dalam piksel (16-1920). Tinggi diskalakan secara proporsional |
-| quality | integer | No | `75` | Kualitas kompresi WebP (1-100) |
-| loop | boolean | No | `true` | Mengulang animasi |
+| fps | integer | Tidak | `12` | Frame rate keluaran (1-30) |
+| width | integer | Tidak | `480` | Lebar keluaran dalam piksel (16-1920). Tinggi diskalakan secara proporsional |
+| quality | integer | Tidak | `75` | Kualitas kompresi WebP (1-100) |
+| loop | boolean | Tidak | `true` | Mengulang animasi |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - WebP animasi menghasilkan file lebih kecil daripada GIF dengan dukungan warna lebih baik (palet 24-bit vs 8-bit).
 - Nilai `quality` yang lebih rendah menghasilkan file lebih kecil dengan mengorbankan ketepatan visual.

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: bac6a7a9f263
 ---
 
-# Merge CSVs {#merge-csvs}
+# CSV 병합 {#merge-csvs}
 
 열이 일치하는 여러 CSV 또는 TSV 파일을 하나의 병합된 파일로 결합합니다. 모든 입력 파일은 동일한 열 헤더를 가지고 있어야 합니다.
 

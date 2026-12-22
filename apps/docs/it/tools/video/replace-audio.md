@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 7a81a3b53194
 ---
 
-# Replace Audio {#replace-audio}
+# Sostituisci Audio {#replace-audio}
 
 Sostituisci la traccia audio di un video con un file audio. Carica sia un video sia un file audio.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 Accetta dati form multipart con esattamente due file: un file video seguito da un file audio.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri di impostazione. Carica un file video e un file audio come due parti `file`.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Devono essere caricati esattamente due file: il primo deve essere un video, il secondo deve essere un file audio.
 - Se il file audio è più lungo del video, viene tagliato per corrispondere alla durata del video. Se è più corto, il video restante viene riprodotto in silenzio.

@@ -2,24 +2,24 @@
 description: "लाउडनेस को स्ट्रीमिंग और पॉडकास्ट के लिए -16 LUFS तक समान करें (EBU R128 लाउडनेस माप)।"
 i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: c4131179fafc
+i18n_output_hash: db82a98d8eea
 ---
 
-# Normalize Audio {#normalize-audio}
+# ऑडियो नॉर्मलाइज़ {#normalize-audio}
 
 EBU R128 नॉर्मलाइज़ेशन का उपयोग करके ऑडियो लाउडनेस को -16 LUFS तक समान करें, जो स्ट्रीमिंग और पॉडकास्ट के लिए लक्ष्य है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/normalize-audio`
 
 एक audio फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। यह -16 LUFS पर EBU R128 लाउडनेस नॉर्मलाइज़ेशन स्वचालित रूप से लागू करता है।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
   -F "file=@audio.mp3"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - EBU R128 लाउडनेस माप का उपयोग करता है, स्ट्रीमिंग और पॉडकास्ट के लिए -16 LUFS को लक्षित करता है।
 - पॉडकास्ट, ऑडियोबुक और अन्य स्ट्रीमिंग कंटेंट के लिए आदर्श जहाँ सुसंगत लाउडनेस महत्वपूर्ण है।

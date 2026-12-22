@@ -17,9 +17,9 @@ i18n_output_hash: f5d814fbc0e7
 
 ## パラメータ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | Yes | - | チャンネル操作: `stereo-to-mono`、`mono-to-stereo`、`swap` |
+| mode | string | はい | - | チャンネル操作: `stereo-to-mono`、`mono-to-stereo`、`swap` |
 
 ## リクエスト例 {#example-request}
 

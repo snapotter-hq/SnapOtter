@@ -9,17 +9,17 @@ i18n_output_hash: fa044966477c
 
 Extrae elementos repetidos de un archivo XML a una tabla CSV plana. La herramienta encuentra automáticamente el primer array de objetos en el árbol XML y asigna cada elemento a una fila.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/xml-to-csv`
 
 Acepta datos de formulario multipart con un archivo XML. No se requiere ningún campo de configuración.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 Esta herramienta no tiene parámetros configurables. El elemento repetido se detecta automáticamente a partir de la estructura del XML.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
   -F "file=@catalog.xml"
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Solo se aceptan archivos `.xml` como entrada.
 - La herramienta recorre el árbol XML en busca del primer conjunto repetido de elementos hermanos y los usa como filas.

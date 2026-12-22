@@ -9,7 +9,7 @@ i18n_output_hash: 0667e16cd73a
 
 Thêm lớp phủ watermark văn bản vào ảnh. Hỗ trợ đặt đơn ở góc/giữa hoặc lặp lát trên toàn bộ ảnh, với cỡ chữ, màu sắc, độ mờ đục, và xoay có thể cấu hình.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-text`
 

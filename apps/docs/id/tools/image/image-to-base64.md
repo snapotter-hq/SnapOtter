@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 227c40249375
 ---
 
-# Image to Base64 {#image-to-base64}
+# Gambar ke Base64 {#image-to-base64}
 
 Konversi satu atau lebih gambar menjadi string dan data URI berenkode base64. Mendukung konversi format opsional, kontrol kualitas, dan pengubahan ukuran. Berguna untuk menyematkan gambar langsung di HTML, CSS, JSON, atau template email.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-to-base64`
 
 Menerima multipart form data dengan satu atau lebih file gambar dan sebuah field JSON `settings` opsional.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"original"` | Konversi sebelum encoding: `original`, `jpeg`, `png`, `webp`, `avif`, `jxl` |
-| quality | number | No | `80` | Kualitas output untuk format lossy (1 hingga 100) |
-| maxWidth | number | No | `0` | Lebar maksimum dalam piksel (0 = tanpa pengubahan ukuran, tidak akan memperbesar) |
-| maxHeight | number | No | `0` | Tinggi maksimum dalam piksel (0 = tanpa pengubahan ukuran, tidak akan memperbesar) |
+| outputFormat | string | Tidak | `"original"` | Konversi sebelum encoding: `original`, `jpeg`, `png`, `webp`, `avif`, `jxl` |
+| quality | number | Tidak | `80` | Kualitas output untuk format lossy (1 hingga 100) |
+| maxWidth | number | Tidak | `0` | Lebar maksimum dalam piksel (0 = tanpa pengubahan ukuran, tidak akan memperbesar) |
+| maxHeight | number | Tidak | `0` | Tinggi maksimum dalam piksel (0 = tanpa pengubahan ukuran, tidak akan memperbesar) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
   -F 'settings={"outputFormat": "original"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -65,16 +65,16 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
 }
 ```
 
-## Response Fields {#response-fields}
+## Field Respons {#response-fields}
 
-| Field | Type | Description |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | results | array | Gambar yang berhasil dikonversi |
 | errors | array | Gambar yang gagal diproses (dengan nama file dan pesan error) |
 
-### Result Object {#result-object}
+### Objek Hasil {#result-object}
 
-| Field | Type | Description |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | filename | string | Nama file asli |
 | mimeType | string | Tipe MIME dari output yang dikodekan |
@@ -86,7 +86,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
 | base64 | string | Data gambar berenkode base64 mentah |
 | dataUri | string | Data URI lengkap siap digunakan pada atribut `src` |
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Encoding base64 umumnya menaikkan ukuran sekitar 33% dibandingkan file biner. Field `overheadPercent` menunjukkan perbedaan yang sebenarnya.
 - Ketika `outputFormat` adalah `"original"`, file HEIC/HEIF dikonversi ke JPEG (karena browser tidak dapat menampilkan HEIC dalam data URI).

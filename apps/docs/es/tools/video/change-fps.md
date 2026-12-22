@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 6f43f6bea2ab
 ---
 
-# Change FPS {#change-fps}
+# Cambiar FPS {#change-fps}
 
 Cambia la velocidad de fotogramas de un vídeo a un valor objetivo entre 1 y 120 fps.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | fps | number | No | `30` | Velocidad de fotogramas objetivo (1-120) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Reducir la velocidad de fotogramas descarta fotogramas y reduce el tamaño del archivo. Aumentarla duplica fotogramas para rellenar el hueco, pero no añade detalle real de movimiento.
 - Valores objetivo comunes: 24 (cine), 30 (web/emisión), 60 (reproducción fluida).

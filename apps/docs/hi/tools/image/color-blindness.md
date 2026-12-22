@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: d96a668fe7b6
 ---
 
-# Color Blindness Simulation {#color-blindness-simulation}
+# कलर ब्लाइंडनेस सिमुलेशन {#color-blindness-simulation}
 
 रंग दृष्टि कमी (CVD) का अनुकरण करें ताकि यह पूर्वावलोकन किया जा सके कि विभिन्न प्रकार के रंग अंधत्व वाले लोगों को छवियाँ कैसी दिखती हैं। डिज़ाइन, चार्ट, और UI के अभिगम्यता परीक्षण के लिए उपयोगी।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/color-blindness`
 
 एक छवि फ़ाइल और एक JSON `settings` फ़ील्ड के साथ मल्टीपार्ट फ़ॉर्म डेटा स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| simulationType | string | No | `"deuteranomaly"` | अनुकरण करने के लिए रंग दृष्टि कमी का प्रकार |
+| simulationType | string | नहीं | `"deuteranomaly"` | अनुकरण करने के लिए रंग दृष्टि कमी का प्रकार |
 
-### Simulation Types {#simulation-types}
+### सिमुलेशन के प्रकार {#simulation-types}
 
-| Value | Condition | Description |
+| मान | Condition | विवरण |
 |-------|-----------|-------------|
 | `protanopia` | लाल-अंध | लाल शंकु कोशिकाओं की पूर्ण अनुपस्थिति |
 | `deuteranopia` | हरा-अंध | हरी शंकु कोशिकाओं की पूर्ण अनुपस्थिति |
@@ -34,7 +34,7 @@ i18n_output_hash: d96a668fe7b6
 | `achromatopsia` | पूर्ण रंग अंध | रंग दृष्टि की पूर्ण अनुपस्थिति |
 | `blueConeMonochromacy` | केवल नीला-शंकु | केवल नीले शंकु कार्यशील |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
   -F 'settings={"simulationType": "deuteranopia"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - Deuteranomaly (हरा-कमज़ोर) डिफ़ॉल्ट है क्योंकि यह रंग दृष्टि कमी का सबसे सामान्य रूप है, जो लगभग 6% पुरुषों को प्रभावित करता है।
 - यह अनुकरण रंग परिवर्तन मैट्रिक्स का उपयोग करता है जो यह मॉडल करते हैं कि घटे हुए या अनुपस्थित शंकु प्रकाशग्राही अनुभव किए गए रंगों को कैसे बदलते हैं।

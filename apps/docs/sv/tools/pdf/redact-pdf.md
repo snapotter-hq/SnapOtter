@@ -2,23 +2,23 @@
 description: "Ta permanent bort text, eller valfritt ritat område, från en PDF (verifierad äkta redigering)."
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: 98fbd7b52700
+i18n_output_hash: 2f0a9bffcb20
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# Maskera PDF {#redact-pdf}
 
 Ta permanent bort angiven text, eller valfri region på en sida som du markerar, från en PDF med verifierad äkta redigering. Det redigerade innehållet tas helt bort från filen, det täcks inte bara över med en svart ruta.
 
 I appen klickar du på **Draw areas** för att öppna sidorna och dra rutor över allt som ska bort: text, bilder, skannat innehåll, signaturer. Dra en ruta för att flytta den, eller dess hörn för att ändra storleken. Markerade områden gäller en fil i taget.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
@@ -27,7 +27,7 @@ Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 | fill | string | Nej | `"black"` | Färgen på rutan som lämnas kvar: `black` eller `white` |
 | caseSensitive | boolean | Nej | `false` | Om matchningen är skiftlägeskänslig |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkänt indataformat: `.pdf`.
 - Detta är ett snabbt (synkront) verktyg som returnerar resultatet direkt.

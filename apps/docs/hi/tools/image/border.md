@@ -2,35 +2,35 @@
 description: "छवियों में एक पूर्वानुमेय, नियंत्रित क्रम में बॉर्डर, पैडिंग, गोल कोने, और ड्रॉप शैडो जोड़ें।"
 i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: b79ebec093d6
+i18n_output_hash: 4d96098cb560
 i18n_hash_version: 2
 ---
 
-# Border & Frame {#border-frame}
+# बॉर्डर और फ्रेम {#border-frame}
 
 छवियों में बॉर्डर, पैडिंग, गोल कोने, और ड्रॉप शैडो जोड़ें। यह टूल प्रभावों को क्रम में लागू करता है: पैडिंग, बॉर्डर, कॉर्नर त्रिज्या, फिर छाया।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/border`
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | पिक्सेल में बॉर्डर मोटाई (0 से 16383). आउटपुट आउटपुट पिक्सेल सीमा से भी सीमित है। |
-| borderColor | string | No | `"#000000"` | hex के रूप में बॉर्डर रंग (उदा. `#FF0000`) |
-| padding | number | No | 0 | पिक्सेल में छवि और बॉर्डर के बीच आंतरिक पैडिंग (0 से 200) |
-| paddingColor | string | No | `"#FFFFFF"` | hex के रूप में पैडिंग फिल रंग |
-| cornerRadius | number | No | 0 | पिक्सेल में कॉर्नर त्रिज्या (0 से 2000) |
-| shadow | boolean | No | `false` | ड्रॉप शैडो जोड़ना है या नहीं |
-| shadowBlur | number | No | 15 | छाया ब्लर त्रिज्या (1 से 200) |
-| shadowOffsetX | number | No | 0 | छाया क्षैतिज ऑफसेट (-50 से 50) |
-| shadowOffsetY | number | No | 5 | छाया ऊर्ध्वाधर ऑफसेट (-50 से 50) |
-| shadowColor | string | No | `"#000000"` | hex के रूप में छाया रंग |
-| shadowOpacity | number | No | 40 | छाया अपारदर्शिता प्रतिशत (0 से 100) |
+| borderWidth | number | नहीं | 10 | पिक्सेल में बॉर्डर मोटाई (0 से 16383). आउटपुट आउटपुट पिक्सेल सीमा से भी सीमित है। |
+| borderColor | string | नहीं | `"#000000"` | hex के रूप में बॉर्डर रंग (उदा. `#FF0000`) |
+| padding | number | नहीं | 0 | पिक्सेल में छवि और बॉर्डर के बीच आंतरिक पैडिंग (0 से 200) |
+| paddingColor | string | नहीं | `"#FFFFFF"` | hex के रूप में पैडिंग फिल रंग |
+| cornerRadius | number | नहीं | 0 | पिक्सेल में कॉर्नर त्रिज्या (0 से 2000) |
+| shadow | boolean | नहीं | `false` | ड्रॉप शैडो जोड़ना है या नहीं |
+| shadowBlur | number | नहीं | 15 | छाया ब्लर त्रिज्या (1 से 200) |
+| shadowOffsetX | number | नहीं | 0 | छाया क्षैतिज ऑफसेट (-50 से 50) |
+| shadowOffsetY | number | नहीं | 5 | छाया ऊर्ध्वाधर ऑफसेट (-50 से 50) |
+| shadowColor | string | नहीं | `"#000000"` | hex के रूप में छाया रंग |
+| shadowOpacity | number | नहीं | 40 | छाया अपारदर्शिता प्रतिशत (0 से 100) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/border \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
   -F 'settings={"borderWidth":20,"borderColor":"#333333","cornerRadius":16,"shadow":true,"shadowBlur":25,"shadowOpacity":50}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - मानक `createToolRoute` फ़ैक्ट्री का उपयोग करता है। multipart अपलोड के ज़रिए एक ही छवि फ़ाइल स्वीकार करता है।
 - HEIC, RAW, PSD, और SVG इनपुट प्रारूपों का समर्थन करता है (स्वचालित रूप से डिकोड किए गए)।

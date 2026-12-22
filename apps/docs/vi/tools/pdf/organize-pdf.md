@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: b83a28cfb747
 ---
 
-# Organize PDF {#organize-pdf}
+# Sắp xếp PDF {#organize-pdf}
 
 Sắp xếp lại các trang trong một PDF bằng cách chỉ định trình tự trang mong muốn.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
 | order | string | Có | - | Thứ tự trang mong muốn theo cú pháp qpdf, ví dụ `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Phạm vi trang dùng cú pháp qpdf: `3,1,2` sắp xếp lại ba trang đầu tiên, và `5-z` nối thêm các trang 5 đến trang cuối cùng.
 - Các trang có thể được nhân đôi bằng cách liệt kê chúng nhiều hơn một lần (ví dụ `"1,1,2,3"` nhân đôi trang 1).

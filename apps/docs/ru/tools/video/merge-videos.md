@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: caf3ff1f8c76
 ---
 
-# Merge Videos {#merge-videos}
+# Объединение видео {#merge-videos}
 
 Объединение нескольких видеоклипов в один файл MP4. Все входные файлы приводятся к разрешению первого видео и 30 fps.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/merge-videos`
 
 Принимает multipart form data с двумя или более файлами видео. Это асинхронная конечная точка: она сразу возвращает `202 Accepted`, а прогресс передаётся через SSE по адресу `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 У этого инструмента нет параметров настройки. Загрузите от 2 до 10 файлов видео в виде нескольких частей `file`.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
   -F "file=@outro.mp4"
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Клипы объединяются в том порядке, в котором они загружены.
 - Все клипы перекодируются под разрешение, частоту кадров (30 fps) и кодек (H.264) первого клипа. Несоответствующие входные файлы автоматически приводятся к единому виду.

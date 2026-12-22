@@ -5,15 +5,15 @@ i18n_provenance: human
 i18n_output_hash: 216205ce228d
 ---
 
-# PDF to Image {#pdf-to-image}
+# PDF para imagem {#pdf-to-image}
 
 Converta páginas de PDF em imagens raster de alta qualidade. Oferece suporte a seleção de páginas, vários formatos de saída, controle de DPI e modos de cor. Inclui sub-rotas de informações e pré-visualização para inspecionar PDFs antes da conversão.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-image`
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ Converta páginas de PDF em imagens raster de alta qualidade. Oferece suporte a 
 | colorMode | string | Não | `"color"` | Modo de cor: `color`, `grayscale`, `bw` (limiar de preto e branco) |
 | pages | string | Não | `"all"` | Seleção de páginas: `all`, página única (`3`), intervalo (`1-5`) ou separadas por vírgula (`1,3,5-8`) |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
   -F 'settings={"format":"png","dpi":300,"pages":"1-3","colorMode":"color"}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -61,20 +61,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## Sub-rota de Info {#info-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/info`
 
 Retorna a contagem de páginas de um PDF sem renderizar nenhuma página.
 
-### Info Request {#info-request}
+### Requisição de Info {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
   -F "file=@document.pdf"
 ```
 
-### Info Response {#info-response}
+### Resposta de Info {#info-response}
 
 ```json
 {
@@ -82,20 +82,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
 }
 ```
 
-## Preview Sub-Route {#preview-sub-route}
+## Sub-rota de prévia {#preview-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/preview`
 
 Retorna miniaturas JPEG de baixa resolução de todas as páginas como data URLs base64. Útil para construir uma interface de seleção de páginas.
 
-### Preview Request {#preview-request}
+### Requisição de prévia {#preview-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
   -F "file=@document.pdf"
 ```
 
-### Preview Response {#preview-response}
+### Resposta da prévia {#preview-response}
 
 ```json
 {
@@ -117,7 +117,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Usa o MuPDF para renderização de PDF, oferecendo saída de alta fidelidade com renderização correta de fontes e gráficos vetoriais.
 - PDFs protegidos por senha não são suportados e retornarão um erro 400.

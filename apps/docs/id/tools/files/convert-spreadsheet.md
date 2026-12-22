@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 1602c02777fb
 ---
 
-# Convert Spreadsheet {#convert-spreadsheet}
+# Konversi Spreadsheet {#convert-spreadsheet}
 
 Konversi spreadsheet antar format Excel (XLSX), OpenDocument Spreadsheet (ODS), dan CSV. Workbook multi-sheet mengekspor sheet pertama saat dikonversi ke CSV.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-spreadsheet`
 
 Menerima multipart form data berisi file Excel/ODS/CSV dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Format output: `xlsx`, `ods`, `csv` |
+| format | string | Ya | - | Format output: `xlsx`, `ods`, `csv` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
   -F 'settings={"format": "csv"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Saat mengonversi workbook multi-sheet ke CSV, hanya sheet pertama yang diekspor.

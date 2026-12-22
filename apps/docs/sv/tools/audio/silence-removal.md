@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: b73b5b388edd
 ---
 
-# Silence Removal {#silence-removal}
+# Ta bort tystnad {#silence-removal}
 
 Identifiera och ta bort tysta avsnitt från en ljudfil baserat på ett konfigurerbart tröskelvärde och en minsta varaktighet.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 Tar emot multipart-formulärdata med en ljudfil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| thresholdDb | number | No | `-50` | Tystnadströskel i dB (-80 till -20). Ljud under denna nivå betraktas som tystnad. |
-| minSilenceS | number | No | `0.5` | Minsta tystnadsvaraktighet i sekunder att ta bort (0,1 till 5) |
+| thresholdDb | number | Nej | `-50` | Tystnadströskel i dB (-80 till -20). Ljud under denna nivå betraktas som tystnad. |
+| minSilenceS | number | Nej | `0.5` | Minsta tystnadsvaraktighet i sekunder att ta bort (0,1 till 5) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Ett högre (mindre negativt) tröskelvärde är mer aggressivt och tar bort tystare partier likaväl som ren tystnad.
 - Öka `minSilenceS` för att bara ta bort längre pauser samtidigt som korta naturliga mellanrum behålls.

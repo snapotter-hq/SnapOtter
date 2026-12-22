@@ -2,7 +2,7 @@
 description: "填寫 PDF 的表單欄位並扁平化結果。"
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: 08d13953adb6
+i18n_output_hash: 9c549b7f7f45
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 在 PDF 的 AcroForm 欄位中輸入值，並預設將值烘焙到頁面中，讓下載的檔案不再是可編輯表單。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 接受包含 PDF 檔案與 JSON `settings` 欄位的 multipart 表單資料。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 | 參數 | 類型 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ i18n_hash_version: 2
 
 上傳 PDF 時，Web 應用程式讀取相同的名稱：它會顯示所有欄位、將唯讀欄位保持為停用狀態、略過簽名，並將可編輯的值以 `fields` 傳送。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 接受的輸入格式：`.pdf`。
 - 這是快速（同步）工具，會直接傳回結果。

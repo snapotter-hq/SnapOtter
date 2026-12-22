@@ -2,25 +2,25 @@
 description: "将 PDF 转换为 Markdown，并保留 PDF 中的标题、列表和表格。"
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: b495fea0d569
+i18n_output_hash: ec2a009bf88d
 i18n_hash_version: 2
 ---
 
-# PDF to Markdown {#pdf-to-markdown}
+# PDF 转 Markdown {#pdf-to-markdown}
 
 将 PDF 转换为 Markdown 文件，可直接放入 wiki、静态站点或 LLM 流水线。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 接受包含一个 PDF 文件的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置参数。上传 PDF，即可得到一个 `.md` 文件。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
 
 较大的 PDF 可能超出同步等待窗口。此时 API 会返回 `202` 和 `jobId`，你可以通过 `/api/v1/jobs/{jobId}/progress` 跟踪进度。
 
-## What gets kept {#what-gets-kept}
+## 保留的内容 {#what-gets-kept}
 
 PDF 存储的是带位置的文本，而不是结构，因此转换器需要自行推断：
 
@@ -53,7 +53,7 @@ PDF 存储的是带位置的文本，而不是结构，因此转换器需要自�
 
 图片会被丢弃。多栏版式和特殊的页面设计只能尽力处理，使用前请检查输出。
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.pdf`。
 - 响应中的 `chars` 字段是 Markdown 输出的长度。

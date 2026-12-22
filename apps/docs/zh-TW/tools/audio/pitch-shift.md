@@ -17,9 +17,9 @@ i18n_output_hash: a5f38863f283
 
 ## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| semitones | integer | No | `3` | 要移動的半音數（-12 至 12）。不可為零。 |
+| semitones | integer | 否 | `3` | 要移動的半音數（-12 至 12）。不可為零。 |
 
 ## 範例請求 {#example-request}
 

@@ -2,28 +2,28 @@
 description: "Генерація файлів субтитрів з аудіодоріжок відео за допомогою ШІ."
 i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 8a0a8e3e6806
+i18n_output_hash: 4cb474f73f95
 i18n_hash_version: 2
 ---
 
-# Auto Subtitles {#auto-subtitles}
+# Автоматичнi субтитри {#auto-subtitles}
 
 Генеруйте файли субтитрів з аудіодоріжки відео за допомогою розпізнавання мовлення на основі ШІ (faster-whisper). Підтримує автовизначення та 10 явних мов.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/auto-subtitles`
 
 Приймає багаточастинні (multipart) дані форми з відеофайлом та полем JSON `settings`. Це асинхронна кінцева точка - вона одразу повертає `202 Accepted`, а перебіг транслюється через SSE за адресою `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| language | string | No | `"auto"` | Мова мовлення: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
-| format | string | No | `"srt"` | Вихідний формат субтитрів: `srt`, `vtt` |
+| language | string | Ні | `"auto"` | Мова мовлення: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| format | string | Ні | `"srt"` | Вихідний формат субтитрів: `srt`, `vtt` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
   -F 'settings={"language": "en", "format": "srt"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Це інструмент на основі ШІ, який потребує встановлення набору функцій **transcription**. Якщо набір не встановлено, API повертає `409 Feature Not Installed` з інструкціями щодо його встановлення через адмінінтерфейс.
 - Мовний варіант `auto` використовує вбудоване визначення мови whisper. Явне вказання мови підвищує точність та швидкість.

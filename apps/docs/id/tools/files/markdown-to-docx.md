@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 8e47521a61e3
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown ke Word {#markdown-to-word}
 
 Konversi file Markdown menjadi dokumen Word (DOCX), mempertahankan heading, daftar, blok kode, dan pemformatan lainnya.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 
 Menerima multipart form data berisi file Markdown.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Tool ini tidak memiliki parameter yang dapat dikonfigurasi. Unggah file Markdown dan file tersebut akan dikonversi ke DOCX.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
   -F "file=@README.md"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.md`, `.markdown`.
 - Ini adalah tool cepat (sinkron) yang mengembalikan hasil secara langsung.

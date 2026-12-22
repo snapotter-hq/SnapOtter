@@ -2,11 +2,11 @@
 description: "Réorganiser, faire pivoter, supprimer et récupérer des pages d'autres PDF dans un éditeur ou via l'API."
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 2c7140174228
+i18n_output_hash: 6a93444a4b66
 i18n_hash_version: 2
 ---
 
-# PDF Multi-Tool {#multi-tool-pdf}
+# Outil multifonction PDF {#multi-tool-pdf}
 
 Assembler un PDF à partir d'un plan de pages explicite : réorganiser, dupliquer, faire pivoter ou supprimer des pages, et récupérer des pages d'autres PDF, le tout en une seule requête.
 
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - La même page peut apparaître plusieurs fois dans `items` pour la dupliquer.
 - Les pages absentes de `items` sont omises de la sortie.

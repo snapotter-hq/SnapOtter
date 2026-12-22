@@ -9,13 +9,13 @@ i18n_output_hash: 74862b9bda1c
 
 Estampa una marca de agua de texto en todas las páginas de un PDF con posición, tamaño, opacidad y rotación configurables.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 Acepta datos de formulario multipart con un archivo PDF y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
@@ -31,7 +31,7 @@ Acepta datos de formulario multipart con un archivo PDF y un campo JSON `setting
 - `l` centro a la izquierda, `c` centro, `r` centro a la derecha
 - `bl` abajo a la izquierda, `bc` abajo al centro, `br` abajo a la derecha
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - La marca de agua se muestra como una superposición de texto en cada página.
 - El mismo texto, posición y estilo de marca de agua se aplican de manera uniforme a todas las páginas.

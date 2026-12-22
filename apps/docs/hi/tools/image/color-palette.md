@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: f9899b0bd09d
 ---
 
-# Color Palette {#color-palette}
+# कलर पैलेट {#color-palette}
 
 किसी छवि से प्रमुख रंगों को निकालें और उन्हें हेक्स रंग मानों के रूप में लौटाएँ। सबसे प्रमुख और दृश्य रूप से विशिष्ट रंगों की पहचान के लिए क्वांटाइज़्ड आवृत्ति विश्लेषण का उपयोग करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/color-palette`
 
 एक छवि फ़ाइल और एक वैकल्पिक JSON `settings` फ़ील्ड के साथ मल्टीपार्ट फ़ॉर्म डेटा स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| count | integer | No | `8` | निकालने के लिए रंगों की संख्या (2-16) |
-| format | string | No | `"hex"` | रंग फ़ॉर्मेट: `hex`, `rgb`, `hsl` |
+| count | integer | नहीं | `8` | निकालने के लिए रंगों की संख्या (2-16) |
+| format | string | नहीं | `"hex"` | रंग फ़ॉर्मेट: `hex`, `rgb`, `hsl` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
   -F 'settings={"count": 6, "format": "hex"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -56,16 +56,16 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
 }
 ```
 
-## Response Fields {#response-fields}
+## प्रतिक्रिया फ़ील्ड {#response-fields}
 
-| Field | Type | Description |
+| फ़ील्ड | प्रकार | विवरण |
 |-------|------|-------------|
 | filename | string | स्वच्छ किया गया फ़ाइलनाम |
 | colors | array | अनुरोधित फ़ॉर्मेट में रंग स्ट्रिंग्स की सरणी, प्रभुत्व के क्रम में (सबसे अधिक बारंबार पहले) |
 | hex | array | हेक्स रंग स्ट्रिंग्स की सरणी (हमेशा हेक्स, `format` सेटिंग की परवाह किए बिना) |
 | count | number | निकाले गए रंगों की संख्या |
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - अधिकतम `count` प्रमुख रंग लौटाता है (डिफ़ॉल्ट 8, सीमा 2-16), आवृत्ति के अनुसार क्रमबद्ध (सबसे सामान्य पहले)।
 - छवि का आंतरिक रूप से विश्लेषण के लिए 100x100 पिक्सेल में आकार बदला जाता है, इसलिए पैलेट छोटे विवरणों के बजाय समग्र रंग वितरण का प्रतिनिधित्व करता है।

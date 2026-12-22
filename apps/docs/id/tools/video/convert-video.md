@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 964d81cde713
 ---
 
-# Convert Video {#convert-video}
+# Konversi Video {#convert-video}
 
 Mengonversi video antara format MP4, MOV, WebM, AVI, dan MKV dengan preset kualitas yang dapat dikonfigurasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/convert-video`
 
 Menerima multipart form data dengan file video dan field JSON `settings`. Ini adalah endpoint asinkron - ia langsung mengembalikan `202 Accepted` dan progres dialirkan melalui SSE di `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp4"` | Format keluaran: `mp4`, `mov`, `webm`, `avi`, `mkv` |
-| quality | string | No | `"balanced"` | Preset kualitas: `high`, `balanced`, `small` |
+| format | string | Tidak | `"mp4"` | Format keluaran: `mp4`, `mov`, `webm`, `avi`, `mkv` |
+| quality | string | Tidak | `"balanced"` | Preset kualitas: `high`, `balanced`, `small` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
   -F 'settings={"format": "webm", "quality": "balanced"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/convert-video \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Preset kualitas `high` menghasilkan ketepatan visual terbaik tetapi file lebih besar. Preset `small` mengompresi secara agresif untuk ukuran file minimum.
 - Keluaran WebM menggunakan enkoding VP9. MP4 dan MOV menggunakan H.264. AVI dan MKV tersedia untuk alur kerja lama atau pengarsipan.

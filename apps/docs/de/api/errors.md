@@ -3,7 +3,7 @@ description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jede
 title: "Fehlercodes"
 i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: 34af9c6b9246
+i18n_output_hash: ea6fa4134aeb
 i18n_hash_version: 2
 ---
 
@@ -237,7 +237,7 @@ Die Routen unter `/api/v1/remote-sources` durchsuchen einen Nextcloud-, WebDAV- 
 | `REMOTE_UPSTREAM_ERROR` | 502 | Der Remote-Speicher hat die Anfrage abgelehnt, die konfigurierten Zugangsdaten zurückgewiesen, außerhalb des konfigurierten Ordners umgeleitet oder eine Auflistung gesendet, die der Server nicht lesen kann. | Versuchen Sie es erneut. Schlägt es weiter fehl, prüft eine Administratorin oder ein Administrator die Quell-URL und die Zugangsdaten in der Serverumgebung. |
 | `REMOTE_UPSTREAM_TIMEOUT` | 504 | Der Remote-Speicher hat nicht rechtzeitig geantwortet. | Versuchen Sie es nach kurzer Wartezeit erneut. |
 
-## Storage {#storage-codes}
+## Speicher {#storage-codes}
 
 Eine Tool- oder Upload-Route antwortet mit 503, wenn der Server den Upload oder das Ergebnis nicht speichern kann. `code` nennt die Speicherbedingung. Eine 503 kann auch `ENGINE_UNAVAILABLE` tragen, aufgeführt unter [Funktionen und KI-Bundles](#feature-codes).
 

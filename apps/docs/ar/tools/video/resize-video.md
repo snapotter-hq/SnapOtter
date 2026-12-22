@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 920828e251a8
 ---
 
-# Resize Video {#resize-video}
+# تغيير حجم الفيديو {#resize-video}
 
 تغيير حجم الفيديو إلى دقة جديدة باستخدام أبعاد بكسل مخصصة أو إعداد مسبق قياسي.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | العرض المستهدف بالبكسل (16-7680) |
-| height | integer | No | - | الارتفاع المستهدف بالبكسل (16-4320) |
-| preset | string | No | `"custom"` | إعداد الدقة المسبق: `custom` أو `2160p` أو `1440p` أو `1080p` أو `720p` أو `480p` أو `360p` |
+| width | integer | لا | - | العرض المستهدف بالبكسل (16-7680) |
+| height | integer | لا | - | الارتفاع المستهدف بالبكسل (16-4320) |
+| preset | string | لا | `"custom"` | إعداد الدقة المسبق: `custom` أو `2160p` أو `1440p` أو `1080p` أو `720p` أو `480p` أو `360p` |
 
 عندما تكون `preset` هي `"custom"`، يجب توفير واحد على الأقل من `width` أو `height`. يتغير البُعد الآخر بشكل متناسب.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - تُطابِق قيم الإعداد المسبق ارتفاعات قياسية (مثلاً `720p` = 1280x720، `1080p` = 1920x1080). يتغير العرض بشكل متناسب من نسبة العرض إلى الارتفاع للمصدر.
 - تُقرَّب الأبعاد إلى أرقام زوجية كما تتطلب معظم برامج ترميز الفيديو.

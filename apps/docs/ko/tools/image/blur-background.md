@@ -2,11 +2,11 @@
 description: "AI를 사용하여 피사체를 선명하게 유지하면서 배경을 흐리게 합니다."
 i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 307e1265017e
+i18n_output_hash: 403fdb2526a4
 i18n_hash_version: 2
 ---
 
-# Blur Background {#blur-background}
+# 배경 흐리게 {#blur-background}
 
 피사체를 선명하게 유지하면서 이미지 배경을 흐리게 합니다. AI 모델이 피사체를 분리하고, 원본 배경에 블러를 적용한 후, 선명한 피사체를 그 위에 합성합니다.
 

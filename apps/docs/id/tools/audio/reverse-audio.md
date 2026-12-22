@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: e1a8be8429d5
 ---
 
-# Reverse Audio {#reverse-audio}
+# Balik Audio {#reverse-audio}
 
 Balikkan file audio sehingga diputar mundur.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/reverse-audio`
 

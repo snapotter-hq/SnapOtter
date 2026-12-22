@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 10bb9025771f
 ---
 
-# Vignette {#vignette}
+# Vignet {#vignette}
 
 Menambahkan efek vignette yang menggelapkan atau mewarnai tepi gambar. Mendukung kekuatan, warna, radius, kelembutan, kebulatan, dan posisi tengah yang dapat disesuaikan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/vignette`
 
 Menerima data formulir multipart dengan sebuah file gambar dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| strength | number | No | `0.5` | Opasitas vignette (0.1-1) |
-| color | string | No | `"#000000"` | Warna hex vignette |
-| radius | integer | No | `70` | Radius luar sebagai persentase dari setengah diagonal (0-100) |
-| softness | integer | No | `50` | Kelembutan feather (0-100); nilai lebih tinggi menghasilkan pudar yang lebih bertahap |
-| roundness | integer | No | `100` | Bentuk: 100 = lingkaran, 0 = elips yang sesuai rasio aspek gambar |
-| centerX | integer | No | `50` | Posisi tengah horizontal sebagai persentase (0-100) |
-| centerY | integer | No | `50` | Posisi tengah vertikal sebagai persentase (0-100) |
+| strength | number | Tidak | `0.5` | Opasitas vignette (0.1-1) |
+| color | string | Tidak | `"#000000"` | Warna hex vignette |
+| radius | integer | Tidak | `70` | Radius luar sebagai persentase dari setengah diagonal (0-100) |
+| softness | integer | Tidak | `50` | Kelembutan feather (0-100); nilai lebih tinggi menghasilkan pudar yang lebih bertahap |
+| roundness | integer | Tidak | `100` | Bentuk: 100 = lingkaran, 0 = elips yang sesuai rasio aspek gambar |
+| centerX | integer | Tidak | `50` | Posisi tengah horizontal sebagai persentase (0-100) |
+| centerY | integer | Tidak | `50` | Posisi tengah vertikal sebagai persentase (0-100) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
   -F 'settings={"strength": 0.7, "radius": 60, "softness": 70}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - `radius` yang lebih kecil menggelapkan lebih banyak bagian gambar; radius yang lebih besar membatasi vignette ke tepi paling ekstrem.
 - Gunakan `color` non-hitam (mis., putih atau nada sepia) untuk efek vignette kreatif.

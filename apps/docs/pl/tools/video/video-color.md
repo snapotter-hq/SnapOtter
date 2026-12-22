@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: bd325aa9972a
 ---
 
-# Video Color {#video-color}
+# Kolor wideo {#video-color}
 
 Dostosowuje jasność, kontrast, nasycenie i korekcję gammy wideo.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 | saturation | number | Nie | `1` | Mnożnik nasycenia (0-3). Ustaw na 0 dla skali szarości |
 | gamma | number | Nie | `1` | Korekcja gammy (0.1-10) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Wszystkie wartości domyślne (jasność 0, kontrast 1, nasycenie 1, gamma 1) nie powodują żadnych zmian.
 - Ustawienie nasycenia na `0` konwertuje wideo do skali szarości.

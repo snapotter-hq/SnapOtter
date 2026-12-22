@@ -2,11 +2,11 @@
 description: "AI를 사용하여 이미지 배경을 단색 또는 그라디언트로 교체합니다."
 i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 93aaa0b47c76
+i18n_output_hash: 79333ad6143a
 i18n_hash_version: 2
 ---
 
-# Background Replace {#background-replace}
+# 배경 교체 {#background-replace}
 
 이미지 배경을 단색 또는 그라디언트로 교체합니다. AI 모델이 피사체를 감지하고, 원본 배경을 제거한 후, 선택한 배경 위에 피사체를 합성합니다.
 

@@ -2,33 +2,33 @@
 description: "Başlangıç ve bitiş sürelerini belirterek bir ses dosyasından bir bölüm kesin."
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: 48d0b2595a93
+i18n_output_hash: b5506f5d2f9e
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# Ses Kes {#trim-audio}
 
 Bir ses dosyasından bir bölüm kesin. Başlangıç ve bitiş zamanı arasındaki kısmı tutabilir ya da baştan ve sondan sabit bir süre kesebilirsiniz.
 
 Uygulamada zaman alanları düz saniye (`90`), `MM:SS` (`1:30`) veya `HH:MM:SS` (`1:02:03.5`) kabul eder. API saniye alır.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 Bir ses dosyası ve JSON `settings` alanı içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` `startS` ile `endS` arasını tutar. `ends` baştan `cutStartS` ve sondan `cutEndS` kaldırır |
-| startS | number | No | `0` | Range modu: saniye cinsinden başlangıç zamanı (minimum 0) |
+| mode | string | Hayır | `range` | `range` `startS` ile `endS` arasını tutar. `ends` baştan `cutStartS` ve sondan `cutEndS` kaldırır |
+| startS | number | Hayır | `0` | Range modu: saniye cinsinden başlangıç zamanı (minimum 0) |
 | endS | number | Range mode | - | Range modu: saniye cinsinden bitiş zamanı (başlangıçtan sonra olmalıdır) |
-| cutStartS | number | No | `0` | Ends modu: baştan kaldırılacak saniye |
-| cutEndS | number | No | `0` | Ends modu: sondan kaldırılacak saniye |
+| cutStartS | number | Hayır | `0` | Ends modu: baştan kaldırılacak saniye |
+| cutEndS | number | Hayır | `0` | Ends modu: sondan kaldırılacak saniye |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Süreler saniye cinsinden belirtilir ve ondalık içerebilir (ör. `10.5`).
 - Range modunda `endS` değeri `startS` değerinden büyük olmalıdır. `endS` ses süresini aşarsa, dosya sonuna kadar kırpılır.

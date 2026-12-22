@@ -2,7 +2,7 @@
 description: "Tìm cạnh trang trong ảnh, sửa phối cảnh và lưu trang dưới dạng bản quét phẳng."
 i18n_source_hash: a85fc7398ca0
 i18n_provenance: machine
-i18n_output_hash: 38c76bceee56
+i18n_output_hash: ac6485f03279
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Biến ảnh chụp một trang giấy bằng điện thoại thành bản quét phẳng. Công cụ tìm cạnh trang, loại bỏ phối cảnh và trả về trang dưới dạng hình chữ nhật thẳng đứng. Bạn cũng có thể tự đặt bốn góc của trang.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/document-scanner`
 

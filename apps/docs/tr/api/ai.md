@@ -2,7 +2,7 @@
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
 i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: b94010db00de
+i18n_output_hash: 64dc6f2e71f4
 i18n_hash_version: 2
 ---
 
@@ -203,7 +203,7 @@ Arka planı kaldırır ve düz bir renk veya gradyanla değiştirir.
 
 Çıkarılan metni ve kaynak meta verilerini döndürür: motor, istenen ve gerçek kalite, cihaz, sağlayıcı, bozulma durumu, uyarılar ve uygun olduğunda doğru çalışma zamanı/model sürümleri. Açık kalite istekleri hiçbir zaman başka bir katmana geri dönmez. `balanced` veya `best` kullanılamıyorsa API, `FEATURE_NOT_INSTALLED` değerini sessizce çalıştırmak yerine `FEATURE_INCOMPATIBLE` ya da `fast` döndürür. Korece veya Arapça ile açıkça Fast veya eski `tesseract` istendiğinde, iş kuyruğa alınmadan önce `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` veya `fast-arabic-unsupported` ve doğru pakete yönlendirme döndürülür.
 
-## PDF OCR {#pdf-ocr}
+## PDF'den Metin Çıkarma (OCR) {#pdf-ocr}
 
 **Araç rotası:** `ocr-pdf`
 **Modeller:** Görüntü OCR ile aynı katman sistemi

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 3979c9700874
 ---
 
-# Reverse Video {#reverse-video}
+# Реверс видео {#reverse-video}
 
 Воспроизведение видеоклипа задом наперёд. Аудиодорожка также воспроизводится в обратном порядке.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 Принимает multipart form data с файлом видео. У этого инструмента нет настраиваемых параметров.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 У этого инструмента нет параметров. Он разворачивает всё видео.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Ограничено клипами длительностью до 5 минут. Более длинные видео отклоняются с ошибкой 400.
 - Разворачиваются и видео-, и аудиодорожка. Чтобы развернуть видео без звука, сначала отключите звук.

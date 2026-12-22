@@ -2,7 +2,7 @@
 description: "Riempi le barre con una copia sfocata del video."
 i18n_source_hash: e63392321f5e
 i18n_provenance: machine
-i18n_output_hash: 9c7f7d7c3e4e
+i18n_output_hash: 09f5685c2628
 i18n_hash_version: 2
 ---
 
@@ -10,20 +10,20 @@ i18n_hash_version: 2
 
 Adatta un video a un rapporto d'aspetto di destinazione riempiendo l'area di riempimento con una copia sfocata e ridimensionata del video invece che con barre a tinta unita.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/blur-pad`
 
 Accetta dati di form multipart con un file video e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | target | string | No | `"16:9"` | Rapporto d'aspetto di destinazione: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
 | blur | number | No | `20` | Sigma della sfocatura gaussiana per lo sfondo (2-50) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
   -F 'settings={"target": "16:9", "blur": 30}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Valori di sfocatura più alti producono uno sfondo più morbido e astratto. Valori più bassi mantengono visibili più dettagli.
 - Se la sorgente corrisponde già al rapporto di destinazione, non ci sono barre da riempire e l'output mantiene le dimensioni della sorgente.

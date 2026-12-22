@@ -2,7 +2,7 @@
 description: "Konvertera rasterbilder till SVG med svartvit (potrace) och fullfärgs flerlagersvektorisering."
 i18n_source_hash: 223bec15e889
 i18n_provenance: machine
-i18n_output_hash: 6784dec92e84
+i18n_output_hash: 32facdfc0030
 i18n_hash_version: 2
 ---
 
@@ -10,24 +10,24 @@ i18n_hash_version: 2
 
 Vektorisera rasterbilder till SVG med spårningsalgoritmer. Stöder svartvit spårning (potrace) och fullfärgs flerlagersvektorisering.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/vectorize`
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| colorMode | string | No | `"bw"` | Spårningsläge: `bw` (svartvitt) eller `color` (flerfärgslager) |
-| threshold | number | No | 128 | Ljusstyrketröskel för svartvitt läge (0 till 255). Pixlar under blir svarta. |
-| colorPrecision | number | No | 6 | Precision för färgkvantisering i färgläge (1 till 16). Högre värden ger fler distinkta färglager. |
-| layerDifference | number | No | 6 | Minsta färgskillnad mellan lager i färgläge (1 till 128) |
-| filterSpeckle | number | No | 4 | Minsta area för spårade former i pixlar (1 till 256). Tar bort brus/fläckar. |
-| pathMode | string | No | `"spline"` | Utjämning av banor: `none` (kantiga), `polygon` (raka segment), `spline` (mjuka kurvor) |
-| cornerThreshold | number | No | 60 | Vinkeltröskel för hörndetektering i färgläge (0 till 180 grader) |
-| invert | boolean | No | `false` | Invertera bilden före spårning (byt svart/vitt) |
+| colorMode | string | Nej | `"bw"` | Spårningsläge: `bw` (svartvitt) eller `color` (flerfärgslager) |
+| threshold | number | Nej | 128 | Ljusstyrketröskel för svartvitt läge (0 till 255). Pixlar under blir svarta. |
+| colorPrecision | number | Nej | 6 | Precision för färgkvantisering i färgläge (1 till 16). Högre värden ger fler distinkta färglager. |
+| layerDifference | number | Nej | 6 | Minsta färgskillnad mellan lager i färgläge (1 till 128) |
+| filterSpeckle | number | Nej | 4 | Minsta area för spårade former i pixlar (1 till 256). Tar bort brus/fläckar. |
+| pathMode | string | Nej | `"spline"` | Utjämning av banor: `none` (kantiga), `polygon` (raka segment), `spline` (mjuka kurvor) |
+| cornerThreshold | number | Nej | 60 | Vinkeltröskel för hörndetektering i färgläge (0 till 180 grader) |
+| invert | boolean | Nej | `false` | Invertera bilden före spårning (byt svart/vitt) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
@@ -35,7 +35,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
   -F 'settings={"colorMode":"bw","threshold":128,"filterSpeckle":4,"pathMode":"spline"}'
 ```
 
-### Color Vectorization {#color-vectorization}
+### Färgvektorisering {#color-vectorization}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
   -F 'settings={"colorMode":"color","colorPrecision":8,"layerDifference":6,"filterSpeckle":4}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
 
 En stor eller detaljrik färgspårning kan ta längre tid än det synkrona väntefönstret. Rutten svarar då `202` med `{"jobId":"...","async":true,"statusUrl":"...","progressUrl":"..."}` i stället. Följ `progressUrl` över SSE (eller polla `statusUrl`) och ladda ned SVG-filen när jobbet är klart. Se [Progress Tracking](/sv/api/rest#progress-tracking).
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Utdata är alltid en SVG-fil oavsett indataformat.
 - Stöder indataformaten HEIC, RAW, PSD och SVG (avkodas automatiskt till raster före spårning).

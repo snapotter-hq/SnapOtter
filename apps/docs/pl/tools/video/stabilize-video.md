@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 348feb9cfae4
 ---
 
-# Stabilize Video {#stabilize-video}
+# Stabilizuj wideo {#stabilize-video}
 
 Redukuje drgania kamery w nagraniach z ręki przy użyciu dwuprzebiegowej stabilizacji vidstab FFmpeg.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
 Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`. To jest endpoint asynchroniczny - zwraca `202 Accepted` natychmiast, a postęp jest przesyłany strumieniowo przez SSE pod `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
 | smoothing | integer | Nie | `15` | Rozmiar okna wygładzania w klatkach (5-60). Wyższe wartości dają płynniejszy ruch |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Stabilizacja to proces dwuprzebiegowy: pierwszy przebieg analizuje ruch kamery, a drugi przebieg stosuje korekcję. Trwa to około dwa razy dłużej niż w przypadku narzędzi jednoprzebiegowych.
 - Wyższe wartości wygładzania usuwają więcej drgań, ale mogą wprowadzić lekkie przycięcie powiększenia przy krawędziach.

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 6461bdb15907
 ---
 
-# Duotone {#duotone}
+# Duotono {#duotone}
 
 Applica un effetto duotone a due colori a un'immagine. L'immagine viene convertita in scala di grigi, quindi mappata su un gradiente tra il colore delle ombre (toni scuri) e il colore delle luci (toni chiari).
 

@@ -2,11 +2,11 @@
 description: "Beskär studiofoton av produkter runt objektet och höj exponeringen per bild, med AI-baserad bakgrundsborttagning för beskärningen."
 i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 02c16e1354fc
+i18n_output_hash: f47ca4b8dc52
 i18n_hash_version: 2
 ---
 
-# Product Photo Finish {#product-photo-finish}
+# Slutbehandla produktfoto {#product-photo-finish}
 
 Hittar objektet i ett studiofoto av en produkt, beskär runt det med en marginal och höjer exponeringen för varje bild. Verktyget är gjort för allt som fotograferats mot en slät studiobakgrund: beskärningen följer objektet och inte bakgrunden, så gradientbakgrunder, mjuka skuggor och rekvisita som rör vid bildkanten stör den inte på det sätt som Auto Trim i Smart Crop kan göra.
 

@@ -2,21 +2,21 @@
 description: "Спеціалізовані кінцеві точки пресетів конвертації, згенеровані з каталогу інструментів SnapOtter."
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: 876af2432d49
+i18n_output_hash: dacad7c1fcd2
 i18n_hash_version: 2
 ---
 
-# Conversion Presets {#conversion-presets}
+# Пресети конвертації {#conversion-presets}
 
 SnapOtter надає 121 спеціалізовану кінцеву точку пресетів конвертації на додаток до базових інструментів-конвертерів. Кожен пресет фіксує формат виводу та делегує обробку своєму базовому конвеєру, тому поведінка, валідація та контракт виводу відповідають базовому інструменту, зазначеному нижче.
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## Шаблон кінцевих точок API {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 Надсилайте `multipart/form-data` із частиною `file` та необов'язковим JSON-рядком `settings`. Пресети дотримуються контракту відповіді базового інструменту. Швидкі пресети зазвичай повертають `200` із `downloadUrl`, але можуть повернути `202`, якщо перевищать вікно синхронного очікування. Відеопресети та тривалі пресети для файлів/документів повертають `202` і потоки прогресу з `/api/v1/jobs/<jobId>/progress`. Пресети PDF-to-image повертають URL-адреси завантаження сторінок плюс URL-адресу ZIP.
 
-## Image Presets {#image-presets}
+## Пресети зображень {#image-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ SnapOtter надає 121 спеціалізовану кінцеву точку 
 | `gif-to-pdf` | GIF у PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS у PDF | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## Пресети відео {#video-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ SnapOtter надає 121 спеціалізовану кінцеву точку 
 | `ass-to-srt` | ASS у SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | none |
 | `srt-to-ass` | SRT у ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | none |
 
-## Audio Presets {#audio-presets}
+## Пресети аудіо {#audio-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ SnapOtter надає 121 спеціалізовану кінцеву точку 
 | `aiff-to-ogg` | AIFF у OGG | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | none |
 | `aiff-to-m4a` | AIFF у M4A | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | none |
 
-## PDF Presets {#pdf-presets}
+## Пресети PDF {#pdf-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ SnapOtter надає 121 спеціалізовану кінцеву точку 
 | `pdf-to-png` | PDF у PNG | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF у TIFF | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## Пресети файлів {#files-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ SnapOtter надає 121 спеціалізовану кінцеву точку 
 | `woff2-to-ttf` | WOFF2 у TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | none |
 | `ttf-to-woff2` | TTF у WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | none |
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Пресети є повноцінними кінцевими точками API і також дійсні в пакетних запитах, де їхній базовий маршрут підтримує пакетну обробку.
 - Пресети, що використовують відеоконвертацію, можуть повертати `202 Accepted`; під'єднайтеся до кінцевої точки SSE прогресу завдання перед завантаженням результату.

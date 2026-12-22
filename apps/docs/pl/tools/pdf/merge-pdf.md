@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 59a64d47903b
 ---
 
-# Merge PDFs {#merge-pdfs}
+# Scal pliki PDF {#merge-pdfs}
 
 Połącz dwa lub więcej plików PDF w jeden dokument, zachowując kolejność stron każdego pliku wejściowego.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 Przyjmuje dane formularza multipart z dwoma lub więcej plikami PDF. Pole `settings` nie jest wymagane.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma parametrów ustawień. Wystarczy przesłać dwa lub więcej plików PDF.
 
-| Constraint | Value |
+| Constraint | Wartość |
 |------------|-------|
 | Minimum files | 2 |
 | Maximum files | 20 |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Pliki są łączone w kolejności, w jakiej zostały przesłane.
 - Wymagane są co najmniej dwa pliki PDF; żądanie zakończy się błędem 400, jeśli podano mniej.

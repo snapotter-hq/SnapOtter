@@ -2,21 +2,21 @@
 description: "Transforme um conjunto de imagens em um vídeo de slideshow, um GIF animado ou um WebP animado."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: c8f2a57d7e33
+i18n_output_hash: d2e5d9d549ff
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# Imagens para Vídeo {#images-to-video}
 
 Transforma um conjunto de imagens em um vídeo de slideshow com duração por imagem, resolução e taxa de quadros configuráveis, ou em um GIF ou WebP animado com tempo fixo por quadro e número de repetições.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 Aceita dados de formulário multipart com dois ou mais arquivos de imagem e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -27,7 +27,7 @@ Aceita dados de formulário multipart com dois ou mais arquivos de imagem e um c
 | frameDelayMs | integer | Não | `500` | Somente GIF e WebP. Tempo de exibição de cada imagem, em milissegundos (20-10000) |
 | loop | integer | Não | `0` | Somente GIF e WebP. Quantas vezes a animação é reproduzida; `0` repete para sempre (0-100) |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Aceita 2-60 arquivos de imagem por requisição. As imagens aparecem no vídeo na ordem de upload.
 - Em MP4, as imagens são redimensionadas e preenchidas para caber na resolução de destino, preservando a proporção.

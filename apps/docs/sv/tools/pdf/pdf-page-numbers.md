@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 6118734e13dc
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# PDF-sidnummer {#pdf-page-numbers}
 
 Lägg till sidnumret "Page N of M" på varje sida i en PDF.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
 | position | string | Nej | `"bc"` | Placering av sidnummer: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
 | fontSize | integer | Nej | `10` | Teckenstorlek i punkter (6-24) |
 
-### Position Values {#position-values}
+### Positionsvärden {#position-values}
 
 - `tl` uppe till vänster, `tc` uppe i mitten, `tr` uppe till höger
 - `bl` nere till vänster, `bc` nere i mitten, `br` nere till höger
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Sidnummer renderas i formatet "Page 1 of 10".
 - Nummer läggs till på varje sida, inklusive eventuella befintliga titel- eller omslagssidor.

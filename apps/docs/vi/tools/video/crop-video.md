@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 525678d36172
 ---
 
-# Crop Video {#crop-video}
+# Cắt khung video {#crop-video}
 
 Cắt một vùng hình chữ nhật ra khỏi video bằng cách chỉ định kích thước và vị trí của vùng đó.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| width | integer | Yes | - | Chiều rộng vùng cắt tính bằng pixel (tối thiểu 16) |
-| height | integer | Yes | - | Chiều cao vùng cắt tính bằng pixel (tối thiểu 16) |
-| x | integer | No | `0` | Độ lệch ngang từ góc trên bên trái |
-| y | integer | No | `0` | Độ lệch dọc từ góc trên bên trái |
+| width | integer | Có | - | Chiều rộng vùng cắt tính bằng pixel (tối thiểu 16) |
+| height | integer | Có | - | Chiều cao vùng cắt tính bằng pixel (tối thiểu 16) |
+| x | integer | Không | `0` | Độ lệch ngang từ góc trên bên trái |
+| y | integer | Không | `0` | Độ lệch dọc từ góc trên bên trái |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Vùng cắt phải nằm gọn trong kích thước video. Nếu `x + width` hoặc `y + height` vượt quá kích thước nguồn, yêu cầu trả về lỗi 400.
 - Kích thước cắt tối thiểu là 16x16 pixel.

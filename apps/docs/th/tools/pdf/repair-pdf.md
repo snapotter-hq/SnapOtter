@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: d739f1435af2
 ---
 
-# Repair PDF {#repair-pdf}
+# ซ่อม PDF {#repair-pdf}
 
 พยายามซ่อมแซม PDF ที่เสียหายหรือชำรุดโดยการสร้างโครงสร้างภายในขึ้นใหม่
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF ไม่จำเป็นต้องมีฟิลด์ `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์การตั้งค่า อัปโหลดไฟล์ PDF ที่เสียหายได้โดยตรง
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - การตรวจสอบความถูกต้องของโครงสร้างจะถูกข้ามในอินพุต เพื่อให้ไฟล์ที่ผิดรูปแบบผ่านเข้ามาได้
 - การซ่อมแซมเป็นแบบพยายามให้ดีที่สุด ไฟล์ที่เสียหายรุนแรงอาจกู้คืนได้ไม่สมบูรณ์

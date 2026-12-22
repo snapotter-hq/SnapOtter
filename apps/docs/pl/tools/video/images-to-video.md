@@ -2,21 +2,21 @@
 description: "Zamień zestaw obrazów w wideo pokazu slajdów, animowany GIF lub animowany WebP."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 81938a3f02f3
+i18n_output_hash: 5fe5a88928d9
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# Obrazy na wideo {#images-to-video}
 
 Zamień zestaw obrazów w wideo pokazu slajdów z konfigurowalnym czasem wyświetlania każdego obrazu, rozdzielczością i liczbą klatek na sekundę albo w animowany GIF lub WebP ze stałym czasem na klatkę i liczbą powtórzeń.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 Przyjmuje dane formularza multipart z dwoma lub większą liczbą plików obrazów i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
@@ -27,7 +27,7 @@ Przyjmuje dane formularza multipart z dwoma lub większą liczbą plików obraz�
 | frameDelayMs | integer | Nie | `500` | Tylko GIF i WebP. Czas wyświetlania każdego obrazu w milisekundach (20-10000) |
 | loop | integer | Nie | `0` | Tylko GIF i WebP. Ile razy animacja jest odtwarzana; `0` oznacza zapętlenie w nieskończoność (0-100) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Przyjmuje 2-60 plików obrazów na żądanie. Obrazy pojawiają się w wideo w kolejności przesyłania.
 - W przypadku MP4 obrazy są skalowane i uzupełniane, aby dopasować się do docelowej rozdzielczości przy zachowaniu proporcji.

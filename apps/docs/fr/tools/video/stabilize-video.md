@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: daa1f7d1791e
 ---
 
-# Stabilize Video {#stabilize-video}
+# Stabiliser une vidéo {#stabilize-video}
 
 Réduit les tremblements de caméra dans les séquences prises à main levée à l'aide de la stabilisation vidstab en deux passes de FFmpeg.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un champ JSON `settings`. Il s'agit d'un point de terminaison asynchrone : il renvoie immédiatement `202 Accepted` et la progression est diffusée via SSE sur `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| smoothing | integer | No | `15` | Taille de la fenêtre de lissage en images (5-60). Des valeurs plus élevées produisent un mouvement plus fluide |
+| smoothing | integer | Non | `15` | Taille de la fenêtre de lissage en images (5-60). Des valeurs plus élevées produisent un mouvement plus fluide |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - La stabilisation est un processus en deux passes : la première passe analyse le mouvement de la caméra, et la seconde applique la correction. Cela prend environ deux fois plus de temps que les outils à une seule passe.
 - Des valeurs de lissage plus élevées éliminent davantage de tremblements mais peuvent introduire un léger recadrage par zoom sur les bords.

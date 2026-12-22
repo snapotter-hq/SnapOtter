@@ -9,17 +9,17 @@ i18n_output_hash: 3e8348a37bf3
 
 Combina varios archivos CSV o TSV con columnas coincidentes en un único archivo fusionado. Todos los archivos de entrada deben tener los mismos encabezados de columna.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-csvs`
 
 Acepta datos de formulario multipart con dos o más archivos CSV. No se requiere ningún campo de configuración.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 Esta herramienta no tiene parámetros configurables. Sube de 2 a 20 archivos CSV o TSV con encabezados de columna coincidentes.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
   -F "file=@march.csv"
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Requiere entre 2 y 20 archivos de entrada.
 - Todos los archivos deben compartir los mismos encabezados de columna. La combinación fallará si las columnas no coinciden.

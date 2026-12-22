@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: e511ff631809
 ---
 
-# Fade Audio {#fade-audio}
+# Tona ljud {#fade-audio}
 
 Lägg till in- och uttoningseffekter i början och slutet av en ljudfil.
 

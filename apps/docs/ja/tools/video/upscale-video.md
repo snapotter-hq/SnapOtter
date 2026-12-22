@@ -2,7 +2,7 @@
 description: "Real-ESRGANで動画を2倍または4倍に拡大します。フレームごとに処理し、元の音声を保持します。"
 i18n_source_hash: 0ffb265e39f3
 i18n_provenance: machine
-i18n_output_hash: 3f15dea7c932
+i18n_output_hash: 57fbc9204fc5
 i18n_hash_version: 2
 ---
 
@@ -16,19 +16,19 @@ i18n_hash_version: 2
 - AI サイドカーから使える NVIDIA GPU。CPU のみのサーバーでは、クリップごとに何時間もかかるジョブを始めるのではなく、ツールが起動を拒否します（HTTP 400）。Web ページではアップロードの前にその旨が表示されます。「画像アップスケール」ツールは CPU でも動作します。
 - 動画のアップスケールは常にサーバー自身のサイドカーで実行され、[リモート AI ワーカー](/ja/guide/configuration)では実行されません。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/upscale-video`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け取ります。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 | パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| scale | number | No | `2` | アップスケール倍率。`2` または `4` |
+| scale | number | いいえ | `2` | アップスケール倍率。`2` または `4` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
   -F 'settings={"scale": 2}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
 }
 ```
 
-## Limits {#limits}
+## 制限事項 {#limits}
 
 すべての上限は環境変数で、`0` にするとその上限は無効になります。
 
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
 
 上限を超えるクリップは、ジョブが始まる前に 400 を返します。ジョブの実行中、フレームは PNG ファイルとしてディスクに置かれるため、一時ディレクトリの空きディスク容量を考えたうえで上限を引き上げてください。`MAX_VIDEO_DURATION_S` とジョブのタイムアウトも引き続き適用されます。
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 出力は元のコンテナとフレームレートを維持します。すべての音声ストリームは再エンコードせずにコピーされるため、同期はずれません。字幕ストリームとデータストリームは引き継がれません。
 - 出力は 8 ビットの H.264（またはコンテナ標準のコーデック）です。HDR や 10 ビットのソースは 8 ビットの SDR になります。

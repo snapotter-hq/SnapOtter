@@ -2,15 +2,15 @@
 description: "कैमरा फ़्लैश के कारण होने वाली रेड आई का AI-संचालित पता लगाना और सुधार।"
 i18n_source_hash: d193f30901d9
 i18n_provenance: machine
-i18n_output_hash: bf5cffb13778
+i18n_output_hash: 56f218a572a7
 i18n_hash_version: 2
 ---
 
-# Red Eye Removal {#red-eye-removal}
+# रेड आई रिमूवल {#red-eye-removal}
 
 कैमरा फ़्लैश के कारण होने वाली रेड आई का AI-संचालित पता लगाना और सुधार।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/red-eye-removal`
 
@@ -18,17 +18,17 @@ i18n_hash_version: 2
 
 **Model bundle:** `face-detection` (30-60 MB)
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | इमेज फ़ाइल (multipart) |
-| sensitivity | number | No | `50` | रेड आई डिटेक्शन संवेदनशीलता (0-100)। उच्च मान अधिक सूक्ष्म रेड-आई का पता लगाते हैं |
-| strength | number | No | `70` | सुधार की तीव्रता (0-100)। लाल को कितनी आक्रामकता से निष्प्रभावी करना है |
-| format | string | No | - | आउटपुट प्रारूप (वैकल्पिक ओवरराइड) |
-| quality | number | No | `90` | आउटपुट गुणवत्ता (1-100) |
+| file | file | हाँ | - | इमेज फ़ाइल (multipart) |
+| sensitivity | number | नहीं | `50` | रेड आई डिटेक्शन संवेदनशीलता (0-100)। उच्च मान अधिक सूक्ष्म रेड-आई का पता लगाते हैं |
+| strength | number | नहीं | `70` | सुधार की तीव्रता (0-100)। लाल को कितनी आक्रामकता से निष्प्रभावी करना है |
+| format | string | नहीं | - | आउटपुट प्रारूप (वैकल्पिक ओवरराइड) |
+| quality | number | नहीं | `90` | आउटपुट गुणवत्ता (1-100) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
   -F 'settings={"sensitivity":60,"strength":80}'
 ```
 
-## Response {#response}
+## प्रतिक्रिया {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### प्रारंभिक प्रतिक्रिया (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### प्रगति (`/api/v1/jobs/{jobId}/progress` पर SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### अंतिम परिणाम (SSE के माध्यम से) {#final-result-via-sse}
 
 ```json
 {
@@ -71,7 +71,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `face-detection` मॉडल बंडल का इंस्टॉल होना आवश्यक है (30-60 MB)।
 - पहले चेहरों का पता लगाता है, फिर प्रत्येक चेहरे के भीतर आँख के क्षेत्रों का पता लगाता है, और अंत में रेड-आई पिक्सेल की पहचान करके उन्हें सुधारता है।

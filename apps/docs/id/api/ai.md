@@ -2,7 +2,7 @@
 description: "Referensi mesin AI dengan semua alat ML lokal. Penghapusan latar belakang, upscaling, OCR, deteksi wajah, restorasi foto, dan lainnya."
 i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 4e66fcf360f8
+i18n_output_hash: 3843f7bffc3e
 i18n_hash_version: 2
 ---
 
@@ -353,7 +353,7 @@ Mask dikirim sebagai **bagian berkas kedua** (fieldname `mask`), bukan sebagai b
 
 Dipercepat dengan CUDA saat GPU NVIDIA tersedia.
 
-## AI Canvas Expand {#ai-canvas-expand}
+## Perluas Kanvas AI {#ai-canvas-expand}
 
 **Rute alat:** `ai-canvas-expand`  
 **Model:** outpainting berbasis LaMa
@@ -372,7 +372,7 @@ Memperluas kanvas gambar ke segala arah dan mengisi area baru dengan konten yang
 
 Setidaknya satu arah perluasan harus lebih besar dari 0.
 
-## Smart Crop {#smart-crop}
+## Potong Cerdas {#smart-crop}
 
 **Rute alat:** `smart-crop`  
 **Model:** deteksi wajah MediaPipe (hanya mode wajah)

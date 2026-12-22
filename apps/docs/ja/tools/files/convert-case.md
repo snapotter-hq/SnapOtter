@@ -2,23 +2,23 @@
 description: "テキストを大文字、小文字、タイトルケース、文頭のみ大文字などに変換します。"
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: f0900a1b380b
+i18n_output_hash: 2bcb1f12a7b8
 i18n_hash_version: 2
 ---
 
-# Convert Case {#convert-case}
+# 大文字・小文字変換 {#convert-case}
 
 テキストを貼り付けて大文字小文字の形式を選び、結果をコピーします。テキストは自分の SnapOtter サーバーにのみ送信され、他には送られません。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 
 multipart フォームデータではなく JSON ボディを受け付け、ダウンロード用のファイルではなく変換後のテキストを返します。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Name | Type | Default | Description |
+| 名前 | 型 | デフォルト | 説明 |
 |------|------|---------|-------------|
 | `text` | string | (必須) | 変換するテキスト。最大 1,000,000 文字。 |
 | `mode` | string | (必須) | 下記のモードのいずれか。 |
@@ -38,7 +38,7 @@ multipart フォームデータではなく JSON ボディを受け付け、ダ�
 | `snake` | `The quick brown fox` | `the_quick_brown_fox` |
 | `kebab` | `The quick brown fox` | `the-quick-brown-fox` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
   -d '{"text": "the lord of the rings", "mode": "title"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `title` は、短い英単語(a、an、and、of、the、to など)を、行頭または行末にある場合を除いて小文字のままにします。`capitalized` はすべての単語を大文字で始めます。
 - `sentence` は、テキストの先頭、改行の後、および `.`、`!`、`?`、`…` の後にスペースが続く位置で新しい文を開始します。そのため `snapotter.com` や `3.5` のドットは数えられません。

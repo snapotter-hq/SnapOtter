@@ -9,7 +9,7 @@ i18n_output_hash: 4bf864dbebcf
 
 Konversi presentasi PowerPoint atau OpenDocument menjadi PDF, dengan satu slide per halaman.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/powerpoint-to-pdf`
 

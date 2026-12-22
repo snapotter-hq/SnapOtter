@@ -9,22 +9,22 @@ i18n_output_hash: 8fcbdb41456e
 
 Membagi satu gambar menjadi petak-petak grid berdasarkan jumlah kolom/baris atau berdasarkan dimensi piksel tertentu. Mengembalikan arsip ZIP yang berisi semua petak.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/split`
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| columns | integer | No | 3 | Jumlah kolom untuk membagi (1 hingga 100) |
-| rows | integer | No | 3 | Jumlah baris untuk membagi (1 hingga 100) |
-| tileWidth | integer | No | - | Lebar petak dalam piksel (min 10). Menggantikan `columns` ketika `tileWidth` dan `tileHeight` keduanya diatur. |
-| tileHeight | integer | No | - | Tinggi petak dalam piksel (min 10). Menggantikan `rows` ketika `tileWidth` dan `tileHeight` keduanya diatur. |
-| outputFormat | string | No | `"original"` | Format keluaran untuk petak: `original`, `png`, `jpg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | Kualitas keluaran untuk format lossy (1 hingga 100) |
+| columns | integer | Tidak | 3 | Jumlah kolom untuk membagi (1 hingga 100) |
+| rows | integer | Tidak | 3 | Jumlah baris untuk membagi (1 hingga 100) |
+| tileWidth | integer | Tidak | - | Lebar petak dalam piksel (min 10). Menggantikan `columns` ketika `tileWidth` dan `tileHeight` keduanya diatur. |
+| tileHeight | integer | Tidak | - | Tinggi petak dalam piksel (min 10). Menggantikan `rows` ketika `tileWidth` dan `tileHeight` keduanya diatur. |
+| outputFormat | string | Tidak | `"original"` | Format keluaran untuk petak: `original`, `png`, `jpg`, `webp`, `avif`, `jxl` |
+| quality | number | Tidak | 90 | Kualitas keluaran untuk format lossy (1 hingga 100) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/split \
@@ -33,13 +33,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/split \
   --output split-tiles.zip
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 Responsnya dialirkan langsung sebagai file ZIP dengan `Content-Type: application/zip`. Nama file mengikuti pola `split-<jobId>.zip`.
 
 Setiap petak di dalam ZIP diberi nama `<originalBaseName>_r<row>_c<col>.<ext>` (mis. `photo_r1_c1.png`, `photo_r2_c3.webp`).
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Menerima satu file gambar.
 - Mendukung format masukan HEIC, RAW, PSD, dan SVG (otomatis didekode).

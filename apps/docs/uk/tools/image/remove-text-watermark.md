@@ -2,7 +2,7 @@
 description: "Автоматично видаляйте текстові водяні знаки із зображень: із фіксованих областей, збережених як пресет, або шляхом виявлення тексту через OCR, після чого прогалина заповнюється домальовуванням LaMa."
 i18n_source_hash: 3d32ce063caa
 i18n_provenance: human
-i18n_output_hash: 40f304e785ae
+i18n_output_hash: 621647c256d3
 i18n_hash_version: 2
 ---
 
@@ -15,7 +15,7 @@ i18n_hash_version: 2
 - **Фіксовані області.** Прямокутник, заданий частками зображення, наприклад правий нижній кут. Та сама область масштабується під будь-який розмір фото, тож один збережений пресет підходить постачальнику, чий водяний знак завжди в одному місці.
 - **Виявлення.** OCR знаходить текст, і стирається лише він. Якщо задано області, виявлення працює лише в їхніх межах, що не зачіпає написи на товарі в іншій частині кадру.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/remove-text-watermark`
 
@@ -23,21 +23,21 @@ i18n_hash_version: 2
 
 **Model bundle:** `object-eraser-colorize` (1-2 GB), обов'язковий. Детектори `balanced` і `best` також потребують пакета `ocr`. Детектор `fast` використовує Tesseract, що постачається в образі.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Файл зображення (multipart) |
-| regions | array | No | `[]` | До 8 прямокутників `{x, y, width, height}`, кожне значення є часткою від 0 до 1 розміру зображення, відлік від лівого верхнього кута. Потрібні, якщо не ввімкнено `detect` |
-| detect | boolean | No | `false` | `false` стирає області як намальовано. `true` знаходить текст через OCR і стирає лише його, в межах областей, якщо вони задані |
-| sensitivity | integer | No | `50` | 0-100. Чим вище значення, тим більше стирається тексту, у якому детектор менш упевнений. Застосовується до детектора `fast`, який повідомляє впевненість для кожного слова |
-| padding | integer | No | `20` | 0-100. Відсоток висоти кожного текстового блоку, що додається з усіх боків перед стиранням, щоб покрити м'які краї та згладжування |
-| detector | string | No | `"fast"` | `fast`, `balanced` або `best` |
-| language | string | No | `"en"` | `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko` або `ar`. `fast` підтримує `en`, `de`, `fr`, `es`, `zh` і `ja` |
-| outputFormat | string | No | `"png"` | `png`, `jpeg`, `webp` або `avif` |
-| quality | integer | No | `95` | Якість вихідного файлу для `jpeg`, `webp` і `avif` (1-100). PNG завжди без втрат |
+| file | file | Так | - | Файл зображення (multipart) |
+| regions | array | Ні | `[]` | До 8 прямокутників `{x, y, width, height}`, кожне значення є часткою від 0 до 1 розміру зображення, відлік від лівого верхнього кута. Потрібні, якщо не ввімкнено `detect` |
+| detect | boolean | Ні | `false` | `false` стирає області як намальовано. `true` знаходить текст через OCR і стирає лише його, в межах областей, якщо вони задані |
+| sensitivity | integer | Ні | `50` | 0-100. Чим вище значення, тим більше стирається тексту, у якому детектор менш упевнений. Застосовується до детектора `fast`, який повідомляє впевненість для кожного слова |
+| padding | integer | Ні | `20` | 0-100. Відсоток висоти кожного текстового блоку, що додається з усіх боків перед стиранням, щоб покрити м'які краї та згладжування |
+| detector | string | Ні | `"fast"` | `fast`, `balanced` або `best` |
+| language | string | Ні | `"en"` | `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko` або `ar`. `fast` підтримує `en`, `de`, `fr`, `es`, `zh` і `ja` |
+| outputFormat | string | Ні | `"png"` | `png`, `jpeg`, `webp` або `avif` |
+| quality | integer | Ні | `95` | Якість вихідного файлу для `jpeg`, `webp` і `avif` (1-100). PNG завжди без втрат |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 Фіксований водяний знак у правому нижньому куті кожного фото:
 
@@ -55,9 +55,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
   -F 'settings={"detect":true,"sensitivity":70,"regions":[{"x":0,"y":0.8,"width":1,"height":0.2}]}'
 ```
 
-## Response {#response}
+## Відповідь {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Початкова відповідь (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
 }
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Кінцевий результат (через SSE) {#final-result-via-sse}
 
 ```json
 {

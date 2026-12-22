@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: c48312eff520
 ---
 
-# Watermark Video {#watermark-video}
+# Video watermerken {#watermark-video}
 
 Brand een tekstwatermerk in elk frame van een video, met een instelbare positie, grootte, dekking en kleur.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
@@ -25,13 +25,13 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 | opacity | number | Nee | `0.5` | Dekking van het watermerk (0.05-1) |
 | color | string | Nee | `"#ffffff"` | Hexkleur voor de tekst (bijv. `"#ffffff"`) |
 
-### Position Values {#position-values}
+### Positiewaarden {#position-values}
 
 - **tl** - Linksboven, **tc** - Midden boven, **tr** - Rechtsboven
 - **l** - Midden links, **c** - Midden, **r** - Midden rechts
 - **bl** - Linksonder, **bc** - Midden onder, **br** - Rechtsonder
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Het watermerk wordt permanent in de videoframes gerenderd en kan na de verwerking niet meer worden verwijderd.
 - Het watermerk gebruikt een schreefloos lettertype dat in FFmpeg is ingebouwd.

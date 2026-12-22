@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: e6e3c8690f9b
 ---
 
-# Replace Audio {#replace-audio}
+# Заміна аудіо {#replace-audio}
 
 Замінює аудіодоріжку відео аудіофайлом. Завантажте і відео, і аудіофайл.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 Приймає дані форми multipart рівно з двома файлами: відеофайлом, за яким іде аудіофайл.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має параметрів налаштувань. Завантажте відеофайл і аудіофайл як дві частини `file`.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Треба завантажити рівно два файли: перший має бути відео, другий має бути аудіофайлом.
 - Якщо аудіофайл довший за відео, він обрізається до тривалості відео. Якщо коротший, решта відео відтворюється в тиші.

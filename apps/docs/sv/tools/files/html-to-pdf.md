@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: fbe1d4f797b2
 ---
 
-# HTML to PDF {#html-to-pdf}
+# HTML till PDF {#html-to-pdf}
 
 Konvertera en HTML-fil till ett formaterat PDF-dokument. Fjärresurser (externa bilder, formatmallar, skript) är inaktiverade av integritetsskäl.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/html-to-pdf`
 
 Tar emot multipart-formulärdata med en HTML-fil.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga konfigurerbara parametrar. Ladda upp en HTML-fil så konverteras den till PDF.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
   -F "file=@page.html"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 Returnerar `202 Accepted`. Följ förloppet via SSE på `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Returnerar `202 Accepted`. Följ förloppet via SSE på `/api/v1/jobs/{jobId}/pr
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkända indataformat: `.html`, `.htm`.
 - Fjärresurser (bilder, formatmallar, skript som refereras via URL:er) hämtas inte av integritets- och säkerhetsskäl.

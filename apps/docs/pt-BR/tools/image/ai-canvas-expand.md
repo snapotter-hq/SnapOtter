@@ -9,7 +9,7 @@ i18n_output_hash: 245af4b1c739
 
 Expanda a tela de uma imagem com preenchimento por IA (outpainting). Estende a imagem em qualquer direção e preenche as novas áreas com conteúdo gerado por IA que combina com a imagem existente.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/ai-canvas-expand`
 

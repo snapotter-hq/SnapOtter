@@ -2,7 +2,7 @@
 description: "Tự động phát hiện và làm mờ khuôn mặt trong hình ảnh bằng phát hiện khuôn mặt AI để bảo vệ quyền riêng tư và ẩn danh tuân thủ GDPR."
 i18n_source_hash: b20c3adb62e6
 i18n_provenance: machine
-i18n_output_hash: a6f39215c3dc
+i18n_output_hash: 9e4a41d046df
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Tự động phát hiện và làm mờ khuôn mặt trong hình ảnh bằng phát hiện khuôn mặt dựa trên AI (MediaPipe).
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-faces`
 
@@ -18,15 +18,15 @@ Tự động phát hiện và làm mờ khuôn mặt trong hình ảnh bằng ph
 
 **Gói mô hình:** `face-detection` (30-60 MB)
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Tệp hình ảnh (multipart) |
-| blurRadius | number | No | `30` | Bán kính làm mờ áp dụng cho các khuôn mặt được phát hiện (1-100) |
-| sensitivity | number | No | `0.5` | Độ nhạy phát hiện khuôn mặt (0-1). Giá trị thấp hơn phát hiện ít khuôn mặt hơn với độ tin cậy cao hơn |
+| file | file | Có | - | Tệp hình ảnh (multipart) |
+| blurRadius | number | Không | `30` | Bán kính làm mờ áp dụng cho các khuôn mặt được phát hiện (1-100) |
+| sensitivity | number | Không | `0.5` | Độ nhạy phát hiện khuôn mặt (0-1). Giá trị thấp hơn phát hiện ít khuôn mặt hơn với độ tin cậy cao hơn |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
   -F 'settings={"blurRadius":40,"sensitivity":0.3}'
 ```
 
-## Response {#response}
+## Phản hồi {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Phản hồi ban đầu (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Tiến độ (SSE tại `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Kết quả cuối cùng (qua SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -73,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 }
 ```
 
-### No Faces Detected {#no-faces-detected}
+### Không phát hiện khuôn mặt {#no-faces-detected}
 
 Nếu không tìm thấy khuôn mặt nào, kết quả bao gồm một cảnh báo:
 
@@ -88,7 +88,7 @@ Nếu không tìm thấy khuôn mặt nào, kết quả bao gồm một cảnh b
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Yêu cầu cài đặt gói mô hình `face-detection` (30-60 MB).
 - Định dạng đầu ra tự động khớp với định dạng đầu vào.

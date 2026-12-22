@@ -2,7 +2,7 @@
 description: "이미지의 인쇄 해상도(DPI)를 설정하거나 확인합니다."
 i18n_source_hash: 4c0dd13b499a
 i18n_provenance: machine
-i18n_output_hash: b8ae237fd9ce
+i18n_output_hash: 2e66ba8ab4ed
 i18n_hash_version: 2
 ---
 
@@ -18,10 +18,10 @@ i18n_hash_version: 2
 
 ## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| dpi | integer | No | `300` | 인치당 점 수로 나타낸 인쇄 해상도(1-2400) |
-| mode | string | No | `"metadataOnly"` | `metadataOnly`은 태그만 변경하고, `resample`은 인쇄 크기가 같게 유지되도록 픽셀을 조정합니다 |
+| dpi | integer | 아니요 | `300` | 인치당 점 수로 나타낸 인쇄 해상도(1-2400) |
+| mode | string | 아니요 | `"metadataOnly"` | `metadataOnly`은 태그만 변경하고, `resample`은 인쇄 크기가 같게 유지되도록 픽셀을 조정합니다 |
 
 ### 모드 {#modes}
 

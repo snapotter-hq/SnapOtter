@@ -2,7 +2,7 @@
 description: "Réduisez la taille du fichier image par niveau de qualité ou vers une taille de fichier cible."
 i18n_source_hash: 78419f49d52c
 i18n_provenance: human
-i18n_output_hash: 969cfca6b43d
+i18n_output_hash: 4f4bc582fb99
 i18n_hash_version: 2
 ---
 
@@ -14,13 +14,13 @@ Les tailles cibles comptent 1 Ko comme 1000 octets, à la manière des formulair
 
 Le mode de taille minimale fonctionne à l'inverse. Certains formulaires d'envoi rejettent un fichier trop petit. Définissez `mode` sur `minSize` et `minSizeKb` sur le plancher : l'outil conserve un fichier qui le dépasse déjà, puis augmente la qualité, puis agrandit l'image dans les limites de dimensions, et enfin complète un JPEG avec un segment de commentaire. La réponse indique `minSizeAlreadyAbove` lorsque l'entrée était déjà assez grande, `minSizeUpscaledTo` lorsqu'elle a été agrandie, et `minSizePadded` lorsqu'elle a été complétée.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`
 
 Accepte des données de formulaire multipart avec un fichier image et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
@@ -29,7 +29,7 @@ Accepte des données de formulaire multipart avec un fichier image et un champ J
 | targetSizeKb | number | Non | - | Taille de fichier cible en kilo-octets. Utilisée lorsque mode vaut `targetSize`. |
 | minSizeKb | number | Non | - | Taille de fichier plancher en Ko (1 Ko = 1000 octets). Requis lorsque mode vaut `minSize`. |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 Compresser à la qualité 60 :
 
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 200}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - En mode `quality`, les valeurs plus basses produisent des fichiers plus petits avec davantage d'artefacts de compression. Une valeur de 80 est une bonne valeur par défaut pour le web.
 - En mode `targetSize`, le moteur effectue une compression itérative pour se rapprocher le plus possible de la cible sans la dépasser. Pour le PNG animé (APNG), qui ne possède pas de réglage de qualité, il réduit d'abord le nombre d'images en conservant la durée totale inchangée (en reportant les délais supprimés sur les images conservées), puis ne réduit la taille des images qu'ensuite ; `resizedTo` n'est renseigné que lorsque les dimensions sont réduites.

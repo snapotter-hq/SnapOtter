@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 6bf2ce5d48c5
 ---
 
-# Mute Video {#mute-video}
+# 影片靜音 {#mute-video}
 
 從影片中移除音訊軌，只保留視覺串流。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 接受包含一個影片檔案的 multipart form data。此工具沒有可設定的選項。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有參數。它會從上傳的影片中移除音訊軌。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 影片串流會直接複製而不重新編碼，因此不會有品質損失。
 - 若輸入影片沒有音訊軌，檔案會原樣回傳。

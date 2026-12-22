@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: dcbb777d5290
 ---
 
-# Merge PDFs {#merge-pdfs}
+# دمج ملفات PDF {#merge-pdfs}
 
 ادمج ملفَّي PDF أو أكثر في مستند واحد، مع الحفاظ على ترتيب صفحات كل ملف إدخال.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 يقبل بيانات نموذج multipart تحتوي على ملفَّي PDF أو أكثر. لا حاجة إلى حقل `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 ليس لهذه الأداة أي معاملات إعدادات. ما عليك سوى رفع ملفَّي PDF أو أكثر.
 
-| Constraint | Value |
+| Constraint | القيمة |
 |------------|-------|
 | الحد الأدنى للملفات | 2 |
 | الحد الأقصى للملفات | 20 |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - تُدمج الملفات بالترتيب الذي رُفعت به.
 - يلزم توفّر ملفَّي PDF على الأقل؛ سيفشل الطلب بخطأ 400 إذا قُدِّم عدد أقل.

@@ -2,7 +2,7 @@
 description: "Thu nhỏ tệp SVG bằng svgo và giữ kết quả dưới dạng SVG vector, với các tùy chọn về độ chính xác, nhiều lượt chạy, siêu dữ liệu và định dạng."
 i18n_source_hash: 07a564ab53dd
 i18n_provenance: machine
-i18n_output_hash: 2cd4bbf358a2
+i18n_output_hash: bc70cee4febb
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Giảm kích thước tệp SVG bằng cách loại bỏ dữ liệu thừa của trình chỉnh sửa, thuộc tính dư thừa và các chữ số thập phân không cần thiết, rồi tải kết quả về dưới dạng SVG. Khác với “Tối ưu cho web”, đầu ra không bao giờ bị raster hóa.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/optimize-svg`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp `.svg` hoặc `.svgz` và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| precision | number | No | `3` | Số chữ số thập phân được giữ trong dữ liệu đường dẫn và các số (0 đến 8). Giá trị thấp hơn cho tệp nhỏ hơn và đường cong thô hơn một chút. |
-| multipass | boolean | No | `true` | Chạy bộ tối ưu nhiều lần cho đến khi đầu ra không nhỏ thêm nữa |
-| removeMetadata | boolean | No | `true` | Xóa chú thích, `<metadata>`, các phần tử `<desc>` trống hoặc do trình chỉnh sửa tạo ra và dữ liệu riêng của trình chỉnh sửa. Tắt để giữ lại chúng. |
-| pretty | boolean | No | `false` | Thụt lề đầu ra để dễ đọc thay vì thu gọn thành vài dòng |
+| precision | number | Không | `3` | Số chữ số thập phân được giữ trong dữ liệu đường dẫn và các số (0 đến 8). Giá trị thấp hơn cho tệp nhỏ hơn và đường cong thô hơn một chút. |
+| multipass | boolean | Không | `true` | Chạy bộ tối ưu nhiều lần cho đến khi đầu ra không nhỏ thêm nữa |
+| removeMetadata | boolean | Không | `true` | Xóa chú thích, `<metadata>`, các phần tử `<desc>` trống hoặc do trình chỉnh sửa tạo ra và dữ liệu riêng của trình chỉnh sửa. Tắt để giữ lại chúng. |
+| pretty | boolean | Không | `false` | Thụt lề đầu ra để dễ đọc thay vì thu gọn thành vài dòng |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/optimize-svg \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-svg \
   -F 'settings={"precision":3,"multipass":true,"removeMetadata":true,"pretty":false}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-svg \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Đầu vào phải là tệp SVG hoặc SVGZ. Ảnh raster bị từ chối với `400` và mã `IMAGE_UNDECODABLE`.
 - Đầu vào `.svgz` được giải nén trước, và đầu ra luôn là `.svg` thông thường.

@@ -9,19 +9,19 @@ i18n_output_hash: 123cb1735e5b
 
 Elimina pagine specifiche da un PDF, mantenendo intatte tutte le pagine rimanenti.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/remove-pages`
 
 Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| pages | string | Yes | - | Intervallo di pagine da rimuovere nella sintassi qpdf, es. `"3,5-7"` |
+| pages | string | Sì | - | Intervallo di pagine da rimuovere nella sintassi qpdf, es. `"3,5-7"` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
   -F 'settings={"pages": "3,5-7"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Non è possibile rimuovere tutte le pagine da un documento; deve rimanere almeno una pagina.
 - Gli intervalli di pagine usano la sintassi qpdf: `3` per una singola pagina, `5-7` per un intervallo, e le virgole per combinare (es. `1,3,5-7`).

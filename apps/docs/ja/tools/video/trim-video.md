@@ -2,34 +2,34 @@
 description: "開始時刻と終了時刻を指定して動画からクリップを切り出します。"
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: becd3750f8d3
+i18n_output_hash: 5ecc656c38c9
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# 動画トリミング {#trim-video}
 
 動画からクリップを切り出します。開始時刻と終了時刻の間の部分を残すか、先頭と末尾から一定の長さを切り落とすかを選べます。フレーム単位で正確に切り出すオプションもあります。
 
 アプリでは、時刻フィールドに秒数のみ (`90`)、`MM:SS` (`1:30`)、または `HH:MM:SS` (`1:02:03.5`) を入力できます。API は秒数を受け付けます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` は `startS` から `endS` までを残します。`ends` は先頭から `cutStartS`、末尾から `cutEndS` を取り除きます |
-| startS | number | No | `0` | Range mode: 開始時刻（秒単位、0 以上である必要があります） |
+| mode | string | いいえ | `range` | `range` は `startS` から `endS` までを残します。`ends` は先頭から `cutStartS`、末尾から `cutEndS` を取り除きます |
+| startS | number | いいえ | `0` | Range mode: 開始時刻（秒単位、0 以上である必要があります） |
 | endS | number | Range mode | - | Range mode: 終了時刻（秒単位、startS より後である必要があります） |
-| cutStartS | number | No | `0` | Ends mode: 先頭から取り除く秒数 |
-| cutEndS | number | No | `0` | Ends mode: 末尾から取り除く秒数 |
-| precise | boolean | No | `false` | 次のキーフレームからコピーする代わりに、範囲全体を再エンコードして開始フレームと終了フレームを正確にします |
+| cutStartS | number | いいえ | `0` | Ends mode: 先頭から取り除く秒数 |
+| cutEndS | number | いいえ | `0` | Ends mode: 末尾から取り除く秒数 |
+| precise | boolean | いいえ | `false` | 次のキーフレームからコピーする代わりに、範囲全体を再エンコードして開始フレームと終了フレームを正確にします |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
   -F 'settings={"mode": "ends", "cutStartS": 5, "cutEndS": 10}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `precise` が `false`（デフォルト）の場合、クリップは指定したフレームちょうどから始まります。その開始位置から次のキーフレームまでのフレームだけが再エンコードされ、残りはコピーされるため、高速なままです。コピーされたストリームは前のフレームが参照するフレームを保持するため、終了位置は 1 フレームほど長くなることがあります。安全に結合できないソース（10 ビットまたはインターレースの H.264、再エンコードされた開始位置が必要なその他のコーデック、AVI、FLV、MPEG、TS ファイル）は、代わりに全体が再エンコードされます。
 - `precise` を `true` に設定すると、常に範囲全体が再エンコードされるため、両端が正確になりますが、時間が長くかかります。

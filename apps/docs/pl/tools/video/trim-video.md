@@ -2,23 +2,23 @@
 description: "Wycięcie klipu z wideo poprzez podanie czasu początku i końca."
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: 93f3e4accc59
+i18n_output_hash: 6c14a9673d37
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# Przytnij wideo {#trim-video}
 
 Wycina klip z wideo. Można zachować fragment między czasem początku i końca albo odciąć stałą ilość od początku i końca. Dostępna jest opcja cięć z dokładnością do klatki.
 
 W aplikacji pola czasu przyjmują zwykłe sekundy (`90`), `MM:SS` (`1:30`) lub `HH:MM:SS` (`1:02:03.5`). API przyjmuje sekundy.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|

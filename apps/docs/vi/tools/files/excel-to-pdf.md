@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 6cd352f110b8
 ---
 
-# Excel to PDF {#excel-to-pdf}
+# Excel sang PDF {#excel-to-pdf}
 
 Chuyển đổi bảng tính Excel, OpenDocument hoặc CSV sang PDF. Các trang tính rộng có thể được phân trang qua nhiều trang.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/excel-to-pdf`
 
 Nhận dữ liệu multipart form với một tệp Excel/ODS/CSV.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số cấu hình. Tải lên một bảng tính và nó sẽ được chuyển đổi sang PDF.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
   -F "file=@budget.xlsx"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 Trả về `202 Accepted`. Theo dõi tiến trình qua SSE tại `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Trả về `202 Accepted`. Theo dõi tiến trình qua SSE tại `/api/v1/jobs/{
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Các định dạng đầu vào được chấp nhận: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Các trang tính rộng có thể bị chia qua nhiều trang trong PDF kết quả.

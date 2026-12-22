@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 4fdbe031d53c
 ---
 
-# Extract ZIP {#extract-zip}
+# ZIP Çıkar {#extract-zip}
 
 Bir ZIP arşivinden dosyaları güvenle çıkarın. Tek dosyalı arşivler içerdikleri dosyayı doğrudan döndürür; çok dosyalı arşivler çıkarılan içerikle düz bir ZIP döndürür.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/extract-zip`
 
 Bir ZIP dosyası içeren multipart form verisi kabul eder. Bir ayarlar alanı gerekmez.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın yapılandırılabilir parametresi yoktur. Çıkarmak için bir `.zip` dosyası yükleyin.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
   -F "file=@archive.zip"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Giriş olarak yalnızca `.zip` dosyaları kabul edilir.
 - Arşiv tek bir dosya içeriyorsa, o dosya doğrudan döndürülür (bir ZIP içine sarılmaz).

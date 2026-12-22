@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: d5aecfa9136f
 ---
 
-# Rotate PDF {#rotate-pdf}
+# Obróć PDF {#rotate-pdf}
 
 Obróć wszystkie lub wybrane strony w pliku PDF o określony kąt.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/rotate-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| angle | integer | No | `90` | Kąt obrotu: `90`, `180` lub `270` |
-| range | string | No | `"1-z"` | Zakres stron w składni qpdf, np. `"1-5,8"` (`"1-z"` = wszystkie strony) |
+| angle | integer | Nie | `90` | Kąt obrotu: `90`, `180` lub `270` |
+| range | string | Nie | `"1-z"` | Zakres stron w składni qpdf, np. `"1-5,8"` (`"1-z"` = wszystkie strony) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
   -F 'settings={"angle": 90, "range": "1-3"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Obrót odbywa się zgodnie z ruchem wskazówek zegara.
 - Zakresy stron używają składni qpdf: `1-5` dla stron od 1 do 5, `z` dla ostatniej strony oraz przecinki do łączenia zakresów.

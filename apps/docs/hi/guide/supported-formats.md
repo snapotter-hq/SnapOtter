@@ -2,22 +2,22 @@
 description: "सभी modalities में समर्थित file formats - 55+ image input formats, video, audio, PDF, और file formats।"
 i18n_source_hash: 501f5c3c6159
 i18n_provenance: human
-i18n_output_hash: 31a934266d3b
+i18n_output_hash: 1c4657ac5b11
 ---
 
-# Supported Formats {#supported-formats}
+# समर्थित फ़ॉर्मेट {#supported-formats}
 
 SnapOtter पाँच modalities में files process करता है: image, video, audio, PDF, और files। यह page सभी समर्थित formats सूचीबद्ध करता है।
 
-## Image Formats {#image-formats}
+## इमेज फ़ॉर्मेट {#image-formats}
 
 SnapOtter input के लिए 55+ image formats और output के लिए 17 formats का समर्थन करता है।
 
-## Input Formats {#input-formats}
+## इनपुट फ़ॉर्मेट {#input-formats}
 
-### Web Standards (9) {#web-standards-9}
+### वेब मानक (9) {#web-standards-9}
 
-| Format | Extensions | Decoder | Notes |
+| Format | एक्सटेंशन | Decoder | नोट्स |
 |--------|-----------|---------|-------|
 | JPEG | .jpg, .jpeg | Sharp (native) | |
 | PNG | .png | Sharp (native) | APNG first-frame निकाला गया |
@@ -29,9 +29,9 @@ SnapOtter input के लिए 55+ image formats और output के लि�
 | APNG | .apng | Sharp (native) | केवल first frame |
 | JPEG XL | .jxl | djxl / ImageMagick | Two-tier fallback |
 
-### Professional (7) {#professional-7}
+### पेशेवर (7) {#professional-7}
 
-| Format | Extensions | Decoder | Notes |
+| Format | एक्सटेंशन | Decoder | नोट्स |
 |--------|-----------|---------|-------|
 | TIFF | .tiff, .tif | Sharp (native) | Multi-page समर्थित |
 | PSD | .psd | ImageMagick | Flattened composite |
@@ -43,7 +43,7 @@ SnapOtter input के लिए 55+ image formats और output के लि�
 
 ### Camera RAW (23) {#camera-raw-23}
 
-| Format | Extensions | Camera Brand | Decoder |
+| Format | एक्सटेंशन | Camera Brand | Decoder |
 |--------|-----------|-------------|---------|
 | DNG | .dng | Adobe (universal) | exiftool / ImageMagick + LibRaw |
 | CR2 | .cr2 | Canon (pre-2018) | exiftool / ImageMagick + LibRaw |
@@ -69,33 +69,33 @@ SnapOtter input के लिए 55+ image formats और output के लि�
 | ERF | .erf | Epson | exiftool / ImageMagick + LibRaw |
 | PTX | .ptx | Pentax (compact) | exiftool / ImageMagick + LibRaw |
 
-### Modern Formats (3) {#modern-formats-3}
+### आधुनिक फ़ॉर्मेट (3) {#modern-formats-3}
 
-| Format | Extensions | Decoder | Notes |
+| Format | एक्सटेंशन | Decoder | नोट्स |
 |--------|-----------|---------|-------|
 | JPEG 2000 | .jp2, .j2k, .j2c, .jpc, .jpf, .jpx | opj_decompress / ImageMagick | Digital cinema, medical imaging |
 | QOI | .qoi | Inline TypeScript codec | Game dev, embedded systems |
 | HEIC/HEIF | .heic, .heif, .hif | heif-convert / heif-dec | iPhone and Sony camera photos |
 
-### Legacy/System (4) {#legacy-system-4}
+### पुराने/सिस्टम फ़ॉर्मेट (4) {#legacy-system-4}
 
-| Format | Extensions | Decoder | Notes |
+| Format | एक्सटेंशन | Decoder | नोट्स |
 |--------|-----------|---------|-------|
 | BMP | .bmp | ImageMagick | |
 | ICO | .ico | ImageMagick | सबसे बड़ी layer निकाली गई |
 | CUR | .cur | ImageMagick | Windows cursor (ICO variant) |
 | TGA | .tga | ImageMagick | केवल-extension detection |
 
-### Scientific and Gaming (2) {#scientific-and-gaming-2}
+### वैज्ञानिक और गेमिंग (2) {#scientific-and-gaming-2}
 
-| Format | Extensions | Decoder | Notes |
+| Format | एक्सटेंशन | Decoder | नोट्स |
 |--------|-----------|---------|-------|
 | FITS | .fits, .fit, .fts | ImageMagick | Astronomy (NASA standard) |
 | DDS | .dds | ImageMagick | Game textures (DirectX) |
 
-### Interchange (6) {#interchange-6}
+### इंटरचेंज (6) {#interchange-6}
 
-| Format | Extensions | Decoder | Notes |
+| Format | एक्सटेंशन | Decoder | नोट्स |
 |--------|-----------|---------|-------|
 | PPM | .ppm | Sharp (native) | Color pixmap |
 | PGM | .pgm | Sharp (native) | Grayscale |
@@ -104,7 +104,7 @@ SnapOtter input के लिए 55+ image formats और output के लि�
 | PAM | .pam | Sharp (native) | Arbitrary map |
 | PFM | .pfm | Sharp (native) | Float map |
 
-## Output Formats (17) {#output-formats-13}
+## आउटपुट फ़ॉर्मेट (17) {#output-formats-13}
 
 | Format | Encoder | Quality Control | Available In |
 |--------|---------|----------------|-------------|
@@ -126,13 +126,13 @@ SnapOtter input के लिए 55+ image formats और output के लि�
 | EPS | ImageMagick CLI | Lossless | Convert tool |
 | TGA | ImageMagick CLI | Lossless | Convert tool |
 
-## Video Formats {#video-formats}
+## वीडियो फ़ॉर्मेट {#video-formats}
 
 Video decoding और encoding FFmpeg (static build) द्वारा संभाले जाते हैं, इसलिए हर सामान्य container और codec input पर समर्थित है।
 
-### Input Containers (15) {#input-containers-15}
+### इनपुट कंटेनर (15) {#input-containers-15}
 
-| Format | Extensions | Typical codecs | Notes |
+| Format | एक्सटेंशन | Typical codecs | नोट्स |
 |--------|-----------|----------------|-------|
 | MP4 | .mp4 | H.264, H.265, AV1 | सबसे व्यापक रूप से उपयोग किया जाने वाला container |
 | QuickTime | .mov | H.264, ProRes | Apple capture/editing |
@@ -149,7 +149,7 @@ Video decoding और encoding FFmpeg (static build) द्वारा सं�
 | MPEG-TS | .ts | MPEG-2, H.264 | Broadcast transport stream |
 | Ogg | .ogv | Theora | Open Ogg video |
 
-### Output Formats {#output-formats}
+### आउटपुट फ़ॉर्मेट {#output-formats}
 
 | Format | Extension | Video codec | Produced by |
 |--------|-----------|-------------|-------------|
@@ -159,7 +159,7 @@ Video decoding और encoding FFmpeg (static build) द्वारा सं�
 | GIF | .gif | - | Video to GIF |
 | WebP | .webp | - | Video to WebP (animated) |
 
-### Subtitles {#subtitles}
+### सबटाइटल {#subtitles}
 
 | Format | Extension | Operations |
 |--------|-----------|-----------|
@@ -167,13 +167,13 @@ Video decoding और encoding FFmpeg (static build) द्वारा सं�
 | WebVTT | .vtt | Embed, burn-in, extract, auto-generate |
 | ASS / SSA | .ass | Embed, burn-in (styling का समर्थन करता है) |
 
-## Audio Formats {#audio-formats}
+## ऑडियो फ़ॉर्मेट {#audio-formats}
 
 Audio भी FFmpeg द्वारा process किया जाता है।
 
-### Input Formats (11) {#input-formats-11}
+### इनपुट फ़ॉर्मेट (11) {#input-formats-11}
 
-| Format | Extensions | Compression | Notes |
+| Format | एक्सटेंशन | Compression | नोट्स |
 |--------|-----------|-------------|-------|
 | MP3 | .mp3 | Lossy | Universal compatibility |
 | WAV | .wav | Uncompressed (PCM) | Studio / editing |
@@ -187,7 +187,7 @@ Audio भी FFmpeg द्वारा process किया जाता है�
 | AMR | .amr | Lossy | Speech / mobile |
 | AC-3 | .ac3 | Lossy | Dolby Digital |
 
-### Output Formats {#output-formats-1}
+### आउटपुट फ़ॉर्मेट {#output-formats-1}
 
 | Format | Extension | Codec | Produced by |
 |--------|-----------|-------|-------------|
@@ -197,13 +197,13 @@ Audio भी FFmpeg द्वारा process किया जाता है�
 | Ogg | .ogg | Vorbis | Convert Audio |
 | M4A | .m4a | AAC | Convert Audio, Extract Audio |
 
-## Document Formats {#document-formats}
+## दस्तावेज़ फ़ॉर्मेट {#document-formats}
 
 Document processing qpdf, LibreOffice, Ghostscript, Pandoc, और WeasyPrint का उपयोग करता है।
 
-### Input Formats (15) {#input-formats-15}
+### इनपुट फ़ॉर्मेट (15) {#input-formats-15}
 
-| Format | Extensions | Engine | Notes |
+| Format | एक्सटेंशन | Engine | नोट्स |
 |--------|-----------|--------|-------|
 | PDF | .pdf | qpdf, Ghostscript, pdfcpu | Core document format |
 | Word | .docx, .doc | LibreOffice | Microsoft Word |
@@ -216,9 +216,9 @@ Document processing qpdf, LibreOffice, Ghostscript, Pandoc, और WeasyPrint �
 | HTML | .html | WeasyPrint | PDF में rendered |
 | EPUB | .epub | Pandoc, LibreOffice | E-book format |
 
-### Output Formats {#output-formats-2}
+### आउटपुट फ़ॉर्मेट {#output-formats-2}
 
-| Format | Extensions | Produced by |
+| Format | एक्सटेंशन | Produced by |
 |--------|-----------|-------------|
 | PDF | .pdf | Word/Excel/PowerPoint to PDF, Markdown to PDF, HTML to PDF |
 | PDF/A | .pdf | PDF/A Convert (archival) |
@@ -229,11 +229,11 @@ Document processing qpdf, LibreOffice, Ghostscript, Pandoc, और WeasyPrint �
 | EPUB | .epub | Convert to EPUB |
 | Images | .png, .jpg | PDF to Image |
 
-## File Formats {#file-formats}
+## फ़ाइल फ़ॉर्मेट {#file-formats}
 
 Data और archive tools structured formats के बीच convert करते हैं और files को bundle करते हैं।
 
-| Format | Extensions | Conversions |
+| Format | एक्सटेंशन | Conversions |
 |--------|-----------|-------------|
 | CSV | .csv | JSON और Excel से/तक; split और merge; XML से |
 | JSON | .json | CSV, XML, और YAML से/तक |

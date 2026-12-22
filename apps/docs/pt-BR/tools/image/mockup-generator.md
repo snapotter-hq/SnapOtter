@@ -2,7 +2,7 @@
 description: "Aplique um design sobre um modelo de celular, notebook, pôster, caneca ou camiseta com distorção de perspectiva, ou sobre sua própria imagem de modelo."
 i18n_source_hash: fd56c74fd8d0
 i18n_provenance: machine
-i18n_output_hash: 0982de33a5b7
+i18n_output_hash: 5649bff3a638
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Aplique um design sobre um modelo de produto. O design é distorcido sobre a tela ou a área de impressão do modelo com uma transformação de perspectiva e depois composto com sombra e fundo opcionais. Os modelos integrados cobrem celulares, tablets, notebooks, um monitor, pôsteres, uma caneca e uma camiseta. O modo custom aceita sua própria imagem de modelo e os quatro cantos da área de impressão.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/mockup-generator`
 

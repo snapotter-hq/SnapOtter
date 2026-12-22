@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 86db44cf0346
 ---
 
-# Split CSV {#split-csv}
+# Tách CSV {#split-csv}
 
 Chia một tệp CSV hoặc TSV lớn thành các tệp nhỏ hơn theo số hàng. Trả về một kho lưu trữ ZIP chứa các phần.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/split-csv`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp CSV và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| rowsPerFile | integer | No | `1000` | Số hàng dữ liệu trên mỗi tệp đầu ra (1-1.000.000) |
-| keepHeader | boolean | No | `true` | Lặp lại hàng tiêu đề trong mỗi tệp đầu ra |
+| rowsPerFile | integer | Không | `1000` | Số hàng dữ liệu trên mỗi tệp đầu ra (1-1.000.000) |
+| keepHeader | boolean | Không | `true` | Lặp lại hàng tiêu đề trong mỗi tệp đầu ra |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
   -F 'settings={"rowsPerFile": 500, "keepHeader": true}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Đầu ra luôn là một kho lưu trữ ZIP chứa các phần CSV đã chia, được đặt tên theo thứ tự (ví dụ `part-1.csv`, `part-2.csv`).
 - Khi `keepHeader` là `true`, mỗi phần bao gồm hàng tiêu đề gốc để mỗi tệp có thể được dùng độc lập.

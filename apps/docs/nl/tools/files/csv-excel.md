@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 2cc6e5b8896b
 ---
 
-# CSV to Excel {#csv-to-excel}
+# CSV naar Excel {#csv-to-excel}
 
 Converteer tussen CSV en Excel (XLSX) formaten in beide richtingen. Upload een CSV- of TSV-bestand om XLSX te krijgen, of upload een XLSX-bestand om CSV te krijgen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-excel`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formulierdata met een CSV-, TSV- of XLSX-bestand en een JSO
 |-----------|------|----------|---------|-------------|
 | sheet | integer | Nee | `1` | Nummer van het werkblad om te exporteren bij conversie vanuit XLSX (min. 1) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 CSV naar Excel:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
   -F 'settings={"sheet": 2}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De conversierichting wordt automatisch bepaald op basis van de bestandsextensie van de invoer: `.csv` of `.tsv` levert `.xlsx`, en `.xlsx` levert `.csv`.
 - De parameter `sheet` is alleen van toepassing bij conversie vanuit XLSX. Hij selecteert welk werkblad wordt geëxporteerd.

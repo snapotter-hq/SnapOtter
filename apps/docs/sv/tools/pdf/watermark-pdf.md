@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 46b3491dda9a
 ---
 
-# Watermark PDF {#watermark-pdf}
+# Vattenstämpla PDF {#watermark-pdf}
 
 Stämpla en textvattenstämpel på varje sida i en PDF med konfigurerbar position, storlek, opacitet och rotation.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
@@ -25,13 +25,13 @@ Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 | opacity | number | Nej | `0.3` | Vattenstämpelns opacitet (0.05-1) |
 | rotation | number | Nej | `45` | Rotationsvinkel i grader (-180 till 180) |
 
-### Position Values {#position-values}
+### Positionsvärden {#position-values}
 
 - `tl` uppe till vänster, `tc` uppe i mitten, `tr` uppe till höger
 - `l` mitten till vänster, `c` mitten, `r` mitten till höger
 - `bl` nere till vänster, `bc` nere i mitten, `br` nere till höger
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Vattenstämpeln renderas som ett textöverlägg på varje sida.
 - Samma vattenstämpeltext, position och stil tillämpas enhetligt på alla sidor.

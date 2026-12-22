@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 66e151fbfd48
 ---
 
-# Split PDF {#split-pdf}
+# Podziel PDF {#split-pdf}
 
 Wyodrębnij zakres stron do nowego pliku PDF lub podziel dokument na fragmenty po N stron.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"range"` | Tryb podziału: `range` lub `every` |
+| mode | string | Nie | `"range"` | Tryb podziału: `range` lub `every` |
 | range | string | Gdy mode to `range` | - | Zakres stron w składni qpdf, np. `"1-5,8,10-z"` |
 | everyN | integer | Gdy mode to `every` | - | Podział na fragmenty po N stron (1-500) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 Wyodrębnij wybrane strony:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - W trybie `range` zwracany jest pojedynczy plik PDF zawierający wybrane strony.
 - W trybie `every` wynikiem jest archiwum ZIP zawierające poszczególne części.

@@ -2,7 +2,7 @@
 description: "Deteksi dan buramkan wajah dalam gambar secara otomatis dengan deteksi wajah AI untuk privasi dan anonimisasi yang patuh GDPR."
 i18n_source_hash: b20c3adb62e6
 i18n_provenance: machine
-i18n_output_hash: 362c1713ce39
+i18n_output_hash: 3f4ef842597f
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Deteksi dan buramkan wajah dalam gambar secara otomatis menggunakan deteksi wajah bertenaga AI (MediaPipe).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-faces`
 

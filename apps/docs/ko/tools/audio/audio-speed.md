@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: dd484858fb15
 ---
 
-# Audio Speed {#audio-speed}
+# 오디오 속도 {#audio-speed}
 
 속도 배율을 적용해 오디오 재생을 빠르게 하거나 느리게 합니다.
 
@@ -17,9 +17,9 @@ i18n_output_hash: dd484858fb15
 
 ## 파라미터 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `1.5` | 속도 배율(0.25 ~ 4). 1 미만은 느려지고, 1 초과는 빨라집니다. |
+| factor | number | 아니요 | `1.5` | 속도 배율(0.25 ~ 4). 1 미만은 느려지고, 1 초과는 빨라집니다. |
 
 ## 요청 예시 {#example-request}
 

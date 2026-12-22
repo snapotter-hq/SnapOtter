@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: accab8d2f861
 ---
 
-# Color Palette {#color-palette}
+# จานสี {#color-palette}
 
 สกัดสีเด่นจากภาพและส่งคืนเป็นค่าสี hex ใช้การวิเคราะห์ความถี่แบบควอนไทซ์เพื่อระบุสีที่โดดเด่นที่สุดและแตกต่างกันชัดเจนที่สุดในเชิงสายตา
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/color-palette`
 
 รับข้อมูลฟอร์ม multipart พร้อมไฟล์ภาพและฟิลด์ JSON `settings` ที่ไม่บังคับ
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| count | integer | No | `8` | จำนวนสีที่จะสกัด (2-16) |
-| format | string | No | `"hex"` | รูปแบบสี: `hex`, `rgb`, `hsl` |
+| count | integer | ไม่ | `8` | จำนวนสีที่จะสกัด (2-16) |
+| format | string | ไม่ | `"hex"` | รูปแบบสี: `hex`, `rgb`, `hsl` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
   -F 'settings={"count": 6, "format": "hex"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -56,16 +56,16 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
 }
 ```
 
-## Response Fields {#response-fields}
+## ฟิลด์ในการตอบกลับ {#response-fields}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | filename | string | ชื่อไฟล์ที่ผ่านการทำความสะอาดแล้ว |
 | colors | array | อาร์เรย์ของสตริงสีในรูปแบบที่ร้องขอ เรียงตามความเด่น (พบบ่อยที่สุดก่อน) |
 | hex | array | อาร์เรย์ของสตริงสี hex (เป็น hex เสมอ ไม่ว่าการตั้งค่า `format` จะเป็นอะไร) |
 | count | number | จำนวนสีที่สกัดได้ |
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ส่งคืนสีเด่นได้สูงสุด `count` สี (ค่าเริ่มต้น 8, ช่วง 2-16) เรียงตามความถี่ (พบบ่อยที่สุดก่อน)
 - ภาพจะถูกปรับขนาดภายในเป็น 100x100 พิกเซลเพื่อการวิเคราะห์ ดังนั้นชุดสีจึงแทนการกระจายตัวของสีโดยรวมมากกว่ารายละเอียดเล็ก ๆ

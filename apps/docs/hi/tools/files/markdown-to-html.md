@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 78a9ebecf458
 ---
 
-# Markdown to HTML {#markdown-to-html}
+# Markdown से HTML {#markdown-to-html}
 
 एक Markdown फ़ाइल को एक स्टैंडअलोन HTML पेज में कन्वर्ट करें। स्रोत में संदर्भित रिमोट इमेज आउटपुट में जैसी हैं वैसी ही छोड़ दी जाती हैं।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-html`
 
 एक Markdown फ़ाइल के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। एक Markdown फ़ाइल अपलोड करें और यह HTML में कन्वर्ट हो जाएगी।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
   -F "file=@notes.md"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.md`, `.markdown`।
 - यह एक फ़ास्ट (सिंक्रोनस) टूल है जो परिणाम सीधे लौटाता है।

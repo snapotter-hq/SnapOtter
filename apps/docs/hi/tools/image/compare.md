@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: b5a6d14888e5
 ---
 
-# Image Compare {#image-compare}
+# इमेज तुलना {#image-compare}
 
 पिक्सेल-स्तरीय अंतर मानचित्र और एक संख्यात्मक समानता प्रतिशत की गणना के लिए दो छवियाँ अपलोड करें। आउटपुट एक अंतर छवि है जो बदले गए क्षेत्रों को लाल रंग में उजागर करती है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/compare`
 
 **दो** छवि फ़ाइलों के साथ मल्टीपार्ट फ़ॉर्म डेटा स्वीकार करता है। किसी सेटिंग्स फ़ील्ड की आवश्यकता नहीं है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई विन्यास योग्य पैरामीटर नहीं है। ठीक दो छवि फ़ाइलें अपलोड करें।
 
-| Field | Type | Required | Description |
+| फ़ील्ड | प्रकार | आवश्यक | विवरण |
 |-------|------|----------|-------------|
-| file (first) | file | Yes | पहली छवि |
-| file (second) | file | Yes | दूसरी छवि |
+| file (first) | file | हाँ | पहली छवि |
+| file (second) | file | हाँ | दूसरी छवि |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/compare \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
   -F "file=@modified.jpg"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -46,9 +46,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 }
 ```
 
-## Response Fields {#response-fields}
+## प्रतिक्रिया फ़ील्ड {#response-fields}
 
-| Field | Type | Description |
+| फ़ील्ड | प्रकार | विवरण |
 |-------|------|-------------|
 | jobId | string | अंतर छवि डाउनलोड करने के लिए जॉब पहचानकर्ता |
 | similarity | number | दोनों छवियों के बीच प्रतिशत समानता (0 से 100) |
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 | originalSize | number | दोनों इनपुट छवियों का संयुक्त आकार बाइट्स में |
 | processedSize | number | अंतर आउटपुट छवि का आकार बाइट्स में |
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - तुलना से पहले दोनों छवियों का समान आयाम (प्रत्येक अक्ष का अधिकतम) में आकार बदला जाता है।
 - अंतर छवि लाल रंग में अंतरों को उजागर करती है, जिसकी अपारदर्शिता परिवर्तन की मात्रा के समानुपाती होती है। समान या लगभग-समान पिक्सेल (अंतर < 10) मूल के अर्ध-पारदर्शी संस्करण के रूप में दिखाए जाते हैं।

@@ -9,17 +9,17 @@ i18n_output_hash: 0215b1977434
 
 Linearizza un PDF in modo che possa essere scaricato e visualizzato progressivamente nei browser web senza attendere il file completo.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 Accetta dati di form multipart con un file PDF. Non è richiesto alcun campo `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri di configurazione. Carica direttamente il file PDF.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La linearizzazione riorganizza la struttura interna del PDF in modo che la prima pagina possa essere renderizzata prima che il file completo sia stato scaricato.
 - Il file di output potrebbe essere leggermente più grande dell'input a causa dei dati di linearizzazione aggiunti.

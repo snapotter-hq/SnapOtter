@@ -2,7 +2,7 @@
 description: "Divide una canción en voces, batería, bajo y otros stems con Demucs, como archivos separados en un ZIP."
 i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: ca71105cf541
+i18n_output_hash: c64845c0ddaa
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Divide una canción en stems que puedes remezclar, samplear o cantar encima. El modo de dos stems te da las voces y todo lo demás (un acapella y un instrumental). El modo de cuatro stems te da batería, bajo, otros y voces. La separación se ejecuta en tu servidor con Demucs, así que la pista nunca sale de tu red.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/audio/stem-separation`
 

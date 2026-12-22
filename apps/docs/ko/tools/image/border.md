@@ -2,11 +2,11 @@
 description: "예측 가능하고 제어 가능한 순서로 이미지에 테두리, 여백, 둥근 모서리, 드롭 섀도를 추가합니다."
 i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: e84091911abe
+i18n_output_hash: 8106557af1f9
 i18n_hash_version: 2
 ---
 
-# Border & Frame {#border-frame}
+# 테두리 및 프레임 {#border-frame}
 
 이미지에 테두리, 여백, 둥근 모서리, 드롭 섀도를 추가합니다. 이 도구는 여백, 테두리, 모서리 반경, 그림자 순서로 효과를 적용합니다.
 

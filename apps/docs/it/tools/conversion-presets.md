@@ -2,21 +2,21 @@
 description: "Endpoint di preset di conversione dedicati generati dal catalogo di strumenti di SnapOtter."
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: 5b89302100bf
+i18n_output_hash: 2d3d90fa5e5b
 i18n_hash_version: 2
 ---
 
-# Conversion Presets {#conversion-presets}
+# Preset di conversione {#conversion-presets}
 
 SnapOtter espone 121 endpoint di preset di conversione dedicati oltre agli strumenti di conversione di base. Ogni preset blocca il formato di output e delega alla propria pipeline di elaborazione di base, quindi il comportamento, la validazione e il contratto di output corrispondono allo strumento di base elencato di seguito.
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## Schema degli endpoint API {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 Invia `multipart/form-data` con una parte `file` e una stringa JSON `settings` opzionale. I preset seguono il contratto di risposta dello strumento di base. I preset veloci di solito restituiscono `200` con un `downloadUrl`, ma possono restituire `202` se superano la finestra di attesa sincrona. I preset video e i preset lunghi per file/documenti restituiscono `202` e stream di avanzamento da `/api/v1/jobs/<jobId>/progress`. I preset PDF-to-image restituiscono gli URL di download delle pagine più un URL ZIP.
 
-## Image Presets {#image-presets}
+## Preset immagine {#image-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ Invia `multipart/form-data` con una parte `file` e una stringa JSON `settings` o
 | `gif-to-pdf` | GIF to PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS to PDF | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## Preset video {#video-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ Invia `multipart/form-data` con una parte `file` e una stringa JSON `settings` o
 | `ass-to-srt` | ASS to SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | none |
 | `srt-to-ass` | SRT to ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | none |
 
-## Audio Presets {#audio-presets}
+## Preset audio {#audio-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ Invia `multipart/form-data` con una parte `file` e una stringa JSON `settings` o
 | `aiff-to-ogg` | AIFF to OGG | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | none |
 | `aiff-to-m4a` | AIFF to M4A | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | none |
 
-## PDF Presets {#pdf-presets}
+## Preset PDF {#pdf-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ Invia `multipart/form-data` con una parte `file` e una stringa JSON `settings` o
 | `pdf-to-png` | PDF to PNG | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF to TIFF | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## Preset file {#files-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ Invia `multipart/form-data` con una parte `file` e una stringa JSON `settings` o
 | `woff2-to-ttf` | WOFF2 to TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | none |
 | `ttf-to-woff2` | TTF to WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | none |
 
-## Notes {#notes}
+## Note {#notes}
 
 - I preset sono endpoint API di prima classe e sono validi anche nelle richieste batch dove la loro route di base supporta l'elaborazione batch.
 - I preset che usano la conversione video possono restituire `202 Accepted`; connettiti all'endpoint SSE di avanzamento del job prima di scaricare il risultato.

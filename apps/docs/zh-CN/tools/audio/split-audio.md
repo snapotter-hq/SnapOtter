@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 3fd40ad03990
 ---
 
-# Split Audio {#split-audio}
+# 拆分音频 {#split-audio}
 
 按固定时间间隔、等份或自动静音检测将音频文件分割为多个片段。返回包含这些片段的 ZIP 压缩包。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 接受包含音频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"time"` | 分割策略：`time`、`parts`、`silence` |
-| segmentS | number | No | `60` | 每段长度（单位秒，1 到 3600，mode 为 `time` 时使用） |
-| parts | integer | No | `2` | 等份数量，2 到 20（mode 为 `parts` 时使用） |
-| thresholdDb | number | No | `-40` | 静音阈值（单位 dB，-80 到 -20，mode 为 `silence` 时使用） |
-| minSilenceS | number | No | `0.3` | 最小静音间隙（单位秒，0.1 到 10，mode 为 `silence` 时使用） |
+| mode | string | 否 | `"time"` | 分割策略：`time`、`parts`、`silence` |
+| segmentS | number | 否 | `60` | 每段长度（单位秒，1 到 3600，mode 为 `time` 时使用） |
+| parts | integer | 否 | `2` | 等份数量，2 到 20（mode 为 `parts` 时使用） |
+| thresholdDb | number | 否 | `-40` | 静音阈值（单位 dB，-80 到 -20，mode 为 `silence` 时使用） |
+| minSilenceS | number | 否 | `0.3` | 最小静音间隙（单位秒，0.1 到 10，mode 为 `silence` 时使用） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 分割为 30 秒的片段：
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - `downloadUrl` 指向包含所有片段的 ZIP 压缩包。
 - 只使用与所选 `mode` 相关的参数，其他参数会被忽略。

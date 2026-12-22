@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 74c249ad0a79
 ---
 
-# Sign PDF {#sign-pdf}
+# Подписание PDF {#sign-pdf}
 
 Наложите одно или несколько загруженных изображений подписи PNG на любую страницу PDF. Этот маршрут использует пользовательский multipart-контракт, поскольку ему нужны PDF, одно или несколько изображений подписи и координаты размещения.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 Принимает данные multipart form. PDF отправляется как `file`; подписи отправляются как `sig0`, `sig1` и так далее; размещения отправляются в JSON-поле `placements`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ i18n_output_hash: 74c249ad0a79
 | clientJobId | string | Нет | - | Необязательный UUID для отслеживания прогресса через SSE |
 | fileId | string | Нет | - | Необязательный ID библиотеки файлов для сохранения подписанного результата как новой версии |
 
-## Placement Coordinates {#placement-coordinates}
+## Координаты размещения {#placement-coordinates}
 
 | Поле | Тип | Описание |
 |-------|------|-------------|
@@ -38,7 +38,7 @@ i18n_output_hash: 74c249ad0a79
 
 Координаты используют начало отсчёта в верхнем левом углу. Значения могут немного выходить за край страницы; рендерер PDF обрезает итоговый оттиск по странице.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
 
 Подключитесь к `/api/v1/jobs/<jobId>/progress` и загрузите результат по завершении задания.
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Принимаемый входной формат PDF: `.pdf`.
 - Изображения подписи должны быть корректными файлами изображений, обычно PNG с прозрачностью.

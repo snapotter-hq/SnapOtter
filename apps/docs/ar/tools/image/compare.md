@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: dfce18f25f71
 ---
 
-# Image Compare {#image-compare}
+# مقارنة الصور {#image-compare}
 
 ارفع صورتين لحساب خريطة فروق على مستوى البكسل ونسبة تشابه رقمية. الإخراج صورة فروق تُبرِز المناطق المتغيرة باللون الأحمر.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/compare`
 
 يقبل بيانات نموذج multipart تحتوي على ملفَّي صورة **اثنين**. لا حاجة لحقل إعدادات.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 هذه الأداة ليس لها مُعامِلات قابلة للتهيئة. ارفع ملفَّي صورة اثنين بالضبط.
 
-| Field | Type | Required | Description |
+| الحقل | النوع | مطلوب | الوصف |
 |-------|------|----------|-------------|
-| file (first) | file | Yes | الصورة الأولى |
-| file (second) | file | Yes | الصورة الثانية |
+| file (first) | file | نعم | الصورة الأولى |
+| file (second) | file | نعم | الصورة الثانية |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/compare \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
   -F "file=@modified.jpg"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -46,9 +46,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 }
 ```
 
-## Response Fields {#response-fields}
+## حقول الاستجابة {#response-fields}
 
-| Field | Type | Description |
+| الحقل | النوع | الوصف |
 |-------|------|-------------|
 | jobId | string | معرّف المهمة لتنزيل صورة الفروق |
 | similarity | number | نسبة التشابه بين الصورتين (0 إلى 100) |
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 | originalSize | number | الحجم المجمّع لكلا الصورتين المُدخَلتين بالبايت |
 | processedSize | number | حجم صورة الفروق المُخرَجة بالبايت |
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يُعاد تحجيم كلتا الصورتين إلى الأبعاد نفسها (القيمة القصوى لكل محور) قبل المقارنة.
 - تُبرِز صورة الفروق الاختلافات باللون الأحمر بشفافية تتناسب مع مقدار التغيّر. تُعرَض البكسلات المتطابقة أو شبه المتطابقة (الفرق < 10) كنسخ شبه شفافة من الأصل.

@@ -5,39 +5,39 @@ i18n_provenance: human
 i18n_output_hash: 27db1085803f
 ---
 
-# Beautify Screenshot {#beautify-screenshot}
+# 美化截圖 {#beautify-screenshot}
 
 為截圖加上漸層背景、裝置外框、陰影、浮水印及社群媒體尺寸。適合為產品行銷、社群媒體及文件製作精緻影像。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/image/beautify`
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| backgroundType | string | No | `"linear-gradient"` | 背景類型：`solid`、`linear-gradient`、`radial-gradient`、`image`、`transparent` |
-| backgroundColor | string | No | `"#667eea"` | 純色背景顏色（當 `backgroundType` 為 `solid` 時使用） |
-| gradientStops | array | No | `[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}]` | 漸層色標（最少 2 個）。每個色標具有 `color`（十六進位）及 `position`（0-100）。 |
-| gradientAngle | number | No | 135 | 漸層角度（0 至 360 度） |
-| padding | number | No | 64 | 影像周圍的內距，以像素為單位（0 至 256） |
-| borderRadius | number | No | 12 | 截圖的圓角半徑（0 至 64） |
-| shadowPreset | string | No | `"subtle"` | 陰影預設：`none`、`subtle`、`medium`、`dramatic`、`custom` |
-| shadowBlur | number | No | 20 | 自訂陰影模糊半徑（0 至 100，當 `shadowPreset` 為 `custom` 時使用） |
-| shadowOffsetX | number | No | 0 | 自訂陰影水平偏移（-50 至 50） |
-| shadowOffsetY | number | No | 10 | 自訂陰影垂直偏移（-50 至 50） |
-| shadowColor | string | No | `"#000000"` | 自訂陰影顏色，以十六進位表示 |
-| shadowOpacity | number | No | 30 | 自訂陰影不透明度（0 至 100） |
-| frame | string | No | `"none"` | 裝置或視窗外框：`none`、`macos-light`、`macos-dark`、`windows-light`、`windows-dark`、`browser-light`、`browser-dark`、`iphone`、`iphone-dark`、`macbook`、`macbook-dark`、`ipad`、`ipad-dark` |
-| frameTitle | string | No | - | 顯示於視窗外框標題列的標題文字 |
-| socialPreset | string | No | `"none"` | 調整為社群媒體尺寸：`none`、`twitter`、`linkedin`、`instagram-square`、`instagram-story`、`facebook`、`producthunt` |
-| watermarkText | string | No | - | 選用的浮水印文字疊層 |
-| watermarkPosition | string | No | `"bottom-right"` | 浮水印位置：`top-left`、`top-right`、`bottom-left`、`bottom-right`、`center` |
-| watermarkOpacity | number | No | 50 | 浮水印不透明度（0 至 100） |
-| outputFormat | string | No | `"png"` | 輸出格式：`png`、`jpeg`、`webp` |
+| backgroundType | string | 否 | `"linear-gradient"` | 背景類型：`solid`、`linear-gradient`、`radial-gradient`、`image`、`transparent` |
+| backgroundColor | string | 否 | `"#667eea"` | 純色背景顏色（當 `backgroundType` 為 `solid` 時使用） |
+| gradientStops | array | 否 | `[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}]` | 漸層色標（最少 2 個）。每個色標具有 `color`（十六進位）及 `position`（0-100）。 |
+| gradientAngle | number | 否 | 135 | 漸層角度（0 至 360 度） |
+| padding | number | 否 | 64 | 影像周圍的內距，以像素為單位（0 至 256） |
+| borderRadius | number | 否 | 12 | 截圖的圓角半徑（0 至 64） |
+| shadowPreset | string | 否 | `"subtle"` | 陰影預設：`none`、`subtle`、`medium`、`dramatic`、`custom` |
+| shadowBlur | number | 否 | 20 | 自訂陰影模糊半徑（0 至 100，當 `shadowPreset` 為 `custom` 時使用） |
+| shadowOffsetX | number | 否 | 0 | 自訂陰影水平偏移（-50 至 50） |
+| shadowOffsetY | number | 否 | 10 | 自訂陰影垂直偏移（-50 至 50） |
+| shadowColor | string | 否 | `"#000000"` | 自訂陰影顏色，以十六進位表示 |
+| shadowOpacity | number | 否 | 30 | 自訂陰影不透明度（0 至 100） |
+| frame | string | 否 | `"none"` | 裝置或視窗外框：`none`、`macos-light`、`macos-dark`、`windows-light`、`windows-dark`、`browser-light`、`browser-dark`、`iphone`、`iphone-dark`、`macbook`、`macbook-dark`、`ipad`、`ipad-dark` |
+| frameTitle | string | 否 | - | 顯示於視窗外框標題列的標題文字 |
+| socialPreset | string | 否 | `"none"` | 調整為社群媒體尺寸：`none`、`twitter`、`linkedin`、`instagram-square`、`instagram-story`、`facebook`、`producthunt` |
+| watermarkText | string | 否 | - | 選用的浮水印文字疊層 |
+| watermarkPosition | string | 否 | `"bottom-right"` | 浮水印位置：`top-left`、`top-right`、`bottom-left`、`bottom-right`、`center` |
+| watermarkOpacity | number | 否 | 50 | 浮水印不透明度（0 至 100） |
+| outputFormat | string | 否 | `"png"` | 輸出格式：`png`、`jpeg`、`webp` |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
   -F 'settings={"backgroundType":"linear-gradient","gradientStops":[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}],"gradientAngle":135,"padding":64,"borderRadius":12,"shadowPreset":"medium","frame":"macos-dark","socialPreset":"twitter"}'
 ```
 
-### With Background Image {#with-background-image}
+### 使用背景圖片 {#with-background-image}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
   -F 'settings={"backgroundType":"image","padding":80,"borderRadius":16,"shadowPreset":"dramatic"}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 接受兩個檔案欄位：`file`（必填，主要截圖）及 `backgroundImage`（選填，當 `backgroundType` 為 `image` 時使用）。
 - 支援 HEIC、RAW、PSD 及 SVG 輸入格式（自動解碼）。

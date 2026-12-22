@@ -9,17 +9,17 @@ i18n_output_hash: b40ae095488f
 
 Konvertera en PDF till arkivformatet PDF/A-2, lämpligt för långtidsbevarande och regelefterlevnad.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdfa-convert`
 
 Tar emot multipart-formulärdata med en PDF-fil. Inget fält `settings` krävs.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga inställningsparametrar. Ladda upp PDF-filen direkt.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Utdata följer standarden PDF/A-2.
 - PDF/A bäddar in alla teckensnitt och tillåter inte externa referenser, så utdatafilen kan bli större än originalet.

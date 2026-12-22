@@ -2,21 +2,21 @@
 description: "Các endpoint cấu hình chuyển đổi chuyên dụng được tạo từ danh mục công cụ SnapOtter."
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: f135a8e905a2
+i18n_output_hash: 417c40441ab2
 i18n_hash_version: 2
 ---
 
-# Conversion Presets {#conversion-presets}
+# Cấu hình chuyển đổi sẵn {#conversion-presets}
 
 Ngoài các công cụ chuyển đổi gốc, SnapOtter cung cấp 121 endpoint cấu hình chuyển đổi chuyên dụng. Mỗi cấu hình khóa định dạng đầu ra và ủy quyền cho pipeline xử lý gốc của nó, nên hành vi, kiểm tra hợp lệ và hợp đồng đầu ra khớp với công cụ gốc được liệt kê bên dưới.
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## Mẫu điểm cuối API {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 Gửi `multipart/form-data` với một phần `file` và một chuỗi JSON `settings` tùy chọn. Các cấu hình tuân theo hợp đồng phản hồi của công cụ gốc. Các cấu hình nhanh thường trả về `200` kèm một `downloadUrl`, nhưng có thể trả về `202` nếu vượt quá cửa sổ chờ đồng bộ. Các cấu hình video và các cấu hình tệp/tài liệu chạy lâu trả về `202` và luồng tiến trình từ `/api/v1/jobs/<jobId>/progress`. Các cấu hình PDF-to-image trả về URL tải xuống của từng trang cùng một URL ZIP.
 
-## Image Presets {#image-presets}
+## Thiết lập sẵn cho hình ảnh {#image-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ Gửi `multipart/form-data` với một phần `file` và một chuỗi JSON `se
 | `gif-to-pdf` | GIF to PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS to PDF | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## Thiết lập sẵn cho video {#video-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ Gửi `multipart/form-data` với một phần `file` và một chuỗi JSON `se
 | `ass-to-srt` | ASS to SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | none |
 | `srt-to-ass` | SRT to ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | none |
 
-## Audio Presets {#audio-presets}
+## Thiết lập sẵn cho âm thanh {#audio-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ Gửi `multipart/form-data` với một phần `file` và một chuỗi JSON `se
 | `aiff-to-ogg` | AIFF to OGG | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | none |
 | `aiff-to-m4a` | AIFF to M4A | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | none |
 
-## PDF Presets {#pdf-presets}
+## Thiết lập sẵn cho PDF {#pdf-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ Gửi `multipart/form-data` với một phần `file` và một chuỗi JSON `se
 | `pdf-to-png` | PDF to PNG | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF to TIFF | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## Thiết lập sẵn cho tệp {#files-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ Gửi `multipart/form-data` với một phần `file` và một chuỗi JSON `se
 | `woff2-to-ttf` | WOFF2 to TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | none |
 | `ttf-to-woff2` | TTF to WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | none |
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Các cấu hình là endpoint API hạng nhất và cũng hợp lệ trong các yêu cầu xử lý hàng loạt nơi route gốc của chúng hỗ trợ xử lý hàng loạt.
 - Các cấu hình sử dụng chuyển đổi video có thể trả về `202 Accepted`; hãy kết nối tới endpoint SSE theo dõi tiến trình tác vụ trước khi tải kết quả.

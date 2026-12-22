@@ -2,30 +2,30 @@
 description: "ลดขนาดไฟล์วิดีโอพร้อมควบคุมคุณภาพ หรือไปยังขนาดไฟล์เป้าหมาย"
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 7ab116df6937
+i18n_output_hash: 80a88094a3e3
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# บีบอัดวิดีโอ {#compress-video}
 
 ลดขนาดไฟล์วิดีโอด้วยระดับการบีบอัดที่กำหนดได้และการลดความละเอียดตามต้องการ หรือบีบอัดให้ได้ตามขนาดไฟล์เป้าหมายเพื่อให้พอดีกับขีดจำกัดการอัปโหลด
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings` นี่คือ endpoint แบบ async โดยจะคืนค่า `202 Accepted` ทันที และความคืบหน้าจะถูกสตรีมผ่าน SSE ที่ `GET /api/v1/jobs/{jobId}/progress`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | โหมดการบีบอัด: `quality` หรือ `targetSize` |
-| quality | string | No | `"balanced"` | ระดับการบีบอัด: `light`, `balanced`, `strong` ใช้เมื่อโหมดเป็น `quality` |
-| resolution | string | No | `"original"` | ความละเอียดเอาต์พุต: `original`, `1080p`, `720p`, `480p` |
-| targetSizeKb | number | No | - | ขนาดไฟล์เป้าหมายเป็น KB (1 KB = 1000 ไบต์) จำเป็นเมื่อโหมดเป็น `targetSize` |
+| mode | string | ไม่ | `"quality"` | โหมดการบีบอัด: `quality` หรือ `targetSize` |
+| quality | string | ไม่ | `"balanced"` | ระดับการบีบอัด: `light`, `balanced`, `strong` ใช้เมื่อโหมดเป็น `quality` |
+| resolution | string | ไม่ | `"original"` | ความละเอียดเอาต์พุต: `original`, `1080p`, `720p`, `480p` |
+| targetSizeKb | number | ไม่ | - | ขนาดไฟล์เป้าหมายเป็น KB (1 KB = 1000 ไบต์) จำเป็นเมื่อโหมดเป็น `targetSize` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 บีบอัดด้วยระดับคุณภาพและความละเอียด:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - พรีเซ็ต `light` คงคุณภาพให้ใกล้เคียงต้นฉบับ ส่วนพรีเซ็ต `strong` ลดขนาดไฟล์อย่างมากโดยแลกกับความคมชัดของภาพ
 - การลดความละเอียด (เช่น จาก 4K เป็น 720p) จะเสริมกับการบีบอัดเพื่อลดขนาดได้อย่างมีนัยสำคัญ

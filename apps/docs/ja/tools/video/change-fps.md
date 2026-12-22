@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 38862d201bc1
 ---
 
-# Change FPS {#change-fps}
+# FPS 変更 {#change-fps}
 
 動画のフレームレートを 1 から 120 fps の間の目標値に変更します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| fps | number | No | `30` | 目標フレームレート（1-120） |
+| fps | number | いいえ | `30` | 目標フレームレート（1-120） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - フレームレートを下げるとフレームが間引かれ、ファイルサイズが小さくなります。上げるとフレームが複製されてギャップを埋めますが、実際の動きの詳細が追加されるわけではありません。
 - 一般的な目標値: 24（映画）、30（ウェブ/放送）、60（滑らかな再生）。

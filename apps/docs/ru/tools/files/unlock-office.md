@@ -2,7 +2,7 @@
 description: "Снимите защиту листа и книги с файлов Office или расшифруйте файл известным паролем."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: da18d7237f4f
+i18n_output_hash: 4dd441fbc7c3
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Снимите защиту листа и книги с файла Excel или расшифруйте файл .xlsx, .docx или .pptx, если знаете его пароль.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Принимает данные multipart-формы с файлом Office и полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательно | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | Пароль для расшифровки зашифрованного файла (1-256 символов) |
+| password | string | Нет | - | Пароль для расшифровки зашифрованного файла (1-256 символов) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Защита листа и книги не является шифрованием. Оставьте пароль пустым, чтобы снять её без пароля.
 - Для файла, зашифрованного паролем открытия, укажите этот пароль в поле настроек.

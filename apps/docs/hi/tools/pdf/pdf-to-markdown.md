@@ -2,25 +2,25 @@
 description: "एक PDF को Markdown में बदलें; PDF में जहाँ हों, हेडिंग, सूचियाँ और टेबल बनाए रखें।"
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: 7585e844f5dd
+i18n_output_hash: 714537054f9e
 i18n_hash_version: 2
 ---
 
-# PDF to Markdown {#pdf-to-markdown}
+# PDF से Markdown {#pdf-to-markdown}
 
 एक PDF को ऐसी Markdown फ़ाइल में बदलें जिसे आप विकी, स्टैटिक साइट या LLM पाइपलाइन में डाल सकें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 एक PDF फ़ाइल के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं हैं। एक PDF अपलोड करें और बदले में `.md` फ़ाइल पाएँ।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -53,7 +53,7 @@ PDF में संरचना नहीं, स्थिति के सा�
 
 इमेज हटा दी जाती हैं। मल्टी-कॉलम लेआउट और असामान्य पेज डिज़ाइन पर नतीजा सर्वोत्तम प्रयास भर होता है, इसलिए भरोसा करने से पहले आउटपुट जाँच लें।
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.pdf`।
 - रिस्पॉन्स में `chars` फ़ील्ड Markdown आउटपुट की लंबाई है।

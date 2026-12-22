@@ -9,33 +9,33 @@ i18n_output_hash: fec74f7b6c23
 
 छवियों से EXIF, GPS, ICC कलर प्रोफ़ाइल, और XMP मेटाडेटा हटाएँ। गोपनीयता (GPS निर्देशांक, कैमरा जानकारी हटाना) और फ़ाइल आकार कम करने के लिए उपयोगी।
 
-## API Endpoints {#api-endpoints}
+## API एंडपॉइंट {#api-endpoints}
 
-### Strip Metadata {#strip-metadata}
+### मेटाडेटा हटाएँ {#strip-metadata}
 
 `POST /api/v1/tools/image/strip-metadata`
 
 छवि को प्रोसेस करता है और चयनित मेटाडेटा हटाए गए एक स्वच्छ संस्करण लौटाता है।
 
-### Inspect Metadata {#inspect-metadata}
+### मेटाडेटा जाँचें {#inspect-metadata}
 
 `POST /api/v1/tools/image/strip-metadata/inspect`
 
 छवि को संशोधित किए बिना पार्स किए गए मेटाडेटा को JSON के रूप में लौटाता है। स्ट्रिपिंग से पहले कौन सा मेटाडेटा मौजूद है यह पूर्वावलोकन करने के लिए उपयोगी।
 
-## Parameters (Strip) {#parameters-strip}
+## पैरामीटर (हटाना) {#parameters-strip}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| stripExif | boolean | No | `false` | EXIF डेटा हटाएँ (कैमरा सेटिंग्स, तिथियाँ, आदि) |
-| stripGps | boolean | No | `false` | केवल GPS/स्थान डेटा हटाएँ |
-| stripIcc | boolean | No | `false` | ICC कलर प्रोफ़ाइल हटाएँ |
-| stripXmp | boolean | No | `false` | XMP मेटाडेटा हटाएँ (Adobe, IPTC) |
-| stripAll | boolean | No | `true` | सारा मेटाडेटा एक साथ हटाएँ |
+| stripExif | boolean | नहीं | `false` | EXIF डेटा हटाएँ (कैमरा सेटिंग्स, तिथियाँ, आदि) |
+| stripGps | boolean | नहीं | `false` | केवल GPS/स्थान डेटा हटाएँ |
+| stripIcc | boolean | नहीं | `false` | ICC कलर प्रोफ़ाइल हटाएँ |
+| stripXmp | boolean | नहीं | `false` | XMP मेटाडेटा हटाएँ (Adobe, IPTC) |
+| stripAll | boolean | नहीं | `true` | सारा मेटाडेटा एक साथ हटाएँ |
 
 जब `stripAll` `true` हो, तो यह व्यक्तिगत फ़्लैग को ओवरराइड करता है और सब कुछ हटा देता है।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 सारा मेटाडेटा हटाएँ:
 
@@ -63,7 +63,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
   -F "file=@photo.jpg"
 ```
 
-## Example Response (Strip) {#example-response-strip}
+## प्रतिक्रिया का उदाहरण (हटाना) {#example-response-strip}
 
 ```json
 {
@@ -74,7 +74,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
 }
 ```
 
-## Example Response (Inspect) {#example-response-inspect}
+## प्रतिक्रिया का उदाहरण (जाँच) {#example-response-inspect}
 
 ```json
 {
@@ -105,7 +105,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्ट्रिपिंग के बाद छवि को उसके मूल फ़ॉर्मेट में फिर से एन्कोड किया जाता है। JPEG गुणवत्ता 90 पर mozjpeg का उपयोग करता है, PNG कम्प्रेशन स्तर 9 का उपयोग करता है, WebP गुणवत्ता 85 का उपयोग करता है।
 - यदि छवि को गैर-sRGB प्रोफ़ाइल के साथ टैग किया गया था तो ICC प्रोफ़ाइल हटाने से सूक्ष्म रंग बदलाव हो सकते हैं। यदि रंग सटीकता मायने रखती है तो `stripIcc: false` का उपयोग करें।

@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/noise-reduction \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - `light` préserve plus de détails mais retire moins de bruit. `strong` retire plus de bruit mais peut introduire de subtils artefacts.
 - Meilleurs résultats sur des enregistrements présentant un bruit de fond constant (ronronnement de ventilateur, climatisation, statique).

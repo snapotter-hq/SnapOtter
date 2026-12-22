@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 5724d681ae43
 ---
 
-# Crop Video {#crop-video}
+# Video bijsnijden {#crop-video}
 
 Snijd een rechthoekig gebied uit een video bij door de grootte en positie van het gebied op te geven.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
@@ -24,7 +24,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 | x | integer | Nee | `0` | Horizontale verschuiving vanaf de linkerbovenhoek |
 | y | integer | Nee | `0` | Verticale verschuiving vanaf de linkerbovenhoek |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Het bijsnijdgebied moet binnen de videoafmetingen passen. Als `x + width` of `y + height` de brongrootte overschrijdt, geeft het verzoek een 400-fout terug.
 - De minimale bijsnijdgrootte is 16x16 pixels.

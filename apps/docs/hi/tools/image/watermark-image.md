@@ -5,32 +5,32 @@ i18n_provenance: human
 i18n_output_hash: 197b4c889768
 ---
 
-# Image Watermark {#image-watermark}
+# इमेज वॉटरमार्क {#image-watermark}
 
 एक बेस छवि पर एक लोगो या द्वितीयक छवि को वॉटरमार्क के रूप में ओवरले करें। वॉटरमार्क को बेस छवि की चौड़ाई के सापेक्ष स्केल किया जाता है और किसी कोने या केंद्र पर स्थित किया जाता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-image`
 
 **दो** image फ़ाइलों और एक JSON `settings` फ़ील्ड के साथ multipart फ़ॉर्म डेटा स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bottom-right"` | वॉटरमार्क स्थान: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
-| opacity | number | No | `50` | वॉटरमार्क अपारदर्शिता प्रतिशत (0 से 100) |
-| scale | number | No | `25` | मुख्य छवि चौड़ाई के प्रतिशत के रूप में वॉटरमार्क चौड़ाई (1 से 100) |
+| position | string | नहीं | `"bottom-right"` | वॉटरमार्क स्थान: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| opacity | number | नहीं | `50` | वॉटरमार्क अपारदर्शिता प्रतिशत (0 से 100) |
+| scale | number | नहीं | `25` | मुख्य छवि चौड़ाई के प्रतिशत के रूप में वॉटरमार्क चौड़ाई (1 से 100) |
 
-### File Fields {#file-fields}
+### फ़ाइल फ़ील्ड {#file-fields}
 
-| Field Name | Required | Description |
+| Field Name | आवश्यक | विवरण |
 |------------|----------|-------------|
-| file | Yes | मुख्य/बेस छवि |
-| watermark | Yes | वॉटरमार्क/लोगो छवि |
+| file | हाँ | मुख्य/बेस छवि |
+| watermark | हाँ | वॉटरमार्क/लोगो छवि |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
   -F 'settings={"position": "bottom-right", "opacity": 60, "scale": 20}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - दोनों छवियों को मान्य और डिकोड किया जाता है (HEIC, RAW, PSD, SVG समर्थित)।
 - वॉटरमार्क को समानुपातिक रूप से आकार बदला जाता है ताकि इसकी चौड़ाई मुख्य छवि चौड़ाई के `scale`% के बराबर हो।

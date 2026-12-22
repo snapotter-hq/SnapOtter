@@ -2,7 +2,7 @@
 description: "Monorepo-structuur, app- en package-architectuur, request-levenscyclus en resourcegebruik van SnapOtter."
 i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 0ee2f9ae304d
+i18n_output_hash: c08c7579d8e4
 i18n_hash_version: 2
 ---
 
@@ -27,7 +27,7 @@ snapotter/
 └── docker/           # Dockerfile and Compose config
 ```
 
-## Packages {#packages}
+## Pakketten {#packages}
 
 ### `@snapotter/image-engine` {#snapotter-image-engine}
 

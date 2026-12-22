@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 5e30fda13b5e
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown in Word {#markdown-to-word}
 
 Converte un file Markdown in un documento Word (DOCX), preservando intestazioni, elenchi, blocchi di codice e altra formattazione.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 
 Accetta dati form multipart con un file Markdown.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri configurabili. Carica un file Markdown e verrà convertito in DOCX.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
   -F "file=@README.md"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formati di input accettati: `.md`, `.markdown`.
 - Questo è uno strumento veloce (sincrono) che restituisce direttamente il risultato.

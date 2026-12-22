@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 14f0fbc75e67
 ---
 
-# JSON to XML {#json-to-xml}
+# JSON 转 XML {#json-to-xml}
 
 在 JSON 与 XML 格式之间双向转换。上传 JSON 文件可得到 XML，或上传 XML 文件可得到 JSON。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 
 接受包含 JSON 或 XML 文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | 以带缩进的方式美化输出 |
+| pretty | boolean | 否 | `true` | 以带缩进的方式美化输出 |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 JSON 转 XML：
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
   -F 'settings={"pretty": true}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 转换方向根据输入文件扩展名自动检测：`.json` 生成 `.xml`，而 `.xml` 生成 `.json`。
 - `pretty` 参数对两个方向都适用。当为 `false` 时，输出为紧凑且无缩进的格式。

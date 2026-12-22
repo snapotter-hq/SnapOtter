@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: d0a7937e97db
 ---
 
-# Sign PDF {#sign-pdf}
+# Assinar PDF {#sign-pdf}
 
 Aplique uma ou mais imagens de assinatura PNG enviadas a qualquer página de um PDF. Esta rota usa um contrato multipart personalizado porque precisa do PDF, de uma ou mais imagens de assinatura e das coordenadas de posicionamento.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 Aceita dados de formulário multipart. O PDF é enviado como `file`; as assinaturas são enviadas como `sig0`, `sig1` e assim por diante; os posicionamentos são enviados em um campo JSON `placements`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Aceita dados de formulário multipart. O PDF é enviado como `file`; as assinatu
 | clientJobId | string | Não | - | UUID opcional para acompanhamento do progresso via SSE |
 | fileId | string | Não | - | ID opcional da biblioteca de arquivos para salvar o resultado assinado como uma nova versão |
 
-## Placement Coordinates {#placement-coordinates}
+## Coordenadas de posicionamento {#placement-coordinates}
 
 | Campo | Tipo | Descrição |
 |-------|------|-------------|
@@ -38,7 +38,7 @@ Aceita dados de formulário multipart. O PDF é enviado como `file`; as assinatu
 
 As coordenadas usam origem no canto superior esquerdo. Os valores podem ultrapassar ligeiramente a borda da página; o renderizador de PDF recorta o carimbo final para caber na página.
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ Se a requisição não puder ser concluída dentro da janela de espera síncrona
 
 Conecte-se a `/api/v1/jobs/<jobId>/progress` e baixe o resultado quando o job for concluído.
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada PDF aceito: `.pdf`.
 - As imagens de assinatura devem ser arquivos de imagem válidos, normalmente PNG com transparência.

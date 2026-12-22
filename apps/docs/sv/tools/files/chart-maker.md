@@ -2,30 +2,30 @@
 description: "Skapa stapel-, linje- eller cirkeldiagram från CSV- eller JSON-data."
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: fe74bb0cc278
+i18n_output_hash: 23ab9bdb6678
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# Diagramskapare {#chart-maker}
 
 Skapa stapel-, linje- eller cirkeldiagram från CSV- eller JSON-data. Returnerar en PNG-bild av det renderade diagrammet.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 Tar emot multipart-formulärdata med en CSV- eller JSON-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| kind | string | No | `"bar"` | Diagramtyp: `bar`, `line`, `pie` |
-| title | string | No | - | Diagramtitel (max 120 tecken) |
-| width | integer | No | `960` | Diagrambredd i pixlar (320-2048) |
-| height | integer | No | `540` | Diagramhöjd i pixlar (240-1536) |
+| kind | string | Nej | `"bar"` | Diagramtyp: `bar`, `line`, `pie` |
+| title | string | Nej | - | Diagramtitel (max 120 tecken) |
+| width | integer | Nej | `960` | Diagrambredd i pixlar (320-2048) |
+| height | integer | Nej | `540` | Diagramhöjd i pixlar (240-1536) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Ladda upp en `.csv`- eller `.json`-fil. Dataformatet läses från filens innehåll, så en CSV-fil med namnet `.json` bearbetas ändå.
 - Värdekolumnen är den kolumn längst till höger som innehåller tal i mer än hälften av sina rader. En kolumn längst till höger med negativa värden hoppas över, eftersom diagramvärden inte kan vara negativa.

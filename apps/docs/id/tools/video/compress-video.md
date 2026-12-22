@@ -2,30 +2,30 @@
 description: "Perkecil ukuran file video dengan kontrol kualitas atau ke ukuran file target."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 6d467fbd9306
+i18n_output_hash: 997c97db3221
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# Kompres Video {#compress-video}
 
 Perkecil ukuran file video menggunakan kekuatan kompresi yang dapat diatur dan penurunan resolusi opsional, atau kompres ke ukuran file target agar hasilnya muat dalam batas unggahan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 Menerima multipart form data dengan file video dan field JSON `settings`. Ini adalah endpoint asinkron - ia langsung mengembalikan `202 Accepted` dan progres dialirkan melalui SSE di `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | Mode kompresi: `quality` atau `targetSize` |
-| quality | string | No | `"balanced"` | Kekuatan kompresi: `light`, `balanced`, `strong`. Dipakai saat mode `quality` |
-| resolution | string | No | `"original"` | Resolusi keluaran: `original`, `1080p`, `720p`, `480p` |
-| targetSizeKb | number | No | - | Ukuran file target dalam KB (1 KB = 1000 byte). Wajib saat mode `targetSize` |
+| mode | string | Tidak | `"quality"` | Mode kompresi: `quality` atau `targetSize` |
+| quality | string | Tidak | `"balanced"` | Kekuatan kompresi: `light`, `balanced`, `strong`. Dipakai saat mode `quality` |
+| resolution | string | Tidak | `"original"` | Resolusi keluaran: `original`, `1080p`, `720p`, `480p` |
+| targetSizeKb | number | Tidak | - | Ukuran file target dalam KB (1 KB = 1000 byte). Wajib saat mode `targetSize` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Kompres dengan level kualitas dan resolusi:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Preset `light` mempertahankan kualitas mendekati aslinya. Preset `strong` mengurangi ukuran file secara agresif dengan mengorbankan ketepatan visual.
 - Menurunkan resolusi (mis. dari 4K ke 720p) berkombinasi dengan kompresi untuk pengurangan ukuran yang signifikan.

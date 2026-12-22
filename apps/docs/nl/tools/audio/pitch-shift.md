@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 277ec3d3c809
 ---
 
-# Pitch Shift {#pitch-shift}
+# Toonhoogte verschuiven {#pitch-shift}
 
 Verhoog of verlaag de toonhoogte van een audiobestand met een aantal halve tonen zonder de afspeelsnelheid te wijzigen.
 

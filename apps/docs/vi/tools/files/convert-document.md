@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 17ac03cea231
 ---
 
-# Convert Document {#convert-document}
+# Chuyển đổi tài liệu {#convert-document}
 
 Chuyển đổi tài liệu giữa các định dạng Word (DOCX), OpenDocument (ODT), RTF và văn bản thuần túy bằng LibreOffice.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-document`
 
 Nhận dữ liệu multipart form với một tệp Word/ODT/RTF/TXT và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Định dạng đầu ra: `docx`, `odt`, `rtf`, `txt` |
+| format | string | Có | - | Định dạng đầu ra: `docx`, `odt`, `rtf`, `txt` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
   -F 'settings={"format": "odt"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 Trả về `202 Accepted`. Theo dõi tiến trình qua SSE tại `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Trả về `202 Accepted`. Theo dõi tiến trình qua SSE tại `/api/v1/jobs/{
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Các định dạng đầu vào được chấp nhận: `.docx`, `.doc`, `.odt`, `.rtf`, `.txt`.
 - Việc chuyển đổi được xử lý bởi LibreOffice chạy ở chế độ headless trên máy chủ.

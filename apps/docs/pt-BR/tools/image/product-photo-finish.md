@@ -2,11 +2,11 @@
 description: "Recorte fotos de produto de estúdio em torno do objeto e eleve a exposição de cada imagem, usando remoção de fundo por IA para o recorte."
 i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: e87d58606483
+i18n_output_hash: 24ce3f4fc55a
 i18n_hash_version: 2
 ---
 
-# Product Photo Finish {#product-photo-finish}
+# Acabamento de foto de produto {#product-photo-finish}
 
 Encontra o objeto em uma foto de produto de estúdio, recorta ao redor dele com uma margem e eleva a exposição de cada imagem. Foi feita para qualquer coisa fotografada em fundo infinito liso: o recorte segue o objeto, não o fundo, então fundos em degradê, sombras suaves e adereços tocando a borda do quadro não o atrapalham como podem atrapalhar o Auto Trim do Smart Crop.
 

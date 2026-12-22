@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 6890ce82892b
 ---
 
-# Photo Restoration {#photo-restoration}
+# Phục chế ảnh {#photo-restoration}
 
 Sửa vết xước, vết rách và hư hỏng trên ảnh cũ bằng pipeline AI nhiều bước. Kết hợp sửa vết xước, tăng cường khuôn mặt, khử nhiễu và tô màu tùy chọn.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/restore-photo`
 
@@ -17,20 +17,20 @@ Sửa vết xước, vết rách và hư hỏng trên ảnh cũ bằng pipeline 
 
 **Model bundle:** `photo-restoration` (4-5 GB)
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Tệp ảnh (multipart) |
-| scratchRemoval | boolean | No | `true` | Loại bỏ vết xước và hư hỏng bề mặt |
-| faceEnhancement | boolean | No | `true` | Tăng cường khuôn mặt trong ảnh đã phục chế |
-| fidelity | number | No | `0.7` | Độ trung thực của tăng cường khuôn mặt (0-1). Giá trị càng cao càng giữ nhiều đặc điểm gốc |
-| denoise | boolean | No | `true` | Áp dụng khử nhiễu cho kết quả đã phục chế |
-| denoiseStrength | number | No | `25` | Cường độ khử nhiễu (0-100) |
-| colorize | boolean | No | `false` | Tô màu ảnh đã phục chế (cho ảnh thang xám) |
-| colorizeStrength | number | No | `85` | Cường độ tô màu (0-100) |
+| file | file | Có | - | Tệp ảnh (multipart) |
+| scratchRemoval | boolean | Không | `true` | Loại bỏ vết xước và hư hỏng bề mặt |
+| faceEnhancement | boolean | Không | `true` | Tăng cường khuôn mặt trong ảnh đã phục chế |
+| fidelity | number | Không | `0.7` | Độ trung thực của tăng cường khuôn mặt (0-1). Giá trị càng cao càng giữ nhiều đặc điểm gốc |
+| denoise | boolean | Không | `true` | Áp dụng khử nhiễu cho kết quả đã phục chế |
+| denoiseStrength | number | Không | `25` | Cường độ khử nhiễu (0-100) |
+| colorize | boolean | Không | `false` | Tô màu ảnh đã phục chế (cho ảnh thang xám) |
+| colorizeStrength | number | Không | `85` | Cường độ tô màu (0-100) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
   -F 'settings={"scratchRemoval":true,"faceEnhancement":true,"fidelity":0.6,"colorize":true}'
 ```
 
-## Response {#response}
+## Phản hồi {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Phản hồi ban đầu (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Tiến độ (SSE tại `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
@@ -61,7 +61,7 @@ event: progress
 data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Kết quả cuối cùng (qua SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -84,7 +84,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Yêu cầu cài đặt model bundle `photo-restoration` (4-5 GB).
 - Pipeline chạy nhiều bước AI tuần tự: sửa vết xước, tăng cường khuôn mặt (GFPGAN), khử nhiễu và tùy chọn tô màu.

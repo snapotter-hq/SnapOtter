@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 38b310ffa62a
 ---
 
-# Excel to PDF {#excel-to-pdf}
+# Excel を PDF に変換 {#excel-to-pdf}
 
 Excel、OpenDocument、または CSV のスプレッドシートを PDF に変換します。横に広いシートは複数ページにわたって分割されることがあります。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/excel-to-pdf`
 
 Excel／ODS／CSV ファイルを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールには設定可能なパラメータはありません。スプレッドシートをアップロードすると PDF に変換されます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
   -F "file=@budget.xlsx"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 `202 Accepted` を返します。`/api/v1/jobs/{jobId}/progress` の SSE で進捗を追跡します。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.xlsx`、`.xls`、`.ods`、`.csv`。
 - 横に広いシートは、生成される PDF で複数ページに分割されることがあります。

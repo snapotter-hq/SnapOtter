@@ -9,19 +9,19 @@ i18n_output_hash: 3438cd18a83f
 
 Ordnen Sie Seiten in einer PDF neu an, indem Sie die gewünschte Seitenreihenfolge angeben.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | order | string | Ja | - | Gewünschte Seitenreihenfolge in qpdf-Syntax, z. B. `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Seitenbereiche verwenden die qpdf-Syntax: `3,1,2` ordnet die ersten drei Seiten neu an, und `5-z` hängt die Seiten 5 bis zur letzten Seite an.
 - Seiten können dupliziert werden, indem sie mehr als einmal aufgeführt werden (z. B. dupliziert `"1,1,2,3"` Seite 1).

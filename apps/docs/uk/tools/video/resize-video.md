@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: d8c1f289668b
 ---
 
-# Resize Video {#resize-video}
+# Зміна розміру відео {#resize-video}
 
 Масштабує відео до нової роздільної здатності, використовуючи власні піксельні розміри або стандартний пресет.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
 Приймає дані форми multipart із відеофайлом і полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | Цільова ширина в пікселях (16-7680) |
-| height | integer | No | - | Цільова висота в пікселях (16-4320) |
-| preset | string | No | `"custom"` | Пресет роздільної здатності: `custom`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` |
+| width | integer | Ні | - | Цільова ширина в пікселях (16-7680) |
+| height | integer | Ні | - | Цільова висота в пікселях (16-4320) |
+| preset | string | Ні | `"custom"` | Пресет роздільної здатності: `custom`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` |
 
 Коли `preset` дорівнює `"custom"`, має бути вказано принаймні одне з `width` або `height`. Інший вимір масштабується пропорційно.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Значення пресетів відповідають стандартним висотам (наприклад, `720p` = 1280x720, `1080p` = 1920x1080). Ширина масштабується пропорційно до співвідношення сторін джерела.
 - Розміри округлюються до парних чисел, як цього вимагає більшість відеокодеків.

@@ -2,7 +2,7 @@
 description: "Crea gráficos de barras, líneas o circulares a partir de datos CSV o JSON."
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: 396db9a80abf
+i18n_output_hash: c90dec70235c
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Crea gráficos de barras, líneas o circulares a partir de datos CSV o JSON. Devuelve una imagen PNG del gráfico renderizado.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 

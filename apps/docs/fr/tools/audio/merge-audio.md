@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/merge-audio \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Accepte de 2 à 10 fichiers audio par requête.
 - Les fichiers sont concaténés dans l'ordre d'envoi.

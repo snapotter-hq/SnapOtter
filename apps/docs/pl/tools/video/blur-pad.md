@@ -2,28 +2,28 @@
 description: "Wypełnij pasy rozmytą kopią filmu."
 i18n_source_hash: e63392321f5e
 i18n_provenance: machine
-i18n_output_hash: 74389695cc39
+i18n_output_hash: 89390e4f960b
 i18n_hash_version: 2
 ---
 
-# Blur Pad {#blur-pad}
+# Rozmyte dopełnienie {#blur-pad}
 
 Dopasuj film do docelowych proporcji obrazu, wypełniając obszar wypełnienia rozmytą, przeskalowaną kopią filmu zamiast jednolitych kolorowych pasów.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/blur-pad`
 
 Przyjmuje dane formularza multipart z plikiem wideo oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"16:9"` | Docelowe proporcje obrazu: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
-| blur | number | No | `20` | Sigma rozmycia gaussowskiego dla tła (2-50) |
+| target | string | Nie | `"16:9"` | Docelowe proporcje obrazu: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
+| blur | number | Nie | `20` | Sigma rozmycia gaussowskiego dla tła (2-50) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
   -F 'settings={"target": "16:9", "blur": 30}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Wyższe wartości rozmycia dają bardziej miękkie, bardziej abstrakcyjne tło. Niższe wartości zachowują więcej widocznych szczegółów.
 - Jeśli źródło już odpowiada docelowym proporcjom, nie ma pasów do wypełnienia, a wynik zachowuje wymiary źródła.

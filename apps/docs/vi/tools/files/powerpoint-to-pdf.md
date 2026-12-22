@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: cff9dbc97508
 ---
 
-# PowerPoint to PDF {#powerpoint-to-pdf}
+# PowerPoint sang PDF {#powerpoint-to-pdf}
 
 Chuyển đổi bản trình bày PowerPoint hoặc OpenDocument sang PDF, mỗi trang một slide.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/powerpoint-to-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PowerPoint/ODP.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số nào có thể cấu hình. Tải lên một bản trình bày và nó sẽ được chuyển đổi thành PDF.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
   -F "file=@slides.pptx"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 Trả về `202 Accepted`. Theo dõi tiến trình qua SSE tại `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Trả về `202 Accepted`. Theo dõi tiến trình qua SSE tại `/api/v1/jobs/{
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Các định dạng đầu vào được chấp nhận: `.pptx`, `.ppt`, `.odp`.
 - Mỗi slide trở thành một trang trong PDF.

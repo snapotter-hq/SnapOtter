@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: eba91a099043
 ---
 
-# Pitch Shift {#pitch-shift}
+# Geser Nada {#pitch-shift}
 
 Naikkan atau turunkan nada file audio sebanyak sejumlah semiton tanpa mengubah kecepatan pemutarannya.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/pitch-shift`
 

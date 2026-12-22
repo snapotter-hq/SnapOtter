@@ -9,17 +9,17 @@ i18n_output_hash: 751439e372ea
 
 Linearisieren Sie eine PDF, damit sie in Webbrowsern progressiv heruntergeladen und angezeigt werden kann, ohne auf die vollständige Datei zu warten.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei. Es ist kein Feld `settings` erforderlich.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine Einstellungsparameter. Laden Sie die PDF-Datei direkt hoch.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Die Linearisierung ordnet die interne Struktur der PDF neu an, sodass die erste Seite gerendert werden kann, bevor die gesamte Datei heruntergeladen wurde.
 - Die Ausgabedatei kann aufgrund der zusätzlichen Linearisierungsdaten geringfügig größer sein als die Eingabe.

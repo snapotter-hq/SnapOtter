@@ -2,46 +2,46 @@
 description: "จับภาพหน้าเว็บหรือ HTML snippet เป็นภาพคุณภาพสูงพร้อมการจำลองอุปกรณ์"
 i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 01df05852496
+i18n_output_hash: 7d9d3611da0b
 i18n_hash_version: 2
 ---
 
-# HTML to Image {#html-to-image}
+# HTML เป็นรูปภาพ {#html-to-image}
 
 จับภาพ URL หน้าเว็บหรือเนื้อหา HTML ดิบเป็นภาพหน้าจอ รองรับการจำลองอุปกรณ์ (เดสก์ท็อป แท็บเล็ต มือถือ) การจับภาพทั้งหน้า และรูปแบบผลลัพธ์หลายแบบ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/html-to-image`
 
 รับ **JSON body** (ไม่ใช่ multipart) ไม่จำเป็นต้องอัปโหลดไฟล์
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
 | url | string | Conditional | - | URL ที่จะจับภาพ (ต้องเป็น URL ที่ถูกต้อง) |
 | html | string | Conditional | - | เนื้อหา HTML ดิบที่จะเรนเดอร์ (1 ถึง 5,000,000 อักขระ) |
-| format | string | No | `"png"` | รูปแบบผลลัพธ์: `jpg`, `png`, `webp` |
-| quality | number | No | `90` | คุณภาพผลลัพธ์สำหรับรูปแบบ lossy (1 ถึง 100) |
-| fullPage | boolean | No | `false` | จับภาพหน้าที่เลื่อนได้ทั้งหมด ไม่ใช่เฉพาะ viewport |
-| devicePreset | string | No | `"desktop"` | การจำลองอุปกรณ์: `desktop`, `tablet`, `mobile`, `custom` |
-| viewportWidth | number | No | `1280` | ความกว้าง viewport แบบกำหนดเองเป็นพิกเซล (320 ถึง 3840 ใช้เมื่อ devicePreset เป็น `custom`) |
-| viewportHeight | number | No | `720` | ความสูง viewport แบบกำหนดเองเป็นพิกเซล (320 ถึง 2160 ใช้เมื่อ devicePreset เป็น `custom`) |
-| clientJobId | string | No | - | ID งานของคุณเอง เพื่อให้เปิดสตรีมความคืบหน้าได้ก่อนที่คำตอบจะมาถึง |
+| format | string | ไม่ | `"png"` | รูปแบบผลลัพธ์: `jpg`, `png`, `webp` |
+| quality | number | ไม่ | `90` | คุณภาพผลลัพธ์สำหรับรูปแบบ lossy (1 ถึง 100) |
+| fullPage | boolean | ไม่ | `false` | จับภาพหน้าที่เลื่อนได้ทั้งหมด ไม่ใช่เฉพาะ viewport |
+| devicePreset | string | ไม่ | `"desktop"` | การจำลองอุปกรณ์: `desktop`, `tablet`, `mobile`, `custom` |
+| viewportWidth | number | ไม่ | `1280` | ความกว้าง viewport แบบกำหนดเองเป็นพิกเซล (320 ถึง 3840 ใช้เมื่อ devicePreset เป็น `custom`) |
+| viewportHeight | number | ไม่ | `720` | ความสูง viewport แบบกำหนดเองเป็นพิกเซล (320 ถึง 2160 ใช้เมื่อ devicePreset เป็น `custom`) |
+| clientJobId | string | ไม่ | - | ID งานของคุณเอง เพื่อให้เปิดสตรีมความคืบหน้าได้ก่อนที่คำตอบจะมาถึง |
 
 ต้องระบุ `url` หรือ `html` อย่างใดอย่างหนึ่ง แต่ไม่ใช่ทั้งสองอย่าง
 
-### Device Presets {#device-presets}
+### พรีเซ็ตอุปกรณ์ {#device-presets}
 
 | Preset | Width | Height | Mobile UA |
 |--------|-------|--------|-----------|
-| `desktop` | 1280 | 720 | No |
-| `tablet` | 768 | 1024 | No |
-| `mobile` | 375 | 812 | Yes |
-| `custom` | (ผู้ใช้ระบุ) | (ผู้ใช้ระบุ) | No |
+| `desktop` | 1280 | 720 | ไม่ |
+| `tablet` | 768 | 1024 | ไม่ |
+| `mobile` | 375 | 812 | ใช่ |
+| `custom` | (ผู้ใช้ระบุ) | (ผู้ใช้ระบุ) | ไม่ |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 จับภาพหน้าเว็บ:
 
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
   -d '{"html": "<div style=\"padding: 20px; background: #f0f0f0;\"><h1>Hello</h1></div>", "format": "png"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 }
 ```
 
-### Slow pages {#slow-pages}
+### หน้าที่โหลดช้า {#slow-pages}
 
 การจับภาพทำงานเป็นงานในคิว หากจับภาพเสร็จภายในช่วงรอแบบซิงโครนัส จะตอบ `200` พร้อมผลลัพธ์ข้างต้น ส่วนหน้าที่ช้ากว่านั้นจะตอบ `202` พร้อม ID งาน:
 
@@ -91,7 +91,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 ก่อนหน้าและรวมถึง 2.3.0 endpoint นี้จะค้างคำขอไว้จนกว่าการจับภาพจะเสร็จและตอบ `200` เสมอ สคริปต์ที่จัดการเฉพาะ `200` ควรจัดการ `202` ด้วย
 :::
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต้องติดตั้ง Chromium บนเซิร์ฟเวอร์ คืนค่า HTTP 503 หากบริการเบราว์เซอร์ไม่พร้อมใช้งาน
 - URL จะถูกตรวจสอบเพื่อป้องกันการโจมตี SSRF (ที่อยู่เครือข่ายส่วนตัว/ภายในจะถูกบล็อก)

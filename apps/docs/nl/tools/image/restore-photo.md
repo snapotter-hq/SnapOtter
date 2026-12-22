@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 798921d3e505
 ---
 
-# Photo Restoration {#photo-restoration}
+# Foto restaureren {#photo-restoration}
 
 Herstel krassen, scheuren en beschadigingen op oude foto's met een AI-pijplijn in meerdere stappen. Combineert krasreparatie, gezichtsverbetering, ruisonderdrukking en optionele inkleuring.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/restore-photo`
 
@@ -30,7 +30,7 @@ Herstel krassen, scheuren en beschadigingen op oude foto's met een AI-pijplijn i
 | colorize | boolean | Nee | `false` | De gerestaureerde foto inkleuren (voor grijswaardenafbeeldingen) |
 | colorizeStrength | number | Nee | `85` | Intensiteit van de inkleuring (0-100) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
   -F 'settings={"scratchRemoval":true,"faceEnhancement":true,"fidelity":0.6,"colorize":true}'
 ```
 
-## Response {#response}
+## Antwoord {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Eerste antwoord (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Voortgang (SSE op `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
@@ -61,7 +61,7 @@ event: progress
 data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Eindresultaat (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -84,7 +84,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Vereist dat de modelbundel `photo-restoration` is geïnstalleerd (4-5 GB).
 - De pijplijn draait meerdere AI-stappen achter elkaar: krasreparatie, gezichtsverbetering (GFPGAN), ruisonderdrukking en optioneel inkleuring.

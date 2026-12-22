@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/reverse-audio \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - La piste audio complète est inversée de la fin vers le début.
 - La sortie conserve généralement le conteneur d'entrée. Une entrée AAC est écrite en M4A, et les entrées à décodage seul non prises en charge se replient sur le MP3.

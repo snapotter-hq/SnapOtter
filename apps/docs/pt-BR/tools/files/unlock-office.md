@@ -2,7 +2,7 @@
 description: "Remova a proteção de planilha e pasta de trabalho de arquivos do Office, ou descriptografe um arquivo com uma senha conhecida."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 714ef15964eb
+i18n_output_hash: 617232804712
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Remova a proteção de planilha e pasta de trabalho de um arquivo do Excel, ou descriptografe um arquivo .xlsx, .docx ou .pptx quando souber a senha.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Aceita dados de formulário multipart com um arquivo do Office e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | Senha para descriptografar um arquivo criptografado (1 a 256 caracteres) |
+| password | string | Não | - | Senha para descriptografar um arquivo criptografado (1 a 256 caracteres) |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - A proteção de planilha e pasta de trabalho não é criptografia. Deixe a senha em branco para removê-la sem senha.
 - Para um arquivo criptografado com senha de abertura, informe essa senha no campo de configurações.

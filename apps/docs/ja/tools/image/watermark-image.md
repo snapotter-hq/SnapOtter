@@ -5,32 +5,32 @@ i18n_provenance: human
 i18n_output_hash: 8f6fc69bb054
 ---
 
-# Image Watermark {#image-watermark}
+# 画像ウォーターマーク {#image-watermark}
 
 ロゴや別の画像を、ベース画像上にウォーターマークとして重ねます。ウォーターマークはベース画像の幅に対して相対的にスケールされ、角または中央に配置されます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-image`
 
 **2枚の**画像ファイルとJSON形式の`settings`フィールドを含むmultipartフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bottom-right"` | ウォーターマークの配置: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
-| opacity | number | No | `50` | ウォーターマークの不透明度の割合（0〜100） |
-| scale | number | No | `25` | メイン画像の幅に対するウォーターマークの幅の割合（1〜100） |
+| position | string | いいえ | `"bottom-right"` | ウォーターマークの配置: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| opacity | number | いいえ | `50` | ウォーターマークの不透明度の割合（0〜100） |
+| scale | number | いいえ | `25` | メイン画像の幅に対するウォーターマークの幅の割合（1〜100） |
 
-### File Fields {#file-fields}
+### ファイルフィールド {#file-fields}
 
-| Field Name | Required | Description |
+| Field Name | 必須 | 説明 |
 |------------|----------|-------------|
-| file | Yes | メイン/ベース画像 |
-| watermark | Yes | ウォーターマーク/ロゴ画像 |
+| file | はい | メイン/ベース画像 |
+| watermark | はい | ウォーターマーク/ロゴ画像 |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
   -F 'settings={"position": "bottom-right", "opacity": 60, "scale": 20}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 両方の画像が検証・デコードされます（HEIC、RAW、PSD、SVGに対応）。
 - ウォーターマークは、その幅がメイン画像の幅の`scale`%になるよう、比例的にリサイズされます。

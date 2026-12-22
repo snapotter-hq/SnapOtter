@@ -2,30 +2,30 @@
 description: "สร้างแผนภูมิแท่ง เส้น หรือวงกลมจากข้อมูล CSV หรือ JSON"
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: 4f0142b60122
+i18n_output_hash: 4e559dc95d72
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# สร้างแผนภูมิ {#chart-maker}
 
 สร้างแผนภูมิแท่ง เส้น หรือวงกลมจากข้อมูล CSV หรือ JSON ส่งคืนภาพ PNG ของแผนภูมิที่เรนเดอร์แล้ว
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 รับข้อมูล multipart form ที่มีไฟล์ CSV หรือ JSON และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| kind | string | No | `"bar"` | ประเภทแผนภูมิ: `bar`, `line`, `pie` |
-| title | string | No | - | ชื่อแผนภูมิ (สูงสุด 120 อักขระ) |
-| width | integer | No | `960` | ความกว้างแผนภูมิเป็นพิกเซล (320-2048) |
-| height | integer | No | `540` | ความสูงแผนภูมิเป็นพิกเซล (240-1536) |
+| kind | string | ไม่ | `"bar"` | ประเภทแผนภูมิ: `bar`, `line`, `pie` |
+| title | string | ไม่ | - | ชื่อแผนภูมิ (สูงสุด 120 อักขระ) |
+| width | integer | ไม่ | `960` | ความกว้างแผนภูมิเป็นพิกเซล (320-2048) |
+| height | integer | ไม่ | `540` | ความสูงแผนภูมิเป็นพิกเซล (240-1536) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - อัปโหลดไฟล์ `.csv` หรือ `.json` รูปแบบข้อมูลอ่านจากเนื้อหาของไฟล์ ดังนั้นไฟล์ CSV ที่ตั้งชื่อว่า `.json` จึงยังถูกประมวลผล
 - คอลัมน์ค่าคือคอลัมน์ขวาสุดที่มีตัวเลขในมากกว่าครึ่งหนึ่งของแถว คอลัมน์ขวาสุดที่มีค่าติดลบจะถูกข้าม เนื่องจากค่าของแผนภูมิต้องไม่เป็นค่าติดลบ

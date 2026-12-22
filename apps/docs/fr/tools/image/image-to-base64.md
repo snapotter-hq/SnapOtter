@@ -86,7 +86,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
 | base64 | string | Données d'image brutes encodées en base64 |
 | dataUri | string | URI de données complet prêt à l'emploi dans les attributs `src` |
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - L'encodage base64 augmente généralement la taille d'environ 33 % par rapport au fichier binaire. Le champ `overheadPercent` indique la différence réelle.
 - Lorsque `outputFormat` vaut `"original"`, les fichiers HEIC/HEIF sont convertis en JPEG (car les navigateurs ne peuvent pas afficher le HEIC dans les URI de données).

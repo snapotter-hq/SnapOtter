@@ -9,17 +9,17 @@ i18n_output_hash: 2a283e7010ee
 
 एक PDF को PDF/A-2 आर्काइवल फ़ॉर्मेट में बदलें, जो दीर्घकालिक संरक्षण और नियामक अनुपालन के लिए उपयुक्त है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdfa-convert`
 
 एक PDF फ़ाइल के साथ multipart form data स्वीकार करता है। कोई `settings` फ़ील्ड आवश्यक नहीं है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई सेटिंग्स पैरामीटर नहीं हैं। PDF फ़ाइल सीधे अपलोड करें।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - आउटपुट PDF/A-2 मानक के अनुरूप होता है।
 - PDF/A सभी फ़ॉन्ट एम्बेड करता है और बाहरी संदर्भों की अनुमति नहीं देता, इसलिए आउटपुट फ़ाइल मूल से बड़ी हो सकती है।

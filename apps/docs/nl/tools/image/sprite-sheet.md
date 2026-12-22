@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 17422b13ebe8
 ---
 
-# Sprite Sheet {#sprite-sheet}
+# Sprite-sheet {#sprite-sheet}
 
 Combineer meerdere afbeeldingen tot één sprite sheet-raster. Elke afbeelding wordt geschaald naar de afmetingen van de eerste afbeelding en in het raster geplaatst. Retourneert de sprite sheet-afbeelding samen met coördinatenmetadata per frame.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/sprite-sheet`
 

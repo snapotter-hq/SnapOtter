@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 59ccd9d0bf33
 ---
 
-# Vignette {#vignette}
+# Viền tối {#vignette}
 
 Thêm hiệu ứng vignette làm tối hoặc nhuộm màu các cạnh của ảnh. Hỗ trợ cường độ, màu sắc, bán kính, độ mềm, độ tròn, và vị trí tâm có thể điều chỉnh.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/vignette`
 

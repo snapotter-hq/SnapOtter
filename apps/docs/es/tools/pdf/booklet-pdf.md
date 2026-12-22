@@ -9,7 +9,7 @@ i18n_output_hash: 2afc377fa975
 
 Impone las páginas para la impresión a doble cara de modo que las hojas impresas puedan plegarse para formar un folleto.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/booklet-pdf`
 

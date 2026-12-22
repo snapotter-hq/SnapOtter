@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: bf9854df5196
 ---
 
-# Histogram {#histogram}
+# Biểu đồ Histogram {#histogram}
 
 Tạo biểu đồ histogram RGB từ một ảnh. Trả về một ảnh histogram PNG cùng với thống kê theo từng kênh và dữ liệu histogram thô 256 bin trong JSON phản hồi.
 

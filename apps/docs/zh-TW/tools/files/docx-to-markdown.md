@@ -2,7 +2,7 @@
 description: "將 Word 文件轉換為 Markdown，圖片保留在 media 資料夾中。"
 i18n_source_hash: 5914acfdd8cd
 i18n_provenance: human
-i18n_output_hash: bb4508bc6cff
+i18n_output_hash: c6fdb5a8d32f
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 把 Word 文件（DOCX）轉換成可以放進 wiki、文件站或 Git 儲存庫的 Markdown。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/docx-to-markdown`
 
 接受帶 `.docx` 文件的 multipart 表單資料。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有可設定的參數。上傳 Word 文件即可取得 Markdown。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
 
 標題、清單、粗體、斜體、連結、程式碼區塊和表格都會轉換為 Markdown。轉換在伺服器上由 Pandoc 完成。
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 支援的輸入格式：`.docx`。
 - 損毀或無法讀取的 DOCX 會以 `400` 和錯誤碼 `DOCUMENT_UNREADABLE` 拒絕，而不是回傳空檔案。

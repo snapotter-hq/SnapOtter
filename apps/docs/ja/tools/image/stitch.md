@@ -9,26 +9,26 @@ i18n_output_hash: e7e483233339
 
 複数の画像を横並び、縦積み、またはグリッド状に結合します。配置、間隔、境界線、角丸、複数のリサイズモードに対応します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/stitch`
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| direction | string | No | `"horizontal"` | レイアウト方向: `horizontal`, `vertical`, `grid` |
-| gridColumns | integer | No | 2 | directionが`grid`のときの列数（2〜100） |
-| resizeMode | string | No | `"fit"` | 画像のリサイズ方法: `fit`, `original`, `stretch`, `crop` |
-| alignment | string | No | `"center"` | 交差軸方向の配置: `start`, `center`, `end` |
-| gap | number | No | 0 | 画像間の間隔（ピクセル、0〜1000） |
-| border | number | No | 0 | 外周の境界線の幅（ピクセル、0〜500） |
-| cornerRadius | number | No | 0 | 最終出力に適用する角丸半径（0〜500） |
-| backgroundColor | string | No | `"#FFFFFF"` | 背景/境界線の色（16進、例: `#FF0000`） |
-| format | string | No | `"png"` | 出力フォーマット: `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | 出力品質（1〜100） |
+| direction | string | いいえ | `"horizontal"` | レイアウト方向: `horizontal`, `vertical`, `grid` |
+| gridColumns | integer | いいえ | 2 | directionが`grid`のときの列数（2〜100） |
+| resizeMode | string | いいえ | `"fit"` | 画像のリサイズ方法: `fit`, `original`, `stretch`, `crop` |
+| alignment | string | いいえ | `"center"` | 交差軸方向の配置: `start`, `center`, `end` |
+| gap | number | いいえ | 0 | 画像間の間隔（ピクセル、0〜1000） |
+| border | number | いいえ | 0 | 外周の境界線の幅（ピクセル、0〜500） |
+| cornerRadius | number | いいえ | 0 | 最終出力に適用する角丸半径（0〜500） |
+| backgroundColor | string | いいえ | `"#FFFFFF"` | 背景/境界線の色（16進、例: `#FF0000`） |
+| format | string | いいえ | `"png"` | 出力フォーマット: `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | いいえ | 90 | 出力品質（1〜100） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
   -F 'settings={"direction":"horizontal","resizeMode":"fit","gap":10,"backgroundColor":"#FFFFFF","format":"png"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 少なくとも2枚の画像が必要です。multipartリクエストで複数の画像ファイルをアップロードしてください。
 - HEIC、RAW、PSD、SVGの入力フォーマットに対応します（自動的にデコードされます）。

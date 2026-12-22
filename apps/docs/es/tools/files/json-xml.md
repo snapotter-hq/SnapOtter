@@ -9,7 +9,7 @@ i18n_output_hash: edd892e4082c
 
 Convierte entre los formatos JSON y XML en ambas direcciones. Sube un archivo JSON para obtener XML, o sube un archivo XML para obtener JSON.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 

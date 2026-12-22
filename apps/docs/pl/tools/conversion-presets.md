@@ -2,21 +2,21 @@
 description: "Dedykowane endpointy predefiniowanych konwersji generowane z katalogu narzędzi SnapOtter."
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: 3f48128b5ae0
+i18n_output_hash: 442a933c9ada
 i18n_hash_version: 2
 ---
 
-# Conversion Presets {#conversion-presets}
+# Ustawienia wstępne konwersji {#conversion-presets}
 
 SnapOtter udostępnia 121 dedykowanych endpointów predefiniowanych konwersji oprócz podstawowych narzędzi konwertujących. Każdy preset blokuje format wyjściowy i deleguje do swojego podstawowego potoku przetwarzania, więc jego zachowanie, walidacja i kontrakt wyjściowy odpowiadają narzędziu podstawowemu wymienionemu poniżej.
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## Wzorzec punktów końcowych API {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 Wyślij `multipart/form-data` z częścią `file` oraz opcjonalnym ciągiem JSON `settings`. Presety stosują kontrakt odpowiedzi narzędzia podstawowego. Szybkie presety zwykle zwracają `200` z `downloadUrl`, ale mogą zwrócić `202`, jeśli przekroczą synchroniczne okno oczekiwania. Presety wideo oraz długie presety plików/dokumentów zwracają `202` i strumienie postępu z `/api/v1/jobs/<jobId>/progress`. Presety PDF-do-obrazu zwracają adresy URL do pobrania stron oraz adres URL ZIP.
 
-## Image Presets {#image-presets}
+## Presety obrazów {#image-presets}
 
 | ID presetu | Konwertuje | Trasa | Narzędzie podstawowe | Akceptowane wejścia | Ustawienia opcjonalne |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ Wyślij `multipart/form-data` z częścią `file` oraz opcjonalnym ciągiem JSON
 | `gif-to-pdf` | GIF na PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS na PDF | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## Presety wideo {#video-presets}
 
 | ID presetu | Konwertuje | Trasa | Narzędzie podstawowe | Akceptowane wejścia | Ustawienia opcjonalne |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ Wyślij `multipart/form-data` z częścią `file` oraz opcjonalnym ciągiem JSON
 | `ass-to-srt` | ASS na SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | brak |
 | `srt-to-ass` | SRT na ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | brak |
 
-## Audio Presets {#audio-presets}
+## Presety audio {#audio-presets}
 
 | ID presetu | Konwertuje | Trasa | Narzędzie podstawowe | Akceptowane wejścia | Ustawienia opcjonalne |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ Wyślij `multipart/form-data` z częścią `file` oraz opcjonalnym ciągiem JSON
 | `aiff-to-ogg` | AIFF na OGG | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | brak |
 | `aiff-to-m4a` | AIFF na M4A | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | brak |
 
-## PDF Presets {#pdf-presets}
+## Presety PDF {#pdf-presets}
 
 | ID presetu | Konwertuje | Trasa | Narzędzie podstawowe | Akceptowane wejścia | Ustawienia opcjonalne |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ Wyślij `multipart/form-data` z częścią `file` oraz opcjonalnym ciągiem JSON
 | `pdf-to-png` | PDF na PNG | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF na TIFF | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## Presety plików {#files-presets}
 
 | ID presetu | Konwertuje | Trasa | Narzędzie podstawowe | Akceptowane wejścia | Ustawienia opcjonalne |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ Wyślij `multipart/form-data` z częścią `file` oraz opcjonalnym ciągiem JSON
 | `woff2-to-ttf` | WOFF2 na TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | brak |
 | `ttf-to-woff2` | TTF na WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | brak |
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Presety są pełnoprawnymi endpointami API i są też ważne w żądaniach wsadowych, o ile ich trasa podstawowa obsługuje przetwarzanie wsadowe.
 - Presety korzystające z konwersji wideo mogą zwrócić `202 Accepted`; połącz się z endpointem SSE postępu zadania przed pobraniem wyniku.

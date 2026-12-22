@@ -2,30 +2,30 @@
 description: "품질 제어 또는 목표 파일 크기에 맞춰 비디오 파일 크기를 줄입니다."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 5f29b84dfbd6
+i18n_output_hash: 9edeb2896edf
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# 동영상 압축 {#compress-video}
 
 설정 가능한 압축 강도와 선택적 해상도 다운스케일링으로 비디오 파일 크기를 줄이거나, 업로드 한도에 맞도록 목표 파일 크기로 압축합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 비디오 파일과 JSON `settings` 필드가 담긴 multipart form data를 받습니다. 이 엔드포인트는 비동기입니다. 즉시 `202 Accepted`를 반환하고 진행 상황은 `GET /api/v1/jobs/{jobId}/progress`에서 SSE를 통해 스트리밍됩니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | 압축 모드: `quality` 또는 `targetSize` |
-| quality | string | No | `"balanced"` | 압축 강도: `light`, `balanced`, `strong`. 모드가 `quality`일 때 사용 |
-| resolution | string | No | `"original"` | 출력 해상도: `original`, `1080p`, `720p`, `480p` |
-| targetSizeKb | number | No | - | 목표 파일 크기(KB, 1 KB = 1000바이트). 모드가 `targetSize`일 때 필수 |
+| mode | string | 아니요 | `"quality"` | 압축 모드: `quality` 또는 `targetSize` |
+| quality | string | 아니요 | `"balanced"` | 압축 강도: `light`, `balanced`, `strong`. 모드가 `quality`일 때 사용 |
+| resolution | string | 아니요 | `"original"` | 출력 해상도: `original`, `1080p`, `720p`, `480p` |
+| targetSizeKb | number | 아니요 | - | 목표 파일 크기(KB, 1 KB = 1000바이트). 모드가 `targetSize`일 때 필수 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 품질 수준과 해상도로 압축:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `light` 프리셋은 원본에 가까운 품질을 유지합니다. `strong` 프리셋은 시각적 충실도를 희생하면서 파일 크기를 적극적으로 줄입니다.
 - 해상도 다운스케일링(예: 4K에서 720p로)은 압축과 결합되어 크기를 크게 줄입니다.

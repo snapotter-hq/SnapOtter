@@ -2,7 +2,7 @@
 description: "गुणवत्ता स्तर के अनुसार या किसी लक्षित फ़ाइल आकार तक छवि फ़ाइल आकार कम करें।"
 i18n_source_hash: 78419f49d52c
 i18n_provenance: human
-i18n_output_hash: 8ea2ba615e9c
+i18n_output_hash: 29f2e267bc2b
 i18n_hash_version: 2
 ---
 
@@ -14,22 +14,22 @@ i18n_hash_version: 2
 
 न्यूनतम-आकार मोड इसके उलट काम करता है। कुछ अपलोड फ़ॉर्म बहुत छोटी फ़ाइल अस्वीकार कर देते हैं। `mode` को `minSize` पर और `minSizeKb` को न्यूनतम सीमा पर सेट करें: जो फ़ाइल पहले से इस सीमा को पार करती है, टूल उसे वैसे ही रखता है; फिर गुणवत्ता बढ़ाता है, फिर आयाम सीमा के भीतर अपस्केल करता है, और अंत में JPEG में कमेंट सेगमेंट जोड़कर पैडिंग करता है। जब इनपुट पहले से पर्याप्त बड़ा था तब प्रतिक्रिया `minSizeAlreadyAbove` बताती है, अपस्केल होने पर `minSizeUpscaledTo`, और पैडिंग होने पर `minSizePadded`।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`
 
 एक छवि फ़ाइल और एक JSON `settings` फ़ील्ड के साथ मल्टीपार्ट फ़ॉर्म डेटा स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | संपीड़न मोड: `quality`, `targetSize`, या `minSize` |
-| quality | number | No | `80` | गुणवत्ता स्तर (1-100)। तब उपयोग किया जाता है जब मोड `quality` हो। |
-| targetSizeKb | number | No | - | किलोबाइट में लक्षित फ़ाइल आकार। तब उपयोग किया जाता है जब मोड `targetSize` हो। |
-| minSizeKb | number | No | - | किलोबाइट में न्यूनतम फ़ाइल आकार (1 KB = 1000 बाइट)। मोड `minSize` होने पर आवश्यक है। |
+| mode | string | नहीं | `"quality"` | संपीड़न मोड: `quality`, `targetSize`, या `minSize` |
+| quality | number | नहीं | `80` | गुणवत्ता स्तर (1-100)। तब उपयोग किया जाता है जब मोड `quality` हो। |
+| targetSizeKb | number | नहीं | - | किलोबाइट में लक्षित फ़ाइल आकार। तब उपयोग किया जाता है जब मोड `targetSize` हो। |
+| minSizeKb | number | नहीं | - | किलोबाइट में न्यूनतम फ़ाइल आकार (1 KB = 1000 बाइट)। मोड `minSize` होने पर आवश्यक है। |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 गुणवत्ता 60 पर संपीड़ित करें:
 
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 200}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `quality` मोड में, कम मान अधिक संपीड़न कलाकृतियों के साथ छोटी फ़ाइलें उत्पन्न करते हैं। वेब उपयोग के लिए 80 का मान एक अच्छा डिफ़ॉल्ट है।
 - `targetSize` मोड में, इंजन लक्ष्य से अधिक हुए बिना उसके यथासंभव निकट पहुँचने के लिए पुनरावर्ती संपीड़न करता है। एनिमेटेड PNG (APNG) के लिए, जिसमें गुणवत्ता सेटिंग नहीं होती, यह पहले कुल अवधि को बदले बिना फ़्रेम की संख्या घटाता है (हटाई गई देरी को रखे गए फ़्रेम में जोड़कर) और उसके बाद ही फ़्रेम को छोटा करता है; `resizedTo` केवल तब रिपोर्ट होता है जब आयाम छोटे किए जाते हैं।

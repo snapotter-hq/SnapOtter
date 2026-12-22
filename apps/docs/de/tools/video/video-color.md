@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 4e97fb1510e0
 ---
 
-# Video Color {#video-color}
+# Videofarbe {#video-color}
 
 Helligkeit, Kontrast, Sättigung und Gammakorrektur eines Videos anpassen.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` entgegen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | Helligkeitsanpassung (-1 bis 1) |
-| contrast | number | No | `1` | Kontrastmultiplikator (0-4) |
-| saturation | number | No | `1` | Sättigungsmultiplikator (0-3). Auf 0 setzen für Graustufen |
-| gamma | number | No | `1` | Gammakorrektur (0.1-10) |
+| brightness | number | Nein | `0` | Helligkeitsanpassung (-1 bis 1) |
+| contrast | number | Nein | `1` | Kontrastmultiplikator (0-4) |
+| saturation | number | Nein | `1` | Sättigungsmultiplikator (0-3). Auf 0 setzen für Graustufen |
+| gamma | number | Nein | `1` | Gammakorrektur (0.1-10) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Alle Werte auf ihren Standardwerten (Helligkeit 0, Kontrast 1, Sättigung 1, Gamma 1) bewirken keine Änderung.
 - Wenn die Sättigung auf `0` gesetzt wird, wird das Video in Graustufen umgewandelt.

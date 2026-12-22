@@ -2,10 +2,10 @@
 description: "Egaliseer luidheid naar -16 LUFS voor streaming en podcasts (EBU R128-luidheidsmeting)."
 i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: d5f79bbeb268
+i18n_output_hash: 9ee8b70aa5bb
 ---
 
-# Normalize Audio {#normalize-audio}
+# Audio normaliseren {#normalize-audio}
 
 Egaliseer audioluidheid naar -16 LUFS met EBU R128-normalisatie, een doel voor streaming en podcasts.
 

@@ -2,7 +2,7 @@
 description: "Ajusta un vídeo a una relación de aspecto social con barras de color sólido, un relleno difuminado o un recorte."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: be46bb131557
+i18n_output_hash: 7546ca138015
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Ajusta un vídeo a una relación de aspecto objetivo. La herramienta puede añadir barras de color sólido, rellenar el espacio extra con una copia difuminada del vídeo o recortar el fotograma a la forma objetivo.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Si el origen ya coincide con la relación objetivo, no hay barras que añadir y la salida conserva las dimensiones del origen.
 - Usa `9:16` para formatos verticales/de retrato de redes sociales (TikTok, Reels, Shorts) y `4:5` para publicaciones del feed de Instagram, que muestran más espacio vertical que 1:1 sin la altura de un Reel completo.

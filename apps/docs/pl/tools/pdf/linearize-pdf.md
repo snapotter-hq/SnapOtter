@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 6ae5b22ca251
 ---
 
-# Web-Optimize PDF {#web-optimize-pdf}
+# Optymalizuj PDF dla WWW {#web-optimize-pdf}
 
 Linearyzuj plik PDF, aby mógł być pobierany progresywnie i wyświetlany w przeglądarkach internetowych bez oczekiwania na cały plik.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF. Pole `settings` nie jest wymagane.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma parametrów ustawień. Prześlij plik PDF bezpośrednio.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Linearyzacja zmienia układ wewnętrznej struktury pliku PDF, tak aby pierwsza strona mogła się wyświetlić, zanim cały plik zostanie pobrany.
 - Plik wynikowy może być nieznacznie większy od wejściowego z powodu dodanych danych linearyzacji.

@@ -2,7 +2,7 @@
 description: "Demucs ile bir şarkıyı vokal, davul, bas ve diğer stem'lere ayırın; ayrı dosyalar olarak ZIP içinde."
 i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: 0750ffff3b38
+i18n_output_hash: b8148cc90045
 i18n_hash_version: 2
 ---
 
@@ -10,21 +10,21 @@ i18n_hash_version: 2
 
 Bir şarkıyı yeniden miksleyebileceğiniz, örnekleyebileceğiniz veya üzerine şarkı söyleyebileceğiniz stem'lere ayırın. İki stem modu vokali ve geri kalan her şeyi verir (bir akapella ve bir enstrümantal). Dört stem modu davul, bas, diğer ve vokal stem'lerini verir. Ayırma işlemi sunucunuzda Demucs ile çalışır, bu yüzden parça ağınızdan hiç çıkmaz.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/audio/stem-separation`
 
 Bir ses dosyası ve isteğe bağlı bir `settings` JSON dizesi içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"two-stem"` | `two-stem` `vocals` ve `accompaniment` döndürür. `four-stem` `drums`, `bass`, `other` ve `vocals` döndürür. |
-| model | string | No | `"htdemucs"` | `htdemucs` standart modeldir. `htdemucs_ft` ince ayarlı dört model çalıştırır, yaklaşık dört kat uzun sürer ve biraz daha temiz ayırır. |
-| outputFormat | string | No | `"mp3"` | Her stem'in formatı: `mp3` (320 kbps), `wav` (16 bit) veya `flac` (16 bit). |
+| mode | string | Hayır | `"two-stem"` | `two-stem` `vocals` ve `accompaniment` döndürür. `four-stem` `drums`, `bass`, `other` ve `vocals` döndürür. |
+| model | string | Hayır | `"htdemucs"` | `htdemucs` standart modeldir. `htdemucs_ft` ince ayarlı dört model çalıştırır, yaklaşık dört kat uzun sürer ve biraz daha temiz ayırır. |
+| outputFormat | string | Hayır | `"mp3"` | Her stem'in formatı: `mp3` (320 kbps), `wav` (16 bit) veya `flac` (16 bit). |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/stem-separation \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/stem-separation \
   -F 'settings={"mode": "four-stem", "outputFormat": "wav"}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 Bu asenkron bir araçtır. API hemen `202 Accepted` döndürür:
 
@@ -46,7 +46,7 @@ Bu asenkron bir araçtır. API hemen `202 Accepted` döndürür:
 
 İlerlemeyi `GET /api/v1/jobs/{jobId}/progress` adresinde SSE üzerinden izleyin. İş tamamlandığında, SSE akışı nihai sonucu bir `downloadUrl` ile birlikte teslim eder. İndirilen dosya, `<file>_stems.zip` adlı ve her stem için bir dosya içeren bir ZIP'tir, örneğin `song_vocals.wav` ve `song_drums.wav`. İş sonucu stem adlarını `resultPayload.stems` içinde listeler.
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - **stem-separation** özellik paketinin kurulu olmasını gerektirir. Paket kullanılabilir değilse `409` koduyla `FEATURE_NOT_INSTALLED`, eksik `feature`, `featureName` ve `estimatedSize` döndürür. Paket yaklaşık 2-3 GB'tır ve iki model ağırlığını da içerir, bu yüzden istek sırasında hiçbir şey indirilmez.
 - Ayırma CPU'da yavaştır: şarkı süresinin birkaç katını bekleyin, `htdemucs_ft` ile bunun yaklaşık dört katını. NVIDIA GPU işlemi büyük ölçüde hızlandırır.

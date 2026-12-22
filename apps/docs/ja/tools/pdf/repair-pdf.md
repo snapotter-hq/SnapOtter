@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 53e16551ecdb
 ---
 
-# Repair PDF {#repair-pdf}
+# PDF 修復 {#repair-pdf}
 
 内部構造を再構築することで、破損した PDF の修復を試みます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 PDF ファイルを含む multipart フォームデータを受け付けます。`settings` フィールドは不要です。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定パラメータはありません。破損した PDF ファイルをそのままアップロードしてください。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 不正な形式のファイルを通すため、入力時の構造検証はスキップされます。
 - 修復はベストエフォートです。深刻に破損したファイルは完全には復元できない場合があります。

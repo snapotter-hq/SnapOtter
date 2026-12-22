@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: d18d54591439
 ---
 
-# Image to Base64 {#image-to-base64}
+# इमेज से Base64 {#image-to-base64}
 
 एक या अधिक छवियों को base64-एन्कोडेड स्ट्रिंग और data URIs में बदलें। वैकल्पिक प्रारूप रूपांतरण, गुणवत्ता नियंत्रण और आकार बदलने का समर्थन करता है। छवियों को सीधे HTML, CSS, JSON या ईमेल टेम्पलेट्स में एम्बेड करने के लिए उपयोगी।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/image-to-base64`
 
 एक या अधिक image फ़ाइलों और एक वैकल्पिक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | outputFormat | string | नहीं | `"original"` | एन्कोडिंग से पहले बदलें: `original`, `jpeg`, `png`, `webp`, `avif`, `jxl` |
 | quality | number | नहीं | `80` | lossy प्रारूपों के लिए आउटपुट गुणवत्ता (1 से 100) |
 | maxWidth | number | नहीं | `0` | अधिकतम चौड़ाई पिक्सेल में (0 = कोई आकार परिवर्तन नहीं, बड़ा नहीं करेगा) |
 | maxHeight | number | नहीं | `0` | अधिकतम ऊँचाई पिक्सेल में (0 = कोई आकार परिवर्तन नहीं, बड़ा नहीं करेगा) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
   -F 'settings={"outputFormat": "original"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -65,16 +65,16 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
 }
 ```
 
-## Response Fields {#response-fields}
+## प्रतिक्रिया फ़ील्ड {#response-fields}
 
-| Field | Type | Description |
+| फ़ील्ड | प्रकार | विवरण |
 |-------|------|-------------|
 | results | array | सफलतापूर्वक बदली गई छवियाँ |
 | errors | array | ऐसी छवियाँ जो संसाधित नहीं हो सकीं (फ़ाइलनाम और त्रुटि संदेश के साथ) |
 
-### Result Object {#result-object}
+### परिणाम ऑब्जेक्ट {#result-object}
 
-| Field | Type | Description |
+| फ़ील्ड | प्रकार | विवरण |
 |-------|------|-------------|
 | filename | string | मूल फ़ाइलनाम |
 | mimeType | string | एन्कोडेड आउटपुट का MIME प्रकार |
@@ -86,7 +86,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
 | base64 | string | कच्चा base64-एन्कोडेड छवि डेटा |
 | dataUri | string | `src` विशेषताओं में उपयोग के लिए तैयार पूर्ण data URI |
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - Base64 एन्कोडिंग आमतौर पर binary फ़ाइल की तुलना में आकार में लगभग 33% वृद्धि करती है। `overheadPercent` फ़ील्ड वास्तविक अंतर दिखाता है।
 - जब `outputFormat` `"original"` हो, तो HEIC/HEIF फ़ाइलें JPEG में बदल दी जाती हैं (क्योंकि browser data URIs में HEIC प्रदर्शित नहीं कर सकते)।

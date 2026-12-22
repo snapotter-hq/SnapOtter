@@ -2,14 +2,14 @@
 description: "Ghép nhiều ảnh thành các bố cục ghép ảnh dạng lưới với nhiều mẫu, khoảng cách và bo góc điều chỉnh được, cùng thao tác di chuyển và phóng to theo từng ô."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: 075e1a786a6e
+i18n_output_hash: 64cbb941575b
 ---
 
 # Ảnh ghép và Lưới {#collage-grid}
 
 Ghép nhiều ảnh thành các bố cục ghép ảnh dạng lưới đẹp mắt với nhiều mẫu. Hỗ trợ bố cục từ 2 đến 9 ảnh với khoảng cách, bán kính bo góc, màu nền tùy chỉnh và điều khiển di chuyển/phóng to theo từng ô.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/collage`
 

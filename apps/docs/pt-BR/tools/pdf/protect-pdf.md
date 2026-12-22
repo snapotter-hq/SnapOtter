@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: a3b7b2e29bfd
 ---
 
-# Protect PDF {#protect-pdf}
+# Proteger PDF {#protect-pdf}
 
 Adicione proteção por senha a um PDF usando criptografia AES-256.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
 | userPassword | string | Sim | - | Senha necessária para abrir o PDF (1-256 caracteres) |
 | ownerPassword | string | Não | Igual a `userPassword` | Senha do proprietário para permissões (1-256 caracteres) |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - A criptografia usa AES-256.
 - Se `ownerPassword` for omitido, ele assume por padrão o mesmo valor de `userPassword`.

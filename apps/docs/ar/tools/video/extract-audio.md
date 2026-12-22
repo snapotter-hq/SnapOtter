@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: cb5b910b47e1
 ---
 
-# Extract Audio {#extract-audio}
+# استخراج الصوت {#extract-audio}
 
 استخراج مسار الصوت من ملف فيديو وحفظه بصيغة MP3 أو WAV أو M4A أو OGG.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-audio`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | صيغة الصوت الناتجة: `mp3` أو `wav` أو `m4a` أو `ogg` |
+| format | string | لا | `"mp3"` | صيغة الصوت الناتجة: `mp3` أو `wav` أو `m4a` أو `ogg` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
   -F 'settings={"format": "mp3"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - إذا لم يكن للفيديو مسار صوتي، يُرجع الطلب خطأ 400.
 - MP3 صيغة ذات فقد لكنها متوافقة على نطاق واسع. WAV بلا فقد لكنها كبيرة. توفر M4A (AAC) توازناً جيداً بين الجودة والحجم. تتوفر OGG لسير العمل بالبرامج مفتوحة الترميز.

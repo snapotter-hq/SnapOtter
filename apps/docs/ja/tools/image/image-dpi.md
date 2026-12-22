@@ -2,7 +2,7 @@
 description: "画像の印刷解像度（DPI）を設定または確認します。"
 i18n_source_hash: 4c0dd13b499a
 i18n_provenance: machine
-i18n_output_hash: bf6f3788c659
+i18n_output_hash: 5da2068dc01c
 i18n_hash_version: 2
 ---
 
@@ -18,10 +18,10 @@ i18n_hash_version: 2
 
 ## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| dpi | integer | No | `300` | 1 インチあたりのドット数で表した印刷解像度（1-2400） |
-| mode | string | No | `"metadataOnly"` | `metadataOnly` はタグのみを変更します。`resample` は印刷サイズが変わらないようにピクセルをスケールします |
+| dpi | integer | いいえ | `300` | 1 インチあたりのドット数で表した印刷解像度（1-2400） |
+| mode | string | いいえ | `"metadataOnly"` | `metadataOnly` はタグのみを変更します。`resample` は印刷サイズが変わらないようにピクセルをスケールします |
 
 ### モード {#modes}
 

@@ -2,7 +2,7 @@
 description: "SnapOtter के रिलीज़ नोट्स और संस्करण इतिहास। देखें कि हर रिलीज़ में क्या नया, बेहतर और ठीक किया गया है।"
 i18n_source_hash: 7569f8b732cc
 i18n_provenance: machine
-i18n_output_hash: ca5d5300a49c
+i18n_output_hash: 638b25f1149a
 i18n_hash_version: 2
 ---
 
@@ -480,7 +480,7 @@ SnapOtter 2.0 इमेज टूलकिट को पूर्ण फ़ा�
 - बनाए गए PDF पर Producer के रूप में SnapOtter की मुहर लगती है।
 - mediapipe Python 3.13 और Debian 13 पर इंस्टॉल होता है।
 
-### Breaking changes {#breaking-changes}
+### असंगत बदलाव {#breaking-changes}
 
 2.0 embedded SQLite डेटाबेस की जगह Postgres 17 लाता है और जॉब कतार के लिए Redis 8 जोड़ता है। आपका 1.x डेटा पहले boot पर अपने आप माइग्रेट हो जाता है, लेकिन कंटेनर स्टैक बदल गया है, इसलिए पहले अपने पूरे `/data` वॉल्यूम का बैकअप लें (1.x SQLite को WAL मोड में चलाता है, इसलिए committed डेटा आमतौर पर `snapotter.db-wal` में रहता है)। फिर एकल-कंटेनर इमेज (embedded Postgres और Redis, केवल root) या Compose स्टैक (ऐप के साथ Postgres 17 और Redis 8) में से चुनें। देखें [माइग्रेशन गाइड](https://github.com/snapotter-hq/SnapOtter/blob/main/MIGRATING.md) और [अपग्रेड गाइड](/hi/guide/upgrading)।
 

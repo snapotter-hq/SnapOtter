@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 0f94839041bf
 ---
 
-# Replace Audio {#replace-audio}
+# Reemplazar audio {#replace-audio}
 
 Sustituye la pista de audio de un vídeo por un archivo de audio. Sube tanto un vídeo como un archivo de audio.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 Acepta datos de formulario multipart con exactamente dos archivos: un archivo de vídeo seguido de un archivo de audio.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 Esta herramienta no tiene parámetros de configuración. Sube un archivo de vídeo y un archivo de audio como dos partes `file`.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Deben subirse exactamente dos archivos: el primero debe ser un vídeo y el segundo un archivo de audio.
 - Si el archivo de audio es más largo que el vídeo, se recorta para ajustarse a la duración del vídeo. Si es más corto, el vídeo restante se reproduce en silencio.

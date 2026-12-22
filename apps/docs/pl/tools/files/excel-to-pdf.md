@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 70e724345947
 ---
 
-# Excel to PDF {#excel-to-pdf}
+# Excel na PDF {#excel-to-pdf}
 
 Konwertuje arkusze kalkulacyjne Excel, OpenDocument lub CSV na PDF. Szerokie arkusze mogą być dzielone na wiele stron.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/files/excel-to-pdf`
 
 Przyjmuje dane formularza multipart z plikiem Excel/ODS/CSV.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma konfigurowalnych parametrów. Prześlij arkusz kalkulacyjny, a zostanie on przekonwertowany na PDF.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
   -F "file=@budget.xlsx"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 Zwraca `202 Accepted`. Śledź postęp przez SSE pod `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Zwraca `202 Accepted`. Śledź postęp przez SSE pod `/api/v1/jobs/{jobId}/progr
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Akceptowane formaty wejściowe: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Szerokie arkusze mogą zostać podzielone na wiele stron w wynikowym PDF.

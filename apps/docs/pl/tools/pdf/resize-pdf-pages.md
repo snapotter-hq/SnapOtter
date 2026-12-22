@@ -2,31 +2,31 @@
 description: "Zmienia rozmiar każdej strony PDF na A4, Letter, etykietę wysyłkową 4x6 cali lub rozmiar niestandardowy."
 i18n_source_hash: 9db88016c07b
 i18n_provenance: machine
-i18n_output_hash: 10e356e2bc16
+i18n_output_hash: ed06427cbf23
 i18n_hash_version: 2
 ---
 
-# Resize PDF Pages {#resize-pdf-pages}
+# Zmień rozmiar stron PDF {#resize-pdf-pages}
 
 Zmienia rozmiar każdej strony w pliku PDF. Zawartość jest skalowana, aby zmieściła się na nowej stronie, i wyśrodkowana, dzięki czemu tekst, grafika wektorowa i kody kreskowe pozostają ostre. Użyj tego, aby zamienić etykietę wysyłkową na stronę 4x6 cali dla drukarki termicznej lub aby przenieść dokument między A4 a US Letter.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/resize-pdf-pages`
 
 Przyjmuje dane formularza multipart z plikiem PDF i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| pageSize | string | No | `"4x6in"` | Rozmiar docelowy: `4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal` lub `custom` |
-| width | number | No | `4` | Niestandardowa szerokość strony, używana gdy `pageSize` ma wartość `custom` |
-| height | number | No | `6` | Niestandardowa wysokość strony, używana gdy `pageSize` ma wartość `custom` |
-| unit | string | No | `"in"` | Jednostka rozmiaru niestandardowego: `in` lub `mm` |
-| keepOrientation | boolean | No | `false` | Obraca rozmiar docelowy, aby pasował do orientacji każdej strony, zamiast wymuszać szerokość na wysokość |
+| pageSize | string | Nie | `"4x6in"` | Rozmiar docelowy: `4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal` lub `custom` |
+| width | number | Nie | `4` | Niestandardowa szerokość strony, używana gdy `pageSize` ma wartość `custom` |
+| height | number | Nie | `6` | Niestandardowa wysokość strony, używana gdy `pageSize` ma wartość `custom` |
+| unit | string | Nie | `"in"` | Jednostka rozmiaru niestandardowego: `in` lub `mm` |
+| keepOrientation | boolean | Nie | `false` | Obraca rozmiar docelowy, aby pasował do orientacji każdej strony, zamiast wymuszać szerokość na wysokość |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
@@ -35,7 +35,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
   -F 'settings={"pageSize": "4x6in"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Strony są skalowane tak, aby się zmieściły, nigdy rozciągane. Gdy proporcje się różnią, pozostałe miejsce zostaje puste.
 - Zmiana rozmiaru nie przycina. Etykieta wydrukowana na jednej czwartej strony Letter lub A4 nadal wypełnia tylko jedną czwartą nowej strony.

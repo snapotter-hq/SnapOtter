@@ -3,7 +3,7 @@ import llmstxt from "vitepress-plugin-llms";
 import { pagefindPlugin } from "vitepress-plugin-pagefind";
 import pkg from "../../../package.json";
 import { publicSiteAnalyticsScript } from "../../../packages/shared/src/analytics/public-site.ts";
-import { SUPPORTED_LOCALES } from "../../../packages/shared/src/i18n/index.ts";
+import { SUPPORTED_LOCALES, TRANSLATION_LOADERS } from "../../../packages/shared/src/i18n/index.ts";
 import { envAnchors } from "./env-anchors.mts";
 import { t } from "./i18n/ui.mjs";
 import { buildJsonLd } from "./jsonld.mts";
@@ -69,9 +69,8 @@ function localizeNav(items: any[], locale: string): any[] {
 }
 
 // Structural sidebar labels -> UI-catalog key. Individual tool names (the
-// /tools/ leaves) are intentionally absent, so they stay in English; the
-// acronym-only guide labels (OIDC / SSO, SAML SSO) are absent for the same
-// reason. Reuses nav.* / home.mod.* / home.card.* keys where the label matches.
+// /tools/ leaves) come from the app catalog instead (TOOL_NAMES below). The
+// acronym-only guide labels (OIDC / SSO, SAML SSO) are absent on purpose. Reuses nav.* / home.mod.* / home.card.* keys where the label matches.
 const SIDEBAR_KEY: Record<string, string> = {
   Guide: "nav.guide",
   Tools: "nav.tools",
@@ -92,6 +91,7 @@ const SIDEBAR_KEY: Record<string, string> = {
   "Error codes": "sidebar.sec.errorCodes",
   Project: "sidebar.sec.project",
   "REST API": "home.card.restApi",
+  "Conversion Presets": "sidebar.page.conversionPresets",
   CLI: "sidebar.page.cli",
   "Image engine": "sidebar.page.imageEngine",
   "AI engine": "sidebar.page.aiEngine",
@@ -120,10 +120,16 @@ const SIDEBAR_KEY: Record<string, string> = {
   Contributing: "sidebar.guide.contributing",
 };
 
+const TOOL_NAMES: Record<string, Record<string, { name: string }>> = Object.fromEntries(
+  await Promise.all(
+    NON_EN.map(async (l) => [l.code, (await TRANSLATION_LOADERS[l.code]()).tools] as const),
+  ),
+);
+
 // Translate a locale's sidebar tree. Only "structural" nodes are eligible:
 // group headers (anything with child items) and non-tool doc pages (/guide/,
-// /api/, /changelog). Tool leaves (/tools/) never qualify, so a tool whose name
-// happens to collide with a structural label is still left in English.
+// /api/, /changelog). Tool leaves (/tools/) take the name the app shows for that
+// tool id, so the docs and the app never disagree on what a tool is called.
 // biome-ignore lint/suspicious/noExplicitAny: VitePress sidebar item trees are recursively typed.
 function localizeSidebar(items: any[], locale: string): any[] {
   return (items ?? []).map((it) => {
@@ -133,10 +139,14 @@ function localizeSidebar(items: any[], locale: string): any[] {
       Array.isArray(next.items) ||
       link.startsWith("/guide/") ||
       link.startsWith("/api/") ||
-      link === "/changelog";
+      link === "/changelog" ||
+      link === "/tools/conversion-presets";
     if (structural) {
       const key = SIDEBAR_KEY[next.text];
       if (key) next.text = t(locale, key);
+    } else if (link.startsWith("/tools/")) {
+      const toolId = link.slice(link.lastIndexOf("/") + 1);
+      next.text = TOOL_NAMES[locale]?.[toolId]?.name ?? next.text;
     }
     if (Array.isArray(next.items)) next.items = localizeSidebar(next.items, locale);
     return next;

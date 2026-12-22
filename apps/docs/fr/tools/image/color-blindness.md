@@ -9,19 +9,19 @@ i18n_output_hash: 52b619669212
 
 Simulez la déficience de la vision des couleurs (CVD) pour prévisualiser comment les images apparaissent aux personnes atteintes de divers types de daltonisme. Utile pour tester l'accessibilité des designs, graphiques et interfaces utilisateur.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/color-blindness`
 
 Accepte des données de formulaire multipart avec un fichier image et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
 | simulationType | string | Non | `"deuteranomaly"` | Type de déficience de la vision des couleurs à simuler |
 
-### Simulation Types {#simulation-types}
+### Types de simulation {#simulation-types}
 
 | Valeur | Condition | Description |
 |-------|-----------|-------------|
@@ -34,7 +34,7 @@ Accepte des données de formulaire multipart avec un fichier image et un champ J
 | `achromatopsia` | Daltonisme total | Absence totale de vision des couleurs |
 | `blueConeMonochromacy` | Cônes bleus uniquement | Seuls les cônes bleus sont fonctionnels |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
   -F 'settings={"simulationType": "deuteranopia"}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - La deutéranomalie (faible sensibilité au vert) est la valeur par défaut car il s'agit de la forme la plus courante de déficience de la vision des couleurs, touchant environ 6 % des hommes.
 - La simulation utilise des matrices de transformation des couleurs qui modélisent la manière dont des photorécepteurs à cônes réduits ou absents altèrent les couleurs perçues.

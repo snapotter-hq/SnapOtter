@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: af374dd84719
 ---
 
-# Repair PDF {#repair-pdf}
+# PDF रिपेयर {#repair-pdf}
 
 एक क्षतिग्रस्त या भ्रष्ट PDF की आंतरिक संरचना को पुनर्निर्मित करके मरम्मत करने का प्रयास करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 एक PDF फ़ाइल के साथ multipart form data स्वीकार करता है। कोई `settings` फ़ील्ड आवश्यक नहीं है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई सेटिंग्स पैरामीटर नहीं हैं। क्षतिग्रस्त PDF फ़ाइल सीधे अपलोड करें।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - खराब फ़ॉर्मेट वाली फ़ाइलों को अंदर आने देने के लिए इनपुट पर संरचनात्मक सत्यापन छोड़ दिया जाता है।
 - मरम्मत सर्वोत्तम-प्रयास है; गंभीर रूप से भ्रष्ट फ़ाइलें पूरी तरह से पुनर्प्राप्त नहीं हो सकतीं।

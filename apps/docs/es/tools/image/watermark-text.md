@@ -9,7 +9,7 @@ i18n_output_hash: 8e4c47f60543
 
 Añade una superposición de marca de agua de texto a las imágenes. Admite una única colocación en las esquinas/centro o una repetición en mosaico por toda la imagen, con tamaño de fuente, color, opacidad y rotación configurables.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-text`
 

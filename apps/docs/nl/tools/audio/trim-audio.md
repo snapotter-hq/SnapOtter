@@ -2,17 +2,17 @@
 description: "Knip een sectie uit een audiobestand door begin- en eindtijden op te geven."
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: 77db8552a6d1
+i18n_output_hash: 7cb47dd4894d
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# Audio bijknippen {#trim-audio}
 
 Knip een sectie uit een audiobestand. Bewaar het deel tussen een begin- en eindtijd, of knip een vast aantal seconden van het begin en het einde af.
 
 In de app accepteren tijdvelden gewone seconden (`90`), `MM:SS` (`1:30`) of `HH:MM:SS` (`1:02:03.5`). De API verwacht seconden.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
@@ -28,7 +28,7 @@ Accepteert multipart-formulierdata met een audiobestand en een JSON-veld `settin
 | cutStartS | number | Nee | `0` | Einden-modus: seconden die van het begin worden verwijderd |
 | cutEndS | number | Nee | `0` | Einden-modus: seconden die van het einde worden verwijderd |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Tijden worden opgegeven in seconden en kunnen decimalen bevatten (bijv. `10.5`).
 - In de bereikmodus moet `endS` groter zijn dan `startS`. Als `endS` de audioduur overschrijdt, wordt het bestand tot het einde bijgesneden.

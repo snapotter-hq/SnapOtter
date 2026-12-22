@@ -2,7 +2,7 @@
 description: "Cambia el texto a MAYÚSCULAS, minúsculas, tipo título, tipo oración y más."
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: 77b556f917ec
+i18n_output_hash: 9b66da9fd1b1
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Pega texto, elige un formato y copia el resultado. El texto va a tu propio servidor de SnapOtter y a ningún otro sitio.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 

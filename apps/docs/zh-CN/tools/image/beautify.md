@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: b9abf471fb21
 ---
 
-# Beautify Screenshot {#beautify-screenshot}
+# 截图美化 {#beautify-screenshot}
 
 为截图添加渐变背景、设备框架、阴影、水印和社交媒体尺寸。非常适合为产品营销、社交媒体和文档创建精致的图像。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/image/beautify`
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | backgroundType | string | 否 | `"linear-gradient"` | 背景类型：`solid`、`linear-gradient`、`radial-gradient`、`image`、`transparent` |
 | backgroundColor | string | 否 | `"#667eea"` | 纯色背景颜色（当 `backgroundType` 为 `solid` 时使用） |
@@ -37,7 +37,7 @@ i18n_output_hash: b9abf471fb21
 | watermarkOpacity | number | 否 | 50 | 水印不透明度（0 到 100） |
 | outputFormat | string | 否 | `"png"` | 输出格式：`png`、`jpeg`、`webp` |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
   -F 'settings={"backgroundType":"linear-gradient","gradientStops":[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}],"gradientAngle":135,"padding":64,"borderRadius":12,"shadowPreset":"medium","frame":"macos-dark","socialPreset":"twitter"}'
 ```
 
-### With Background Image {#with-background-image}
+### 使用背景图片 {#with-background-image}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
   -F 'settings={"backgroundType":"image","padding":80,"borderRadius":16,"shadowPreset":"dramatic"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受两个文件字段：`file`（必填，主截图）和 `backgroundImage`（可选，当 `backgroundType` 为 `image` 时使用）。
 - 支持 HEIC、RAW、PSD 和 SVG 输入格式（自动解码）。

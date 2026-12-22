@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: ed77c914f4c5
 ---
 
-# Meme Generator {#meme-generator}
+# Meme 생성기 {#meme-generator}
 
 내장 템플릿이나 사용자 지정 이미지를 사용해 밈을 만듭니다. 고전적인 밈 스타일(굵고 외곽선이 있는 텍스트), 여러 레이아웃 프리셋, 글꼴 선택으로 텍스트를 추가합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/meme-generator`
 
@@ -17,30 +17,30 @@ i18n_output_hash: ed77c914f4c5
 - **Multipart form data**: 이미지 파일과 JSON `settings` 필드(사용자 지정 이미지 모드)
 - **JSON body**: `templateId`(템플릿 모드, 파일 업로드 불필요)
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| templateId | string | No | - | 내장 밈 템플릿 ID. 제공되면 이미지 업로드가 필요 없습니다 |
-| textLayout | string | No | `"top-bottom"` | 텍스트 상자 레이아웃: `top-bottom`, `top-only`, `bottom-only`, `center`, `side-by-side` |
-| textBoxes | array | No | `[]` | `id` 및 `text` 필드를 가진 텍스트 상자 객체 배열 |
-| fontFamily | string | No | `"anton"` | 글꼴: `anton`, `arial-black`, `comic-sans`, `montserrat`, `bebas-neue`, `permanent-marker`, `roboto` |
-| fontSize | number | No | auto | 글꼴 크기(픽셀, 8~200). 생략하면 자동 계산됩니다 |
-| textColor | string | No | `"#ffffff"` | 텍스트 채우기 색상 |
-| strokeColor | string | No | `"#000000"` | 텍스트 외곽선 색상 |
-| textAlign | string | No | `"center"` | 텍스트 정렬: `left`, `center`, `right` |
-| allCaps | boolean | No | `true` | 텍스트를 대문자로 변환 |
+| templateId | string | 아니요 | - | 내장 밈 템플릿 ID. 제공되면 이미지 업로드가 필요 없습니다 |
+| textLayout | string | 아니요 | `"top-bottom"` | 텍스트 상자 레이아웃: `top-bottom`, `top-only`, `bottom-only`, `center`, `side-by-side` |
+| textBoxes | array | 아니요 | `[]` | `id` 및 `text` 필드를 가진 텍스트 상자 객체 배열 |
+| fontFamily | string | 아니요 | `"anton"` | 글꼴: `anton`, `arial-black`, `comic-sans`, `montserrat`, `bebas-neue`, `permanent-marker`, `roboto` |
+| fontSize | number | 아니요 | auto | 글꼴 크기(픽셀, 8~200). 생략하면 자동 계산됩니다 |
+| textColor | string | 아니요 | `"#ffffff"` | 텍스트 채우기 색상 |
+| strokeColor | string | 아니요 | `"#000000"` | 텍스트 외곽선 색상 |
+| textAlign | string | 아니요 | `"center"` | 텍스트 정렬: `left`, `center`, `right` |
+| allCaps | boolean | 아니요 | `true` | 텍스트를 대문자로 변환 |
 
-### Text Boxes {#text-boxes}
+### 텍스트 상자 {#text-boxes}
 
 `textBoxes` 배열의 각 항목은 다음을 가져야 합니다:
 
-| Field | Type | Description |
+| 필드 | 타입 | 설명 |
 |-------|------|-------------|
 | id | string | 레이아웃과 일치하는 상자 식별자(예: `"top"`, `"bottom"`, `"left"`, `"right"`, `"center"`) |
 | text | string | 표시할 밈 텍스트 |
 
-### Text Layout Box IDs {#text-layout-box-ids}
+### 텍스트 레이아웃 상자 ID {#text-layout-box-ids}
 
 | Layout | Available Box IDs |
 |--------|-------------------|
@@ -50,7 +50,7 @@ i18n_output_hash: ed77c914f4c5
 | `center` | `center` |
 | `side-by-side` | `left`, `right` |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 상단과 하단 텍스트가 있는 사용자 지정 이미지:
 
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/meme-generator \
   -d '{"templateId": "drake", "textBoxes": [{"id": "top", "text": "Manual testing"}, {"id": "bottom", "text": "Automated tests"}]}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -81,7 +81,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/meme-generator \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `templateId` 또는 업로드된 이미지 파일 중 하나가 필요합니다. 둘 다 제공하면 템플릿이 사용됩니다.
 - 템플릿은 자체 텍스트 상자 위치를 정의합니다. 템플릿을 사용할 때는 `textLayout` 매개변수가 무시됩니다.

@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: de798f2aafbe
 ---
 
-# Merge PDFs {#merge-pdfs}
+# PDF 結合 {#merge-pdfs}
 
 2 つ以上の PDF ファイルを 1 つのドキュメントに結合し、各入力ファイルのページ順を保持します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 2 つ以上の PDF ファイルを含む multipart フォームデータを受け付けます。`settings` フィールドは不要です。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定パラメータはありません。2 つ以上の PDF ファイルをアップロードするだけです。
 
-| Constraint | Value |
+| Constraint | 値 |
 |------------|-------|
 | 最小ファイル数 | 2 |
 | 最大ファイル数 | 20 |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - ファイルはアップロードされた順に結合されます。
 - PDF ファイルは最低 2 つ必要です。それより少ない場合、リクエストは 400 エラーで失敗します。

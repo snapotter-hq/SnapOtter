@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 362d50446184
 ---
 
-# Protect PDF {#protect-pdf}
+# Bảo vệ PDF {#protect-pdf}
 
 Thêm bảo vệ bằng mật khẩu cho một PDF bằng mã hóa AES-256.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
 | userPassword | string | Có | - | Mật khẩu cần thiết để mở PDF (1-256 ký tự) |
 | ownerPassword | string | Không | Giống `userPassword` | Mật khẩu chủ sở hữu cho quyền hạn (1-256 ký tự) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Mã hóa dùng AES-256.
 - Nếu `ownerPassword` bị bỏ qua, nó mặc định là cùng giá trị với `userPassword`.

@@ -2,30 +2,30 @@
 description: "Уменьшение размера файла видео с контролем качества или до целевого размера файла."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 59dc1f18718d
+i18n_output_hash: 42bd5ede751f
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# Сжатие видео {#compress-video}
 
 Уменьшайте размер видеофайлов с настраиваемой степенью сжатия и необязательным понижением разрешения или сжимайте до целевого размера файла, чтобы результат уложился в лимит загрузки.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 Принимает multipart form data с файлом видео и полем JSON `settings`. Это асинхронная конечная точка: она сразу возвращает `202 Accepted`, а прогресс передаётся через SSE по адресу `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | Режим сжатия: `quality` или `targetSize` |
-| quality | string | No | `"balanced"` | Степень сжатия: `light`, `balanced`, `strong`. Используется, когда режим `quality` |
-| resolution | string | No | `"original"` | Выходное разрешение: `original`, `1080p`, `720p`, `480p` |
-| targetSizeKb | number | No | - | Целевой размер файла в КБ (1 КБ = 1000 байт). Обязателен в режиме `targetSize` |
+| mode | string | Нет | `"quality"` | Режим сжатия: `quality` или `targetSize` |
+| quality | string | Нет | `"balanced"` | Степень сжатия: `light`, `balanced`, `strong`. Используется, когда режим `quality` |
+| resolution | string | Нет | `"original"` | Выходное разрешение: `original`, `1080p`, `720p`, `480p` |
+| targetSizeKb | number | Нет | - | Целевой размер файла в КБ (1 КБ = 1000 байт). Обязателен в режиме `targetSize` |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 Сжать с уровнем качества и разрешением:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Пресет `light` сохраняет качество, близкое к исходному. Пресет `strong` агрессивно уменьшает размер файла за счёт визуальной точности.
 - Понижение разрешения (например, с 4K до 720p) в сочетании со сжатием даёт значительное сокращение размера.

@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 97fd9155aae2
 ---
 
-# Color Blindness Simulation {#color-blindness-simulation}
+# จำลองตาบอดสี {#color-blindness-simulation}
 
 จำลองภาวะบกพร่องในการมองเห็นสี (CVD) เพื่อดูตัวอย่างว่าภาพปรากฏอย่างไรต่อผู้ที่มีภาวะตาบอดสีประเภทต่าง ๆ มีประโยชน์สำหรับการทดสอบการเข้าถึงของงานออกแบบ แผนภูมิ และ UI
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/color-blindness`
 
 รับข้อมูลฟอร์ม multipart พร้อมไฟล์ภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| simulationType | string | No | `"deuteranomaly"` | ประเภทของภาวะบกพร่องในการมองเห็นสีที่จะจำลอง |
+| simulationType | string | ไม่ | `"deuteranomaly"` | ประเภทของภาวะบกพร่องในการมองเห็นสีที่จะจำลอง |
 
-### Simulation Types {#simulation-types}
+### ประเภทการจำลอง {#simulation-types}
 
-| Value | Condition | Description |
+| ค่า | Condition | คำอธิบาย |
 |-------|-----------|-------------|
 | `protanopia` | ตาบอดสีแดง | ไม่มีเซลล์รูปกรวยสีแดงเลย |
 | `deuteranopia` | ตาบอดสีเขียว | ไม่มีเซลล์รูปกรวยสีเขียวเลย |
@@ -34,7 +34,7 @@ i18n_output_hash: 97fd9155aae2
 | `achromatopsia` | ตาบอดสีทั้งหมด | ไม่มีการมองเห็นสีเลย |
 | `blueConeMonochromacy` | มีเฉพาะเซลล์รูปกรวยสีน้ำเงิน | มีเฉพาะเซลล์รูปกรวยสีน้ำเงินที่ทำงานได้ |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
   -F 'settings={"simulationType": "deuteranopia"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - Deuteranomaly (มองเห็นสีเขียวอ่อน) เป็นค่าเริ่มต้นเพราะเป็นรูปแบบภาวะบกพร่องในการมองเห็นสีที่พบบ่อยที่สุด ส่งผลต่อผู้ชายประมาณ 6%
 - การจำลองใช้เมทริกซ์การแปลงสีที่จำลองว่าการที่เซลล์รับแสงรูปกรวยลดลงหรือขาดหายไปเปลี่ยนแปลงการรับรู้สีอย่างไร

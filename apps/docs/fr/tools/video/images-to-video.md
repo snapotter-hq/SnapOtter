@@ -2,32 +2,32 @@
 description: "Transforme un ensemble d'images en une vidéo diaporama, un GIF animé ou un WebP animé."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 9625d333aea0
+i18n_output_hash: 6c910fe4b4f5
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# Images vers vidéo {#images-to-video}
 
 Transforme un ensemble d'images en une vidéo diaporama avec une durée par image, une résolution et une fréquence d'images configurables, ou en un GIF ou WebP animé avec un temps fixe par image et un nombre de boucles.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 Accepte des données de formulaire multipart avec deux fichiers image ou plus et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | Format de sortie : `mp4`, `gif`, `webp` |
-| secondsPerImage | number | No | `2` | MP4 uniquement. Durée d'affichage par image en secondes (0.5-10) |
-| resolution | string | No | `"720p"` | MP4 uniquement. Résolution de sortie : `1080p`, `720p`, `square` |
-| fps | integer | No | `30` | MP4 uniquement. Fréquence d'images de sortie (10-60) |
-| frameDelayMs | integer | No | `500` | GIF et WebP uniquement. Durée d'affichage de chaque image, en millisecondes (20-10000) |
-| loop | integer | No | `0` | GIF et WebP uniquement. Nombre de lectures de l'animation ; `0` boucle indéfiniment (0-100) |
+| outputFormat | string | Non | `"mp4"` | Format de sortie : `mp4`, `gif`, `webp` |
+| secondsPerImage | number | Non | `2` | MP4 uniquement. Durée d'affichage par image en secondes (0.5-10) |
+| resolution | string | Non | `"720p"` | MP4 uniquement. Résolution de sortie : `1080p`, `720p`, `square` |
+| fps | integer | Non | `30` | MP4 uniquement. Fréquence d'images de sortie (10-60) |
+| frameDelayMs | integer | Non | `500` | GIF et WebP uniquement. Durée d'affichage de chaque image, en millisecondes (20-10000) |
+| loop | integer | Non | `0` | GIF et WebP uniquement. Nombre de lectures de l'animation ; `0` boucle indéfiniment (0-100) |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Accepte 2 à 60 fichiers image par requête. Les images apparaissent dans la vidéo dans l'ordre de téléversement.
 - Pour le MP4, les images sont redimensionnées et complétées par un remplissage pour s'adapter à la résolution cible tout en préservant le rapport d'aspect.

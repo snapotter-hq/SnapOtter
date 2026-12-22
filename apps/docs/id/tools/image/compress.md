@@ -2,7 +2,7 @@
 description: "Kurangi ukuran file gambar berdasarkan level kualitas atau ke ukuran file target."
 i18n_source_hash: 78419f49d52c
 i18n_provenance: human
-i18n_output_hash: e61fc70b1f2a
+i18n_output_hash: ddd3c15fe3b5
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Ukuran target menghitung 1 KB sebagai 1000 byte, seperti yang dilakukan formulir
 
 Mode ukuran minimum bekerja sebaliknya. Beberapa formulir unggah menolak file yang terlalu kecil. Atur `mode` ke `minSize` dan `minSizeKb` ke batas bawahnya: alat ini mempertahankan file yang sudah melewatinya, lalu menaikkan kualitas, kemudian memperbesar gambar dalam batas dimensi, dan terakhir menambahkan padding pada JPEG dengan segmen komentar. Respons melaporkan `minSizeAlreadyAbove` ketika input sudah cukup besar, `minSizeUpscaledTo` ketika gambar diperbesar, dan `minSizePadded` ketika diberi padding.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`
 

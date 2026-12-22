@@ -2,7 +2,7 @@
 description: "AI 引擎参考，涵盖所有本地 ML 工具。抠图、放大、OCR、人脸检测、照片修复等。"
 i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: f49ef6661e90
+i18n_output_hash: f36ea63c7e3e
 i18n_hash_version: 2
 ---
 
@@ -203,7 +203,7 @@ done
 
 返回提取的文本以及来源元数据：引擎、请求的和实际的质量、设备、提供商、降级状态、警告，以及适用时的精确运行时/模型版本。显式指定的质量层级绝不会回退到其他层级。如果 `balanced` 或 `best` 不可用，API 会返回 `FEATURE_NOT_INSTALLED` 或 `FEATURE_INCOMPATIBLE`，而不是静默运行 `fast`。显式指定 Fast 或旧版 `tesseract` 并搭配韩语或阿拉伯语时，会在作业入队前返回 `FEATURE_INCOMPATIBLE`、`compatibilityReason`: `fast-korean-unsupported` 或 `fast-arabic-unsupported` 以及精确包的指引。
 
-## PDF OCR {#pdf-ocr}
+## PDF 文字识别 {#pdf-ocr}
 
 **工具路由：** `ocr-pdf`  
 **模型：** 与图像 OCR 相同的档次体系

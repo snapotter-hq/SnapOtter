@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 3c147738d773
 ---
 
-# HTML to PDF {#html-to-pdf}
+# HTML zu PDF {#html-to-pdf}
 
 Konvertiert eine HTML-Datei in ein gestaltetes PDF-Dokument. Entfernte Ressourcen (externe Bilder, Stylesheets, Skripte) sind aus Datenschutzgründen deaktiviert.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/html-to-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer HTML-Datei.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine konfigurierbaren Parameter. Lade eine HTML-Datei hoch, und sie wird in PDF konvertiert.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
   -F "file=@page.html"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 Gibt `202 Accepted` zurück. Verfolge den Fortschritt per SSE unter `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Gibt `202 Accepted` zurück. Verfolge den Fortschritt per SSE unter `/api/v1/job
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptierte Eingabeformate: `.html`, `.htm`.
 - Entfernte Ressourcen (Bilder, Stylesheets, über URLs referenzierte Skripte) werden aus Datenschutz- und Sicherheitsgründen nicht abgerufen.

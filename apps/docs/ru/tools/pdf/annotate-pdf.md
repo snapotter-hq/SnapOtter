@@ -2,31 +2,31 @@
 description: "Добавление текстовых блоков, прямоугольников и линий в любое место PDF."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 3e86bc8d7c99
+i18n_output_hash: 397825e6d65f
 i18n_hash_version: 2
 ---
 
-# Annotate PDF {#annotate-pdf}
+# Аннотации в PDF {#annotate-pdf}
 
 Добавляйте новый текст, прямоугольники и линии на страницы PDF. В приложении нажмите **Добавить текст и фигуры**, выберите инструмент и проведите по странице. Выберите элемент, чтобы изменить его текст, шрифт, размер, цвет, заливку или толщину линии.
 
 Этот инструмент только добавляет новое содержимое. Редактирование текста, который уже есть в PDF, не поддерживается. Чтобы удалить существующий текст, используйте [Redact PDF](/ru/tools/pdf/redact-pdf).
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 Принимает данные multipart form с файлом PDF и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
 | items | object[] | Да | - | 1-200 элементов для рисования. У каждого есть `kind` со значением `text`, `rect` или `line`, а также поля размещения ниже |
 
 У каждого элемента есть размещение, использующее те же доли страницы, что и [Sign PDF](/ru/tools/pdf/sign-pdf):
 
-| Field | Type | Description |
+| Поле | Тип | Описание |
 |-------|------|-------------|
 | page | integer | Индекс страницы PDF, начиная с нуля |
 | x, y | number | Левый верхний угол в долях страницы в отображаемом виде (с учётом поворота страницы и области обрезки) |
@@ -34,7 +34,7 @@ i18n_hash_version: 2
 
 Текстовые элементы (`kind: "text"`):
 
-| Field | Type | Default | Description |
+| Поле | Тип | По умолчанию | Описание |
 |-------|------|---------|-------------|
 | text | string | - | До 2000 символов. Только латинские буквы, цифры и обычная пунктуация |
 | fontSize | number | `12` | Размер в пунктах, 4-144. Текст, не помещающийся в рамку, уменьшается, пока не поместится |
@@ -46,7 +46,7 @@ i18n_hash_version: 2
 
 Элементы-линии (`kind: "line"`): `color`, `strokeWidth` (в пунктах, 0.25-24, по умолчанию `2`) и `flip`. Линия идёт от левого верхнего угла рамки к правому нижнему; `flip: true` направляет её от левого нижнего угла к правому верхнему.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Принимаемый входной формат: `.pdf`.
 - Это быстрый (синхронный) инструмент, который возвращает результат напрямую.

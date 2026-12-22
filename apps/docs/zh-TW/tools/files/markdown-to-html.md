@@ -9,17 +9,17 @@ i18n_output_hash: f343b45722eb
 
 將 Markdown 檔案轉換為獨立的 HTML 頁面。原始檔中引用的遠端影像會在輸出中原樣保留。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-html`
 
 接受包含一個 Markdown 檔案的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有可設定的參數。上傳 Markdown 檔案，它就會被轉換為 HTML。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
   -F "file=@notes.md"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 接受的輸入格式：`.md`、`.markdown`。
 - 這是一個快速（同步）工具，會直接回傳結果。

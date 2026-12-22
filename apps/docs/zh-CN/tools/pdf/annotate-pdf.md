@@ -2,7 +2,7 @@
 description: "在 PDF 的任意位置添加文本框、矩形和线条。"
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 475acf0ff4a4
+i18n_output_hash: 6c06aa50d58c
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ i18n_hash_version: 2
 
 此工具只会添加新内容，不支持编辑 PDF 中已有的文本。若要移除已有文本，请使用 [Redact PDF](/zh-CN/tools/pdf/redact-pdf)。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 

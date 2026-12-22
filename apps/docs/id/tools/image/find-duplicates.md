@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: a40dc543bfa4
 ---
 
-# Find Duplicates {#find-duplicates}
+# Cari Duplikat {#find-duplicates}
 
 Unggah beberapa gambar untuk mendeteksi duplikat dan nyaris-duplikat menggunakan perceptual hashing (dHash). Mengelompokkan gambar serupa, mengidentifikasi versi berkualitas terbaik di setiap grup, dan menghitung potensi penghematan ruang.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/find-duplicates`
 
 Menerima multipart form data dengan beberapa file gambar dan sebuah field JSON `settings` opsional.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| threshold | number | No | `8` | Jarak Hamming maksimum untuk menganggap gambar sebagai duplikat (0 hingga 20). Lebih rendah = pencocokan lebih ketat |
+| threshold | number | Tidak | `8` | Jarak Hamming maksimum untuk menganggap gambar sebagai duplikat (0 hingga 20). Lebih rendah = pencocokan lebih ketat |
 
-### File Fields {#file-fields}
+### Field File {#file-fields}
 
 Unggah setidaknya 2 file gambar dalam permintaan multipart (semuanya menggunakan nama field `file` atau nama field apa pun untuk bagian file).
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
   -F 'settings={"threshold": 8}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -75,9 +75,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
 }
 ```
 
-## Response Fields {#response-fields}
+## Field Respons {#response-fields}
 
-| Field | Type | Description |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | totalImages | number | Jumlah gambar yang berhasil dianalisis |
 | duplicateGroups | array | Grup gambar duplikat |
@@ -85,16 +85,16 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
 | spaceSaveable | number | Total byte yang bisa dihemat dengan menghapus duplikat non-terbaik |
 | skippedFiles | array | File yang tidak dapat diproses (dengan nama file dan alasannya) |
 
-### Duplicate Group Object {#duplicate-group-object}
+### Objek Grup Duplikat {#duplicate-group-object}
 
-| Field | Type | Description |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | groupId | number | Pengenal grup |
 | files | array | Gambar dalam grup duplikat ini |
 
-### File Object (within a group) {#file-object-within-a-group}
+### Objek File (di dalam grup) {#file-object-within-a-group}
 
-| Field | Type | Description |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | filename | string | Nama file asli |
 | similarity | number | Persentase kemiripan terhadap gambar referensi (yang pertama dalam grup) |
@@ -105,7 +105,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
 | isBest | boolean | Apakah ini versi berkualitas tertinggi (piksel terbanyak, file terbesar) |
 | thumbnail | string or null | Thumbnail JPEG base64 (lebar 200px) untuk pratinjau |
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Menggunakan dHash 128-bit (baris 64-bit + kolom 64-bit) untuk deteksi kemiripan perseptual. Ini menangkap duplikat bahkan lintas pengubahan ukuran, kompresi ulang, dan penyuntingan kecil.
 - Threshold mewakili jarak Hamming maksimum antar hash. Nilai default 8 menangkap nyaris-duplikat sambil menghindari positif palsu. Gunakan 0 untuk yang identik piksel saja, atau 15-20 untuk pencocokan yang sangat longgar.

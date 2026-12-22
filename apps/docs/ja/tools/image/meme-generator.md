@@ -21,15 +21,15 @@ i18n_output_hash: 52e455e46257
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| templateId | string | No | - | 組み込みミームテンプレート ID。指定した場合、画像のアップロードは不要 |
-| textLayout | string | No | `"top-bottom"` | テキストボックスのレイアウト: `top-bottom`, `top-only`, `bottom-only`, `center`, `side-by-side` |
-| textBoxes | array | No | `[]` | `id` と `text` フィールドを持つテキストボックスオブジェクトの配列 |
-| fontFamily | string | No | `"anton"` | フォント: `anton`, `arial-black`, `comic-sans`, `montserrat`, `bebas-neue`, `permanent-marker`, `roboto` |
-| fontSize | number | No | auto | フォントサイズ（ピクセル、8～200）。省略時は自動計算 |
-| textColor | string | No | `"#ffffff"` | テキストの塗りつぶし色 |
-| strokeColor | string | No | `"#000000"` | テキストの縁取り／アウトライン色 |
-| textAlign | string | No | `"center"` | テキストの配置: `left`, `center`, `right` |
-| allCaps | boolean | No | `true` | テキストを大文字に変換 |
+| templateId | string | いいえ | - | 組み込みミームテンプレート ID。指定した場合、画像のアップロードは不要 |
+| textLayout | string | いいえ | `"top-bottom"` | テキストボックスのレイアウト: `top-bottom`, `top-only`, `bottom-only`, `center`, `side-by-side` |
+| textBoxes | array | いいえ | `[]` | `id` と `text` フィールドを持つテキストボックスオブジェクトの配列 |
+| fontFamily | string | いいえ | `"anton"` | フォント: `anton`, `arial-black`, `comic-sans`, `montserrat`, `bebas-neue`, `permanent-marker`, `roboto` |
+| fontSize | number | いいえ | auto | フォントサイズ（ピクセル、8～200）。省略時は自動計算 |
+| textColor | string | いいえ | `"#ffffff"` | テキストの塗りつぶし色 |
+| strokeColor | string | いいえ | `"#000000"` | テキストの縁取り／アウトライン色 |
+| textAlign | string | いいえ | `"center"` | テキストの配置: `left`, `center`, `right` |
+| allCaps | boolean | いいえ | `true` | テキストを大文字に変換 |
 
 ### テキストボックス {#text-boxes}
 

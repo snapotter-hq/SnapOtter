@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 8e501fe1c3d2
 ---
 
-# Photo Restoration {#photo-restoration}
+# 사진 복원 {#photo-restoration}
 
 다단계 AI 파이프라인을 사용해 오래된 사진의 스크래치, 찢김, 손상을 복구합니다. 스크래치 복구, 얼굴 향상, 노이즈 제거, 선택적 색상 처리를 결합합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/restore-photo`
 
@@ -17,20 +17,20 @@ i18n_output_hash: 8e501fe1c3d2
 
 **Model bundle:** `photo-restoration` (4-5 GB)
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 이미지 파일(multipart) |
-| scratchRemoval | boolean | No | `true` | 스크래치와 표면 손상 제거 |
-| faceEnhancement | boolean | No | `true` | 복원된 사진의 얼굴 향상 |
-| fidelity | number | No | `0.7` | 얼굴 향상 충실도(0~1). 값이 높을수록 원본 특징을 더 많이 보존합니다 |
-| denoise | boolean | No | `true` | 복원된 결과에 노이즈 제거 적용 |
-| denoiseStrength | number | No | `25` | 노이즈 제거 강도(0~100) |
-| colorize | boolean | No | `false` | 복원된 사진 색상화(그레이스케일 이미지용) |
-| colorizeStrength | number | No | `85` | 색상화 강도(0~100) |
+| file | file | 예 | - | 이미지 파일(multipart) |
+| scratchRemoval | boolean | 아니요 | `true` | 스크래치와 표면 손상 제거 |
+| faceEnhancement | boolean | 아니요 | `true` | 복원된 사진의 얼굴 향상 |
+| fidelity | number | 아니요 | `0.7` | 얼굴 향상 충실도(0~1). 값이 높을수록 원본 특징을 더 많이 보존합니다 |
+| denoise | boolean | 아니요 | `true` | 복원된 결과에 노이즈 제거 적용 |
+| denoiseStrength | number | 아니요 | `25` | 노이즈 제거 강도(0~100) |
+| colorize | boolean | 아니요 | `false` | 복원된 사진 색상화(그레이스케일 이미지용) |
+| colorizeStrength | number | 아니요 | `85` | 색상화 강도(0~100) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
   -F 'settings={"scratchRemoval":true,"faceEnhancement":true,"fidelity":0.6,"colorize":true}'
 ```
 
-## Response {#response}
+## 응답 {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 초기 응답 (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 진행 상황 (`/api/v1/jobs/{jobId}/progress`의 SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
@@ -61,7 +61,7 @@ event: progress
 data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 최종 결과 (SSE를 통해) {#final-result-via-sse}
 
 ```json
 {
@@ -84,7 +84,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `photo-restoration` 모델 번들이 설치되어 있어야 합니다(4-5 GB).
 - 파이프라인은 여러 AI 단계를 순차적으로 실행합니다: 스크래치 복구, 얼굴 향상(GFPGAN), 노이즈 제거, 그리고 선택적으로 색상화.

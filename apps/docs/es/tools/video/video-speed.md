@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 9455e0f99776
 ---
 
-# Video Speed {#video-speed}
+# Velocidad de vídeo {#video-speed}
 
 Acelera o ralentiza un vídeo con la opción de conservar el tono del audio.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-speed`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | factor | number | No | `2` | Multiplicador de velocidad (0.25-4). Los valores por encima de 1 aceleran, por debajo de 1 ralentizan |
 | keepPitch | boolean | No | `true` | Conservar el tono del audio al cambiar la velocidad |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
   -F 'settings={"factor": 0.5, "keepPitch": true}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Un factor de `2` duplica la velocidad de reproducción (reduce la duración a la mitad). Un factor de `0.5` reduce la velocidad de reproducción a la mitad (duplica la duración).
 - Cuando `keepPitch` es `true`, el audio se estira en el tiempo para que las voces suenen naturales. Cuando es `false`, el tono cambia proporcionalmente con la velocidad.

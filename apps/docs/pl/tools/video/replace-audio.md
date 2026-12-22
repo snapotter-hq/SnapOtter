@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: cd1d2b22b7b0
 ---
 
-# Replace Audio {#replace-audio}
+# Zamień audio {#replace-audio}
 
 Zamienia ścieżkę audio wideo na plik audio. Prześlij zarówno plik wideo, jak i plik audio.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 Przyjmuje dane formularza multipart z dokładnie dwoma plikami: plikiem wideo, po którym następuje plik audio.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma parametrów ustawień. Prześlij plik wideo i plik audio jako dwie części `file`.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Muszą zostać przesłane dokładnie dwa pliki: pierwszy musi być wideo, drugi musi być plikiem audio.
 - Jeśli plik audio jest dłuższy niż wideo, jest przycinany do czasu trwania wideo. Jeśli krótszy, pozostała część wideo odtwarzana jest w ciszy.

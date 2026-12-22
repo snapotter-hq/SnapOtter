@@ -2,14 +2,14 @@
 description: "Rimozione dello sfondo basata sull'AI con effetti opzionali (sfocatura, ombra, gradiente, sfondo personalizzato)."
 i18n_source_hash: 0814cd471fc1
 i18n_provenance: human
-i18n_output_hash: dad99fea9f5b
+i18n_output_hash: fa5d63f3eca7
 ---
 
-# Remove Background {#remove-background}
+# Rimuovi sfondo {#remove-background}
 
 Rimozione dello sfondo basata sull'AI con effetti opzionali (sfocatura, ombra, gradiente, sfondo personalizzato).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/remove-background`
 
@@ -17,18 +17,18 @@ Rimozione dello sfondo basata sull'AI con effetti opzionali (sfocatura, ombra, g
 
 **Bundle del modello:** `background-removal` (4-5 GB)
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 La Fase 1 rimuove lo sfondo e memorizza in cache la maschera PNG trasparente e l'immagine originale. La sostituzione dello sfondo, la sfocatura, l'ombra esterna e la conversione del formato di output vengono applicate nella [Fase 2 (`/api/v1/tools/image/remove-background/effects`)](#effects-endpoint-phase-2) (oppure quando `remove-background` viene eseguito come passaggio di una pipeline o come job batch); passare questi campi alla Fase 1 restituisce 400.
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | File immagine (multipart) |
+| file | file | Sì | - | File immagine (multipart) |
 | model | string | No | - | Variante del modello AI da usare |
 | edgeRefine | integer | No | - | Livello di rifinitura dei bordi (0-3) |
 | decontaminate | boolean | No | - | Rimuovi lo sbordamento di colore dai bordi |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/remove-background \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-background \
   -F 'settings={"model":"birefnet-portrait","edgeRefine":2,"decontaminate":true}'
 ```
 
-## Response {#response}
+## Risposta {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Risposta iniziale (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-background \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Avanzamento (SSE su `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Removing background...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Risultato finale (tramite SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -72,25 +72,25 @@ data: {"phase":"processing","stage":"Removing background...","percent":50}
 }
 ```
 
-## Effects Endpoint (Phase 2) {#effects-endpoint-phase-2}
+## Endpoint degli effetti (fase 2) {#effects-endpoint-phase-2}
 
 `POST /api/v1/tools/image/remove-background/effects`
 
 Riapplica gli effetti di sfondo senza rieseguire il modello AI. Usa la maschera in cache e l'originale dalla Fase 1.
 
-### Parameters {#parameters-1}
+### Parametri {#parameters-1}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| settings | JSON | Yes | - | JSON con le impostazioni degli effetti (vedi sotto) |
+| settings | JSON | Sì | - | JSON con le impostazioni degli effetti (vedi sotto) |
 | backgroundImage | file | Obbligatorio quando `backgroundType` è `image` | - | Immagine di sfondo personalizzata (quando backgroundType è `image`) |
 
-#### Settings JSON fields {#settings-json-fields}
+#### Campi JSON delle impostazioni {#settings-json-fields}
 
-| Field | Type | Required | Default | Description |
+| Campo | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-------|------|----------|---------|-------------|
-| jobId | string | Yes | - | ID del job dalla Fase 1 |
-| filename | string | Yes | - | Nome file originale dalla Fase 1 |
+| jobId | string | Sì | - | ID del job dalla Fase 1 |
+| filename | string | Sì | - | Nome file originale dalla Fase 1 |
 | backgroundType | string | No | `"transparent"` | `transparent`, `color`, `gradient`, `blur`, `image` |
 | backgroundColor | string | Obbligatorio quando `backgroundType` è `color` | - | Colore esadecimale per lo sfondo pieno: `#RRGGBB` o `#RGB` (il `#` è facoltativo) |
 | gradientColor1 | string | Obbligatorio quando `backgroundType` è `gradient` | - | Primo colore del gradiente, esadecimale come `backgroundColor` |
@@ -102,14 +102,14 @@ Riapplica gli effetti di sfondo senza rieseguire il modello AI. Usa la maschera 
 | shadowOpacity | number | No | `35` | Opacità dell'ombra (0-100), usata quando `shadowEnabled` è true |
 | outputFormat | string | No | `"png"` | `png`, `webp`, o `avif` |
 
-### Example Request {#example-request-1}
+### Esempio di richiesta {#example-request-1}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/remove-background/effects \
   -F 'settings={"jobId":"a1b2c3d4-...","filename":"photo.jpg","backgroundType":"color","backgroundColor":"#FF5500","outputFormat":"png"}'
 ```
 
-### Response (200 OK) {#response-200-ok}
+### Risposta (200 OK) {#response-200-ok}
 
 ```json
 {
@@ -119,7 +119,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-background/effects 
 }
 ```
 
-#### Error: Background Removal Expired (410) {#error-background-removal-expired-410}
+#### Errore: rimozione dello sfondo scaduta (410) {#error-background-removal-expired-410}
 
 L'endpoint degli effetti lavora sulla maschera e sull'originale che la Fase 1 ha memorizzato per `jobId`. Gli output memorizzati vengono eliminati dopo un certo periodo, quindi se passa troppo tempo tra le due chiamate non sono più disponibili. Esegui di nuovo la Fase 1 con la stessa immagine e usa il `jobId` che restituisce.
 
@@ -132,7 +132,7 @@ L'endpoint degli effetti lavora sulla maschera e sull'originale che la Fase 1 ha
 
 Un `jobId` o `filename` che non può indicare un file memorizzato (un separatore di percorso, `..`, una stringa vuota) restituisce 400.
 
-## Notes {#notes}
+## Note {#notes}
 
 - Richiede l'installazione del bundle del modello `background-removal` (4-5 GB).
 - La Fase 1 memorizza in cache la maschera trasparente e l'immagine originale, così la Fase 2 (effetti) può riapplicare istantaneamente sfondi diversi senza rieseguire il modello AI.

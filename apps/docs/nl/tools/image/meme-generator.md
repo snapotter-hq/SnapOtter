@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 4c6ca6298587
 ---
 
-# Meme Generator {#meme-generator}
+# Meme-generator {#meme-generator}
 
 Maak memes met ingebouwde sjablonen of eigen afbeeldingen. Voeg tekst toe met klassieke meme-styling (vette, omlijnde tekst), meerdere lay-outvoorinstellingen en lettertypekeuzes.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/meme-generator`
 
@@ -31,7 +31,7 @@ Accepteert een van beide:
 | textAlign | string | Nee | `"center"` | Tekstuitlijning: `left`, `center`, `right` |
 | allCaps | boolean | Nee | `true` | Tekst omzetten naar hoofdletters |
 
-### Text Boxes {#text-boxes}
+### Tekstvakken {#text-boxes}
 
 Elk item in de `textBoxes`-array moet het volgende hebben:
 
@@ -40,7 +40,7 @@ Elk item in de `textBoxes`-array moet het volgende hebben:
 | id | string | Vak-identificatie die overeenkomt met de lay-out (bijv. `"top"`, `"bottom"`, `"left"`, `"right"`, `"center"`) |
 | text | string | De meme-tekst die getoond wordt |
 
-### Text Layout Box IDs {#text-layout-box-ids}
+### ID's van tekstlay-outvakken {#text-layout-box-ids}
 
 | Lay-out | Beschikbare Box IDs |
 |--------|-------------------|
@@ -50,7 +50,7 @@ Elk item in de `textBoxes`-array moet het volgende hebben:
 | `center` | `center` |
 | `side-by-side` | `left`, `right` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 Eigen afbeelding met tekst boven en onder:
 
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/meme-generator \
   -d '{"templateId": "drake", "textBoxes": [{"id": "top", "text": "Manual testing"}, {"id": "bottom", "text": "Automated tests"}]}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -81,7 +81,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/meme-generator \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Ofwel `templateId` ofwel een geüpload afbeeldingsbestand is vereist. Als je beide opgeeft, wordt het sjabloon gebruikt.
 - Sjablonen bepalen hun eigen posities van tekstvakken; de parameter `textLayout` wordt genegeerd bij gebruik van sjablonen.

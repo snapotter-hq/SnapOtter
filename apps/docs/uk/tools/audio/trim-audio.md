@@ -2,33 +2,33 @@
 description: "Вирізання ділянки з аудіофайлу шляхом зазначення часу початку та кінця."
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: e7b0545d460c
+i18n_output_hash: 4fef4c2c9ddb
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# Обрізка аудіо {#trim-audio}
 
 Вирізання ділянки з аудіофайлу. Можна залишити частину між часом початку та кінця або відрізати фіксований обсяг на початку й наприкінці.
 
 У застосунку поля часу приймають прості секунди (`90`), `MM:SS` (`1:30`) або `HH:MM:SS` (`1:02:03.5`). API приймає секунди.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 Приймає дані форми multipart з аудіофайлом та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` залишає ділянку від `startS` до `endS`. `ends` вилучає `cutStartS` з початку та `cutEndS` з кінця |
-| startS | number | No | `0` | Режим діапазону: час початку в секундах (мінімум 0) |
+| mode | string | Ні | `range` | `range` залишає ділянку від `startS` до `endS`. `ends` вилучає `cutStartS` з початку та `cutEndS` з кінця |
+| startS | number | Ні | `0` | Режим діапазону: час початку в секундах (мінімум 0) |
 | endS | number | Range mode | - | Режим діапазону: час кінця в секундах (має бути після початку) |
-| cutStartS | number | No | `0` | Режим країв: скільки секунд вилучити з початку |
-| cutEndS | number | No | `0` | Режим країв: скільки секунд вилучити з кінця |
+| cutStartS | number | Ні | `0` | Режим країв: скільки секунд вилучити з початку |
+| cutEndS | number | Ні | `0` | Режим країв: скільки секунд вилучити з кінця |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Час зазначається в секундах і може містити десяткові дроби (наприклад, `10.5`).
 - У режимі діапазону `endS` має бути більшим за `startS`. Якщо `endS` перевищує тривалість аудіо, файл обрізається до кінця.

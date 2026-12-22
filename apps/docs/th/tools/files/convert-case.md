@@ -2,23 +2,23 @@
 description: "เปลี่ยนข้อความเป็นตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก Title Sentence case และอื่นๆ"
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: 07018a9af58d
+i18n_output_hash: 9989da737526
 i18n_hash_version: 2
 ---
 
-# Convert Case {#convert-case}
+# แปลงตัวพิมพ์ {#convert-case}
 
 วางข้อความ เลือกรูปแบบตัวพิมพ์ แล้วคัดลอกผลลัพธ์ ข้อความจะถูกส่งไปยังเซิร์ฟเวอร์ SnapOtter ของคุณเองเท่านั้น ไม่ส่งไปที่อื่น
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 
 รับเนื้อหา JSON ไม่ใช่ multipart form data และตอบกลับด้วยข้อความที่แปลงแล้วแทนไฟล์ให้ดาวน์โหลด
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Name | Type | Default | Description |
+| ชื่อ | ชนิด | ค่าเริ่มต้น | คำอธิบาย |
 |------|------|---------|-------------|
 | `text` | string | (จำเป็น) | ข้อความที่จะแปลง สูงสุด 1,000,000 ตัวอักษร |
 | `mode` | string | (จำเป็น) | หนึ่งในโหมดด้านล่าง |
@@ -38,7 +38,7 @@ i18n_hash_version: 2
 | `snake` | `The quick brown fox` | `the_quick_brown_fox` |
 | `kebab` | `The quick brown fox` | `the-quick-brown-fox` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
   -d '{"text": "the lord of the rings", "mode": "title"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - `title` คงคำภาษาอังกฤษสั้นๆ (a, an, and, of, the, to และคำที่คล้ายกัน) เป็นตัวพิมพ์เล็ก เว้นแต่จะอยู่ต้นหรือท้ายบรรทัด ส่วน `capitalized` ทำให้ทุกคำขึ้นต้นด้วยตัวพิมพ์ใหญ่
 - `sentence` เริ่มประโยคใหม่ที่จุดเริ่มต้นของข้อความ หลังการขึ้นบรรทัดใหม่ และหลัง `.`, `!`, `?` หรือ `…` ที่ตามด้วยช่องว่าง ดังนั้นจุดใน `snapotter.com` หรือ `3.5` จึงไม่นับ

@@ -2,7 +2,7 @@
 description: "Ridimensiona, ottimizza, cambia velocità, inverti, ruota ed estrai fotogrammi da GIF animate in un unico strumento."
 i18n_source_hash: 1b2831fe24f0
 i18n_provenance: human
-i18n_output_hash: 8b046e964f18
+i18n_output_hash: 9bc708143153
 ---
 
 # Strumenti GIF {#gif-tools}
@@ -64,7 +64,7 @@ Ridimensiona, ottimizza, cambia velocità, inverti, estrai fotogrammi e ruota GI
 
 ## Richieste di Esempio {#example-requests}
 
-### Resize {#resize}
+### Ridimensiona {#resize}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"resize","percentage":50}'
 ```
 
-### Optimize {#optimize}
+### Ottimizza {#optimize}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -80,7 +80,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"optimize","colors":16,"effort":9}'
 ```
 
-### Speed Up {#speed-up}
+### Accelera {#speed-up}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \

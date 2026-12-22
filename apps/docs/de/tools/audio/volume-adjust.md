@@ -9,19 +9,19 @@ i18n_output_hash: 6857a2f0c216
 
 Erhöht oder verringert die Lautstärke einer Audiodatei durch Anwendung einer festen Verstärkung in Dezibel.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/volume-adjust`
 
 Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | gainDb | number | Nein | `3` | Lautstärkeanpassung in Dezibel (-30 bis 30) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
   -F 'settings={"gainDb": 6}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Positive Werte erhöhen die Lautstärke; negative Werte verringern sie.
 - Große positive Verstärkungen können zu Clipping führen. Verwende normalize-audio für ein lautstärkesicheres Nivellieren.

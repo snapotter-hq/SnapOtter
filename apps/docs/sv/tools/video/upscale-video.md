@@ -2,7 +2,7 @@
 description: "Förstora en video 2x eller 4x med Real-ESRGAN, bildruta för bildruta, och behåll originalljudet."
 i18n_source_hash: 0ffb265e39f3
 i18n_provenance: machine
-i18n_output_hash: ff6b6d5580da
+i18n_output_hash: 997ca5932632
 i18n_hash_version: 2
 ---
 
@@ -16,13 +16,13 @@ Förstora en video till 2x eller 4x sin storlek. Varje bildruta går genom samma
 - Ett NVIDIA-GPU som är tillgängligt för AI-sidecaren. På en server med enbart CPU vägrar verktyget att starta (HTTP 400) i stället för att påbörja ett jobb som skulle ta timmar per klipp. Webbsidan säger det innan du laddar upp. Bildverktyget Bilduppskalning fungerar fortfarande på en CPU.
 - Videouppskalning körs alltid på serverns egen sidecar, aldrig på en [fjärransluten AI-worker](/sv/guide/configuration).
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/upscale-video`
 
 Tar emot multipart-data med en videofil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Krävs | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|

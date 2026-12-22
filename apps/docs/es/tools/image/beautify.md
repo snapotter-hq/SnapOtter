@@ -9,13 +9,13 @@ i18n_output_hash: 9a835280cd58
 
 Añade fondos degradados, marcos de dispositivo, sombras, marcas de agua y tamaños para redes sociales a las capturas de pantalla. Ideal para crear imágenes pulidas para marketing de productos, redes sociales y documentación.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/beautify`
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | backgroundType | string | No | `"linear-gradient"` | Tipo de fondo: `solid`, `linear-gradient`, `radial-gradient`, `image`, `transparent` |
 | backgroundColor | string | No | `"#667eea"` | Color de fondo sólido (usado cuando `backgroundType` es `solid`) |
@@ -37,7 +37,7 @@ Añade fondos degradados, marcos de dispositivo, sombras, marcas de agua y tama�
 | watermarkOpacity | number | No | 50 | Opacidad de la marca de agua (0 a 100) |
 | outputFormat | string | No | `"png"` | Formato de salida: `png`, `jpeg`, `webp` |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
   -F 'settings={"backgroundType":"linear-gradient","gradientStops":[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}],"gradientAngle":135,"padding":64,"borderRadius":12,"shadowPreset":"medium","frame":"macos-dark","socialPreset":"twitter"}'
 ```
 
-### With Background Image {#with-background-image}
+### Con imagen de fondo {#with-background-image}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
   -F 'settings={"backgroundType":"image","padding":80,"borderRadius":16,"shadowPreset":"dramatic"}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Acepta dos campos de archivo: `file` (obligatorio, la captura de pantalla principal) y `backgroundImage` (opcional, usado cuando `backgroundType` es `image`).
 - Admite los formatos de entrada HEIC, RAW, PSD y SVG (se decodifican automáticamente).

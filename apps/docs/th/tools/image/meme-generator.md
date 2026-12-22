@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: f4592deb7215
 ---
 
-# Meme Generator {#meme-generator}
+# สร้าง Meme {#meme-generator}
 
 สร้างมีมโดยใช้เทมเพลตในตัวหรือรูปภาพที่กำหนดเอง เพิ่มข้อความด้วยสไตล์มีมแบบคลาสสิก (ข้อความตัวหนา มีเส้นขอบ) เลย์เอาต์สำเร็จรูปหลายแบบ และตัวเลือกฟอนต์
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/meme-generator`
 
@@ -17,30 +17,30 @@ i18n_output_hash: f4592deb7215
 - **Multipart form data** พร้อมไฟล์รูปภาพและฟิลด์ JSON `settings` (โหมดรูปภาพที่กำหนดเอง)
 - **JSON body** พร้อม `templateId` (โหมดเทมเพลต ไม่จำเป็นต้องอัปโหลดไฟล์)
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| templateId | string | No | - | ID เทมเพลตมีมในตัว ถ้าระบุไว้ ไม่จำเป็นต้องอัปโหลดรูปภาพ |
-| textLayout | string | No | `"top-bottom"` | เลย์เอาต์กล่องข้อความ: `top-bottom`, `top-only`, `bottom-only`, `center`, `side-by-side` |
-| textBoxes | array | No | `[]` | อาร์เรย์ของออบเจกต์กล่องข้อความที่มีฟิลด์ `id` และ `text` |
-| fontFamily | string | No | `"anton"` | ฟอนต์: `anton`, `arial-black`, `comic-sans`, `montserrat`, `bebas-neue`, `permanent-marker`, `roboto` |
-| fontSize | number | No | auto | ขนาดฟอนต์เป็นพิกเซล (8 ถึง 200) คำนวณอัตโนมัติหากไม่ระบุ |
-| textColor | string | No | `"#ffffff"` | สีเติมข้อความ |
-| strokeColor | string | No | `"#000000"` | สีเส้นขอบ/เส้นรอบข้อความ |
-| textAlign | string | No | `"center"` | การจัดแนวข้อความ: `left`, `center`, `right` |
-| allCaps | boolean | No | `true` | แปลงข้อความเป็นตัวพิมพ์ใหญ่ |
+| templateId | string | ไม่ | - | ID เทมเพลตมีมในตัว ถ้าระบุไว้ ไม่จำเป็นต้องอัปโหลดรูปภาพ |
+| textLayout | string | ไม่ | `"top-bottom"` | เลย์เอาต์กล่องข้อความ: `top-bottom`, `top-only`, `bottom-only`, `center`, `side-by-side` |
+| textBoxes | array | ไม่ | `[]` | อาร์เรย์ของออบเจกต์กล่องข้อความที่มีฟิลด์ `id` และ `text` |
+| fontFamily | string | ไม่ | `"anton"` | ฟอนต์: `anton`, `arial-black`, `comic-sans`, `montserrat`, `bebas-neue`, `permanent-marker`, `roboto` |
+| fontSize | number | ไม่ | auto | ขนาดฟอนต์เป็นพิกเซล (8 ถึง 200) คำนวณอัตโนมัติหากไม่ระบุ |
+| textColor | string | ไม่ | `"#ffffff"` | สีเติมข้อความ |
+| strokeColor | string | ไม่ | `"#000000"` | สีเส้นขอบ/เส้นรอบข้อความ |
+| textAlign | string | ไม่ | `"center"` | การจัดแนวข้อความ: `left`, `center`, `right` |
+| allCaps | boolean | ไม่ | `true` | แปลงข้อความเป็นตัวพิมพ์ใหญ่ |
 
-### Text Boxes {#text-boxes}
+### กล่องข้อความ {#text-boxes}
 
 แต่ละรายการในอาร์เรย์ `textBoxes` ควรมี:
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | id | string | ตัวระบุกล่องที่ตรงกับเลย์เอาต์ (เช่น `"top"`, `"bottom"`, `"left"`, `"right"`, `"center"`) |
 | text | string | ข้อความมีมที่จะแสดง |
 
-### Text Layout Box IDs {#text-layout-box-ids}
+### ID กล่องของเลย์เอาต์ข้อความ {#text-layout-box-ids}
 
 | Layout | Available Box IDs |
 |--------|-------------------|
@@ -50,7 +50,7 @@ i18n_output_hash: f4592deb7215
 | `center` | `center` |
 | `side-by-side` | `left`, `right` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 รูปภาพที่กำหนดเองพร้อมข้อความด้านบนและด้านล่าง:
 
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/meme-generator \
   -d '{"templateId": "drake", "textBoxes": [{"id": "top", "text": "Manual testing"}, {"id": "bottom", "text": "Automated tests"}]}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -81,7 +81,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/meme-generator \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต้องระบุ `templateId` หรือไฟล์รูปภาพที่อัปโหลดอย่างใดอย่างหนึ่ง หากระบุทั้งสอง จะใช้เทมเพลต
 - เทมเพลตกำหนดตำแหน่งกล่องข้อความของตัวเอง พารามิเตอร์ `textLayout` จะถูกละเว้นเมื่อใช้เทมเพลต

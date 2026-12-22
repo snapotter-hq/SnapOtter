@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 321cbbf1a4a7
 ---
 
-# Waveform Image {#waveform-image}
+# Obraz fali dźwiękowej {#waveform-image}
 
 Generuje wizualizację przebiegu fali jako obraz PNG z pliku audio, z konfigurowalnymi wymiarami i kolorem.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 
 Przyjmuje dane formularza multipart z plikiem audio oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ Przyjmuje dane formularza multipart z plikiem audio oraz polem JSON `settings`.
 | height | integer | Nie | `256` | Wysokość obrazu w pikselach (od 64 do 1080) |
 | color | string | Nie | `"#4f46e5"` | Kolor przebiegu fali w formacie hex (np. `"#4f46e5"`) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
   -F 'settings={"width": 1920, "height": 400, "color": "#e07832"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Wynikiem jest zawsze obraz PNG, niezależnie od formatu wejściowego audio.
 - Przebieg fali jest renderowany na przezroczystym tle.

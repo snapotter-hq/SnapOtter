@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 6bf5b9366265
 ---
 
-# XML to CSV {#xml-to-csv}
+# XML을 CSV로 {#xml-to-csv}
 
 XML 파일에서 반복되는 요소를 추출하여 평면 CSV 표로 만듭니다. 이 도구는 XML 트리에서 첫 번째 객체 배열을 자동으로 찾아 각 요소를 행에 매핑합니다.
 

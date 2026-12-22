@@ -2,7 +2,7 @@
 description: "Thay đổi kích thước ảnh theo pixel, phần trăm, kích thước vật lý tại DPI đã chọn hoặc với các chế độ vừa khít."
 i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: 36b3a56ef609
+i18n_output_hash: 9f0ffa42015a
 i18n_hash_version: 2
 ---
 
@@ -10,29 +10,29 @@ i18n_hash_version: 2
 
 Thay đổi kích thước ảnh bằng cách chỉ định kích thước pixel chính xác, kích thước vật lý tính bằng xen-ti-mét, mi-li-mét hoặc inch tại DPI đã chọn, hệ số tỷ lệ phần trăm, hoặc một chế độ vừa khít kiểm soát cách ảnh thích ứng với kích thước đích.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/resize`
 
 Chấp nhận multipart form data với một tệp ảnh và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| width | number | No | - | Chiều rộng đích tính bằng pixel khi `unit` là `px` (tối đa 16383), hoặc kích thước vật lý theo đơn vị đã chọn |
-| height | number | No | - | Chiều cao đích tính bằng pixel khi `unit` là `px` (tối đa 16383), hoặc kích thước vật lý theo đơn vị đã chọn |
-| unit | string | No | `"px"` | Đơn vị cho `width` và `height`: `px`, `cm`, `mm` hoặc `in`. Đơn vị vật lý được chuyển sang pixel tại `dpi` và không thể kết hợp với `percentage` hoặc `preset` |
-| dpi | integer | No | `300` | Độ phân giải in dùng để chuyển đổi đơn vị vật lý và được ghi vào tệp đầu ra, từ 1 đến 2400 |
-| fit | string | No | `"contain"` | Cách ảnh vừa với kích thước: `contain`, `cover`, `fill`, `inside`, `outside` |
-| withoutEnlargement | boolean | No | `false` | Ngăn phóng to nếu ảnh nhỏ hơn đích |
-| percentage | number | No | - | Tỷ lệ theo phần trăm (ví dụ 50 để bằng nửa kích thước) |
-| preset | string | No | - | ID canvas mạng xã hội trong danh sách bên dưới. Đặt chiều rộng và chiều cao, và đặt `fit` mặc định là `cover`. |
-| background | string | No | - | Màu đệm hex sáu chữ số cho `fit: "contain"` (ví dụ `"#ffffff"`). Nếu không có, các định dạng có alpha vẫn trong suốt còn JPEG được đệm màu đen. |
+| width | number | Không | - | Chiều rộng đích tính bằng pixel khi `unit` là `px` (tối đa 16383), hoặc kích thước vật lý theo đơn vị đã chọn |
+| height | number | Không | - | Chiều cao đích tính bằng pixel khi `unit` là `px` (tối đa 16383), hoặc kích thước vật lý theo đơn vị đã chọn |
+| unit | string | Không | `"px"` | Đơn vị cho `width` và `height`: `px`, `cm`, `mm` hoặc `in`. Đơn vị vật lý được chuyển sang pixel tại `dpi` và không thể kết hợp với `percentage` hoặc `preset` |
+| dpi | integer | Không | `300` | Độ phân giải in dùng để chuyển đổi đơn vị vật lý và được ghi vào tệp đầu ra, từ 1 đến 2400 |
+| fit | string | Không | `"contain"` | Cách ảnh vừa với kích thước: `contain`, `cover`, `fill`, `inside`, `outside` |
+| withoutEnlargement | boolean | Không | `false` | Ngăn phóng to nếu ảnh nhỏ hơn đích |
+| percentage | number | Không | - | Tỷ lệ theo phần trăm (ví dụ 50 để bằng nửa kích thước) |
+| preset | string | Không | - | ID canvas mạng xã hội trong danh sách bên dưới. Đặt chiều rộng và chiều cao, và đặt `fit` mặc định là `cover`. |
+| background | string | Không | - | Màu đệm hex sáu chữ số cho `fit: "contain"` (ví dụ `"#ffffff"`). Nếu không có, các định dạng có alpha vẫn trong suốt còn JPEG được đệm màu đen. |
 
 Phải cung cấp ít nhất một trong `width`, `height`, `percentage`, hoặc `preset`. Preset đã quyết định kích thước, nên không thể gửi cùng `width`, `height` hoặc `percentage`.
 
-### Fit Modes {#fit-modes}
+### Các chế độ vừa khung {#fit-modes}
 
 - **contain** - Thay đổi kích thước để vừa trong phạm vi kích thước, giữ tỷ lệ khung hình (có thể để lại khoảng trống)
 - **cover** - Thay đổi kích thước để phủ kín kích thước, giữ tỷ lệ khung hình (có thể cắt)
@@ -62,7 +62,7 @@ Chế độ vật lý áp dụng giới hạn 16383 pixel mỗi cạnh và mức
 
 Kích thước vật lý không thể kết hợp với `percentage` hoặc `preset`. Nó cũng bị từ chối với APNG động, TIFF nhiều trang và các định dạng đầu ra không thể lưu thẻ mật độ (WebP, GIF, AVIF, JXL). Hãy chuyển tệp sang PNG, JPEG hoặc TIFF trước, hoặc thay đổi kích thước theo pixel.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \
@@ -89,7 +89,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -100,7 +100,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Kích thước tối đa là 16383 pixel trên mỗi trục (giới hạn Sharp/libvips).
 - Định dạng đầu ra khớp với định dạng đầu vào. Các đầu vào HEIC, RAW, PSD và SVG được tự động giải mã trước khi xử lý.

@@ -2,7 +2,7 @@
 description: "Recorta una imagen a un círculo centrado con esquinas transparentes."
 i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 0133c9261881
+i18n_output_hash: cb3292be4838
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 Recorta una imagen a un círculo centrado con esquinas transparentes. Admite zoom, desplazamiento, borde y tamaño de salida ajustables.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/circle-crop`
 
 Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | zoom | number | No | `1` | Factor de zoom (1-5); los valores más altos recortan más de cerca |
 | offsetX | number | No | `0.5` | Posición horizontal del centro (0-1) |
@@ -28,7 +28,7 @@ Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `s
 | background | string | No | `"transparent"` | Relleno de las esquinas: `"transparent"` o un color hexadecimal |
 | outputSize | integer | No | - | Dimensión cuadrada final en píxeles (16-16383). La salida también está limitada por el límite de píxeles de salida. |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
   -F 'settings={"zoom": 1.2, "borderWidth": 4, "borderColor": "#333333"}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - La salida es PNG (`_circle.png`) para imágenes fijas y WebP animado (`_circle.webp`) para entradas de varios fotogramas: ambos preservan el canal alfa de 8 bits para las esquinas transparentes, mientras que WebP también conserva todos los fotogramas de la animación (la extensión del archivo sigue el número de fotogramas de la entrada).
 - El círculo se inscribe dentro de la dimensión más corta de la imagen. Usa `zoom` para recortar más de cerca y `offsetX`/`offsetY` para desplazar el área visible.

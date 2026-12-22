@@ -2,7 +2,7 @@
 description: "Zmienia tekst na WIELKIE, małe litery, Tytułowy, Zdaniowy i inne."
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: b0e6d27eea80
+i18n_output_hash: a7d1f262c6fe
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Wklej tekst, wybierz wielkość liter i skopiuj wynik. Tekst trafia na Twój własny serwer SnapOtter i nigdzie indziej.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 
 Przyjmuje treść JSON, a nie dane formularza multipart, i odpowiada skonwertowanym tekstem zamiast plikiem do pobrania.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Nazwa | Typ | Domyślny | Opis |
 |------|------|---------|-------------|
@@ -38,7 +38,7 @@ Przyjmuje treść JSON, a nie dane formularza multipart, i odpowiada skonwertowa
 | `snake` | `The quick brown fox` | `the_quick_brown_fox` |
 | `kebab` | `The quick brown fox` | `the-quick-brown-fox` |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
   -d '{"text": "the lord of the rings", "mode": "title"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - `title` zostawia krótkie angielskie słowa (a, an, and, of, the, to i podobne) małymi literami, chyba że zaczynają lub kończą wiersz. `capitalized` zapisuje wielką literą każde słowo.
 - `sentence` zaczyna nowe zdanie na początku tekstu, po podziale wiersza oraz po `.`, `!`, `?` lub `…` po których następuje spacja, więc kropka w `snapotter.com` lub `3.5` się nie liczy.

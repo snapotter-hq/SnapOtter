@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 775808761b2a
 ---
 
-# Extract Audio {#extract-audio}
+# Audio extraheren {#extract-audio}
 
 Haal het audiospoor uit een videobestand en sla het op als MP3, WAV, M4A of OGG.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-audio`
 
@@ -21,7 +21,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 |-----------|------|----------|---------|-------------|
 | format | string | Nee | `"mp3"` | Uitvoeraudioformaat: `mp3`, `wav`, `m4a`, `ogg` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
   -F 'settings={"format": "mp3"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Als de video geen audiospoor heeft, geeft het verzoek een 400-fout terug.
 - MP3 is lossy maar breed compatibel. WAV is lossless maar groot. M4A (AAC) biedt een goede balans tussen kwaliteit en grootte. OGG is beschikbaar voor workflows met open codecs.

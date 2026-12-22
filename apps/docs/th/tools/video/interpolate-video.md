@@ -2,7 +2,7 @@
 description: "เพิ่มอัตราเฟรมของวิดีโอด้วยการสร้างเฟรมคั่นกลางใหม่"
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 0c23891ebd36
+i18n_output_hash: d5e957a3b82f
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 เพิ่มอัตราเฟรมของวิดีโอด้วยการสร้างเฟรมคั่นกลางพร้อมประมาณการเคลื่อนไหว คลิป 30 fps กลายเป็น 60 fps จริงแทนการทำซ้ำทุกเฟรม ใช้ CPU หนักและช้ากว่าการ[เปลี่ยน FPS](/th/tools/video/change-fps) มาก
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 รับข้อมูล multipart พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 | พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` กำหนดอัตราเป้าหมายแบบสัมบูรณ์ `multiplier` คูณอัตราต้นฉบับ |
-| fps | number | No | `60` | อัตราเฟรมเป้าหมาย (1-240) ใช้เมื่อ `mode` เป็น `fps` |
-| multiplier | number | No | `2` | ตัวคูณอัตราเฟรมต้นฉบับ `2` หรือ `4` ใช้เมื่อ `mode` เป็น `multiplier` |
-| quality | string | No | `standard` | `standard` หรือ `high` `high` ขยายการค้นหาการเคลื่อนไหวและใช้ CPU มากขึ้นชัดเจน |
+| mode | string | ไม่ | `fps` | `fps` กำหนดอัตราเป้าหมายแบบสัมบูรณ์ `multiplier` คูณอัตราต้นฉบับ |
+| fps | number | ไม่ | `60` | อัตราเฟรมเป้าหมาย (1-240) ใช้เมื่อ `mode` เป็น `fps` |
+| multiplier | number | ไม่ | `2` | ตัวคูณอัตราเฟรมต้นฉบับ `2` หรือ `4` ใช้เมื่อ `mode` เป็น `multiplier` |
+| quality | string | ไม่ | `standard` | `standard` หรือ `high` `high` ขยายการค้นหาการเคลื่อนไหวและใช้ CPU มากขึ้นชัดเจน |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ผลลัพธ์คงคอนเทนเนอร์และเสียงของต้นฉบับ แทร็กเสียงถูกคัดลอก ความยาวและการซิงก์จึงไม่เปลี่ยน
 - การประมาณการเคลื่อนไหวมีปัญหาเมื่อมีสิ่งบังหรือตัดฉากเร็ว ซึ่งอาจทำให้ขอบเบลอ คุณภาพ `high` ค้นกว้างขึ้นแต่ไม่ได้กำจัดปัญหานี้

@@ -2,31 +2,31 @@
 description: "Adicione caixas de texto, retângulos e linhas em qualquer lugar de um PDF."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: c56e976aca54
+i18n_output_hash: f80fbf668970
 i18n_hash_version: 2
 ---
 
-# Annotate PDF {#annotate-pdf}
+# Anotar PDF {#annotate-pdf}
 
 Adicione novo texto, retângulos e linhas às páginas de um PDF. No aplicativo, clique em **Adicionar texto e formas**, escolha uma ferramenta e arraste sobre a página. Selecione um item para alterar seu texto, fonte, tamanho, cor, preenchimento ou espessura da linha.
 
 Esta ferramenta apenas adiciona conteúdo novo. Editar o texto que já está no PDF não é compatível. Para remover texto existente, use [Redact PDF](/pt-BR/tools/pdf/redact-pdf).
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
 | items | object[] | Sim | - | 1-200 itens a desenhar. Cada um tem um `kind` igual a `text`, `rect` ou `line`, além dos campos de posicionamento abaixo |
 
 Todo item tem um posicionamento, usando as mesmas frações de página que [Sign PDF](/pt-BR/tools/pdf/sign-pdf):
 
-| Field | Type | Description |
+| Campo | Tipo | Descrição |
 |-------|------|-------------|
 | page | integer | Índice da página do PDF, começando em zero |
 | x, y | number | Canto superior esquerdo como frações da página como exibida (rotação da página e caixa de recorte aplicadas) |
@@ -34,7 +34,7 @@ Todo item tem um posicionamento, usando as mesmas frações de página que [Sign
 
 Itens de texto (`kind: "text"`):
 
-| Field | Type | Default | Description |
+| Campo | Tipo | Padrão | Descrição |
 |-------|------|---------|-------------|
 | text | string | - | Até 2000 caracteres. Apenas letras latinas, dígitos e pontuação comum |
 | fontSize | number | `12` | Tamanho em pontos, 4-144. O texto que ultrapassaria sua caixa é reduzido até caber |
@@ -46,7 +46,7 @@ Itens de retângulo (`kind: "rect"`): `color` (contorno, padrão `#000000`), `fi
 
 Itens de linha (`kind: "line"`): `color`, `strokeWidth` (pontos, 0.25-24, padrão `2`) e `flip`. Uma linha vai do canto superior esquerdo da caixa ao canto inferior direito; `flip: true` a faz ir do canto inferior esquerdo ao superior direito.
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada aceito: `.pdf`.
 - Esta é uma ferramenta rápida (síncrona) que retorna o resultado diretamente.

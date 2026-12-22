@@ -2,30 +2,30 @@
 description: "Thay thế một màu cụ thể trong ảnh bằng màu khác hoặc làm cho nó trong suốt."
 i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 918838b627ee
+i18n_output_hash: 36bc46c36bc7
 i18n_hash_version: 2
 ---
 
-# Replace & Invert Color {#replace-invert-color}
+# Thay thế & Đảo ngược màu {#replace-invert-color}
 
 Thay thế các pixel khớp với một màu nguồn bằng một màu đích, hoặc làm cho chúng trong suốt. Sử dụng khoảng cách Euclidean trong không gian RGB với dung sai có thể cấu hình để hòa trộn mượt mà tại ranh giới màu.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/replace-color`
 
 Chấp nhận multipart form data với một tệp ảnh và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| sourceColor | string | No | `"#FF0000"` | Màu hex cần tìm (định dạng: `#RRGGBB`) |
-| targetColor | string | No | `"#00FF00"` | Màu hex để thay thế (định dạng: `#RRGGBB`) |
-| makeTransparent | boolean | No | `false` | Làm cho các pixel khớp trở nên trong suốt thay vì thay bằng màu đích |
-| tolerance | number | No | `30` | Dung sai khớp màu (0 đến 255). Giá trị càng cao khớp với dải màu tương tự càng rộng |
+| sourceColor | string | Không | `"#FF0000"` | Màu hex cần tìm (định dạng: `#RRGGBB`) |
+| targetColor | string | Không | `"#00FF00"` | Màu hex để thay thế (định dạng: `#RRGGBB`) |
+| makeTransparent | boolean | Không | `false` | Làm cho các pixel khớp trở nên trong suốt thay vì thay bằng màu đích |
+| tolerance | number | Không | `30` | Dung sai khớp màu (0 đến 255). Giá trị càng cao khớp với dải màu tương tự càng rộng |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
   -F 'settings={"sourceColor": "#00FF00", "makeTransparent": true, "tolerance": 50}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Việc khớp màu sử dụng khoảng cách Euclidean trong không gian RGB, được điều chỉnh theo `tolerance * sqrt(3)`.
 - Việc hòa trộn khi thay thế tỷ lệ thuận với khoảng cách màu: các pixel gần màu nguồn hơn nhận nhiều màu đích hơn, tạo ra chuyển tiếp mượt mà.

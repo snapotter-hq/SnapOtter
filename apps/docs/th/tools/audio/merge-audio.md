@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 8fe69aa351be
 ---
 
-# Merge Audio {#merge-audio}
+# รวมเสียง {#merge-audio}
 
 รวมไฟล์เสียงสองไฟล์ขึ้นไปเข้าเป็นแทร็กเดียวแบบต่อเนื่อง เชื่อมต่อกันตามลำดับที่อัปโหลด
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/merge-audio`
 

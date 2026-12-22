@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: b9a264bf9d71
 ---
 
-# Watermark PDF {#watermark-pdf}
+# Znak wodny PDF {#watermark-pdf}
 
 Nanieś tekstowy znak wodny na każdą stronę pliku PDF z konfigurowalną pozycją, rozmiarem, przezroczystością i obrotem.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Tekst znaku wodnego (1-200 znaków) |
-| position | string | No | `"c"` | Umieszczenie na stronie: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `48` | Rozmiar czcionki w punktach (6-72) |
-| opacity | number | No | `0.3` | Przezroczystość znaku wodnego (0.05-1) |
-| rotation | number | No | `45` | Kąt obrotu w stopniach (-180 do 180) |
+| text | string | Tak | - | Tekst znaku wodnego (1-200 znaków) |
+| position | string | Nie | `"c"` | Umieszczenie na stronie: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | Nie | `48` | Rozmiar czcionki w punktach (6-72) |
+| opacity | number | Nie | `0.3` | Przezroczystość znaku wodnego (0.05-1) |
+| rotation | number | Nie | `45` | Kąt obrotu w stopniach (-180 do 180) |
 
-### Position Values {#position-values}
+### Wartości położenia {#position-values}
 
 - `tl` lewy górny, `tc` górny środek, `tr` prawy górny
 - `l` środkowy lewy, `c` środek, `r` środkowy prawy
 - `bl` lewy dolny, `bc` dolny środek, `br` prawy dolny
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Znak wodny jest renderowany jako nakładka tekstowa na każdej stronie.
 - Ten sam tekst, pozycja i styl znaku wodnego są stosowane jednolicie do wszystkich stron.

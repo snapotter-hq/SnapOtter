@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 193a17b685bf
 ---
 
-# Ringtone Maker {#ringtone-maker}
+# रिंगटोन मेकर {#ringtone-maker}
 
 एक आरंभ समय और अवधि चुनकर किसी भी audio फ़ाइल से एक रिंगटोन क्लिप (.m4r) बनाएँ।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/ringtone-maker`
 
 एक audio फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| startS | number | No | `0` | सेकंड में आरंभ समय (न्यूनतम 0) |
-| durationS | number | No | `30` | सेकंड में क्लिप अवधि (1 से 30) |
+| startS | number | नहीं | `0` | सेकंड में आरंभ समय (न्यूनतम 0) |
+| durationS | number | नहीं | `30` | सेकंड में क्लिप अवधि (1 से 30) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/ringtone-maker \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/ringtone-maker \
   -F 'settings={"startS": 15, "durationS": 20}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/ringtone-maker \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - आउटपुट हमेशा M4R फ़ॉर्मैट होता है, जो iPhone रिंगटोन के साथ संगत है।
 - अधिकतम रिंगटोन अवधि 30 सेकंड है (Apple सीमा)।

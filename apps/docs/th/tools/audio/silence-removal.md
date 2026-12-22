@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 15cd1b3fe547
 ---
 
-# Silence Removal {#silence-removal}
+# ลบช่วงเงียบ {#silence-removal}
 
 ตรวจจับและลบช่วงที่เงียบออกจากไฟล์เสียงโดยอิงตามเกณฑ์และระยะเวลาต่ำสุดที่กำหนดค่าได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 รับข้อมูล multipart form ที่มีไฟล์เสียงและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| thresholdDb | number | No | `-50` | เกณฑ์ความเงียบเป็น dB (-80 ถึง -20) เสียงที่ต่ำกว่าระดับนี้จะถือว่าเป็นความเงียบ |
-| minSilenceS | number | No | `0.5` | ระยะเวลาความเงียบต่ำสุดเป็นวินาทีที่จะลบ (0.1 ถึง 5) |
+| thresholdDb | number | ไม่ | `-50` | เกณฑ์ความเงียบเป็น dB (-80 ถึง -20) เสียงที่ต่ำกว่าระดับนี้จะถือว่าเป็นความเงียบ |
+| minSilenceS | number | ไม่ | `0.5` | ระยะเวลาความเงียบต่ำสุดเป็นวินาทีที่จะลบ (0.1 ถึง 5) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - เกณฑ์ที่สูงกว่า (ติดลบน้อยกว่า) จะรุนแรงกว่าและลบทั้งช่วงที่เบาและช่วงเงียบจริง
 - เพิ่มค่า `minSilenceS` เพื่อตัดเฉพาะช่วงหยุดที่ยาวขึ้นในขณะที่ยังคงช่องว่างธรรมชาติสั้น ๆ ไว้

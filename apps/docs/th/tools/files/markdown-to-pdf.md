@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 5cf38edbc323
 ---
 
-# Markdown to PDF {#markdown-to-pdf}
+# Markdown เป็น PDF {#markdown-to-pdf}
 
 แปลงไฟล์ Markdown เป็นเอกสาร PDF ที่จัดสไตล์แล้ว ทรัพยากรจากระยะไกลถูกปิดใช้งานเพื่อความเป็นส่วนตัว
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-pdf`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ Markdown
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ที่กำหนดค่าได้ อัปโหลดไฟล์ Markdown แล้วจะถูกแปลงเป็น PDF
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-pdf \
   -F "file=@document.md"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ส่งคืน `202 Accepted` ติดตามความคืบหน้าผ่าน SSE ที่ `/api/v1/jobs/{jobId}/progress`
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบไฟล์อินพุตที่รองรับ: `.md`, `.markdown`
 - ทรัพยากรจากระยะไกล (รูปภาพ, สไตล์ชีตที่อ้างอิงผ่าน URL) จะไม่ถูกดึงมาเพื่อความเป็นส่วนตัวและความปลอดภัย

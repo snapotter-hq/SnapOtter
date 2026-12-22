@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 725c4af2ac57
 ---
 
-# Grayscale PDF {#grayscale-pdf}
+# PDF 흑백 변환 {#grayscale-pdf}
 
 PDF의 모든 색상을 회색조로 변환하여 문서의 흑백 버전을 생성합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/grayscale-pdf`
 
 PDF 파일이 포함된 multipart form data를 받습니다. `settings` 필드는 필요하지 않습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 설정 매개변수가 없습니다. PDF 파일을 직접 업로드하세요.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 모든 색 공간(RGB, CMYK)이 회색조로 변환되며, 여기에는 내장된 이미지, 벡터 그래픽, 텍스트가 포함됩니다.
 - 회색조 데이터는 픽셀당 더 적은 바이트를 필요로 하므로 출력 파일은 원본보다 작은 경우가 많습니다.

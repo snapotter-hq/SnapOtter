@@ -2,29 +2,29 @@
 description: "Извлечение дорожки субтитров из видео в виде файла SRT, WebVTT или ASS."
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: 7b887013093d
+i18n_output_hash: f664a7780b80
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# Извлечь субтитры {#extract-subtitles}
 
 Извлечение встроенной дорожки субтитров из контейнера видео и её загрузка в виде файла SRT, WebVTT или ASS.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 Принимает multipart form data с файлом видео и необязательной JSON-строкой `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
-| Name | Type | Default | Description |
+| Название | Тип | По умолчанию | Описание |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | Выходной формат: `srt`, `vtt` (WebVTT) или `ass` |
 
 Извлекается первая дорожка субтитров, найденная в контейнере видео.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Видео должно содержать встроенную дорожку субтитров. Если дорожка субтитров не найдена, запрос возвращает ошибку 400.
 - Если у видео несколько дорожек субтитров, извлекается первая.

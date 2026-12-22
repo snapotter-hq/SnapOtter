@@ -2,10 +2,10 @@
 description: "스트리밍 및 팟캐스트를 위해 음량을 -16 LUFS로 고르게 합니다(EBU R128 라우드니스 측정)."
 i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: d559e79312c6
+i18n_output_hash: 4dcd82324c7c
 ---
 
-# Normalize Audio {#normalize-audio}
+# 오디오 정규화 {#normalize-audio}
 
 EBU R128 정규화를 사용해 오디오 음량을 -16 LUFS로 고르게 합니다. 이는 스트리밍 및 팟캐스트를 위한 목표입니다.
 

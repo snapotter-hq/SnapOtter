@@ -2,31 +2,31 @@
 description: "إضافة مربعات نص ومستطيلات وخطوط في أي مكان من ملف PDF."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 9a5e4d4755c6
+i18n_output_hash: 0ad33a676576
 i18n_hash_version: 2
 ---
 
-# Annotate PDF {#annotate-pdf}
+# التعليق على PDF {#annotate-pdf}
 
 أضف نصاً ومستطيلات وخطوطاً جديدة إلى صفحات ملف PDF. في التطبيق، انقر على **إضافة نص وأشكال**، واختر أداة، ثم اسحب على الصفحة. حدّد عنصراً لتغيير نصه أو خطه أو حجمه أو لونه أو تعبئته أو سماكة خطه.
 
 تضيف هذه الأداة محتوى جديداً فقط. تحرير النص الموجود أصلاً في ملف PDF غير مدعوم. لإزالة نص موجود، استخدم [Redact PDF](/ar/tools/pdf/redact-pdf).
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF وحقل `settings` بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| items | object[] | Yes | - | من 1 إلى 200 عنصر للرسم. لكل عنصر `kind` قيمته `text` أو `rect` أو `line`، إضافة إلى حقول الموضع أدناه |
+| items | object[] | نعم | - | من 1 إلى 200 عنصر للرسم. لكل عنصر `kind` قيمته `text` أو `rect` أو `line`، إضافة إلى حقول الموضع أدناه |
 
 يحمل كل عنصر موضعاً، يستخدم كسور الصفحة نفسها المستخدمة في [Sign PDF](/ar/tools/pdf/sign-pdf):
 
-| Field | Type | Description |
+| الحقل | النوع | الوصف |
 |-------|------|-------------|
 | page | integer | فهرس صفحة PDF يبدأ من الصفر |
 | x, y | number | الزاوية العلوية اليسرى بوصفها كسوراً من الصفحة كما تُعرض (مع تطبيق تدوير الصفحة وصندوق الاقتصاص) |
@@ -34,7 +34,7 @@ i18n_hash_version: 2
 
 عناصر النص (`kind: "text"`):
 
-| Field | Type | Default | Description |
+| الحقل | النوع | الافتراضي | الوصف |
 |-------|------|---------|-------------|
 | text | string | - | حتى 2000 حرف. الأحرف اللاتينية والأرقام وعلامات الترقيم الشائعة فقط |
 | fontSize | number | `12` | الحجم بالنقاط، من 4 إلى 144. النص الذي يتجاوز صندوقه يُصغَّر حتى يتسع |
@@ -46,7 +46,7 @@ i18n_hash_version: 2
 
 عناصر الخط (`kind: "line"`): ‏`color`، و`strokeWidth` (بالنقاط، من 0.25 إلى 24، الافتراضي `2`)، و`flip`. يمتد الخط من الزاوية العلوية اليسرى لصندوقه إلى الزاوية السفلية اليمنى؛ ويجعله `flip: true` يمتد من أسفل اليسار إلى أعلى اليمين.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - صيغة الإدخال المقبولة: `.pdf`.
 - هذه أداة سريعة (متزامنة) تُعيد النتيجة مباشرة.

@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: fa6d6a202ce4
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# Нумерация страниц PDF {#pdf-page-numbers}
 
 Добавьте номера страниц вида «Page N of M» на каждую страницу PDF.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 Принимает данные multipart form с PDF-файлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
 | position | string | Нет | `"bc"` | Расположение номера страницы: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
 | fontSize | integer | Нет | `10` | Размер шрифта в пунктах (6-24) |
 
-### Position Values {#position-values}
+### Значения положения {#position-values}
 
 - `tl` вверху слева, `tc` вверху по центру, `tr` вверху справа
 - `bl` внизу слева, `bc` внизу по центру, `br` внизу справа
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Номера страниц отображаются в формате «Page 1 of 10».
 - Номера добавляются на каждую страницу, включая любые существующие титульные или обложечные страницы.

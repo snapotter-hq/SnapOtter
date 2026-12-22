@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: b7b263942cab
 ---
 
-# GIF/WebP Converter {#gif-webp-converter}
+# ตัวแปลง GIF/WebP {#gif-webp-converter}
 
 แปลงไฟล์ GIF เคลื่อนไหวเป็น WebP และในทางกลับกัน โดยรักษาทุกเฟรมและจังหวะเวลาของภาพเคลื่อนไหว ภาพเคลื่อนไหว WebP โดยทั่วไปมีขนาดเล็กกว่า GIF ที่เทียบเท่ากันประมาณ 25-35%
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/gif-webp`
 
 รับข้อมูลแบบ multipart form data ที่มีไฟล์ GIF หรือ WebP และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| quality | integer | No | `80` | คุณภาพผลลัพธ์สำหรับการเข้ารหัส WebP (1-100) |
-| lossless | boolean | No | `false` | ใช้การบีบอัด WebP แบบ lossless |
-| resizePercent | integer | No | `100` | ปรับสัดส่วนผลลัพธ์ตามเปอร์เซ็นต์ (10-100) |
+| quality | integer | ไม่ | `80` | คุณภาพผลลัพธ์สำหรับการเข้ารหัส WebP (1-100) |
+| lossless | boolean | ไม่ | `false` | ใช้การบีบอัด WebP แบบ lossless |
+| resizePercent | integer | ไม่ | `100` | ปรับสัดส่วนผลลัพธ์ตามเปอร์เซ็นต์ (10-100) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-webp \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-webp \
   -F 'settings={"quality": 85, "resizePercent": 50}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-webp \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รับเฉพาะไฟล์ `.gif` และ `.webp` เท่านั้น เครื่องมือนี้ไม่รองรับรูปแบบภาพอื่นๆ
 - ทิศทางการแปลงเป็นแบบอัตโนมัติ: อินพุต GIF ผลิตเอาต์พุต WebP และอินพุต WebP ผลิตเอาต์พุต GIF

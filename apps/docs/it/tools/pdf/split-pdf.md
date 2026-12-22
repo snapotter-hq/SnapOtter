@@ -9,21 +9,21 @@ i18n_output_hash: a7d956635e57
 
 Estrai un intervallo di pagine in un nuovo PDF, oppure dividi un documento in blocchi di N pagine.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | mode | string | No | `"range"` | Modalità di divisione: `range` o `every` |
 | range | string | Quando mode è `range` | - | Intervallo di pagine nella sintassi qpdf, es. `"1-5,8,10-z"` |
 | everyN | integer | Quando mode è `every` | - | Dividi in blocchi di N pagine (1-500) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 Estrai pagine specifiche:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - In modalità `range`, viene restituito un singolo PDF contenente le pagine selezionate.
 - In modalità `every`, il risultato è un archivio ZIP contenente le singole parti.

@@ -2,23 +2,23 @@
 description: "Converti una clip video in un'immagine AVIF animata."
 i18n_source_hash: 824c23e5d184
 i18n_provenance: machine
-i18n_output_hash: 3ad73560d283
+i18n_output_hash: 77d962639c65
 i18n_hash_version: 2
 ---
 
-# Video to AVIF {#video-to-avif}
+# Video in AVIF {#video-to-avif}
 
 Converti una clip video in un'immagine AVIF animata con frequenza dei fotogrammi, larghezza, qualità e intervallo della clip configurabili.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-avif`
 
 Accetta dati form multipart con un file video e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | fps | integer | No | `12` | Frequenza dei fotogrammi di output (1-30) |
 | width | integer | No | `480` | Larghezza di output in pixel (64-1280). L'altezza scala in modo proporzionale |
@@ -27,7 +27,7 @@ Accetta dati form multipart con un file video e un campo JSON `settings`.
 | quality | integer | No | `50` | Qualità AVIF (1-100) |
 | loop | boolean | No | `true` | Ripeti l'animazione in loop |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
   -F 'settings={"fps": 15, "width": 640, "durationS": 4}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 La codifica AV1 è più lenta di GIF o WebP, quindi questo strumento di solito risponde `202` con un job da seguire via SSE su `/api/v1/jobs/{jobId}/progress`. Una clip breve può terminare entro la finestra sincrona e restituire direttamente il risultato:
 
@@ -49,7 +49,7 @@ La codifica AV1 è più lenta di GIF o WebP, quindi questo strumento di solito r
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - L'AVIF animato è privo di royalty e di solito più leggero di un WebP o GIF animato a parità di qualità visiva.
 - I browser attuali riproducono l'AVIF animato. Alcuni visualizzatori di immagini desktop mostrano solo il primo fotogramma.

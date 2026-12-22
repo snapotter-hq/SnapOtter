@@ -2,23 +2,23 @@
 description: "Xóa vĩnh viễn văn bản, hoặc bất kỳ vùng nào bạn vẽ, khỏi một PDF (biên tập ẩn thật đã xác minh)."
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: 1dea92925403
+i18n_output_hash: fe801ff00cb7
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# Biên tập PDF {#redact-pdf}
 
 Xóa vĩnh viễn văn bản được chỉ định, hoặc bất kỳ vùng nào của trang mà bạn đánh dấu, khỏi một PDF bằng biên tập ẩn thật đã xác minh. Nội dung được biên tập ẩn hoàn toàn bị xóa khỏi tệp, không chỉ bị che bằng một hộp đen.
 
 Trong ứng dụng, nhấp **Draw areas** để mở các trang và kéo các hộp lên mọi thứ cần xóa: văn bản, hình ảnh, nội dung quét, chữ ký. Kéo một hộp để di chuyển, hoặc kéo góc của hộp để đổi kích thước. Các vùng đã đánh dấu áp dụng cho một tệp tại một thời điểm.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
@@ -27,7 +27,7 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một
 | fill | string | Không | `"black"` | Màu của hộp được để lại: `black` hoặc `white` |
 | caseSensitive | boolean | Không | `false` | Việc so khớp có phân biệt chữ hoa chữ thường hay không |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Định dạng đầu vào được chấp nhận: `.pdf`.
 - Đây là một công cụ nhanh (đồng bộ) trả về kết quả trực tiếp.

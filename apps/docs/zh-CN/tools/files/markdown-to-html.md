@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: cc97c8a1c089
 ---
 
-# Markdown to HTML {#markdown-to-html}
+# Markdown 转 HTML {#markdown-to-html}
 
 将 Markdown 文件转换为独立的 HTML 页面。源文件中引用的远程图片在输出中保持原样。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-html`
 
 接受包含 Markdown 文件的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。上传 Markdown 文件即可将其转换为 HTML。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
   -F "file=@notes.md"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.md`、`.markdown`。
 - 这是一个快速（同步）工具，直接返回结果。

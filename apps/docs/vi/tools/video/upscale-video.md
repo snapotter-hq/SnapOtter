@@ -2,7 +2,7 @@
 description: "Phóng to video 2x hoặc 4x bằng Real-ESRGAN, từng khung hình, và giữ nguyên âm thanh gốc."
 i18n_source_hash: 0ffb265e39f3
 i18n_provenance: machine
-i18n_output_hash: 7d4ce9a7bd73
+i18n_output_hash: 7dfc93c0f98c
 i18n_hash_version: 2
 ---
 
@@ -10,25 +10,25 @@ i18n_hash_version: 2
 
 Phóng to video lên 2x hoặc 4x kích thước. Mỗi khung hình đi qua cùng mô hình Real-ESRGAN với công cụ ảnh [Phóng to ảnh](/vi/tools/image/upscale), và video được dựng lại ở tốc độ khung hình gốc, âm thanh gốc được sao chép sang. Công cụ này cần GPU.
 
-## Requirements {#requirements}
+## Yêu cầu {#requirements}
 
 - Tính năng AI Upscale & Enhance, cài đặt từ Settings > AI Features.
 - Một GPU NVIDIA dành cho sidecar AI. Trên máy chủ chỉ có CPU, công cụ từ chối khởi động (HTTP 400) thay vì bắt đầu một tác vụ mất hàng giờ cho mỗi clip. Trang web báo điều này trước khi bạn tải lên. Công cụ Phóng to ảnh vẫn chạy được trên CPU.
 - Việc phóng to video luôn chạy trên sidecar của chính máy chủ, không bao giờ chạy trên [worker AI từ xa](/vi/guide/configuration).
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/upscale-video`
 
 Nhận dữ liệu multipart với tệp video và trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| scale | number | No | `2` | Hệ số phóng to, `2` hoặc `4` |
+| scale | number | Không | `2` | Hệ số phóng to, `2` hoặc `4` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
   -F 'settings={"scale": 2}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
 }
 ```
 
-## Limits {#limits}
+## Giới hạn {#limits}
 
 Mỗi giới hạn là một biến môi trường, và `0` tắt giới hạn đó.
 
@@ -60,7 +60,7 @@ Mỗi giới hạn là một biến môi trường, và `0` tắt giới hạn �
 
 Clip vượt giới hạn nhận câu trả lời 400 trước khi bất kỳ tác vụ nào bắt đầu. Các khung hình nằm trên đĩa dưới dạng tệp PNG trong khi tác vụ chạy, nên khi tăng các giới hạn này hãy tính đến dung lượng đĩa trống của thư mục scratch. `MAX_VIDEO_DURATION_S` và hạn chót của tác vụ vẫn áp dụng thêm.
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Đầu ra giữ nguyên container và tốc độ khung hình của nguồn. Mọi luồng âm thanh được sao chép không mã hóa lại, nên đồng bộ không bị lệch. Luồng phụ đề và dữ liệu không được mang theo.
 - Đầu ra là H.264 8-bit (hoặc codec gốc của container). Nguồn HDR và 10-bit cho ra SDR 8-bit.

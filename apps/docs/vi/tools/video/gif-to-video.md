@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: cc47385043bb
 ---
 
-# GIF to Video {#gif-to-video}
+# GIF sang video {#gif-to-video}
 
 Chuyển đổi ảnh GIF động thành file video MP4, WebM hoặc MOV gọn nhẹ.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/gif-to-video`
 
 Nhận multipart form data gồm một file GIF và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp4"` | Định dạng đầu ra: `mp4`, `webm`, `mov` |
+| format | string | Không | `"mp4"` | Định dạng đầu ra: `mp4`, `webm`, `mov` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
   -F 'settings={"format": "mp4"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Chuyển đổi GIF sang video thường giảm kích thước file 80-90% trong khi vẫn giữ nguyên chất lượng hình ảnh.
 - Chỉ chấp nhận file GIF động. Ảnh tĩnh nên dùng công cụ Convert của hình ảnh.

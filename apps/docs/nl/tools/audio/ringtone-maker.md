@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 713777991508
 ---
 
-# Ringtone Maker {#ringtone-maker}
+# Beltoonmaker {#ringtone-maker}
 
 Maak een beltoonclip (.m4r) van elk audiobestand door een starttijd en duur te selecteren.
 

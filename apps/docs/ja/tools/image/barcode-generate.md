@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 8c99b0662912
 ---
 
-# Barcode Generator {#barcode-generator}
+# バーコード生成 {#barcode-generator}
 
 テキスト入力からバーコード画像を生成します。Code 128、EAN-13、UPC-A、Code 39、ITF-14、Data Matrix 形式をサポートします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-generate`
 
 `application/json` ボディを受け付けます (マルチパートではありません)。バーコードはアップロードされたファイルではなく、指定されたテキストから生成されます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | バーコードにエンコードするテキスト。固定の長さ上限はありません。各形式は収容できないテキストを拒否します。 |
-| type | string | No | `"code128"` | バーコード形式: `code128`、`ean13`、`upca`、`code39`、`itf14`、`datamatrix` |
-| scale | integer | No | `3` | 画像のスケール係数 (1 ～ 8) |
-| includeText | boolean | No | `true` | バーコードの下にテキストをレンダリングするかどうか |
+| text | string | はい | - | バーコードにエンコードするテキスト。固定の長さ上限はありません。各形式は収容できないテキストを拒否します。 |
+| type | string | いいえ | `"code128"` | バーコード形式: `code128`、`ean13`、`upca`、`code39`、`itf14`、`datamatrix` |
+| scale | integer | いいえ | `3` | 画像のスケール係数 (1 ～ 8) |
+| includeText | boolean | いいえ | `true` | バーコードの下にテキストをレンダリングするかどうか |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
   -d '{"text": "5901234123457", "type": "ean13", "scale": 4}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 大半のツールとは異なり、このエンドポイントはマルチパートフォームデータではなく JSON ボディを受け付けます。これは、バーコードがアップロードされたファイルではなくテキストから生成されるためです。
 - EAN-13 は正確に 12 桁または 13 桁の数字が必要です。UPC-A は正確に 11 桁または 12 桁の数字が必要です。チェックディジットが省略された場合は自動的に計算されます。

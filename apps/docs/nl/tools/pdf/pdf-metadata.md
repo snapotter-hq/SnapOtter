@@ -2,15 +2,15 @@
 description: "Lees en schrijf PDF-documentmetadata."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: 0a6e114da79e
+i18n_output_hash: a13aeda92ef6
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# PDF-metadata {#pdf-metadata}
 
 Lees en werk metadatavelden van een PDF-document bij, zoals titel, auteur, onderwerp en trefwoorden, of verwijder de metadata van het document helemaal. Wanneer er geen instellingen worden opgegeven, wordt de bestaande metadata zonder wijziging teruggegeven.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
@@ -29,7 +29,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een optioneel JSON
 
 Alle parameters zijn optioneel. Weggelaten velden blijven ongewijzigd, tenzij `stripAll` is ingesteld.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd invoerformaat: `.pdf`.
 - Dit is een snel (synchroon) hulpmiddel dat het resultaat direct teruggeeft.

@@ -9,23 +9,23 @@ i18n_output_hash: 2ebe7188a137
 
 ครอปภาพโดยการกำหนดบริเวณสี่เหลี่ยมโดยใช้ตำแหน่งและขนาด รองรับทั้งหน่วยพิกเซลและเปอร์เซ็นต์
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/crop`
 
 รับข้อมูลฟอร์ม multipart พร้อมไฟล์ภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| left | number | Yes | - | ระยะออฟเซ็ต X ของบริเวณครอป (จากขอบซ้าย) |
-| top | number | Yes | - | ระยะออฟเซ็ต Y ของบริเวณครอป (จากขอบบน) |
-| width | number | Yes | - | ความกว้างของบริเวณครอป |
-| height | number | Yes | - | ความสูงของบริเวณครอป |
-| unit | string | No | `"px"` | หน่วยสำหรับค่าต่าง ๆ: `px` หรือ `percent` |
+| left | number | ใช่ | - | ระยะออฟเซ็ต X ของบริเวณครอป (จากขอบซ้าย) |
+| top | number | ใช่ | - | ระยะออฟเซ็ต Y ของบริเวณครอป (จากขอบบน) |
+| width | number | ใช่ | - | ความกว้างของบริเวณครอป |
+| height | number | ใช่ | - | ความสูงของบริเวณครอป |
+| unit | string | ไม่ | `"px"` | หน่วยสำหรับค่าต่าง ๆ: `px` หรือ `percent` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/crop \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/crop \
   -F 'settings={"left": 10, "top": 10, "width": 80, "height": 80, "unit": "percent"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/crop \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - บริเวณครอปต้องอยู่ภายในขอบเขตของภาพ หากบริเวณขยายเกินภาพ คำขอจะล้มเหลว
 - เมื่อใช้หน่วย `percent` ค่าจะแทนเปอร์เซ็นต์ของขนาดภาพ (เช่น `left: 10` หมายถึง 10% จากขอบซ้าย)

@@ -2,7 +2,7 @@
 description: "MP3、WAV、OGG、FLAC、M4A 形式の間で、または目標のファイルサイズへ音声を変換します。"
 i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 85d1d71bb6bf
+i18n_output_hash: a3497e225164
 i18n_hash_version: 2
 ---
 
@@ -18,13 +18,13 @@ MP3、WAV、OGG、FLAC、M4A などの一般的な形式の間で、出力ビッ
 
 ## パラメータ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | 出力形式: `mp3`、`wav`、`ogg`、`flac`、`m4a` |
-| mode | string | No | `"bitrate"` | 変換モード: `bitrate` または `targetSize` |
-| bitrateKbps | integer | No | `192` | 出力ビットレート（kbps、32〜320）。モードが `bitrate` のときに使用 |
-| targetSizeKb | number | No | - | 目標ファイルサイズ（KB、1 KB = 1000 バイト）。モードが `targetSize` のときに必須。`mp3` と `m4a` のみがこれを満たせます |
-| sampleRate | integer | No | 元のレート | 出力サンプルレート（Hz）: `8000`、`16000`、`22050`、`32000`、`44100`、`48000`、または `96000`。96000 は mp3 以外の形式で利用できます。mp3 は最大 48000 です。省略すると元のレートが維持されます |
+| format | string | いいえ | `"mp3"` | 出力形式: `mp3`、`wav`、`ogg`、`flac`、`m4a` |
+| mode | string | いいえ | `"bitrate"` | 変換モード: `bitrate` または `targetSize` |
+| bitrateKbps | integer | いいえ | `192` | 出力ビットレート（kbps、32〜320）。モードが `bitrate` のときに使用 |
+| targetSizeKb | number | いいえ | - | 目標ファイルサイズ（KB、1 KB = 1000 バイト）。モードが `targetSize` のときに必須。`mp3` と `m4a` のみがこれを満たせます |
+| sampleRate | integer | いいえ | 元のレート | 出力サンプルレート（Hz）: `8000`、`16000`、`22050`、`32000`、`44100`、`48000`、または `96000`。96000 は mp3 以外の形式で利用できます。mp3 は最大 48000 です。省略すると元のレートが維持されます |
 
 ## リクエスト例 {#example-request}
 

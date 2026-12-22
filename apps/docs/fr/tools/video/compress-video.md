@@ -2,30 +2,30 @@
 description: "Réduire la taille du fichier vidéo avec un contrôle de la qualité ou vers une taille de fichier cible."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 8c9d12c1b7b3
+i18n_output_hash: 7b38a1a91061
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# Compresser une vidéo {#compress-video}
 
 Réduire la taille des fichiers vidéo à l'aide d'une force de compression configurable et d'une réduction facultative de la résolution, ou compresser jusqu'à une taille de fichier cible pour tenir dans une limite d'envoi.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un champ JSON `settings`. Il s'agit d'un point de terminaison asynchrone : il renvoie immédiatement `202 Accepted` et la progression est diffusée via SSE sur `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | Mode de compression : `quality` ou `targetSize` |
-| quality | string | No | `"balanced"` | Force de compression : `light`, `balanced`, `strong`. Utilisé quand le mode est `quality` |
-| resolution | string | No | `"original"` | Résolution de sortie : `original`, `1080p`, `720p`, `480p` |
-| targetSizeKb | number | No | - | Taille de fichier cible en Ko (1 Ko = 1000 octets). Requis quand le mode est `targetSize` |
+| mode | string | Non | `"quality"` | Mode de compression : `quality` ou `targetSize` |
+| quality | string | Non | `"balanced"` | Force de compression : `light`, `balanced`, `strong`. Utilisé quand le mode est `quality` |
+| resolution | string | Non | `"original"` | Résolution de sortie : `original`, `1080p`, `720p`, `480p` |
+| targetSizeKb | number | Non | - | Taille de fichier cible en Ko (1 Ko = 1000 octets). Requis quand le mode est `targetSize` |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 Compresser avec un niveau de qualité et une résolution :
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Le préréglage `light` préserve une qualité proche de l'originale. Le préréglage `strong` réduit agressivement la taille du fichier au détriment de la fidélité visuelle.
 - La réduction de la résolution (par exemple de 4K à 720p) se cumule avec la compression pour une réduction de taille importante.

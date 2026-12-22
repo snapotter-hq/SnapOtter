@@ -2,29 +2,29 @@
 description: "استخراج مسار الترجمة من الفيديو كملف SRT أو WebVTT أو ASS."
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: cec86451d84c
+i18n_output_hash: a876eb5049c1
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# استخراج الترجمات {#extract-subtitles}
 
 استخراج مسار الترجمة المدمج من حاوية الفيديو وتنزيله كملف SRT أو WebVTT أو ASS.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وسلسلة JSON اختيارية `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Name | Type | Default | Description |
+| الاسم | النوع | الافتراضي | الوصف |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | صيغة الإخراج: `srt` أو `vtt` (WebVTT) أو `ass` |
 
 يُستخرَج أول مسار ترجمة يُعثَر عليه في حاوية الفيديو.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يجب أن يحتوي الفيديو على مسار ترجمة مدمج. إذا لم يُعثَر على مسار ترجمة، يُرجع الطلب خطأ 400.
 - إذا كان للفيديو عدة مسارات ترجمة، يُستخرَج الأول.

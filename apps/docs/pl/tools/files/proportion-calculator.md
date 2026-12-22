@@ -2,7 +2,7 @@
 description: "Rozwiązuje regułę trzech, wyznacza X z trzech znanych wartości."
 i18n_source_hash: e0c21822bdae
 i18n_provenance: machine
-i18n_output_hash: e7700f455f85
+i18n_output_hash: 55b8c0296889
 i18n_hash_version: 2
 ---
 
@@ -12,13 +12,13 @@ Rozwiązuje regułę trzech (mnożenie na krzyż). Wpisz trzy wartości, wybierz
 
 To matematyczny solver proporcji, a nie siatka kompozycji zdjęć oparta na regule trójpodziału.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/files/proportion-calculator`
 
 Przyjmuje treść JSON, a nie dane formularza multipart, i odpowiada liczbą zamiast plikiem do pobrania.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Nazwa | Typ | Domyślny | Opis |
 |------|------|---------|-------------|
@@ -32,7 +32,7 @@ Przyjmuje treść JSON, a nie dane formularza multipart, i odpowiada liczbą zam
 | `direct` | A tak się ma do B, jak C do X | X = B × C ÷ A | 3 jabłka kosztują 6, więc 10 jabłek kosztuje 20 |
 | `inverse` | A × B = C × X | X = A × B ÷ C | 4 robotników potrzebuje 6 dni, więc 8 robotników potrzebuje 3 dni |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/proportion-calculator \
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/proportion-calculator \
   -d '{"a": 3, "b": 6, "c": 10, "mode": "direct"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/proportion-calculator \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Odpowiedź jest zaokrąglana do 15 cyfr znaczących, więc `0.1 × 3 ÷ 3` wraca jako `0.1`, a nie `0.10000000000000002`.
 - `a` nie może być `0` w proporcji prostej, a `c` nie może być `0` w odwrotnej, ponieważ każda z tych wartości jest dzielnikiem. W obu przypadkach zwracany jest błąd 400.

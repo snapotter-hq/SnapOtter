@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 620de02e49ae
 ---
 
-# Mute Video {#mute-video}
+# Отключение звука видео {#mute-video}
 
 Удаление аудиодорожки из видео, при котором остаётся только видеопоток.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 Принимает multipart form data с файлом видео. У этого инструмента нет настраиваемых параметров.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 У этого инструмента нет параметров. Он удаляет аудиодорожку из загруженного видео.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Видеопоток копируется без перекодирования, поэтому потери качества нет.
 - Если у входного видео нет аудиодорожки, файл возвращается без изменений.

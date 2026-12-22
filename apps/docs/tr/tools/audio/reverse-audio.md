@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 0e1a166d2681
 ---
 
-# Reverse Audio {#reverse-audio}
+# Sesi Ters Oynat {#reverse-audio}
 
 Bir ses dosyasını geriye doğru çalacak şekilde tersine çevirin.
 

@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: f1708b74c3f6
 ---
 
-# Watermark Video {#watermark-video}
+# 视频水印 {#watermark-video}
 
 将文本水印烧录到视频的每一帧画面上，并可配置位置、大小、不透明度和颜色。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 接受包含视频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | 水印文本（1-200 个字符） |
-| position | string | No | `"br"` | 画面上的位置：`tl`、`tc`、`tr`、`l`、`c`、`r`、`bl`、`bc`、`br` |
-| fontSize | integer | No | `36` | 字号，单位为像素（8-120） |
-| opacity | number | No | `0.5` | 水印不透明度（0.05-1） |
-| color | string | No | `"#ffffff"` | 文本的十六进制颜色（例如 `"#ffffff"`） |
+| text | string | 是 | - | 水印文本（1-200 个字符） |
+| position | string | 否 | `"br"` | 画面上的位置：`tl`、`tc`、`tr`、`l`、`c`、`r`、`bl`、`bc`、`br` |
+| fontSize | integer | 否 | `36` | 字号，单位为像素（8-120） |
+| opacity | number | 否 | `0.5` | 水印不透明度（0.05-1） |
+| color | string | 否 | `"#ffffff"` | 文本的十六进制颜色（例如 `"#ffffff"`） |
 
-### Position Values {#position-values}
+### 位置取值 {#position-values}
 
 - **tl** - 左上，**tc** - 顶部居中，**tr** - 右上
 - **l** - 左中，**c** - 居中，**r** - 右中
 - **bl** - 左下，**bc** - 底部居中，**br** - 右下
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 水印会永久渲染进视频画面，处理后无法移除。
 - 水印使用 FFmpeg 内置的无衬线字体。

@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 100625cb01dc
 ---
 
-# Sign PDF {#sign-pdf}
+# PDF 서명 {#sign-pdf}
 
 업로드한 하나 이상의 서명 PNG 이미지를 PDF의 아무 페이지에나 스탬프합니다. 이 경로는 PDF, 하나 이상의 서명 이미지, 그리고 배치 좌표가 필요하기 때문에 사용자 지정 multipart 계약을 사용합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 multipart form data를 받습니다. PDF는 `file`로 전송되고, 서명은 `sig0`, `sig1` 등으로 전송되며, 배치는 `placements` JSON 필드로 전송됩니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 서명할 PDF 파일 |
-| sig0 | file | Yes | - | 첫 번째 서명 이미지. 추가 이미지는 `sig1`, `sig2` 등을 사용합니다 |
-| placements | JSON string | Yes | - | 배치 객체 배열: `{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
-| clientJobId | string | No | - | SSE를 통한 진행 상황 추적을 위한 선택적 UUID |
-| fileId | string | No | - | 서명된 결과를 새 버전으로 저장하기 위한 선택적 파일 라이브러리 ID |
+| file | file | 예 | - | 서명할 PDF 파일 |
+| sig0 | file | 예 | - | 첫 번째 서명 이미지. 추가 이미지는 `sig1`, `sig2` 등을 사용합니다 |
+| placements | JSON string | 예 | - | 배치 객체 배열: `{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
+| clientJobId | string | 아니요 | - | SSE를 통한 진행 상황 추적을 위한 선택적 UUID |
+| fileId | string | 아니요 | - | 서명된 결과를 새 버전으로 저장하기 위한 선택적 파일 라이브러리 ID |
 
-## Placement Coordinates {#placement-coordinates}
+## 배치 좌표 {#placement-coordinates}
 
-| Field | Type | Description |
+| 필드 | 타입 | 설명 |
 |-------|------|-------------|
 | sig | integer | 서명 이미지 인덱스. `0`은(는) `sig0`에 매핑됩니다 |
 | page | integer | 0부터 시작하는 PDF 페이지 인덱스 |
@@ -38,7 +38,7 @@ multipart form data를 받습니다. PDF는 `file`로 전송되고, 서명은 `s
 
 좌표는 왼쪽 위 원점을 사용합니다. 값이 페이지 가장자리를 약간 벗어날 수 있으며, PDF 렌더러가 최종 스탬프를 페이지에 맞게 잘라냅니다.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
 
 `/api/v1/jobs/<jobId>/progress`에 연결하여 작업이 완료되면 결과를 다운로드하세요.
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 허용되는 PDF 입력 형식: `.pdf`.
 - 서명 이미지는 유효한 이미지 파일이어야 하며, 일반적으로 투명도가 있는 PNG입니다.

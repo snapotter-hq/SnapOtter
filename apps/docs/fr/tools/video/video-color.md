@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: ef0c85417fbf
 ---
 
-# Video Color {#video-color}
+# Couleur vidéo {#video-color}
 
 Ajuste la luminosité, le contraste, la saturation et la correction gamma d'une vidéo.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | Ajustement de la luminosité (-1 à 1) |
-| contrast | number | No | `1` | Multiplicateur de contraste (0-4) |
-| saturation | number | No | `1` | Multiplicateur de saturation (0-3). Mettre à 0 pour un rendu en niveaux de gris |
-| gamma | number | No | `1` | Correction gamma (0.1-10) |
+| brightness | number | Non | `0` | Ajustement de la luminosité (-1 à 1) |
+| contrast | number | Non | `1` | Multiplicateur de contraste (0-4) |
+| saturation | number | Non | `1` | Multiplicateur de saturation (0-3). Mettre à 0 pour un rendu en niveaux de gris |
+| gamma | number | Non | `1` | Correction gamma (0.1-10) |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Toutes les valeurs à leurs valeurs par défaut (luminosité 0, contraste 1, saturation 1, gamma 1) ne produisent aucun changement.
 - Régler la saturation sur `0` convertit la vidéo en niveaux de gris.

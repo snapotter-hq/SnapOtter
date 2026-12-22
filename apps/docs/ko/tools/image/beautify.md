@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: f96cdfb1cb86
 ---
 
-# Beautify Screenshot {#beautify-screenshot}
+# 스크린샷 꾸미기 {#beautify-screenshot}
 
 스크린샷에 그라디언트 배경, 기기 프레임, 그림자, 워터마크, 소셜 미디어 크기 조정을 추가합니다. 제품 마케팅, 소셜 미디어, 문서용의 세련된 이미지를 만드는 데 이상적입니다.
 

@@ -9,19 +9,19 @@ i18n_output_hash: 22aa356329b5
 
 在 Excel（XLSX）、OpenDocument 試算表（ODS）與 CSV 格式之間轉換試算表。多工作表的活頁簿在轉換為 CSV 時會匯出第一個工作表。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-spreadsheet`
 
 接受包含一個 Excel/ODS/CSV 檔案以及一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | 輸出格式：`xlsx`、`ods`、`csv` |
+| format | string | 是 | - | 輸出格式：`xlsx`、`ods`、`csv` |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
   -F 'settings={"format": "csv"}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 回傳 `202 Accepted`。透過 `/api/v1/jobs/{jobId}/progress` 的 SSE 追蹤進度。
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 接受的輸入格式：`.xlsx`、`.xls`、`.ods`、`.csv`。
 - 將多工作表的活頁簿轉換為 CSV 時，只會匯出第一個工作表。

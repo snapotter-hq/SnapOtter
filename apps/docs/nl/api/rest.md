@@ -2,7 +2,7 @@
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
 i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: 3bc8741d2736
+i18n_output_hash: 7bf9afe2e8eb
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Sleutels krijgen het voorvoegsel `si_` en worden opgeslagen als scrypt-hashes. D
 
 Wanneer MFA is ingeschakeld voor een gebruiker, retourneert `POST /api/auth/login` een `{"requiresMfa":true,"mfaToken":"..."}` in plaats van een sessietoken. Stuur die `mfaToken` samen met een TOTP- of herstelcode naar `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
+`GET /api/v1/config/auth` geeft op elke instantie `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` en `ssoEnforced` terug. `authMode` is `required`, `optional`, `disabled` of `sso`, en `breakGlassActive` meldt of op een instantie met alleen SSO het tijdelijke lokale herstelvenster openstaat. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` en `toolPresetsEnabled` zijn false op een instantie zonder login waarvan de beperkte anonieme rol de gedeelde bestandsbibliotheek, opgeslagen pipelines, API-sleutels, taakgeschiedenis en annulering of toolvoorinstellingen achterhoudt. `authOptional` is true wanneer de app zonder login open blijft en toch een inlogoptie toont. OIDC voegt `oidcEnabled`, `oidcProviderName` (null als het niet is ingesteld) en `oidcLoginUrl` alleen toe wanneer OIDC is ingeschakeld. SAML voegt `samlEnabled`, `samlProviderName` en `samlLoginUrl` alleen toe wanneer SAML is ingeschakeld en gelicentieerd. `defaultCredentialsActive` is alleen aanwezig wanneer authenticatie is ingeschakeld. Wanneer authenticatie is uitgeschakeld, of optioneel is en niemand is ingelogd, beschrijven `anonymousRole` en `anonymousPermissions` de synthetische gebruiker. `ssoEnforced` blijft false tenzij de instantie een licentie heeft voor het afdwingen van SSO.
 
 ### Permissies {#permissions}
 
@@ -164,7 +164,7 @@ Elke preset vergrendelt het uitvoerformaat en delegeert naar een basistool zoals
 
 Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` en `compress-image-to-500kb` draaien `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` en `compress-pdf-to-2mb` draaien `compress-pdf`. Elk vergrendelt `mode` op `targetSize` en `targetSizeKb` op de grootte uit de naam. De vijf `compress-image-to-*kb`-paden zijn verouderd, maar werken nog. Roep in plaats daarvan `compress` aan met `{"mode":"targetSize","targetSizeKb":N}`.
 
-### Essentials {#essentials}
+### Basis {#essentials}
 
 | Tool-ID | Naam | Belangrijkste instellingen |
 |---------|------|-------------|
@@ -572,7 +572,7 @@ Je kunt annulering aanvragen voor een taak in de wachtrij of een lopende taak me
 
 `GET /api/v1/jobs/:jobId` geeft de opgeslagen toestand van een taak terug zonder een verbinding open te houden. Vraag hem op na een `202`-antwoord, of val erop terug als de stroom wegvalt. Hiervoor gelden dezelfde toegangsregels als voor de voortgangsstroom.
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+Op een beperkte instantie zonder login geven taakgeschiedenis (`GET /api/v1/jobs`), taakstatus, annuleren, herstellen, invoer downloaden en de voortgangsstream (`GET /api/v1/jobs/:jobId/progress`) `403` terug met code `JOB_CONTROL_DISABLED`. Een `202`-antwoord bevat een token per taak in de `progressUrl`; via die URL blijft een bezoeker de eigen taak volgen zonder de taak van een andere bezoeker te delen. De uitvoerdownload (`GET /api/v1/download/:jobId/:filename`) blijft open dankzij de niet te raden taak-ID.
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \

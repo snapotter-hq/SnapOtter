@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: fc25947c5ccc
 ---
 
-# AI Canvas Expand {#ai-canvas-expand}
+# Mở rộng khung vẽ AI {#ai-canvas-expand}
 
 Mở rộng canvas của một hình ảnh bằng cách lấp đầy dựa trên AI (outpainting). Kéo dài hình ảnh theo mọi hướng và lấp đầy các vùng mới bằng nội dung do AI tạo ra khớp với hình ảnh hiện có.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/ai-canvas-expand`
 
@@ -17,22 +17,22 @@ Mở rộng canvas của một hình ảnh bằng cách lấp đầy dựa trên
 
 **Gói mô hình:** `object-eraser-colorize` (1-2 GB)
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Tệp hình ảnh (multipart) |
-| extendTop | integer | No | `0` | Số pixel kéo dài ở phía trên |
-| extendRight | integer | No | `0` | Số pixel kéo dài ở bên phải |
-| extendBottom | integer | No | `0` | Số pixel kéo dài ở phía dưới |
-| extendLeft | integer | No | `0` | Số pixel kéo dài ở bên trái |
-| tier | string | No | `"balanced"` | Cấp chất lượng: `fast`, `balanced`, `high` |
-| format | string | No | `"auto"` | Định dạng đầu ra: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | integer | No | `95` | Chất lượng đầu ra (1-100) |
+| file | file | Có | - | Tệp hình ảnh (multipart) |
+| extendTop | integer | Không | `0` | Số pixel kéo dài ở phía trên |
+| extendRight | integer | Không | `0` | Số pixel kéo dài ở bên phải |
+| extendBottom | integer | Không | `0` | Số pixel kéo dài ở phía dưới |
+| extendLeft | integer | Không | `0` | Số pixel kéo dài ở bên trái |
+| tier | string | Không | `"balanced"` | Cấp chất lượng: `fast`, `balanced`, `high` |
+| format | string | Không | `"auto"` | Định dạng đầu ra: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | integer | Không | `95` | Chất lượng đầu ra (1-100) |
 
 Ít nhất một hướng kéo dài phải lớn hơn 0.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
@@ -40,9 +40,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
   -F 'settings={"extendTop":200,"extendBottom":200,"extendLeft":100,"extendRight":100,"tier":"balanced"}'
 ```
 
-## Response {#response}
+## Phản hồi {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Phản hồi ban đầu (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -51,14 +51,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Tiến độ (SSE tại `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Kết quả cuối cùng (qua SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -74,7 +74,7 @@ data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Yêu cầu cài đặt gói mô hình `object-eraser-colorize` (1-2 GB).
 - Sử dụng outpainting dựa trên LaMa để tạo nội dung cho các vùng đã mở rộng.

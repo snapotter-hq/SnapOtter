@@ -2,30 +2,30 @@
 description: "単色のバー、ぼかしの塗りつぶし、またはクロップで動画をソーシャルのアスペクト比に合わせます。"
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: a04788cf479f
+i18n_output_hash: c43e68d17228
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# アスペクトパディング {#aspect-pad}
 
 動画を目標のアスペクト比に合わせます。単色のバーを追加する、余白を動画のぼかしコピーで埋める、フレームを目標の形状にクロップする、のいずれかを選べます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"9:16"` | 目標のアスペクト比: `16:9`、`9:16`、`1:1`、`4:5`、`4:3`、`3:4`、または `custom` |
-| ratioW | integer | No | `1` | カスタム比率の幅（1〜100）。`target` が `custom` のときに使用します |
-| ratioH | integer | No | `1` | カスタム比率の高さ（1〜100）。`target` が `custom` のときに使用します |
-| fill | string | No | `"pad"` | 目標比率に合わせる方法: `pad`、`blur`、または `crop` |
-| color | string | No | `"#000000"` | `fill` が `pad` のときのバーの Hex カラー（例: 黒は `"#000000"`） |
-| blur | number | No | `20` | `fill` が `blur` のときの背景のガウスぼかしシグマ（2〜50） |
+| target | string | いいえ | `"9:16"` | 目標のアスペクト比: `16:9`、`9:16`、`1:1`、`4:5`、`4:3`、`3:4`、または `custom` |
+| ratioW | integer | いいえ | `1` | カスタム比率の幅（1〜100）。`target` が `custom` のときに使用します |
+| ratioH | integer | いいえ | `1` | カスタム比率の高さ（1〜100）。`target` が `custom` のときに使用します |
+| fill | string | いいえ | `"pad"` | 目標比率に合わせる方法: `pad`、`blur`、または `crop` |
+| color | string | いいえ | `"#000000"` | `fill` が `pad` のときのバーの Hex カラー（例: 黒は `"#000000"`） |
+| blur | number | いいえ | `20` | `fill` が `blur` のときの背景のガウスぼかしシグマ（2〜50） |
 
 ## プリセットと塗りつぶしモード {#presets-and-fill-modes}
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 元の動画がすでに目標比率と一致している場合、追加するバーはなく、出力は元のサイズを保ちます。
 - 縦型・ポートレートのソーシャルメディア形式（TikTok、Reels、Shorts）には `9:16` を、Instagram のフィード投稿には `4:5` を使用してください。1:1 より縦のスペースが広く、Reel 全体の高さまでは必要ない場合に適しています。

@@ -2,29 +2,29 @@
 description: "Reordena, rota, elimina y extrae páginas de otros PDFs en un editor o mediante la API."
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: fa740ae7a85d
+i18n_output_hash: 71eb6a03aa9e
 i18n_hash_version: 2
 ---
 
-# PDF Multi-Tool {#multi-tool-pdf}
+# Herramienta multifunción PDF {#multi-tool-pdf}
 
 Ensambla un PDF a partir de un plan de páginas explícito: reordena, duplica, rota o elimina páginas, y extrae páginas de PDFs adicionales, todo en una sola solicitud.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/multi-tool-pdf`
 
 Acepta datos de formulario multipart con uno o más archivos PDF y un campo JSON `settings`.
 Se admiten hasta 20 documentos de entrada y 1.200 páginas de salida por solicitud.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Descripción |
 |-----------|------|-------------|-------------|
 | items | array | Sí | Plan de páginas de salida, en orden de salida. Cada elemento es `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`. `doc` indexa los archivos subidos en orden de subida (base 0); `page` es un número de página base 1 en ese documento. |
 | pageCounts | array | Sí | Número real de páginas de cada documento subido, en el mismo orden. Una página del plan que supere el número de páginas de su documento se rechaza con 400. |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 Toma las páginas 3 y 1 del primer documento y las páginas 1 y 2 del segundo, rotando la primera página de salida 90° en sentido horario:
 
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
   -F 'settings={"items":[{"doc":0,"page":3,"rot":90},{"doc":0,"page":1},{"doc":1,"page":1},{"doc":1,"page":2}],"pageCounts":[3,2]}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - La misma página puede aparecer varias veces en `items` para duplicarla.
 - Las páginas ausentes de `items` se omiten de la salida.

@@ -2,15 +2,15 @@
 description: "AI-aangedreven detectie en correctie van rode ogen veroorzaakt door de flitser van de camera."
 i18n_source_hash: d193f30901d9
 i18n_provenance: machine
-i18n_output_hash: d65c78636eee
+i18n_output_hash: 22008a7368e2
 i18n_hash_version: 2
 ---
 
-# Red Eye Removal {#red-eye-removal}
+# Rode-ogenverwijdering {#red-eye-removal}
 
 AI-aangedreven detectie en correctie van rode ogen veroorzaakt door de flitser van de camera.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/red-eye-removal`
 
@@ -28,7 +28,7 @@ AI-aangedreven detectie en correctie van rode ogen veroorzaakt door de flitser v
 | format | string | Nee | - | Uitvoerformaat (optionele override) |
 | quality | number | Nee | `90` | Uitvoerkwaliteit (1-100) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
   -F 'settings={"sensitivity":60,"strength":80}'
 ```
 
-## Response {#response}
+## Antwoord {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Eerste antwoord (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Voortgang (SSE op `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Eindresultaat (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -71,7 +71,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Vereist dat de modelbundel `face-detection` is geïnstalleerd (30-60 MB).
 - Detecteert eerst gezichten, lokaliseert vervolgens de oogregio's binnen elk gezicht en identificeert en corrigeert ten slotte de pixels met rode ogen.

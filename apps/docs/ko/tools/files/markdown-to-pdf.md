@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 9c79fd741afc
 ---
 
-# Markdown to PDF {#markdown-to-pdf}
+# Markdown을 PDF로 {#markdown-to-pdf}
 
 Markdown 파일을 스타일이 적용된 PDF 문서로 변환합니다. 개인정보 보호를 위해 원격 리소스는 비활성화되어 있습니다.
 

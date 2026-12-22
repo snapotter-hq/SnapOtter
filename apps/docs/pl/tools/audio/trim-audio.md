@@ -2,23 +2,23 @@
 description: "Wycina fragment z pliku audio przez podanie czasu początkowego i końcowego."
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: b3e7541767ec
+i18n_output_hash: 0a4104e99892
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# Przytnij audio {#trim-audio}
 
 Wycina fragment z pliku audio. Możesz zachować część między czasem początkowym a końcowym albo odciąć stałą ilość czasu z początku i z końca.
 
 W aplikacji pola czasu przyjmują zwykłe sekundy (`90`), `MM:SS` (`1:30`) lub `HH:MM:SS` (`1:02:03.5`). API przyjmuje sekundy.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 Przyjmuje dane formularza multipart z plikiem audio oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
@@ -28,7 +28,7 @@ Przyjmuje dane formularza multipart z plikiem audio oraz polem JSON `settings`.
 | cutStartS | number | Nie | `0` | Tryb ends: liczba sekund do usunięcia z początku |
 | cutEndS | number | Nie | `0` | Tryb ends: liczba sekund do usunięcia z końca |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Czasy są podawane w sekundach i mogą zawierać ułamki dziesiętne (np. `10.5`).
 - W trybie range wartość `endS` musi być większa niż `startS`. Jeśli `endS` przekracza czas trwania audio, plik jest przycinany do końca.

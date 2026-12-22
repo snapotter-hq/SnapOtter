@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: ef12bd0fdf3e
 ---
 
-# Fade Audio {#fade-audio}
+# เฟดเสียง {#fade-audio}
 
 เพิ่มเอฟเฟกต์ fade-in และ fade-out ที่จุดเริ่มต้นและจุดสิ้นสุดของไฟล์เสียง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/fade-audio`
 

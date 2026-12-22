@@ -2,7 +2,7 @@
 description: "21 ondersteunde talen en hoe je vertalingen voor SnapOtter maakt of verbetert met het door TypeScript afgedwongen i18n-systeem."
 i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 223c64854cf5
+i18n_output_hash: 8b40812ff7c3
 i18n_hash_version: 2
 ---
 
@@ -169,7 +169,7 @@ DEFAULT_LOCALE: "de"  # German as the default for all new users
 
 ## Bestandsreferentie {#file-reference}
 
-| File | Purpose |
+| File | Doel |
 |------|---------|
 | `packages/shared/src/i18n/en.ts` | Engelse strings (referentielocale, ~1500 sleutels) |
 | `packages/shared/src/i18n/index.ts` | `SUPPORTED_LOCALES`, `loadTranslations()`, type-exports |

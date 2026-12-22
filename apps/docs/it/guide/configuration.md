@@ -2,7 +2,7 @@
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
 i18n_source_hash: 512c56d91e2d
 i18n_provenance: human
-i18n_output_hash: 055a49a908e6
+i18n_output_hash: 67468aa30cc3
 i18n_hash_version: 2
 ---
 
@@ -45,7 +45,7 @@ I booleani qui sotto accettano solo `true` e `false`, tranne `AUTH_ENABLED`, che
 | `LOGIN_THROTTLE_MAX_FAILURES` | `10` | Numero di login con password falliti che un singolo nome utente può avere entro `LOGIN_THROTTLE_WINDOW_S` prima che i tentativi successivi ricevano un `429`, da qualunque IP provengano. Vengono riammessi man mano che i fallimenti più vecchi escono dalla finestra. Imposti 0 per disattivare la limitazione. |
 | `LOGIN_THROTTLE_WINDOW_S` | `900` | Durata di quella finestra, in secondi. Deve essere almeno 1; il server si rifiuta di avviarsi con 0. |
 
-### Storage {#storage}
+### Archiviazione {#storage}
 
 | Variabile | Predefinito | Descrizione |
 |---|---|---|

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 10aa95815c0b
 ---
 
-# Ringtone Maker {#ringtone-maker}
+# สร้างริงโทน {#ringtone-maker}
 
 สร้างคลิปริงโทน (.m4r) จากไฟล์เสียงใด ๆ โดยเลือกเวลาเริ่มต้นและระยะเวลา
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/ringtone-maker`
 

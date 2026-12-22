@@ -2,7 +2,7 @@
 description: "Calcula el ancho o el alto que falta para mantener una relación de aspecto y simplifica la relación."
 i18n_source_hash: 2f975049563e
 i18n_provenance: machine
-i18n_output_hash: f2051f203e46
+i18n_output_hash: 3e2617c78c43
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 Introduce un ancho y un alto originales, y después un ancho nuevo o un alto nuevo, y obtendrás el otro lado para que las proporciones se mantengan. La relación se devuelve en su forma más simple, así que 1920 × 1080 es 16:9. En la aplicación web puedes partir de una relación habitual (16:9, 4:3, 3:2, 1:1, 21:9, 9:16, 4:5) y alternar entre horizontal y vertical.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/aspect-ratio-calculator`
 
 Acepta un cuerpo JSON, no datos de formulario multipart, y responde con números en lugar de un archivo para descargar.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Default | Description |
+| Parameter | Tipo | Predeterminado | Descripción |
 |-----------|------|---------|-------------|
 | `width` | number | (obligatorio) | Ancho original. |
 | `height` | number | (obligatorio) | Alto original. |
@@ -28,7 +28,7 @@ Acepta un cuerpo JSON, no datos de formulario multipart, y responde con números
 
 Cada dimensión debe estar entre `0.0001` y `1000000`. Envía `newWidth` o `newHeight`, no ambos. Omite los dos para obtener solo la relación simplificada.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/aspect-ratio-calculator \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/aspect-ratio-calculator \
   -d '{"width": 1920, "height": 1080, "newWidth": 1280}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/aspect-ratio-calculator \
 
 `newWidth` y `newHeight` son `null` cuando la solicitud no envió ninguno de los dos.
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Los tamaños fraccionarios se reducen a una relación de números enteros usando hasta cuatro decimales, por lo que `8.5` × `11` se devuelve como `17:22`.
 - `ratioDecimal` es el ancho dividido entre el alto, redondeado a cuatro decimales.

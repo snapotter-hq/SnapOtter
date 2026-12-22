@@ -2,7 +2,7 @@
 description: "从 Office 文件中移除工作表和电子表格保护，或用已知密码解密文件。"
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: ccf8734c5f55
+i18n_output_hash: 3e623bce20bf
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 从 Excel 文件中移除工作表和电子表格保护，或在知道密码时解密 .xlsx、.docx 或 .pptx 文件。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 接受包含 Office 文件和 JSON 字段的 multipart 表单数据 `settings`。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 | 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | 用于解密加密文件的密码（1-256 个字符） |
+| password | string | 否 | - | 用于解密加密文件的密码（1-256 个字符） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 工作表和电子表格保护不是加密。将密码留空即可在没有密码的情况下移除保护。
 - 对于使用打开密码加密的文件，请在设置字段中输入该密码。

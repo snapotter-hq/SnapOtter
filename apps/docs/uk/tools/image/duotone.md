@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: fbbff6fd343f
 ---
 
-# Duotone {#duotone}
+# Дуотон {#duotone}
 
 Застосовуйте двоколірний ефект дуотон до зображення. Зображення перетворюється на відтінки сірого, а потім відображається на градієнт між кольором тіней (темні тони) та кольором світлих ділянок (яскраві тони).
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/duotone`
 
 Приймає дані форми multipart із файлом зображення та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| shadow | string | No | `"#1e3a8a"` | Hex-колір тіней (застосовується до темних тонів) |
-| highlight | string | No | `"#fbbf24"` | Hex-колір світлих ділянок (застосовується до яскравих тонів) |
-| intensity | integer | No | `100` | Інтенсивність ефекту (0-100); 0 повертає оригінал, 100 застосовує повний дуотон |
+| shadow | string | Ні | `"#1e3a8a"` | Hex-колір тіней (застосовується до темних тонів) |
+| highlight | string | Ні | `"#fbbf24"` | Hex-колір світлих ділянок (застосовується до яскравих тонів) |
+| intensity | integer | Ні | `100` | Інтенсивність ефекту (0-100); 0 повертає оригінал, 100 застосовує повний дуотон |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/duotone \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/duotone \
   -F 'settings={"shadow": "#0f172a", "highlight": "#f97316", "intensity": 80}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/duotone \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Вихідний формат збігається з вхідним. Вхідні дані HEIC, RAW, PSD та SVG автоматично декодуються перед обробкою.
 - `intensity` менша за 100 змішує результат дуотону з оригінальним зображенням, дозволяючи створювати м'якші ефекти.

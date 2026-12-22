@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 13f01d85fafe
 ---
 
-# Rotate Video {#rotate-video}
+# 旋转视频 {#rotate-video}
 
 将视频旋转 90、180 或 270 度，或水平/垂直翻转。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
 接受包含视频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| transform | string | Yes | - | 要应用的变换：`cw90`、`ccw90`、`180`、`hflip`、`vflip` |
+| transform | string | 是 | - | 要应用的变换：`cw90`、`ccw90`、`180`、`hflip`、`vflip` |
 
-### Transform Values {#transform-values}
+### 变换取值 {#transform-values}
 
 - **cw90** - 顺时针旋转 90 度
 - **ccw90** - 逆时针旋转 90 度
@@ -29,7 +29,7 @@ i18n_output_hash: 13f01d85fafe
 - **hflip** - 水平翻转（镜像）
 - **vflip** - 垂直翻转
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 旋转 90 或 270 度会交换视频的宽度和高度。
 - 翻转操作（hflip、vflip）不会改变视频尺寸。

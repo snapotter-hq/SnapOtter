@@ -2,15 +2,15 @@
 description: "Cắt ảnh nhận biết chủ thể, khuôn mặt và entropy để đóng khung ảnh thông minh bằng Sharp và AI phát hiện khuôn mặt."
 i18n_source_hash: 7982e2c0ccf6
 i18n_provenance: machine
-i18n_output_hash: 5cb9ceed357a
+i18n_output_hash: 323d42b34211
 i18n_hash_version: 2
 ---
 
-# Smart Crop {#smart-crop}
+# Cắt thông minh {#smart-crop}
 
 Cắt thông minh nhận biết chủ thể, nhận biết khuôn mặt, hoặc dựa trên trim. Sử dụng các chiến lược attention/entropy của Sharp và AI phát hiện khuôn mặt để đóng khung thông minh.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/smart-crop`
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/smart-crop \
   -F 'settings={"mode":"face","width":1080,"height":1080,"facePreset":"head-shoulders"}'
 ```
 
-## Response {#response}
+## Phản hồi {#response}
 
 ### Response ban đầu (202 Accepted) {#initial-response-202-accepted}
 

@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 3c44c5c1863a
 ---
 
-# Video Speed {#video-speed}
+# Tốc độ video {#video-speed}
 
 Tăng tốc hoặc làm chậm một video với tùy chọn giữ nguyên cao độ âm thanh.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-speed`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `2` | Hệ số nhân tốc độ (0.25-4). Giá trị trên 1 tăng tốc, dưới 1 làm chậm |
-| keepPitch | boolean | No | `true` | Giữ nguyên cao độ âm thanh khi thay đổi tốc độ |
+| factor | number | Không | `2` | Hệ số nhân tốc độ (0.25-4). Giá trị trên 1 tăng tốc, dưới 1 làm chậm |
+| keepPitch | boolean | Không | `true` | Giữ nguyên cao độ âm thanh khi thay đổi tốc độ |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
   -F 'settings={"factor": 0.5, "keepPitch": true}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Hệ số `2` tăng gấp đôi tốc độ phát (giảm một nửa thời lượng). Hệ số `0.5` giảm một nửa tốc độ phát (tăng gấp đôi thời lượng).
 - Khi `keepPitch` là `true`, âm thanh được kéo giãn thời gian để giọng nói nghe tự nhiên. Khi `false`, cao độ dịch chuyển theo tỷ lệ với tốc độ.

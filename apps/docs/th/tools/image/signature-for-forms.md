@@ -2,7 +2,7 @@
 description: "ครอปลายเซ็นให้เหลือเฉพาะหมึก กำหนดกรอบพิกเซลที่แน่นอน และคุมขนาดไฟล์ไม่ให้เกินเพดาน KB"
 i18n_source_hash: 5fefbe282325
 i18n_provenance: machine
-i18n_output_hash: b5c10ffadbca
+i18n_output_hash: acd6489dff63
 i18n_hash_version: 2
 ---
 
@@ -10,31 +10,31 @@ i18n_hash_version: 2
 
 แปลงภาพถ่ายหรือภาพสแกนลายเซ็นให้เป็นภาพที่สะอาดและมีขนาดถูกต้องสำหรับแบบฟอร์มออนไลน์ เครื่องมือจะใช้ค่าเกณฑ์แยกภาพสแกนเป็นหมึกกับกระดาษ ตัดขอบว่างออก จัดหมึกให้พอดีในกรอบที่คุณเลือก และบีบอัดผลลัพธ์ให้ต่ำกว่าเพดานขนาดไฟล์
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/signature-for-forms`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `140` | ความกว้างของกรอบลายเซ็นเป็นพิกเซล |
-| height | integer | No | `60` | ความสูงของกรอบลายเซ็นเป็นพิกเซล |
-| background | string | No | `"white"` | `white` คงพื้นหลังสีขาวทึบ ส่วน `transparent` คงเฉพาะหมึกและบังคับให้เอาต์พุตเป็น PNG |
-| format | string | No | `"png"` | `png` หรือ `jpeg` พื้นหลังโปร่งใสจะคืน PNG เสมอ |
-| maxSizeKb | number | No | `10` | ขนาดไฟล์สูงสุดที่เครื่องมือคืนได้ เป็น KB (1 KB = 1000 ไบต์) สูงสุด 10240 |
-| threshold | integer | No | `180` | จุดตัดตั้งแต่ 1 ถึง 254 พิกเซลที่เข้มกว่าค่านี้นับเป็นหมึก |
+| width | integer | ไม่ | `140` | ความกว้างของกรอบลายเซ็นเป็นพิกเซล |
+| height | integer | ไม่ | `60` | ความสูงของกรอบลายเซ็นเป็นพิกเซล |
+| background | string | ไม่ | `"white"` | `white` คงพื้นหลังสีขาวทึบ ส่วน `transparent` คงเฉพาะหมึกและบังคับให้เอาต์พุตเป็น PNG |
+| format | string | ไม่ | `"png"` | `png` หรือ `jpeg` พื้นหลังโปร่งใสจะคืน PNG เสมอ |
+| maxSizeKb | number | ไม่ | `10` | ขนาดไฟล์สูงสุดที่เครื่องมือคืนได้ เป็น KB (1 KB = 1000 ไบต์) สูงสุด 10240 |
+| threshold | integer | ไม่ | `180` | จุดตัดตั้งแต่ 1 ถึง 254 พิกเซลที่เข้มกว่าค่านี้นับเป็นหมึก |
 
-### What the Tool Does {#what-the-tool-does}
+### เครื่องมือนี้ทำอะไร {#what-the-tool-does}
 
 - ทำให้ความโปร่งใสเป็นสีขาว แปลงภาพเป็นโทนสีเทา และใช้ค่าเกณฑ์ที่ `threshold`
 - ค้นหากรอบหมึกและตัดกระดาษโดยรอบออก
 - จัดหมึกที่ตัดแล้วให้พอดีในกรอบ `width` x `height` โดยไม่ยืดภาพ จึงรักษาสัดส่วนภาพไว้ พื้นที่ที่เหลือของกรอบเป็นสีขาวหรือโปร่งใส
 - บีบอัดผลลัพธ์ให้ต่ำกว่า `maxSizeKb` โดยไม่ย่อกรอบ
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 PNG โปร่งใสในกรอบ 140 x 60 ขนาดไม่เกิน 10 KB:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/signature-for-forms \
   -F 'settings={"width": 140, "height": 60, "background": "transparent", "maxSizeKb": 10}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -67,7 +67,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/signature-for-forms \
 - `trimmedTo` รายงานกรอบหมึกก่อนที่จะถูกจัดให้พอดีในเอาต์พุต
 - `formatChanged` เป็น `true` เมื่อคำขอ JPEG ถูกเปลี่ยนเป็น PNG เพราะพื้นหลังโปร่งใส
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - หากไม่มีพิกเซลใดเข้มพอที่ `threshold` คำขอจะล้มเหลวด้วย `NO_SIGNATURE_INK` ให้เพิ่มค่าเกณฑ์หรืออัปโหลดภาพสแกนที่เข้มกว่า
 - หากกรอบไม่สามารถต่ำกว่า `maxSizeKb` ได้โดยไม่ย่อ คำขอจะล้มเหลวด้วย `TARGET_SIZE_UNREACHABLE` ให้เพิ่ม `maxSizeKb` หรือใช้กรอบที่เล็กลง

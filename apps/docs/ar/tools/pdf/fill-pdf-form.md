@@ -2,7 +2,7 @@
 description: "املأ حقول نموذج PDF وسوِّ النتيجة."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: f36ff7d9d104
+i18n_output_hash: f1f8c5da8934
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 اكتب القيم في حقول AcroForm في PDF، وادمجها افتراضيًا في الصفحة بحيث لا يكون التنزيل نموذجًا قابلًا للتحرير بعد الآن.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 يقبل بيانات نموذج multipart مع ملف PDF وحقل JSON باسم `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 | المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ i18n_hash_version: 2
 
 يقرأ تطبيق الويب الأسماء نفسها عند رفع PDF: يعرض كل حقل، ويترك الحقول للقراءة فقط معطلة، ويتخطى التوقيعات، ويرسل القيم القابلة للتحرير باسم `fields`.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - تنسيق الإدخال المقبول: `.pdf`.
 - هذه أداة سريعة (متزامنة) تعيد النتيجة مباشرة.

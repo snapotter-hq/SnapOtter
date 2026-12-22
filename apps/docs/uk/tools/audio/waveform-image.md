@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 7d6388035506
 ---
 
-# Waveform Image {#waveform-image}
+# Зображення хвильової форми {#waveform-image}
 
 Генерація візуалізації хвильової форми у вигляді зображення PNG з аудіофайлу з налаштовуваними розмірами та кольором.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 
 Приймає дані форми multipart з аудіофайлом та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `1024` | Ширина зображення в пікселях (від 256 до 3840) |
-| height | integer | No | `256` | Висота зображення в пікселях (від 64 до 1080) |
-| color | string | No | `"#4f46e5"` | Шістнадцятковий колір хвильової форми (наприклад, `"#4f46e5"`) |
+| width | integer | Ні | `1024` | Ширина зображення в пікселях (від 256 до 3840) |
+| height | integer | Ні | `256` | Висота зображення в пікселях (від 64 до 1080) |
+| color | string | Ні | `"#4f46e5"` | Шістнадцятковий колір хвильової форми (наприклад, `"#4f46e5"`) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
   -F 'settings={"width": 1920, "height": 400, "color": "#e07832"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Вивід завжди є зображенням PNG, незалежно від вхідного аудіоформату.
 - Хвильова форма рендериться на прозорому фоні.

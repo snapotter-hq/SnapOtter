@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 834ae32be7e4
 ---
 
-# Protect PDF {#protect-pdf}
+# Skydda PDF {#protect-pdf}
 
 Lägg till lösenordsskydd på en PDF med AES-256-kryptering.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
 | userPassword | string | Ja | - | Lösenord som krävs för att öppna PDF-filen (1-256 tecken) |
 | ownerPassword | string | Nej | Samma som `userPassword` | Ägarlösenord för behörigheter (1-256 tecken) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Krypteringen använder AES-256.
 - Om `ownerPassword` utelämnas får det som standard samma värde som `userPassword`.

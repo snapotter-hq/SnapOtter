@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 938d30529627
 ---
 
-# Find Duplicates {#find-duplicates}
+# ค้นหาภาพซ้ำ {#find-duplicates}
 
 อัปโหลดภาพหลายภาพเพื่อตรวจหาภาพซ้ำและภาพที่เกือบซ้ำโดยใช้ perceptual hashing (dHash) จัดกลุ่มภาพที่คล้ายกันเข้าด้วยกัน ระบุเวอร์ชันที่มีคุณภาพดีที่สุดในแต่ละกลุ่ม และคำนวณพื้นที่ที่อาจประหยัดได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/find-duplicates`
 
 รับข้อมูลแบบ multipart form data ที่มีไฟล์ภาพหลายไฟล์ และฟิลด์ JSON `settings` ที่เป็นทางเลือก
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| threshold | number | No | `8` | ระยะ Hamming distance สูงสุดที่จะถือว่าภาพเป็นภาพซ้ำ (0 ถึง 20) ยิ่งต่ำ = การจับคู่ยิ่งเข้มงวด |
+| threshold | number | ไม่ | `8` | ระยะ Hamming distance สูงสุดที่จะถือว่าภาพเป็นภาพซ้ำ (0 ถึง 20) ยิ่งต่ำ = การจับคู่ยิ่งเข้มงวด |
 
-### File Fields {#file-fields}
+### ฟิลด์ไฟล์ {#file-fields}
 
 อัปโหลดไฟล์ภาพอย่างน้อย 2 ไฟล์ในคำขอ multipart (ทั้งหมดใช้ชื่อฟิลด์ `file` หรือชื่อฟิลด์ใดก็ได้สำหรับส่วนที่เป็นไฟล์)
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
   -F 'settings={"threshold": 8}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -75,9 +75,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
 }
 ```
 
-## Response Fields {#response-fields}
+## ฟิลด์ในการตอบกลับ {#response-fields}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | totalImages | number | จำนวนภาพที่วิเคราะห์สำเร็จ |
 | duplicateGroups | array | กลุ่มของภาพซ้ำ |
@@ -85,16 +85,16 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
 | spaceSaveable | number | จำนวนไบต์ทั้งหมดที่ประหยัดได้จากการลบภาพซ้ำที่ไม่ใช่ภาพที่ดีที่สุด |
 | skippedFiles | array | ไฟล์ที่ประมวลผลไม่ได้ (พร้อมชื่อไฟล์และเหตุผล) |
 
-### Duplicate Group Object {#duplicate-group-object}
+### ออบเจ็กต์กลุ่มไฟล์ซ้ำ {#duplicate-group-object}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | groupId | number | ตัวระบุกลุ่ม |
 | files | array | ภาพในกลุ่มภาพซ้ำนี้ |
 
-### File Object (within a group) {#file-object-within-a-group}
+### ออบเจ็กต์ไฟล์ (ภายในกลุ่ม) {#file-object-within-a-group}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | filename | string | ชื่อไฟล์เดิม |
 | similarity | number | เปอร์เซ็นต์ความคล้ายกับภาพอ้างอิง (ภาพแรกในกลุ่ม) |
@@ -105,7 +105,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
 | isBest | boolean | ว่าเป็นเวอร์ชันคุณภาพสูงสุดหรือไม่ (พิกเซลมากที่สุด ไฟล์ใหญ่ที่สุด) |
 | thumbnail | string or null | ภาพขนาดย่อ Base64 JPEG (กว้าง 200px) สำหรับดูตัวอย่าง |
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ใช้ dHash แบบ 128 บิต (แถว 64 บิต + คอลัมน์ 64 บิต) เพื่อตรวจจับความคล้ายเชิงการรับรู้ ซึ่งจับภาพซ้ำได้แม้ผ่านการปรับขนาด การบีบอัดซ้ำ และการแก้ไขเล็กน้อย
 - threshold แทนระยะ Hamming distance สูงสุดระหว่าง hash ค่าเริ่มต้นที่ 8 จับภาพที่เกือบซ้ำได้ในขณะที่หลีกเลี่ยง false positive ใช้ 0 สำหรับภาพที่เหมือนกันในระดับพิกเซลเท่านั้น หรือ 15-20 สำหรับการจับคู่ที่หลวมมาก

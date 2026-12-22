@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: ad345e8fad97
 ---
 
-# Photo Restoration {#photo-restoration}
+# फोटो रिस्टोरेशन {#photo-restoration}
 
 एक मल्टी-स्टेप AI पाइपलाइन का उपयोग करके पुरानी फ़ोटो पर खरोंच, दरार और क्षति को ठीक करें। स्क्रैच रिपेयर, फेस एन्हांसमेंट, डिनॉइज़िंग और वैकल्पिक कलराइज़ेशन को संयोजित करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/restore-photo`
 
@@ -17,20 +17,20 @@ i18n_output_hash: ad345e8fad97
 
 **Model bundle:** `photo-restoration` (4-5 GB)
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | इमेज फ़ाइल (multipart) |
-| scratchRemoval | boolean | No | `true` | खरोंच और सतही क्षति हटाएँ |
-| faceEnhancement | boolean | No | `true` | पुनर्स्थापित फ़ोटो में चेहरों को बेहतर बनाएँ |
-| fidelity | number | No | `0.7` | फेस एन्हांसमेंट निष्ठा (0-1)। उच्च मान मूल विशेषताओं को अधिक संरक्षित करते हैं |
-| denoise | boolean | No | `true` | पुनर्स्थापित परिणाम पर डिनॉइज़िंग लागू करें |
-| denoiseStrength | number | No | `25` | डिनॉइज़िंग की तीव्रता (0-100) |
-| colorize | boolean | No | `false` | पुनर्स्थापित फ़ोटो को कलराइज़ करें (ग्रेस्केल इमेज के लिए) |
-| colorizeStrength | number | No | `85` | कलराइज़ेशन तीव्रता (0-100) |
+| file | file | हाँ | - | इमेज फ़ाइल (multipart) |
+| scratchRemoval | boolean | नहीं | `true` | खरोंच और सतही क्षति हटाएँ |
+| faceEnhancement | boolean | नहीं | `true` | पुनर्स्थापित फ़ोटो में चेहरों को बेहतर बनाएँ |
+| fidelity | number | नहीं | `0.7` | फेस एन्हांसमेंट निष्ठा (0-1)। उच्च मान मूल विशेषताओं को अधिक संरक्षित करते हैं |
+| denoise | boolean | नहीं | `true` | पुनर्स्थापित परिणाम पर डिनॉइज़िंग लागू करें |
+| denoiseStrength | number | नहीं | `25` | डिनॉइज़िंग की तीव्रता (0-100) |
+| colorize | boolean | नहीं | `false` | पुनर्स्थापित फ़ोटो को कलराइज़ करें (ग्रेस्केल इमेज के लिए) |
+| colorizeStrength | number | नहीं | `85` | कलराइज़ेशन तीव्रता (0-100) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
   -F 'settings={"scratchRemoval":true,"faceEnhancement":true,"fidelity":0.6,"colorize":true}'
 ```
 
-## Response {#response}
+## प्रतिक्रिया {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### प्रारंभिक प्रतिक्रिया (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### प्रगति (`/api/v1/jobs/{jobId}/progress` पर SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
@@ -61,7 +61,7 @@ event: progress
 data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### अंतिम परिणाम (SSE के माध्यम से) {#final-result-via-sse}
 
 ```json
 {
@@ -84,7 +84,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `photo-restoration` मॉडल बंडल का इंस्टॉल होना आवश्यक है (4-5 GB)।
 - पाइपलाइन कई AI चरणों को क्रमिक रूप से चलाती है: स्क्रैच रिपेयर, फेस एन्हांसमेंट (GFPGAN), डिनॉइज़िंग, और वैकल्पिक रूप से कलराइज़ेशन।

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 423ba4cd5d09
 ---
 
-# JSON to XML {#json-to-xml}
+# JSON과 XML 변환 {#json-to-xml}
 
 JSON과 XML 형식 간에 양방향으로 변환합니다. JSON 파일을 업로드하여 XML을 얻거나, XML 파일을 업로드하여 JSON을 얻으세요.
 

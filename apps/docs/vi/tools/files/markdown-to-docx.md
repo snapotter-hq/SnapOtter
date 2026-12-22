@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: d171cfa696fc
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown sang Word {#markdown-to-word}
 
 Chuyển đổi một tệp Markdown thành tài liệu Word (DOCX), giữ nguyên tiêu đề, danh sách, khối mã và các định dạng khác.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 
 Nhận dữ liệu multipart form với một tệp Markdown.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số cấu hình. Tải lên một tệp Markdown và nó sẽ được chuyển đổi sang DOCX.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
   -F "file=@README.md"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Các định dạng đầu vào được chấp nhận: `.md`, `.markdown`.
 - Đây là một công cụ nhanh (đồng bộ) trả về kết quả trực tiếp.

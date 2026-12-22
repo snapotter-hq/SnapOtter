@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: a2729bd3633c
 ---
 
-# PDF to Image {#pdf-to-image}
+# PDF у зображення {#pdf-to-image}
 
 Перетворюйте сторінки PDF на високоякісні растрові зображення. Підтримує вибір сторінок, кілька вихідних форматів, керування DPI та колірні режими. Включає підмаршрути info та preview для перевірки PDF перед перетворенням.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-image`
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"png"` | Вихідний формат: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl` |
-| dpi | number | No | 150 | Роздільна здатність рендерингу (від 36 до 2400). Вищий DPI дає більші, детальніші зображення. |
-| quality | number | No | 85 | Якість виводу для форматів із втратами (від 1 до 100) |
-| colorMode | string | No | `"color"` | Колірний режим: `color`, `grayscale`, `bw` (чорно-білий поріг) |
-| pages | string | No | `"all"` | Вибір сторінок: `all`, одна сторінка (`3`), діапазон (`1-5`) або через кому (`1,3,5-8`) |
+| format | string | Ні | `"png"` | Вихідний формат: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl` |
+| dpi | number | Ні | 150 | Роздільна здатність рендерингу (від 36 до 2400). Вищий DPI дає більші, детальніші зображення. |
+| quality | number | Ні | 85 | Якість виводу для форматів із втратами (від 1 до 100) |
+| colorMode | string | Ні | `"color"` | Колірний режим: `color`, `grayscale`, `bw` (чорно-білий поріг) |
+| pages | string | Ні | `"all"` | Вибір сторінок: `all`, одна сторінка (`3`), діапазон (`1-5`) або через кому (`1,3,5-8`) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
   -F 'settings={"format":"png","dpi":300,"pages":"1-3","colorMode":"color"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -61,20 +61,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## Підмаршрут Info {#info-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/info`
 
 Повертає кількість сторінок PDF без рендерингу жодної сторінки.
 
-### Info Request {#info-request}
+### Запит Info {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
   -F "file=@document.pdf"
 ```
 
-### Info Response {#info-response}
+### Відповідь Info {#info-response}
 
 ```json
 {
@@ -82,20 +82,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
 }
 ```
 
-## Preview Sub-Route {#preview-sub-route}
+## Підмаршрут попереднього перегляду {#preview-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/preview`
 
 Повертає ескізи всіх сторінок у низькій роздільній здатності у форматі JPEG як base64 data URL. Корисно для побудови інтерфейсу вибору сторінок.
 
-### Preview Request {#preview-request}
+### Запит попереднього перегляду {#preview-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
   -F "file=@document.pdf"
 ```
 
-### Preview Response {#preview-response}
+### Відповідь попереднього перегляду {#preview-response}
 
 ```json
 {
@@ -117,7 +117,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Використовує MuPDF для рендерингу PDF, забезпечуючи високоточний вивід із коректним рендерингом шрифтів та векторної графіки.
 - PDF, захищені паролем, не підтримуються та повертатимуть помилку 400.

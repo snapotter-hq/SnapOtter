@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 7257b5e1c7f2
 ---
 
-# Change FPS {#change-fps}
+# 프레임 레이트 변경 {#change-fps}
 
 비디오의 프레임 레이트를 1에서 120 fps 사이의 목표 값으로 변경합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 비디오 파일과 JSON `settings` 필드가 담긴 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| fps | number | No | `30` | 목표 프레임 레이트(1-120) |
+| fps | number | 아니요 | `30` | 목표 프레임 레이트(1-120) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 프레임 레이트를 낮추면 프레임이 삭제되어 파일 크기가 줄어듭니다. 높이면 빈 공간을 채우기 위해 프레임이 복제되지만 실제 모션 디테일이 추가되지는 않습니다.
 - 일반적인 목표 값: 24(영화), 30(웹/방송), 60(부드러운 재생).

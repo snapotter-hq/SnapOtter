@@ -17,10 +17,10 @@ i18n_output_hash: 5677aad0cd3d
 
 ## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| fadeInS | number | No | `1` | 淡入時長（秒）（0 至 30） |
-| fadeOutS | number | No | `1` | 淡出時長（秒）（0 至 30） |
+| fadeInS | number | 否 | `1` | 淡入時長（秒）（0 至 30） |
+| fadeOutS | number | 否 | `1` | 淡出時長（秒）（0 至 30） |
 
 ## 範例請求 {#example-request}
 

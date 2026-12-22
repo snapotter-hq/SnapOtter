@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 28a291a724a9
 ---
 
-# Web-Optimize PDF {#web-optimize-pdf}
+# Tối ưu PDF cho web {#web-optimize-pdf}
 
 Tuyến tính hóa một PDF để nó có thể được tải xuống và hiển thị lũy tiến trong các trình duyệt web mà không phải chờ toàn bộ tệp.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF. Không cần trường `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số cài đặt. Tải trực tiếp tệp PDF lên.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Việc tuyến tính hóa sắp xếp lại cấu trúc bên trong của PDF để trang đầu tiên có thể hiển thị trước khi toàn bộ tệp được tải xuống.
 - Tệp đầu ra có thể lớn hơn một chút so với đầu vào do dữ liệu tuyến tính hóa được thêm vào.

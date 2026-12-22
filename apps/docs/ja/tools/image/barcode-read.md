@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 58678814c98b
 ---
 
-# Barcode Reader {#barcode-reader}
+# バーコードリーダー {#barcode-reader}
 
 アップロードされた画像であらゆる種類のバーコードと QR コードをスキャンします。検出された各コードについて、デコードされたテキスト、バーコードの種類、位置データを返します。また、検出されたコードの周囲に色付きのバウンディングボックスを描いた注釈付き画像も生成します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-read`
 
 画像ファイルとオプションの JSON `settings` フィールドを含むマルチパートフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| tryHarder | boolean | No | `true` | 読み取りが難しいバーコード向けにアグレッシブなスキャンモードを有効にします (低速ですがより徹底的) |
+| tryHarder | boolean | いいえ | `true` | 読み取りが難しいバーコード向けにアグレッシブなスキャンモードを有効にします (低速ですがより徹底的) |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
   -F 'settings={"tryHarder": true}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -62,30 +62,30 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
 }
 ```
 
-## Response Fields {#response-fields}
+## レスポンスフィールド {#response-fields}
 
-| Field | Type | Description |
+| フィールド | 型 | 説明 |
 |-------|------|-------------|
 | filename | string | 元のファイル名 |
 | barcodes | array | 検出されたバーコードオブジェクトの配列 |
 | annotatedUrl | string or null | 注釈付き画像のダウンロード URL (バーコードが見つからない場合は null) |
 | previewUrl | string or null | annotatedUrl と同じ (フロントエンドプレビュー互換性のため) |
 
-### Barcode Object {#barcode-object}
+### バーコードオブジェクト {#barcode-object}
 
-| Field | Type | Description |
+| フィールド | 型 | 説明 |
 |-------|------|-------------|
 | type | string | バーコード形式 (QRCode、EAN-13、Code128、DataMatrix、PDF417 など) |
 | text | string | バーコードのデコードされたコンテンツ |
 | position | object | topLeft、topRight、bottomLeft、bottomRight の座標を持つバウンディングボックス |
 
-## Supported Barcode Types {#supported-barcode-types}
+## 対応するバーコードの種類 {#supported-barcode-types}
 
 1D バーコード: Code128、Code39、Code93、Codabar、EAN-8、EAN-13、ITF、UPC-A、UPC-E
 
 2D バーコード: QRCode、DataMatrix、PDF417、Aztec、MaxiCode
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - バーコード検出には zxing-wasm ライブラリを使用します。
 - 注釈付き画像は、検出された各バーコードに色付きのポリゴンバウンディングボックスと番号付きラベルを重ねて表示します。

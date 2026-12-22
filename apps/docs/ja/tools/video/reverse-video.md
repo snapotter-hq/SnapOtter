@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: d5ef42697d20
 ---
 
-# Reverse Video {#reverse-video}
+# 動画逆再生 {#reverse-video}
 
 動画クリップを逆再生します。音声トラックも反転されます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 動画ファイルを含む multipart フォームデータを受け付けます。このツールに設定可能な項目はありません。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールにパラメータはありません。動画全体を反転します。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 長さが最大 5 分までのクリップに制限されます。それより長い動画は 400 エラーで拒否されます。
 - 映像と音声の両トラックが反転されます。音声なしで動画を反転するには、先にミュートしてください。

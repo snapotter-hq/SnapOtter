@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 7d0b602b8ddb
 ---
 
-# Mute Video {#mute-video}
+# वीडियो म्यूट {#mute-video}
 
 किसी वीडियो से ऑडियो ट्रैक हटाएँ, केवल दृश्य स्ट्रीम छोड़ते हुए।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 एक वीडियो फ़ाइल के साथ multipart form data स्वीकार करता है। इस टूल में कोई समायोज्य सेटिंग नहीं है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई पैरामीटर नहीं है। यह अपलोड किए गए वीडियो से ऑडियो ट्रैक हटा देता है।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - वीडियो स्ट्रीम को फिर से एन्कोड किए बिना कॉपी किया जाता है, इसलिए कोई गुणवत्ता हानि नहीं होती।
 - यदि इनपुट वीडियो में कोई ऑडियो ट्रैक नहीं है, तो फ़ाइल अपरिवर्तित लौटाई जाती है।

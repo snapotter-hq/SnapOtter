@@ -2,7 +2,7 @@
 description: "署名をインクの範囲に切り抜き、正確なピクセルサイズに調整し、KB の上限内に収めます。"
 i18n_source_hash: 5fefbe282325
 i18n_provenance: machine
-i18n_output_hash: 1c7d5a731804
+i18n_output_hash: 52c19a859232
 i18n_hash_version: 2
 ---
 
@@ -18,14 +18,14 @@ i18n_hash_version: 2
 
 ## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `140` | 署名ボックスの幅（ピクセル） |
-| height | integer | No | `60` | 署名ボックスの高さ（ピクセル） |
-| background | string | No | `"white"` | `white` は不透明な白い背景を保ちます。`transparent` はインクだけを残し、出力を PNG に固定します |
-| format | string | No | `"png"` | `png` または `jpeg`。透明な背景では常に PNG が返されます |
-| maxSizeKb | number | No | `10` | ツールが返してよい最大ファイルサイズ（KB、1 KB = 1000 バイト、最大 10240） |
-| threshold | integer | No | `180` | 1 から 254 までの切り分け値。これより暗いピクセルはインクとして扱われます |
+| width | integer | いいえ | `140` | 署名ボックスの幅（ピクセル） |
+| height | integer | いいえ | `60` | 署名ボックスの高さ（ピクセル） |
+| background | string | いいえ | `"white"` | `white` は不透明な白い背景を保ちます。`transparent` はインクだけを残し、出力を PNG に固定します |
+| format | string | いいえ | `"png"` | `png` または `jpeg`。透明な背景では常に PNG が返されます |
+| maxSizeKb | number | いいえ | `10` | ツールが返してよい最大ファイルサイズ（KB、1 KB = 1000 バイト、最大 10240） |
+| threshold | integer | いいえ | `180` | 1 から 254 までの切り分け値。これより暗いピクセルはインクとして扱われます |
 
 ### ツールの処理内容 {#what-the-tool-does}
 

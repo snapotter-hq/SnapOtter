@@ -2,15 +2,15 @@
 description: "Converteer ondertitelbestanden tussen SRT, WebVTT en ASS."
 i18n_source_hash: 497ff19cf9be
 i18n_provenance: machine
-i18n_output_hash: 7cc94a766d18
+i18n_output_hash: 2d7cb1b3604e
 i18n_hash_version: 2
 ---
 
-# Convert Subtitles {#convert-subtitles}
+# Ondertitels converteren {#convert-subtitles}
 
 Converteer een ondertitelbestand tussen SRT, WebVTT en ASS. Timing en tekst blijven behouden; ASS-positionering en -effecten niet.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/convert-subtitles`
 
@@ -23,7 +23,7 @@ Accepteert multipart form data met één ondertitelbestand (`.srt`, `.vtt` of `.
 | `format` | string | `"srt"` | Uitvoerformaat: `srt`, `vtt` of `ass` |
 | `encoding` | string | `"auto"` | Tekencodering van de invoer: `auto`, `utf-8`, `windows-1252`, `windows-1250`, `windows-1251`, `windows-1256`, `iso-8859-2`, `gb18030`, `big5`, `shift_jis` of `euc-kr` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/convert-subtitles \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/convert-subtitles \
   -F 'settings={"format":"srt"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/convert-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Bij het converteren vanuit ASS blijven de timing, de dialoogtekst en de basisopmaak behouden die het doelformaat kan bevatten: SRT behoudt cursief, vet, kleur en lettergrootte als tags, WebVTT behoudt cursief, vet en onderstreept. Positionering op het scherm, animaties en andere ASS-effecten vervallen.
 - De uitvoer is altijd UTF-8. Als `encoding` op `auto` staat, wordt een bestand dat geldig UTF-8 is zoals het is gelezen en wordt al het andere gelezen als Windows-1252, de gebruikelijke codering voor oudere West-Europese SRT-bestanden. Als letters met accenten of niet-Latijnse tekens onleesbaar uitkomen, stel `encoding` dan in op de werkelijke codering van het bestand (bijvoorbeeld `gb18030` voor vereenvoudigd Chinees of `windows-1251` voor Cyrillisch).

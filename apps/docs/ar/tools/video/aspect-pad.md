@@ -2,30 +2,30 @@
 description: "ملاءمة مقطع فيديو بنسبة أبعاد اجتماعية باستخدام أشرطة بلون خالص أو تعبئة مموّهة أو اقتصاص."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: b1a1f58c8edc
+i18n_output_hash: 574efec87df6
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# حشو النسبة {#aspect-pad}
 
 لائم مقطع فيديو ضمن نسبة أبعاد مستهدفة. يمكن للأداة إضافة أشرطة بلون خالص، أو ملء المساحة الإضافية بنسخة مموّهة من الفيديو، أو اقتصاص الإطار إلى الشكل المستهدف.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 يقبل بيانات نموذج multipart تحتوي على ملف فيديو وحقل `settings` بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"9:16"` | نسبة الأبعاد المستهدفة: `16:9` أو `9:16` أو `1:1` أو `4:5` أو `4:3` أو `3:4` أو `custom` |
-| ratioW | integer | No | `1` | عرض النسبة المخصّصة (1-100)، يُستخدم عندما تكون `target` بقيمة `custom` |
-| ratioH | integer | No | `1` | ارتفاع النسبة المخصّصة (1-100)، يُستخدم عندما تكون `target` بقيمة `custom` |
-| fill | string | No | `"pad"` | طريقة الوصول إلى النسبة المستهدفة: `pad` أو `blur` أو `crop` |
-| color | string | No | `"#000000"` | لون سداسي عشري للأشرطة عندما تكون `fill` بقيمة `pad` (مثل `"#000000"` للأسود) |
-| blur | number | No | `20` | سيغما التمويه الغاوسي للخلفية عندما تكون `fill` بقيمة `blur` (2-50) |
+| target | string | لا | `"9:16"` | نسبة الأبعاد المستهدفة: `16:9` أو `9:16` أو `1:1` أو `4:5` أو `4:3` أو `3:4` أو `custom` |
+| ratioW | integer | لا | `1` | عرض النسبة المخصّصة (1-100)، يُستخدم عندما تكون `target` بقيمة `custom` |
+| ratioH | integer | لا | `1` | ارتفاع النسبة المخصّصة (1-100)، يُستخدم عندما تكون `target` بقيمة `custom` |
+| fill | string | لا | `"pad"` | طريقة الوصول إلى النسبة المستهدفة: `pad` أو `blur` أو `crop` |
+| color | string | لا | `"#000000"` | لون سداسي عشري للأشرطة عندما تكون `fill` بقيمة `pad` (مثل `"#000000"` للأسود) |
+| blur | number | لا | `20` | سيغما التمويه الغاوسي للخلفية عندما تكون `fill` بقيمة `blur` (2-50) |
 
 ## القوالب وأوضاع التعبئة {#presets-and-fill-modes}
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - إذا كان المصدر يطابق بالفعل النسبة المستهدفة، فلا توجد أشرطة لإضافتها وتحتفظ المخرجات بأبعاد المصدر.
 - استخدم `9:16` لصيغ وسائل التواصل الاجتماعي العمودية/الطولية (TikTok وReels وShorts) و`4:5` لمنشورات خلاصة Instagram، التي تعرض مساحة رأسية أكبر من 1:1 دون ارتفاع Reel كامل.

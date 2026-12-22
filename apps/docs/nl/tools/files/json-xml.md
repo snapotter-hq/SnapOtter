@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 66e17be85fcb
 ---
 
-# JSON to XML {#json-to-xml}
+# JSON naar XML {#json-to-xml}
 
 Converteer tussen JSON- en XML-formaten in beide richtingen. Upload een JSON-bestand om XML te krijgen, of upload een XML-bestand om JSON te krijgen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formulierdata met een JSON- of XML-bestand en een JSON-veld
 |-----------|------|----------|---------|-------------|
 | pretty | boolean | Nee | `true` | Uitvoer opmaken met inspringing |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 JSON naar XML:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
   -F 'settings={"pretty": true}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De conversierichting wordt automatisch bepaald op basis van de bestandsextensie van de invoer: `.json` levert `.xml`, en `.xml` levert `.json`.
 - De parameter `pretty` is van toepassing op beide richtingen. Wanneer `false`, is de uitvoer compact zonder inspringing.

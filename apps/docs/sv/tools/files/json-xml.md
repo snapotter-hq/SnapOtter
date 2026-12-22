@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 2ef23de04873
 ---
 
-# JSON to XML {#json-to-xml}
+# JSON till XML {#json-to-xml}
 
 Konvertera mellan formaten JSON och XML i båda riktningarna. Ladda upp en JSON-fil för att få XML, eller ladda upp en XML-fil för att få JSON.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 
 Tar emot multipart-formulärdata med en JSON- eller XML-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | Formatera utdata snyggt med indrag |
+| pretty | boolean | Nej | `true` | Formatera utdata snyggt med indrag |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 JSON till XML:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
   -F 'settings={"pretty": true}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Konverteringsriktningen identifieras automatiskt från indatafilens filändelse: `.json` ger `.xml`, och `.xml` ger `.json`.
 - Parametern `pretty` gäller i båda riktningarna. När den är `false` blir utdata kompakt utan indrag.

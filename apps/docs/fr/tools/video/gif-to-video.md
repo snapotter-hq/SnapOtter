@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: a15529b605cc
 ---
 
-# GIF to Video {#gif-to-video}
+# GIF vers vidéo {#gif-to-video}
 
 Convertit un GIF animé en un fichier vidéo compact MP4, WebM ou MOV.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/gif-to-video`
 
 Accepte des données de formulaire multipart avec un fichier GIF et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp4"` | Format de sortie : `mp4`, `webm`, `mov` |
+| format | string | Non | `"mp4"` | Format de sortie : `mp4`, `webm`, `mov` |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
   -F 'settings={"format": "mp4"}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Convertir un GIF en vidéo réduit généralement la taille du fichier de 80 à 90 % tout en conservant la même qualité visuelle.
 - Seuls les fichiers GIF animés sont acceptés. Les images statiques doivent utiliser l'outil image Convert.

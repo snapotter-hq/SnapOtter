@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: c56d37107c94
 ---
 
-# Noise Reduction {#noise-reduction}
+# ลดสัญญาณรบกวน {#noise-reduction}
 
 ลดเสียงรบกวนพื้นหลังในไฟล์เสียงโดยใช้การกำจัดเสียงรบกวนแบบ FFT พร้อมความแรงที่เลือกได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/noise-reduction`
 

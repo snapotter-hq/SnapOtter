@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: a4147e32af58
 ---
 
-# Bulk Rename {#bulk-rename}
+# Đổi tên hàng loạt {#bulk-rename}
 
 Đổi tên nhiều ảnh bằng một mẫu khuôn dạng với các trình giữ chỗ cho chỉ số, chỉ số được đệm và tên tệp gốc. Trả về một kho lưu trữ ZIP chứa tất cả ảnh đã đổi tên.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/bulk-rename`
 
@@ -17,16 +17,16 @@ Chấp nhận dữ liệu biểu mẫu multipart với nhiều tệp ảnh và m
 
 Mọi tệp tải lên đều phải là ảnh. Phần đầu của từng tệp được kiểm tra trước khi ZIP bắt đầu, sau đó các byte được nén nguyên trạng (không mã hóa lại). Nếu có tệp không phải ảnh được nhận dạng, hoặc vượt quá `MAX_MEGAPIXELS`, toàn bộ yêu cầu sẽ thất bại với `400` và một lỗi nêu tên tệp đó, ví dụ `Invalid file "notes.txt": Unrecognized image format`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| pattern | string | No | `"image-{{index}}"` | Mẫu đặt tên với các trình giữ chỗ (tối đa 1000 ký tự) |
-| startIndex | number | No | `1` | Số chỉ số bắt đầu |
+| pattern | string | Không | `"image-{{index}}"` | Mẫu đặt tên với các trình giữ chỗ (tối đa 1000 ký tự) |
+| startIndex | number | Không | `1` | Số chỉ số bắt đầu |
 
-### Pattern Placeholders {#pattern-placeholders}
+### Phần giữ chỗ trong mẫu {#pattern-placeholders}
 
-| Placeholder | Description | Example |
+| Placeholder | Mô tả | Example |
 |-------------|-------------|---------|
 | `{{index}}` | Số tuần tự bắt đầu từ `startIndex` | `1`, `2`, `3` |
 | `{{padded}}` | Số tuần tự được đệm bằng số không | `01`, `02`, `03` |
@@ -34,7 +34,7 @@ Mọi tệp tải lên đều phải là ảnh. Phần đầu của từng tệp
 
 Phần mở rộng tệp gốc luôn được giữ nguyên.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/bulk-rename \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/bulk-rename \
 
 Điều này tạo ra: `2024-trip-IMG_001-1.jpg`, `2024-trip-IMG_002-2.jpg`
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 Phản hồi là một tệp ZIP được truyền trực tiếp (không phải phản hồi JSON). Các tiêu đề phản hồi là:
 
@@ -68,7 +68,7 @@ Content-Type: application/zip
 Content-Disposition: attachment; filename="renamed-a1b2c3d4.zip"
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Công cụ này không xử lý hình ảnh. Nó chỉ đổi tên tệp và đóng gói chúng vào một kho lưu trữ ZIP.
 - Độ rộng đệm số không cho `{{padded}}` được xác định tự động dựa trên tổng số tệp (ví dụ 100 tệp sẽ dùng đệm 3 chữ số: `001`, `002`, v.v.).

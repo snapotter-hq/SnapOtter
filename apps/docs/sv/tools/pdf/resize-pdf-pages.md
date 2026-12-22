@@ -2,21 +2,21 @@
 description: "Ändra storlek på varje sida i en PDF till A4, Letter, en fraktetikett på 4x6 tum eller en anpassad storlek."
 i18n_source_hash: 9db88016c07b
 i18n_provenance: machine
-i18n_output_hash: d231b41479b7
+i18n_output_hash: ecb9c5d34ee4
 i18n_hash_version: 2
 ---
 
-# Resize PDF Pages {#resize-pdf-pages}
+# Ändra storlek på PDF-sidor {#resize-pdf-pages}
 
 Ändra sidstorleken på varje sida i en PDF. Innehållet skalas för att passa den nya sidan och centreras, så text, vektorgrafik och streckkoder förblir skarpa. Använd det för att göra om en fraktetikett till en sida på 4x6 tum för en termoskrivare, eller för att flytta ett dokument mellan A4 och US Letter.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/resize-pdf-pages`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
@@ -26,7 +26,7 @@ Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 | unit | string | Nej | `"in"` | Enhet för den anpassade storleken: `in` eller `mm` |
 | keepOrientation | boolean | Nej | `false` | Vänd målstorleken så att den matchar varje sidas orientering i stället för att tvinga fram bredd gånger höjd |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
@@ -35,7 +35,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
   -F 'settings={"pageSize": "4x6in"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/resize-pdf-pages \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Sidor skalas för att passa, aldrig sträckas. När bildformatet skiljer sig lämnas det överblivna utrymmet tomt.
 - Storleksändringen beskär inte. En etikett som är utskriven på en fjärdedel av en Letter- eller A4-sida fyller fortfarande bara en fjärdedel av den nya sidan.

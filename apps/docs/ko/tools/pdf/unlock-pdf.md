@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 715a972e920b
 ---
 
-# Unlock PDF {#unlock-pdf}
+# PDF 잠금 해제 {#unlock-pdf}
 
 올바른 비밀번호를 제공하여 암호화된 PDF에서 비밀번호 보호를 제거합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 PDF 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| password | string | Yes | - | PDF를 복호화할 비밀번호 (1-256자) |
+| password | string | 예 | - | PDF를 복호화할 비밀번호 (1-256자) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 올바른 비밀번호를 제공해야 하며, 잘못된 비밀번호는 400 오류를 반환합니다.
 - 사용자 비밀번호 또는 소유자 비밀번호 중 어느 것이든 복호화에 사용할 수 있습니다.

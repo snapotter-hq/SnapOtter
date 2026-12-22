@@ -2,29 +2,29 @@
 description: "비디오에서 자막 트랙을 SRT, WebVTT 또는 ASS 파일로 추출합니다."
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: 195c2530edd3
+i18n_output_hash: 97fb275b233f
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# 자막 추출 {#extract-subtitles}
 
 비디오 컨테이너에서 임베드된 자막 트랙을 추출하여 SRT, WebVTT 또는 ASS 파일로 다운로드합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 비디오 파일과 선택적 `settings` JSON 문자열이 담긴 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Name | Type | Default | Description |
+| 이름 | 타입 | 기본값 | 설명 |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | 출력 형식: `srt`, `vtt`(WebVTT) 또는 `ass` |
 
 비디오 컨테이너에서 발견된 첫 번째 자막 트랙을 추출합니다.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 비디오에는 임베드된 자막 트랙이 있어야 합니다. 자막 트랙을 찾을 수 없으면 요청은 400 오류를 반환합니다.
 - 비디오에 여러 자막 트랙이 있으면 첫 번째 트랙이 추출됩니다.

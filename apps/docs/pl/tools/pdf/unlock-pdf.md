@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 114a7344526b
 ---
 
-# Unlock PDF {#unlock-pdf}
+# Odblokuj PDF {#unlock-pdf}
 
 Usuń ochronę hasłem z zaszyfrowanego pliku PDF, podając poprawne hasło.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| password | string | Yes | - | Hasło do odszyfrowania pliku PDF (1-256 znaków) |
+| password | string | Tak | - | Hasło do odszyfrowania pliku PDF (1-256 znaków) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Należy podać poprawne hasło; nieprawidłowe hasło zwraca błąd 400.
 - Do odszyfrowania zadziała zarówno hasło użytkownika, jak i hasło właściciela.

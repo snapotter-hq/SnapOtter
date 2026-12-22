@@ -2,15 +2,15 @@
 description: "SnapOtter की मोनोरेपो संरचना, ऐप और पैकेज आर्किटेक्चर, अनुरोध जीवनचक्र, और संसाधन फ़ुटप्रिंट।"
 i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 70d16a2d5e30
+i18n_output_hash: 5eec6042e5d4
 i18n_hash_version: 2
 ---
 
-# Architecture {#architecture}
+# आर्किटेक्चर {#architecture}
 
 SnapOtter एक मोनोरेपो है जिसे pnpm workspaces और Turborepo के साथ प्रबंधित किया जाता है। यह एक 3-कंटेनर Docker Compose स्टैक के रूप में परिनियोजित होता है: SnapOtter ऐप इमेज, PostgreSQL 17, और Redis 8।
 
-## Project structure {#project-structure}
+## प्रोजेक्ट संरचना {#project-structure}
 
 ```
 snapotter/
@@ -27,7 +27,7 @@ snapotter/
 └── docker/           # Dockerfile and Compose config
 ```
 
-## Packages {#packages}
+## पैकेज {#packages}
 
 ### `@snapotter/image-engine` {#snapotter-image-engine}
 
@@ -49,7 +49,7 @@ Python स्क्रिप्ट `packages/ai/python/` में रहती 
 
 साझा TypeScript प्रकार, स्थिरांक (जैसे `APP_VERSION` और टूल परिभाषाएँ), और i18n अनुवाद स्ट्रिंग्स जो फ़्रंटएंड और बैकएंड दोनों द्वारा उपयोग की जाती हैं।
 
-## Applications {#applications}
+## एप्लिकेशन {#applications}
 
 ### API (`apps/api`) {#api-apps-api}
 
@@ -82,7 +82,7 @@ Vite के साथ बनाया गया एक React 19 सिंगल-
 
 यह VitePress साइट। `main` पर पुश होने पर स्वचालित रूप से Cloudflare Pages पर परिनियोजित।
 
-## How a request flows {#how-a-request-flows}
+## अनुरोध कैसे आगे बढ़ता है {#how-a-request-flows}
 
 1. उपयोगकर्ता वेब UI में एक टूल चुनता है और एक फ़ाइल अपलोड करता है।
 2. फ़्रंटएंड फ़ाइल और सेटिंग्स के साथ `/api/v1/tools/:section/:toolId` पर एक multipart POST भेजता है।
@@ -96,15 +96,15 @@ Vite के साथ बनाया गया एक React 19 सिंगल-
 
 बैच प्रोसेसिंग के लिए, API प्रति-चरण चाइल्ड जॉब के साथ BullMQ फ़्लो का उपयोग करता है और सभी प्रोसेस की गई फ़ाइलों के साथ एक ZIP फ़ाइल लौटाता है।
 
-## Resource footprint {#resource-footprint}
+## संसाधनों की खपत {#resource-footprint}
 
 SnapOtter को कम निष्क्रिय मेमोरी उपयोग के लिए डिज़ाइन किया गया है। स्टार्टअप पर कुछ भी पहले से लोड या गर्म नहीं रखा जाता।
 
-### At idle {#at-idle}
+### निष्क्रिय स्थिति में {#at-idle}
 
 Node.js/Fastify प्रक्रिया, PostgreSQL, और Redis चल रहे हैं। सामान्य निष्क्रिय RAM तीनों कंटेनरों में **~200-300 MB** है (Node.js प्रक्रिया, Postgres, और Redis)। कोई Python प्रक्रिया नहीं, मेमोरी में कोई मॉडल वेट नहीं।
 
-### What starts, and when {#what-starts-and-when}
+### क्या शुरू होता है, और कब {#what-starts-and-when}
 
 | घटक | कब शुरू होता है | सक्रिय रहते समय मेमोरी |
 |-----------|-------------|---------------------|
@@ -114,12 +114,12 @@ Node.js/Fastify प्रक्रिया, PostgreSQL, और Redis चल र
 | सटीक OCR रनटाइम | पहला `balanced` या `best` OCR अनुरोध | गर्म होने पर लगभग 0.7 GB। निष्क्रिय होने पर इसी तरह बंद हो जाता है |
 | AI मॉडल वेट | विशिष्ट टूल के अनुरोध के दौरान | डिस्क से लोड। GPU होस्ट पर ये अनुरोधों के बीच कैश में रह सकते हैं (नीचे देखें) |
 
-### Model loading {#model-loading}
+### मॉडल लोड होना {#model-loading}
 
 मॉडल वेट फ़ाइलें `/data/ai/models` (`MODELS_PATH`) के अंतर्गत डिस्क पर रहती हैं। प्रत्येक AI टूल स्क्रिप्ट केवल अपने मॉडल को मेमोरी में लोड करती है।
 
 GPU होस्ट पर लोड किए गए मॉडल एक सेशन कैश में रहते हैं, ताकि उसी टूल को लगातार चलाने पर दोबारा लोड न करना पड़े। कैश डिफ़ॉल्ट रूप से GPU मेमोरी का 40% तक रखता है ([`AI_SESSION_CACHE_BYTES`](/hi/guide/configuration#env-ai-session-cache-bytes)) और किसी मॉडल को [`AI_SESSION_IDLE_TIMEOUT`](/hi/guide/configuration#env-ai-session-idle-timeout) (600 s) तक उपयोग न होने पर हटा देता है। केवल-CPU होस्ट पर डिफ़ॉल्ट रूप से कोई कैश नहीं होता, इसलिए हर AI अनुरोध अपना मॉडल लोड करता है और बाद में मुक्त कर देता है। जब डिस्पैचर निष्क्रिय होकर बंद होता है, तो कैश किए गए सभी मॉडल भी उसके साथ चले जाते हैं।
 
-### First AI request cold start {#first-ai-request-cold-start}
+### पहले AI अनुरोध का कोल्ड स्टार्ट {#first-ai-request-cold-start}
 
 जब कंटेनर शुरू होता है तो Python डिस्पैचर नहीं चल रहा होता। पहला AI अनुरोध उसे शुरू करता है और उसके तैयार होने तक प्रतीक्षा करता है, जिसमें लाइब्रेरी इम्पोर्ट के लिए कुछ सेकंड लगते हैं। बाद के अनुरोध चल रहे डिस्पैचर का उपयोग करते हैं, जब तक वह `AI_SIDECAR_IDLE_TIMEOUT` तक निष्क्रिय न रहे; इसे हमेशा चालू रखने के लिए `0` सेट करें। दस्तावेज़-टूल की Python प्रक्रिया का जीवनचक्र भी यही है।

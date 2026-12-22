@@ -2,25 +2,25 @@
 description: "Konversi PDF menjadi Markdown, dengan judul, daftar, dan tabel dipertahankan jika ada di PDF."
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: 46fce930f456
+i18n_output_hash: dacfc67f3fed
 i18n_hash_version: 2
 ---
 
-# PDF to Markdown {#pdf-to-markdown}
+# PDF ke Markdown {#pdf-to-markdown}
 
 Ubah PDF menjadi file Markdown yang bisa Anda masukkan ke wiki, situs statis, atau pipeline LLM.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 Menerima data form multipart berisi file PDF.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter yang dapat dikonfigurasi. Unggah PDF dan Anda akan mendapatkan file `.md`.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -53,7 +53,7 @@ PDF menyimpan teks yang sudah diposisikan, bukan struktur, sehingga konverter me
 
 Gambar dibuang. Tata letak multi-kolom dan desain halaman yang tidak lazim diproses semampunya, jadi periksa hasilnya sebelum Anda mengandalkannya.
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.pdf`.
 - Kolom `chars` pada respons adalah panjang output Markdown.

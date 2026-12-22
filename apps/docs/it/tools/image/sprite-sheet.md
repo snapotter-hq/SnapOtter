@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 2a9d044ac3b7
 ---
 
-# Sprite Sheet {#sprite-sheet}
+# Foglio Sprite {#sprite-sheet}
 
 Combina più immagini in un'unica griglia sprite sheet. Ogni immagine viene ridimensionata per corrispondere alle dimensioni della prima immagine e posizionata nella griglia. Restituisce l'immagine sprite sheet insieme ai metadati di coordinate per fotogramma.
 

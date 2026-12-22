@@ -40,7 +40,7 @@ i18n_hash_version: 2
 - ऐसे फ़ीचर जिन पर पहले चर्चा और स्वीकृति नहीं हुई
 - पूर्व चर्चा के बिना `packages/ai/` में बदलाव
 
-## Contributor License Agreement {#contributor-license-agreement}
+## योगदानकर्ता लाइसेंस अनुबंध {#contributor-license-agreement}
 
 आपका पहला PR मर्ज करने से पहले, आपको हमारा [Individual CLA](https://github.com/snapotter-hq/snapotter/blob/main/CLA.md) हस्ताक्षरित करना होगा। यह एक बार की आवश्यकता है।
 

@@ -2,18 +2,18 @@
 description: "Combinez plusieurs images en collages en grille avec de nombreux modèles, des espacements et coins réglables, ainsi qu'un panoramique et un zoom par cellule."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: 8ed0c90ff4cf
+i18n_output_hash: 673c1b211d4a
 ---
 
 # Collage et grille {#collage-grid}
 
 Combinez plusieurs images en superbes collages en grille avec de nombreux modèles. Prend en charge les dispositions de 2 à 9 images avec espacement, rayon des coins, couleur d'arrière-plan et contrôles de panoramique/zoom par cellule personnalisables.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/collage`
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
@@ -31,7 +31,7 @@ Combinez plusieurs images en superbes collages en grille avec de nombreux modèl
 | outputFormat | string | Non | `"png"` | Format de sortie : `png`, `jpeg`, `webp`, `avif`, `jxl` |
 | quality | number | Non | 90 | Qualité de sortie (1 à 100) |
 
-## Available Templates {#available-templates}
+## Modèles disponibles {#available-templates}
 
 | ID du modèle | Images | Disposition |
 |-------------|--------|--------|
@@ -59,7 +59,7 @@ Combinez plusieurs images en superbes collages en grille avec de nombreux modèl
 | `8-mosaic` | 8 | Disposition en mosaïque |
 | `9-grid` | 9 | Grille 3x3 |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/collage \
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/collage \
   -F 'settings={"templateId":"4-grid","gap":12,"cornerRadius":8,"backgroundColor":"#F5F5F5","outputFormat":"png","quality":90}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -81,7 +81,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/collage \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Téléversez plusieurs fichiers image dans la requête multipart. Les images sont attribuées aux cellules du modèle dans l'ordre de téléversement.
 - Sans `cells`, envoyez une image par cellule du modèle. Avec moins d'images, la réponse est 400 avec le code `INVALID_SETTINGS` et le nombre d'images attendu par le modèle. Pour laisser des cellules vides, envoyez `cells` et mettez `imageIndex` à `-1` pour chaque cellule vide.

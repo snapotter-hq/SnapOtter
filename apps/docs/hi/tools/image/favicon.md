@@ -5,19 +5,19 @@ i18n_provenance: human
 i18n_output_hash: eb3a99b7652f
 ---
 
-# Favicon Generator {#favicon-generator}
+# Favicon जनरेटर {#favicon-generator}
 
 किसी स्रोत छवि से favicon और app आइकन फ़ाइलों का पूरा सेट जनरेट करें। ब्राउज़रों, Apple डिवाइसों और Android के लिए आवश्यक सभी मानक आकार बनाता है, साथ ही एक web manifest और एक HTML स्निपेट भी।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/favicon`
 
 एक या अधिक image फ़ाइलों और एक वैकल्पिक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | background | string | नहीं | - | Background hex रंग (जैसे `"#ffffff"`)। सेट होने पर, आइकन को इस रंग पर फ़्लैट कर दिया जाता है। |
 | padding | integer | नहीं | `0` | आइकन सामग्री के चारों ओर Padding प्रतिशत (0 से 40) |
@@ -25,11 +25,11 @@ i18n_output_hash: eb3a99b7652f
 | sizes | integer[] | नहीं | - | आउटपुट को विशिष्ट पिक्सेल आकारों तक सीमित करें (जैसे `[16, 32, 180]`)। सभी मानक आकार जनरेट करने के लिए इसे छोड़ दें। |
 | themeColor | string | नहीं | `"#ffffff"` | web manifest के लिए Theme रंग hex |
 
-## Generated Files {#generated-files}
+## बनाई गई फ़ाइलें {#generated-files}
 
 प्रत्येक इनपुट छवि के लिए, निम्नलिखित फ़ाइलें बनाई जाती हैं:
 
-| File | Size | Purpose |
+| File | Size | उद्देश्य |
 |------|------|---------|
 | `favicon-16x16.png` | 16x16 | Browser tab आइकन |
 | `favicon-32x32.png` | 32x32 | Browser tab आइकन (HiDPI) |
@@ -41,7 +41,7 @@ i18n_output_hash: eb3a99b7652f
 | `manifest.json` | - | आइकन संदर्भों के साथ web app manifest |
 | `favicon-snippet.html` | - | उपयोग के लिए तैयार HTML link टैग |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 गोल किनारों और padding के साथ एकल स्रोत छवि:
 
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/favicon \
   -F "file=@logo-dark.png"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 प्रतिक्रिया एक ZIP फ़ाइल है जो सीधे स्ट्रीम की जाती है। प्रतिक्रिया हेडर इस प्रकार हैं:
 
@@ -70,7 +70,7 @@ Content-Type: application/zip
 Content-Disposition: attachment; filename="favicons-a1b2c3d4.zip"
 ```
 
-## HTML Snippet Included {#html-snippet-included}
+## साथ में मिलने वाला HTML स्निपेट {#html-snippet-included}
 
 ZIP में एक `favicon-snippet.html` फ़ाइल शामिल है जिसे आप अपने HTML `<head>` में पेस्ट कर सकते हैं:
 
@@ -83,7 +83,7 @@ ZIP में एक `favicon-snippet.html` फ़ाइल शामिल ह�
 <link rel="manifest" href="/manifest.json">
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्रोत छवियों का आकार `cover` fit मोड का उपयोग करके बदला जाता है, यानी उन्हें प्रत्येक वर्गाकार आकार को भरने के लिए क्रॉप किया जाता है। सर्वोत्तम परिणामों के लिए, एक वर्गाकार स्रोत छवि का उपयोग करें।
 - जब एकाधिक फ़ाइलें अपलोड की जाती हैं, तो प्रत्येक को ZIP में अपना सबफ़ोल्डर मिलता है (स्रोत फ़ाइल के नाम पर)।

@@ -2,26 +2,26 @@
 description: "Konversi antar CSV dan JSON, kedua arah."
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: 1984bc96ae12
+i18n_output_hash: c1c4a5a5d854
 ---
 
-# CSV to JSON {#csv-to-json}
+# CSV ke JSON {#csv-to-json}
 
 Konversi antar format CSV dan JSON dalam kedua arah. Unggah file CSV atau TSV untuk mendapatkan array objek JSON, atau unggah JSON (array objek, atau objek yang membungkusnya) untuk mendapatkan file CSV.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 
 Menerima multipart form data berisi file CSV, TSV, atau JSON dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | Cetak-rapi output JSON dengan indentasi |
+| pretty | boolean | Tidak | `true` | Cetak-rapi output JSON dengan indentasi |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 CSV ke JSON:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Arah konversi terdeteksi otomatis dari ekstensi file input: `.csv` atau `.tsv` menghasilkan `.json`, dan `.json` menghasilkan `.csv`.
 - Parameter `pretty` hanya memengaruhi output JSON. Ketika diatur ke `false`, output berupa string JSON satu baris yang kompak.

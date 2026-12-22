@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 7bf27232d5ed
 ---
 
-# Watermark Video {#watermark-video}
+# Znak wodny wideo {#watermark-video}
 
 Wtapia tekstowy znak wodny na każdą klatkę wideo z konfigurowalnym położeniem, rozmiarem, przezroczystością i kolorem.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
@@ -25,13 +25,13 @@ Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 | opacity | number | Nie | `0.5` | Przezroczystość znaku wodnego (0.05-1) |
 | color | string | Nie | `"#ffffff"` | Kolor tekstu w formacie hex (np. `"#ffffff"`) |
 
-### Position Values {#position-values}
+### Wartości położenia {#position-values}
 
 - **tl** - Lewy górny, **tc** - Górny środek, **tr** - Prawy górny
 - **l** - Środkowy lewy, **c** - Środek, **r** - Środkowy prawy
 - **bl** - Lewy dolny, **bc** - Dolny środek, **br** - Prawy dolny
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Znak wodny jest trwale renderowany w klatki wideo i nie można go usunąć po przetworzeniu.
 - Znak wodny używa czcionki bezszeryfowej wbudowanej w FFmpeg.

@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: f2ec8fd8d328
 ---
 
-# Sign PDF {#sign-pdf}
+# ลงนาม PDF {#sign-pdf}
 
 ประทับรูปภาพลายเซ็น PNG ที่อัปโหลดหนึ่งภาพขึ้นไปลงบนหน้าใดก็ได้ของ PDF เส้นทางนี้ใช้สัญญา multipart แบบกำหนดเอง เพราะต้องการทั้ง PDF, รูปภาพลายเซ็นหนึ่งภาพขึ้นไป และพิกัดการวางตำแหน่ง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 รับข้อมูลแบบ multipart form data โดย PDF ถูกส่งมาเป็น `file` ลายเซ็นถูกส่งมาเป็น `sig0`, `sig1` และอื่น ๆ ต่อไป ส่วนตำแหน่งวางถูกส่งมาในฟิลด์ JSON `placements`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์ PDF ที่จะเซ็น |
-| sig0 | file | Yes | - | รูปภาพลายเซ็นแรก รูปภาพเพิ่มเติมใช้ `sig1`, `sig2` และอื่น ๆ ต่อไป |
-| placements | JSON string | Yes | - | อาร์เรย์ของอ็อบเจกต์การวางตำแหน่ง: `{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
-| clientJobId | string | No | - | UUID ที่ไม่บังคับสำหรับติดตามความคืบหน้าผ่าน SSE |
-| fileId | string | No | - | ID คลังไฟล์ที่ไม่บังคับ เพื่อบันทึกผลลัพธ์ที่เซ็นแล้วเป็นเวอร์ชันใหม่ |
+| file | file | ใช่ | - | ไฟล์ PDF ที่จะเซ็น |
+| sig0 | file | ใช่ | - | รูปภาพลายเซ็นแรก รูปภาพเพิ่มเติมใช้ `sig1`, `sig2` และอื่น ๆ ต่อไป |
+| placements | JSON string | ใช่ | - | อาร์เรย์ของอ็อบเจกต์การวางตำแหน่ง: `{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
+| clientJobId | string | ไม่ | - | UUID ที่ไม่บังคับสำหรับติดตามความคืบหน้าผ่าน SSE |
+| fileId | string | ไม่ | - | ID คลังไฟล์ที่ไม่บังคับ เพื่อบันทึกผลลัพธ์ที่เซ็นแล้วเป็นเวอร์ชันใหม่ |
 
-## Placement Coordinates {#placement-coordinates}
+## พิกัดการวาง {#placement-coordinates}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | sig | integer | ดัชนีรูปภาพลายเซ็น `0` แมปกับ `sig0` |
 | page | integer | ดัชนีหน้า PDF เริ่มนับจากศูนย์ |
@@ -38,7 +38,7 @@ i18n_output_hash: f2ec8fd8d328
 
 พิกัดใช้จุดกำเนิดที่มุมบนซ้าย ค่าอาจล้นออกไปนอกขอบหน้าเล็กน้อย ตัวเรนเดอร์ PDF จะตัดตราประทับสุดท้ายให้พอดีกับหน้า
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
 
 เชื่อมต่อกับ `/api/v1/jobs/<jobId>/progress` และดาวน์โหลดผลลัพธ์เมื่องานเสร็จสมบูรณ์
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบอินพุต PDF ที่รองรับ: `.pdf`
 - รูปภาพลายเซ็นต้องเป็นไฟล์รูปภาพที่ถูกต้อง โดยทั่วไปคือ PNG ที่มีความโปร่งใส

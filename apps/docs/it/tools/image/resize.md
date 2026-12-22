@@ -2,7 +2,7 @@
 description: "Ridimensiona le immagini per pixel, percentuale, dimensione fisica a un DPI scelto o con modalità di adattamento."
 i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: 28258b160865
+i18n_output_hash: 2d2851b5181a
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 Ridimensiona le immagini specificando dimensioni esatte in pixel, una dimensione fisica in centimetri, millimetri o pollici a un DPI scelto, un fattore di scala percentuale o una modalità di adattamento che controlla come l'immagine si adatta alle dimensioni target.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/resize`
 
 Accetta dati form multipart con un file immagine e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | width | number | No | - | Larghezza target in pixel quando `unit` è `px` (max 16383), oppure una dimensione fisica nell'unità scelta |
 | height | number | No | - | Altezza target in pixel quando `unit` è `px` (max 16383), oppure una dimensione fisica nell'unità scelta |
@@ -32,7 +32,7 @@ Accetta dati form multipart con un file immagine e un campo JSON `settings`.
 
 Deve essere fornito almeno uno tra `width`, `height`, `percentage` o `preset`. Un preset imposta la dimensione, quindi non va inviato insieme a `width`, `height` o `percentage`.
 
-### Fit Modes {#fit-modes}
+### Modalità di adattamento {#fit-modes}
 
 - **contain** - Ridimensiona per rientrare nelle dimensioni, preservando il rapporto d'aspetto (può lasciare spazio vuoto)
 - **cover** - Ridimensiona per coprire le dimensioni, preservando il rapporto d'aspetto (può ritagliare)
@@ -62,7 +62,7 @@ La modalità fisica applica il limite di 16383 pixel per lato e il tetto totale 
 
 Una dimensione fisica non può essere combinata con `percentage` o `preset`. Viene inoltre rifiutata per APNG animati, TIFF multipagina e formati di output che non possono memorizzare un tag di densità (WebP, GIF, AVIF, JXL). Converti prima il file in PNG, JPEG o TIFF, oppure ridimensiona per pixel.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \
@@ -89,7 +89,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -100,7 +100,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La dimensione massima è 16383 pixel su entrambi gli assi (limite di Sharp/libvips).
 - Il formato di output corrisponde al formato di input. Gli input HEIC, RAW, PSD e SVG vengono decodificati automaticamente prima dell'elaborazione.

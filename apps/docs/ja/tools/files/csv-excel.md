@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 26b6e0a96d6d
 ---
 
-# CSV to Excel {#csv-to-excel}
+# CSV / Excel 変換 {#csv-to-excel}
 
 CSV と Excel（XLSX）形式を双方向に変換します。CSV または TSV ファイルをアップロードすると XLSX が得られ、XLSX ファイルをアップロードすると CSV が得られます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-excel`
 
 CSV、TSV、または XLSX ファイルと JSON `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| sheet | integer | No | `1` | XLSX から変換する際にエクスポートするワークシート番号（最小 1） |
+| sheet | integer | いいえ | `1` | XLSX から変換する際にエクスポートするワークシート番号（最小 1） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 CSV から Excel:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
   -F 'settings={"sheet": 2}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 変換方向は入力ファイルの拡張子から自動検出されます。`.csv` または `.tsv` は `.xlsx` を生成し、`.xlsx` は `.csv` を生成します。
 - `sheet` パラメータは XLSX から変換する場合にのみ適用されます。どのワークシートをエクスポートするかを選択します。

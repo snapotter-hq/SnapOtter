@@ -2,14 +2,14 @@
 description: "Converteer tussen CSV en JSON, in beide richtingen."
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: dbaacd451ee7
+i18n_output_hash: b6fb0d26f107
 ---
 
-# CSV to JSON {#csv-to-json}
+# CSV naar JSON {#csv-to-json}
 
 Converteer tussen CSV- en JSON-formaten in beide richtingen. Upload een CSV- of TSV-bestand om een JSON-array van objecten te krijgen, of upload JSON (een array van objecten, of een object dat er een bevat) om een CSV-bestand te krijgen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formulierdata met een CSV-, TSV- of JSON-bestand en een JSO
 |-----------|------|----------|---------|-------------|
 | pretty | boolean | Nee | `true` | JSON-uitvoer opmaken met inspringing |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 CSV naar JSON:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De conversierichting wordt automatisch bepaald op basis van de bestandsextensie van de invoer: `.csv` of `.tsv` levert `.json`, en `.json` levert `.csv`.
 - De parameter `pretty` heeft alleen invloed op de JSON-uitvoer. Wanneer ingesteld op `false`, is de uitvoer een compacte JSON-string op één regel.

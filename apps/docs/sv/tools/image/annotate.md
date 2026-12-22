@@ -2,7 +2,7 @@
 description: "Rita pilar, former, textbubblor, markeringar och oskärpa på en bild."
 i18n_source_hash: 4f89f3a0faaa
 i18n_provenance: machine
-i18n_output_hash: c10b6ffe4887
+i18n_output_hash: c5d91cd241cf
 i18n_hash_version: 2
 ---
 
@@ -44,15 +44,15 @@ Ladda upp en bild, välj ett verktyg och dra på bilden för att rita. Ritytan �
 
 Servern renderar anteckningarna på originalbilden i full upplösning, och resultatet öppnas i en jämförelse före och efter. Klicka på **Justera inställningar** för att återvända till ritytan med objekten kvar på plats, ändra dem och tillämpa igen. När du lämnar verktyget töms ritytan.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/annotate`
 
 Tar emot multipart-formulärdata med en bildfil `file` och ett JSON-fält `settings`. Du kan skicka ytterligare en del `file`: en transparent PNG som läggs över bilden (se [Överläggsläge](#overlay-mode)).
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
 | annotations | array | Nej | `[]` | Upp till 200 anteckningsobjekt, ritade i ordning (se nedan) |
 | format | string | Nej | `"auto"` | `auto` behåller indataformatet. Annars `png`, `jpeg`, `jpg`, `webp`, `avif` eller `tiff` |
@@ -77,7 +77,7 @@ Koordinater och storlekar anges i pixlar för källbilden.
 | opacity | number | `1` | Från `0.05` till `1` |
 | blurSigma | number | `12` | Oskärpestyrka för `blur`-objekt (1 till 100) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 En pil, ett inramat område och en bildtext:
 

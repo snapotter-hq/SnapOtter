@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 661dcb901278
 ---
 
-# Sign PDF {#sign-pdf}
+# Signera PDF {#sign-pdf}
 
 Stämpla en eller flera uppladdade PNG-signaturbilder på valfri sida i en PDF. Denna rutt använder ett anpassat multipart-kontrakt eftersom den behöver PDF-filen, en eller flera signaturbilder och placeringskoordinater.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 Tar emot multipart-formulärdata. PDF-filen skickas som `file`; signaturer skickas som `sig0`, `sig1` och så vidare; placeringar skickas i ett JSON-fält `placements`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Tar emot multipart-formulärdata. PDF-filen skickas som `file`; signaturer skick
 | clientJobId | string | Nej | - | Valfri UUID för förloppsspårning via SSE |
 | fileId | string | Nej | - | Valfritt fil-bibliotek-ID för att spara det signerade resultatet som en ny version |
 
-## Placement Coordinates {#placement-coordinates}
+## Placeringskoordinater {#placement-coordinates}
 
 | Fält | Typ | Beskrivning |
 |-------|------|-------------|
@@ -38,7 +38,7 @@ Tar emot multipart-formulärdata. PDF-filen skickas som `file`; signaturer skick
 
 Koordinater använder ett ursprung uppe till vänster. Värden kan blöda något utanför sidkanten; PDF-renderaren beskär den slutliga stämpeln till sidan.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ Om begäran inte kan slutföras inom det synkrona väntefönstret returnerar API
 
 Anslut till `/api/v1/jobs/<jobId>/progress` och ladda ner resultatet när jobbet är klart.
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkänt PDF-indataformat: `.pdf`.
 - Signaturbilder måste vara giltiga bildfiler, vanligtvis PNG med transparens.

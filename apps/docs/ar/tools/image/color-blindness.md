@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: e1a86fed371d
 ---
 
-# Color Blindness Simulation {#color-blindness-simulation}
+# محاكاة عمى الألوان {#color-blindness-simulation}
 
 حاكِ قصور رؤية الألوان (CVD) لمعاينة كيفية ظهور الصور للأشخاص المصابين بأنواع مختلفة من عمى الألوان. مفيد لاختبار إمكانية الوصول للتصاميم والمخططات وواجهات المستخدم.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/color-blindness`
 
 يقبل بيانات نموذج multipart تحتوي على ملف صورة وحقل JSON باسم `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| simulationType | string | No | `"deuteranomaly"` | نوع قصور رؤية الألوان المراد محاكاته |
+| simulationType | string | لا | `"deuteranomaly"` | نوع قصور رؤية الألوان المراد محاكاته |
 
-### Simulation Types {#simulation-types}
+### أنواع المحاكاة {#simulation-types}
 
-| Value | Condition | Description |
+| القيمة | Condition | الوصف |
 |-------|-----------|-------------|
 | `protanopia` | عمى اللون الأحمر | غياب كامل للخلايا المخروطية الحمراء |
 | `deuteranopia` | عمى اللون الأخضر | غياب كامل للخلايا المخروطية الخضراء |
@@ -34,7 +34,7 @@ i18n_output_hash: e1a86fed371d
 | `achromatopsia` | عمى ألوان كامل | غياب كامل لرؤية الألوان |
 | `blueConeMonochromacy` | مخاريط زرقاء فقط | المخاريط الزرقاء فقط تعمل |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
   -F 'settings={"simulationType": "deuteranopia"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - ضعف اللون الأخضر (Deuteranomaly) هو الافتراضي لأنه أكثر أشكال قصور رؤية الألوان شيوعًا، ويصيب نحو 6% من الذكور.
 - تستخدم المحاكاة مصفوفات تحويل ألوان تُنمذج كيف تغيّر المستقبلات الضوئية المخروطية المنخفضة أو الغائبة الألوان المُدرَكة.

@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 7b7e6c0e4d22
 ---
 
-# Split PDF {#split-pdf}
+# Dela PDF {#split-pdf}
 
 Extrahera ett sidintervall till en ny PDF, eller dela upp ett dokument i delar om N sidor.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 | range | string | När läget är `range` | - | Sidintervall i qpdf-syntax, t.ex. `"1-5,8,10-z"` |
 | everyN | integer | När läget är `every` | - | Dela upp i delar om N sidor (1-500) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 Extrahera specifika sidor:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - I läget `range` returneras en enda PDF som innehåller de valda sidorna.
 - I läget `every` är resultatet ett ZIP-arkiv som innehåller de enskilda delarna.

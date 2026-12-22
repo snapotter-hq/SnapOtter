@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 8e4059b14f27
 ---
 
-# Watermark PDF {#watermark-pdf}
+# PDF 水印 {#watermark-pdf}
 
 在 PDF 的每一页上盖印文本水印，位置、大小、不透明度和旋转角度均可配置。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 接受包含一个 PDF 文件和一个 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | 水印文本（1-200 个字符） |
-| position | string | No | `"c"` | 页面上的位置：`tl`、`tc`、`tr`、`l`、`c`、`r`、`bl`、`bc`、`br` |
-| fontSize | integer | No | `48` | 以点为单位的字号（6-72） |
-| opacity | number | No | `0.3` | 水印不透明度（0.05-1） |
-| rotation | number | No | `45` | 以度为单位的旋转角度（-180 到 180） |
+| text | string | 是 | - | 水印文本（1-200 个字符） |
+| position | string | 否 | `"c"` | 页面上的位置：`tl`、`tc`、`tr`、`l`、`c`、`r`、`bl`、`bc`、`br` |
+| fontSize | integer | 否 | `48` | 以点为单位的字号（6-72） |
+| opacity | number | 否 | `0.3` | 水印不透明度（0.05-1） |
+| rotation | number | 否 | `45` | 以度为单位的旋转角度（-180 到 180） |
 
-### Position Values {#position-values}
+### 位置取值 {#position-values}
 
 - `tl` 左上，`tc` 顶部居中，`tr` 右上
 - `l` 中部靠左，`c` 居中，`r` 中部靠右
 - `bl` 左下，`bc` 底部居中，`br` 右下
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 水印以文本叠加层的形式渲染在每一页上。
 - 相同的水印文本、位置和样式会统一应用到所有页面。

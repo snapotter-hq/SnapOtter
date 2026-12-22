@@ -2,15 +2,15 @@
 description: "미세한 디테일을 보존하면서 Real-ESRGAN AI 초해상도로 이미지를 2배에서 4배로 업스케일합니다."
 i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: eff00d647531
+i18n_output_hash: fa938bbdbf5d
 i18n_hash_version: 2
 ---
 
-# Image Upscaling {#image-upscaling}
+# 이미지 업스케일 {#image-upscaling}
 
 Real-ESRGAN을 사용한 AI 초해상도 향상입니다. 디테일을 보존하면서 이미지를 2배~4배로 업스케일합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/upscale`
 
@@ -18,19 +18,19 @@ Real-ESRGAN을 사용한 AI 초해상도 향상입니다. 디테일을 보존하
 
 **Model bundle:** `upscale-enhance` (5-6 GB)
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 이미지 파일 (multipart) |
-| scale | number | No | `2` | 업스케일 배율 (예: 2, 3, 4) |
-| model | string | No | `"auto"` | 사용할 모델 (예: `auto`, 특정 모델명) |
-| faceEnhance | boolean | No | `false` | 업스케일 중 얼굴 향상 적용 |
-| denoise | number | No | `0` | 노이즈 감소 강도 (0 = 끔) |
-| format | string | No | `"auto"` | 출력 형식: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | number | No | `95` | 출력 품질 (1-100) |
+| file | file | 예 | - | 이미지 파일 (multipart) |
+| scale | number | 아니요 | `2` | 업스케일 배율 (예: 2, 3, 4) |
+| model | string | 아니요 | `"auto"` | 사용할 모델 (예: `auto`, 특정 모델명) |
+| faceEnhance | boolean | 아니요 | `false` | 업스케일 중 얼굴 향상 적용 |
+| denoise | number | 아니요 | `0` | 노이즈 감소 강도 (0 = 끔) |
+| format | string | 아니요 | `"auto"` | 출력 형식: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | number | 아니요 | `95` | 출력 품질 (1-100) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
   -F 'settings={"scale":4,"model":"auto","faceEnhance":true,"format":"png"}'
 ```
 
-## Response {#response}
+## 응답 {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 초기 응답 (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,14 +49,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 진행 상황 (`/api/v1/jobs/{jobId}/progress`의 SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Upscaling...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 최종 결과 (SSE를 통해) {#final-result-via-sse}
 
 ```json
 {
@@ -75,7 +75,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `upscale-enhance` 모델 번들(5-6 GB)이 설치되어 있어야 합니다.
 - 사용 가능할 때는 Real-ESRGAN을 사용하며, AI 모델을 사용할 수 없으면 Lanczos 보간으로 폴백합니다.

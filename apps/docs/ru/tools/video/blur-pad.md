@@ -2,28 +2,28 @@
 description: "Заполнение полос размытой копией видео."
 i18n_source_hash: e63392321f5e
 i18n_provenance: machine
-i18n_output_hash: d2ff4eba446b
+i18n_output_hash: f050c5014609
 i18n_hash_version: 2
 ---
 
-# Blur Pad {#blur-pad}
+# Размытые поля {#blur-pad}
 
 Впишите видео в целевое соотношение сторон, заполнив область отступов размытой, масштабированной копией видео вместо полос сплошного цвета.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/blur-pad`
 
 Принимает данные multipart form с видеофайлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
 | target | string | Нет | `"16:9"` | Целевое соотношение сторон: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
 | blur | number | Нет | `20` | Сигма гауссова размытия для фона (2-50) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
   -F 'settings={"target": "16:9", "blur": 30}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Более высокие значения размытия дают более мягкий, более абстрактный фон. Более низкие значения сохраняют больше видимых деталей.
 - Если источник уже соответствует целевому соотношению, заполнять полосы не нужно, и вывод сохраняет размеры источника.

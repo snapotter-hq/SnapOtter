@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 126dafa4d400
 ---
 
-# Create ZIP {#create-zip}
+# ZIP Oluştur {#create-zip}
 
 Herhangi bir türdeki birden fazla dosyayı tek bir ZIP arşivinde birleştirin. Yinelenen dosya adları otomatik olarak tekilleştirilir.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
 İki veya daha fazla dosya içeren multipart form verisi kabul eder. Bir ayarlar alanı gerekmez.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın yapılandırılabilir parametresi yoktur. Birleştirmek için herhangi bir türde 2-50 dosya yükleyin.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - 2 ile 50 arasında giriş dosyası gerektirir.
 - Herhangi bir dosya türü kabul edilir; giriş formatında herhangi bir kısıtlama yoktur.

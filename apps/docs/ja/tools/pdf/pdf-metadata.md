@@ -2,34 +2,34 @@
 description: "PDF ドキュメントのメタデータを読み書きします。"
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: bb094c6ecb42
+i18n_output_hash: 97571d351186
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# PDF メタデータ {#pdf-metadata}
 
 タイトル、作成者、サブジェクト、キーワードなどの PDF ドキュメントのメタデータフィールドを読み取り・更新するか、ドキュメントのメタデータをすべて削除します。設定が指定されない場合、既存のメタデータが変更されずに返されます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 PDF ファイルと、任意の JSON `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| title | string | No | - | ドキュメントのタイトル（最大 500 文字） |
-| author | string | No | - | ドキュメントの作成者（最大 500 文字） |
-| subject | string | No | - | ドキュメントのサブジェクト（最大 500 文字） |
-| keywords | string | No | - | ドキュメントのキーワード（最大 500 文字） |
-| stripAll | boolean | No | false | Info 辞書全体（日付、Creator、Producer、カスタムキー）、すべての XMP ストリーム（ドキュメント、ページ、画像）、およびすべての PieceInfo アプリケーションデータを削除し、その後、上記で指定されたフィールドを書き込みます |
-| removeAttachments | boolean | No | false | 埋め込みファイルも削除します: ドキュメントの添付ファイル一覧、ファイル添付注釈、関連ファイル（`/AF`）が対象です。`stripAll` が必要です |
+| title | string | いいえ | - | ドキュメントのタイトル（最大 500 文字） |
+| author | string | いいえ | - | ドキュメントの作成者（最大 500 文字） |
+| subject | string | いいえ | - | ドキュメントのサブジェクト（最大 500 文字） |
+| keywords | string | いいえ | - | ドキュメントのキーワード（最大 500 文字） |
+| stripAll | boolean | いいえ | false | Info 辞書全体（日付、Creator、Producer、カスタムキー）、すべての XMP ストリーム（ドキュメント、ページ、画像）、およびすべての PieceInfo アプリケーションデータを削除し、その後、上記で指定されたフィールドを書き込みます |
+| removeAttachments | boolean | いいえ | false | 埋め込みファイルも削除します: ドキュメントの添付ファイル一覧、ファイル添付注釈、関連ファイル（`/AF`）が対象です。`stripAll` が必要です |
 
 すべてのパラメータは任意です。省略したフィールドは、`stripAll` が設定されていない限り変更されません。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.pdf`。
 - これは結果を直接返す高速（同期）ツールです。

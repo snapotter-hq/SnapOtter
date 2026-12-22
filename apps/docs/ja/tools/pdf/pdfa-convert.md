@@ -9,17 +9,17 @@ i18n_output_hash: 706a11edc6f1
 
 PDF を PDF/A-2 アーカイブ形式に変換します。長期保存や規制対応に適しています。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdfa-convert`
 
 PDF ファイルを含む multipart フォームデータを受け付けます。`settings` フィールドは不要です。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定パラメータはありません。PDF ファイルをそのままアップロードしてください。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 出力は PDF/A-2 標準に準拠します。
 - PDF/A はすべてのフォントを埋め込み、外部参照を禁止するため、出力ファイルは元より大きくなる場合があります。

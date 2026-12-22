@@ -2,7 +2,7 @@
 description: "Arbeitsblatt- und Arbeitsmappenschutz aus Office-Dateien entfernen oder eine Datei mit einem bekannten Passwort entschlüsseln."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 054fb66591af
+i18n_output_hash: 1e47715dc24e
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Entfernen Sie den Arbeitsblatt- und Arbeitsmappenschutz aus einer Excel-Datei oder entschlüsseln Sie eine .xlsx-, .docx- oder .pptx-Datei mit dem bekannten Passwort.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Akzeptiert Multipart-Formulardaten mit einer Office-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | Passwort zum Entschlüsseln einer verschlüsselten Datei (1-256 Zeichen) |
+| password | string | Nein | - | Passwort zum Entschlüsseln einer verschlüsselten Datei (1-256 Zeichen) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Arbeitsblatt- und Arbeitsmappenschutz ist keine Verschlüsselung. Lassen Sie das Passwort leer, um ihn ohne Passwort zu entfernen.
 - Bei einer mit einem Öffnungskennwort verschlüsselten Datei geben Sie dieses Kennwort im Einstellungsfeld an.

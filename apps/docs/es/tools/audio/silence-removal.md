@@ -9,7 +9,7 @@ i18n_output_hash: 41d9bfafe31a
 
 Detecta y elimina las secciones silenciosas de un archivo de audio según un umbral y una duración mínima configurables.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 

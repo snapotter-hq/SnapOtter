@@ -2,7 +2,7 @@
 description: "Teilt einen Song mit Demucs in Gesang, Schlagzeug, Bass und weitere Stems auf, als einzelne Dateien in einem ZIP."
 i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: 54632a0d05dc
+i18n_output_hash: 91813aea36e9
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Teilt einen Song in Stems auf, die du remixen, sampeln oder besingen kannst. Der Zwei-Stem-Modus liefert den Gesang und alles andere (ein Acapella und ein Instrumental). Der Vier-Stem-Modus liefert Schlagzeug, Bass, Sonstiges und Gesang. Die Trennung läuft mit Demucs auf deinem Server, der Track verlässt also nie dein Netzwerk.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/stem-separation`
 
 Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem optionalen JSON-String `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem optionalen JSO
 | model | string | Nein | `"htdemucs"` | `htdemucs` ist das Standardmodell. `htdemucs_ft` nutzt vier feinabgestimmte Modelle, braucht etwa viermal so lange und trennt etwas sauberer. |
 | outputFormat | string | Nein | `"mp3"` | Format jedes Stems: `mp3` (320 kbps), `wav` (16 Bit) oder `flac` (16 Bit). |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/stem-separation \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/stem-separation \
   -F 'settings={"mode": "four-stem", "outputFormat": "wav"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 Dies ist ein asynchrones Tool. Die API gibt sofort `202 Accepted` zurück:
 
@@ -46,7 +46,7 @@ Dies ist ein asynchrones Tool. Die API gibt sofort `202 Accepted` zurück:
 
 Verfolge den Fortschritt per SSE unter `GET /api/v1/jobs/{jobId}/progress`. Sobald der Job abgeschlossen ist, liefert der SSE-Stream das Endergebnis mit einer `downloadUrl`. Der Download ist ein ZIP mit dem Namen `<file>_stems.zip`, das eine Datei pro Stem enthält, zum Beispiel `song_vocals.wav` und `song_drums.wav`. Das Job-Ergebnis listet die Stem-Namen in `resultPayload.stems` auf.
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Erfordert, dass das Feature-Bundle **stem-separation** installiert ist. Ist das Bundle nicht verfügbar, wird `409` mit dem Code `FEATURE_NOT_INSTALLED`, dem fehlenden `feature`, `featureName` und `estimatedSize` zurückgegeben. Das Bundle ist etwa 2-3 GB groß und enthält beide Modellgewichte, daher wird zur Anfragezeit nichts heruntergeladen.
 - Die Trennung ist auf einer CPU langsam: Rechne mit dem Mehrfachen der Songlänge, mit `htdemucs_ft` mit etwa dem Vierfachen davon. Eine NVIDIA GPU beschleunigt sie deutlich.

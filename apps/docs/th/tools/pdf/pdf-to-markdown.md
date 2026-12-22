@@ -2,25 +2,25 @@
 description: "แปลง PDF เป็น Markdown โดยคงหัวข้อ รายการ และตารางไว้เมื่อ PDF มีสิ่งเหล่านี้"
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: 18bb6c223262
+i18n_output_hash: be9ef2df4d67
 i18n_hash_version: 2
 ---
 
-# PDF to Markdown {#pdf-to-markdown}
+# PDF เป็น Markdown {#pdf-to-markdown}
 
 เปลี่ยน PDF เป็นไฟล์ Markdown ที่นำไปใส่ในวิกิ ไซต์สแตติก หรือไปป์ไลน์ LLM ได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ที่ปรับได้ อัปโหลด PDF แล้วจะได้ไฟล์ `.md` กลับมา
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -53,7 +53,7 @@ PDF เก็บข้อความที่วางตำแหน่งไ�
 
 รูปภาพจะถูกตัดทิ้ง เลย์เอาต์หลายคอลัมน์และการออกแบบหน้าที่ไม่ปกติทำได้เต็มที่เท่านั้น จึงควรตรวจผลลัพธ์ก่อนนำไปใช้งานจริง
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบอินพุตที่รองรับ: `.pdf`
 - ฟิลด์ `chars` ในการตอบกลับคือความยาวของผลลัพธ์ Markdown

@@ -9,20 +9,20 @@ i18n_output_hash: 95cf667f453e
 
 Fügen Sie einer PDF mithilfe der AES-256-Verschlüsselung Passwortschutz hinzu.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | userPassword | string | Ja | - | Passwort, das zum Öffnen der PDF erforderlich ist (1-256 Zeichen) |
 | ownerPassword | string | Nein | Wie `userPassword` | Besitzerpasswort für Berechtigungen (1-256 Zeichen) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Die Verschlüsselung verwendet AES-256.
 - Wenn `ownerPassword` weggelassen wird, entspricht es standardmäßig demselben Wert wie `userPassword`.

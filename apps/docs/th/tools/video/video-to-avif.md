@@ -2,32 +2,32 @@
 description: "แปลงคลิปวิดีโอเป็นภาพ AVIF แบบเคลื่อนไหว"
 i18n_source_hash: 824c23e5d184
 i18n_provenance: machine
-i18n_output_hash: e9b80b7d9ff0
+i18n_output_hash: 09fe306ec137
 i18n_hash_version: 2
 ---
 
-# Video to AVIF {#video-to-avif}
+# วิดีโอเป็น AVIF {#video-to-avif}
 
 แปลงคลิปวิดีโอเป็นภาพ AVIF แบบเคลื่อนไหว พร้อมกำหนดค่าอัตราเฟรม ความกว้าง คุณภาพ และช่วงของคลิปได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-avif`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | อัตราเฟรมเอาต์พุต (1-30) |
-| width | integer | No | `480` | ความกว้างเอาต์พุตเป็นพิกเซล (64-1280) ความสูงจะปรับสเกลตามสัดส่วน |
-| startS | number | No | `0` | จุดเริ่มต้นของคลิปเป็นวินาที |
-| durationS | number | No | `5` | ความยาวคลิปเป็นวินาที (สูงสุด 60) |
-| quality | integer | No | `50` | คุณภาพ AVIF (1-100) |
-| loop | boolean | No | `true` | วนเล่นภาพเคลื่อนไหว |
+| fps | integer | ไม่ | `12` | อัตราเฟรมเอาต์พุต (1-30) |
+| width | integer | ไม่ | `480` | ความกว้างเอาต์พุตเป็นพิกเซล (64-1280) ความสูงจะปรับสเกลตามสัดส่วน |
+| startS | number | ไม่ | `0` | จุดเริ่มต้นของคลิปเป็นวินาที |
+| durationS | number | ไม่ | `5` | ความยาวคลิปเป็นวินาที (สูงสุด 60) |
+| quality | integer | ไม่ | `50` | คุณภาพ AVIF (1-100) |
+| loop | boolean | ไม่ | `true` | วนเล่นภาพเคลื่อนไหว |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
   -F 'settings={"fps": 15, "width": 640, "durationS": 4}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 การเข้ารหัส AV1 ช้ากว่า GIF หรือ WebP เครื่องมือนี้จึงมักตอบกลับ `202` พร้อมงานที่ติดตามความคืบหน้าได้ผ่าน SSE ที่ `/api/v1/jobs/{jobId}/progress` คลิปสั้นอาจเสร็จภายในช่วงเวลารอแบบ sync และส่งผลลัพธ์กลับมาโดยตรง:
 
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - AVIF แบบเคลื่อนไหวไม่มีค่าลิขสิทธิ์ และมักมีขนาดเล็กกว่า WebP หรือ GIF แบบเคลื่อนไหวที่คุณภาพภาพเท่ากัน
 - เบราว์เซอร์รุ่นปัจจุบันเล่น AVIF แบบเคลื่อนไหวได้ โปรแกรมดูภาพบนเดสก์ท็อปบางตัวแสดงเฉพาะเฟรมแรก

@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 8d439dd1e107
 ---
 
-# Compress PDF {#compress-pdf}
+# PDF 圧縮 {#compress-pdf}
 
 埋め込み画像をダウンサンプリングして PDF のファイルサイズを削減します。品質スライダーと目標ファイルサイズのどちらかを選択できます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
 PDF ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | 圧縮モード: `quality` または `targetSize` |
-| quality | integer | No | `75` | 圧縮品質、1〜100（高いほど圧縮が弱い）。`quality` モードで使用 |
-| targetSizeKb | number | No | - | 目標ファイルサイズ（キロバイト単位）。`targetSize` モードで使用 |
+| mode | string | いいえ | `"quality"` | 圧縮モード: `quality` または `targetSize` |
+| quality | integer | いいえ | `75` | 圧縮品質、1〜100（高いほど圧縮が弱い）。`quality` モードで使用 |
+| targetSizeKb | number | いいえ | - | 目標ファイルサイズ（キロバイト単位）。`targetSize` モードで使用 |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 品質で圧縮する場合:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `quality` モードでは、値を小さくするほどファイルは小さくなりますが、画像の劣化が大きくなります。
 - `targetSize` モードでは、二分探索によって要求サイズに収まる最高の DPI を見つけます。

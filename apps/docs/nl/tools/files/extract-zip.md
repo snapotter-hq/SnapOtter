@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 02174d19b811
 ---
 
-# Extract ZIP {#extract-zip}
+# ZIP uitpakken {#extract-zip}
 
 Pak bestanden veilig uit een ZIP-archief. Archieven met één bestand retourneren het bevatte bestand rechtstreeks; archieven met meerdere bestanden retourneren een platte ZIP met de uitgepakte inhoud.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/extract-zip`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formulierdata met een ZIP-bestand. Er is geen instellingenv
 
 Deze tool heeft geen instelbare parameters. Upload een `.zip`-bestand om uit te pakken.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
   -F "file=@archive.zip"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Alleen `.zip`-bestanden worden als invoer geaccepteerd.
 - Als het archief één bestand bevat, wordt dat bestand rechtstreeks geretourneerd (niet in een ZIP verpakt).

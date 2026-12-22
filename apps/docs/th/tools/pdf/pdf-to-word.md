@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 8decc178a180
 ---
 
-# PDF to Word {#pdf-to-word}
+# PDF เป็น Word {#pdf-to-word}
 
 แปลง PDF ที่เป็นข้อความให้เป็นเอกสาร Word (DOCX) เหมาะที่สุดสำหรับ PDF ที่มีข้อความที่เลือกได้ ส่วนหน้าที่สแกนมาจะต้องใช้ OCR ก่อน
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-word`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ที่ปรับได้ อัปโหลด PDF แล้วจะถูกแปลงเป็น DOCX
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 คืนค่า `202 Accepted` ติดตามความคืบหน้าผ่าน SSE ที่ `/api/v1/jobs/{jobId}/progress`
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบอินพุตที่รองรับ: `.pdf`
 - ทำงานได้ดีที่สุดกับ PDF ที่เป็นข้อความ หน้าที่สแกนหรือเป็นรูปภาพล้วนจะให้ผลลัพธ์ว่างเปล่าหรือน้อยมาก ใช้ [PDF OCR](./ocr-pdf) เพื่อเพิ่มชั้นข้อความก่อน

@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 380de9cf71d3
 ---
 
-# Crop Video {#crop-video}
+# Video Kırp {#crop-video}
 
 Bölgenin boyutunu ve konumunu belirterek bir videodan dikdörtgen bir bölge kırpın.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| width | integer | Yes | - | Piksel cinsinden kırpma bölgesi genişliği (en az 16) |
-| height | integer | Yes | - | Piksel cinsinden kırpma bölgesi yüksekliği (en az 16) |
-| x | integer | No | `0` | Sol üst köşeden yatay ofset |
-| y | integer | No | `0` | Sol üst köşeden dikey ofset |
+| width | integer | Evet | - | Piksel cinsinden kırpma bölgesi genişliği (en az 16) |
+| height | integer | Evet | - | Piksel cinsinden kırpma bölgesi yüksekliği (en az 16) |
+| x | integer | Hayır | `0` | Sol üst köşeden yatay ofset |
+| y | integer | Hayır | `0` | Sol üst köşeden dikey ofset |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Kırpma bölgesi video boyutlarına sığmalıdır. `x + width` veya `y + height` kaynak boyutunu aşarsa, istek 400 hatası döndürür.
 - Minimum kırpma boyutu 16x16 pikseldir.

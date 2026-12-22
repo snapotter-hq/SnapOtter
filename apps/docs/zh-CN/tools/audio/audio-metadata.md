@@ -17,12 +17,12 @@ i18n_output_hash: d5d75b73e81f
 
 ## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| strip | boolean | No | `false` | 移除所有现有的元数据标签 |
-| title | string | No | - | 设置标题标签（最多 500 个字符） |
-| artist | string | No | - | 设置艺术家标签（最多 500 个字符） |
-| album | string | No | - | 设置专辑标签（最多 500 个字符） |
+| strip | boolean | 否 | `false` | 移除所有现有的元数据标签 |
+| title | string | 否 | - | 设置标题标签（最多 500 个字符） |
+| artist | string | 否 | - | 设置艺术家标签（最多 500 个字符） |
+| album | string | 否 | - | 设置专辑标签（最多 500 个字符） |
 
 ## 请求示例 {#example-request}
 

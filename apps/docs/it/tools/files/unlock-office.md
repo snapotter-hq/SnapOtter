@@ -2,7 +2,7 @@
 description: "Rimuovi la protezione di foglio e cartella di lavoro dai file Office, o decifra un file con una password nota."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 427bb1128dcd
+i18n_output_hash: 6ae12d5fad91
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Rimuovi la protezione di foglio e cartella di lavoro da un file Excel, oppure decifra un file .xlsx, .docx o .pptx quando conosci la password.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Accetta dati di modulo multipart con un file Office e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 | Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | password | string | No | - | Password per decifrare un file crittografato (1-256 caratteri) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La protezione di foglio e cartella di lavoro non è crittografia. Lascia vuota la password per rimuoverla senza password.
 - Per un file crittografato con una password di apertura, inserisci quella password nel campo delle impostazioni.

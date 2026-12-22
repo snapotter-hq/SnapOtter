@@ -9,20 +9,20 @@ i18n_output_hash: 01f3430b9840
 
 Aggiungi la protezione con password a un PDF usando la crittografia AES-256.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| userPassword | string | Yes | - | Password richiesta per aprire il PDF (1-256 caratteri) |
+| userPassword | string | Sì | - | Password richiesta per aprire il PDF (1-256 caratteri) |
 | ownerPassword | string | No | Uguale a `userPassword` | Password del proprietario per i permessi (1-256 caratteri) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La crittografia usa AES-256.
 - Se `ownerPassword` viene omesso, assume come predefinito lo stesso valore di `userPassword`.

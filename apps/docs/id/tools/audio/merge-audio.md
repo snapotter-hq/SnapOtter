@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: f63e6228a426
 ---
 
-# Merge Audio {#merge-audio}
+# Gabung Audio {#merge-audio}
 
 Gabungkan dua atau lebih file audio menjadi satu trek sekuensial, digabungkan sesuai urutan pengunggahan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/merge-audio`
 

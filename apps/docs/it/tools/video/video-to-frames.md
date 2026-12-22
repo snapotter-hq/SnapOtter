@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: caa6efde0a74
 ---
 
-# Video to Frames {#video-to-frames}
+# Video in Fotogrammi {#video-to-frames}
 
 Estrai singoli fotogrammi da un video e scaricali come archivio ZIP di immagini PNG o JPG.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 Accetta dati form multipart con un file video e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | mode | string | No | `"all"` | Modalità di estrazione: `all`, `nth`, `timestamps` |
 | n | integer | No | `10` | Estrai ogni N-esimo fotogramma (2-1000). Usato solo quando mode è `"nth"` |
 | timestamps | string | No | `""` | Timestamp separati da virgole in secondi. Richiesto quando mode è `"timestamps"` |
 | format | string | No | `"png"` | Formato immagine per i fotogrammi estratti: `png`, `jpg` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 Estrai ogni 30-esimo fotogramma come JPG:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La modalità `all` estrae ogni fotogramma e può produrre file ZIP molto grandi per i video lunghi. Usa la modalità `nth` o `timestamps` per un'estrazione selettiva.
 - PNG conserva la qualità completa ma produce file più grandi. JPG è più piccolo ma con perdita.

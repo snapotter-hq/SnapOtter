@@ -2,7 +2,7 @@
 description: "Thêm hộp văn bản, hình chữ nhật và đường thẳng vào bất kỳ vị trí nào trên PDF."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 7130957cffcb
+i18n_output_hash: d4ce607f6250
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ Thêm văn bản, hình chữ nhật và đường thẳng mới vào các trang
 
 Công cụ này chỉ thêm nội dung mới. Chỉnh sửa văn bản đã có trong PDF không được hỗ trợ. Để xóa văn bản hiện có, hãy dùng [Redact PDF](/vi/tools/pdf/redact-pdf).
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 

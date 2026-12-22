@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: da1c75fa9071
 ---
 
-# Video to GIF {#video-to-gif}
+# 動画を GIF に変換 {#video-to-gif}
 
 動画クリップを、フレームレート、幅、開始時刻、再生時間を設定できるアニメーション GIF に変換します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-gif`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。これは非同期エンドポイントで、即座に `202 Accepted` を返し、進捗は `GET /api/v1/jobs/{jobId}/progress` の SSE でストリーミングされます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | 出力フレームレート（1-30） |
-| width | integer | No | `480` | 出力の幅（ピクセル単位、64-1280）。高さは比例してスケーリングされます |
-| startS | number | No | `0` | 開始時刻（秒単位、0 以上である必要があります） |
-| durationS | number | No | `5` | 再生時間（秒単位、0 より大きく、最大 60） |
+| fps | integer | いいえ | `12` | 出力フレームレート（1-30） |
+| width | integer | いいえ | `480` | 出力の幅（ピクセル単位、64-1280）。高さは比例してスケーリングされます |
+| startS | number | いいえ | `0` | 開始時刻（秒単位、0 以上である必要があります） |
+| durationS | number | いいえ | `5` | 再生時間（秒単位、0 より大きく、最大 60） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
   -F 'settings={"fps": 15, "width": 320, "startS": 2, "durationS": 8}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `fps` と `width` の値を低くすると、GIF ファイルは小さくなります。幅 480px、12 fps の GIF は通常バランスが良好です。
 - 最大再生時間は 60 秒です。それより長いクリップは非常に大きなファイルを生成します。

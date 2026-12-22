@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 14762d359cc7
 ---
 
-# Reverse Video {#reverse-video}
+# 동영상 역재생 {#reverse-video}
 
 비디오 클립을 거꾸로 재생합니다. 오디오 트랙도 역재생됩니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 비디오 파일이 담긴 multipart form data를 받습니다. 이 도구에는 구성 가능한 설정이 없습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 매개변수가 없습니다. 전체 비디오를 역재생합니다.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 길이가 최대 5분인 클립으로 제한됩니다. 더 긴 비디오는 400 오류로 거부됩니다.
 - 비디오와 오디오 트랙이 모두 역재생됩니다. 오디오 없이 비디오만 역재생하려면 먼저 음소거하세요.

@@ -5,19 +5,19 @@ i18n_provenance: human
 i18n_output_hash: 9ced0c9b42f2
 ---
 
-# Adjust Colors {#adjust-colors}
+# 调整颜色 {#adjust-colors}
 
 综合性的色彩调整工具，在单一端点中集合了亮度、对比度、曝光、饱和度、色温、着色、色相旋转、逐通道级别以及一键效果（灰度、棕褐、反相）。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/image/adjust-colors`
 
 接受包含图像文件和一个 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | brightness | number | 否 | `0` | 亮度调整（-100 到 100） |
 | contrast | number | 否 | `0` | 对比度调整（-100 到 100） |
@@ -32,7 +32,7 @@ i18n_output_hash: 9ced0c9b42f2
 | blue | number | 否 | `100` | 蓝色通道级别（0 到 200，100 = 不变） |
 | effect | string | 否 | `"none"` | 色彩效果：`none`、`grayscale`、`sepia`、`invert` |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
   -F 'settings={"temperature": 40, "saturation": -15, "contrast": 10, "effect": "sepia"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 所有参数都默认为中性值，因此你只需调整所需的部分。
 - 调整按以下顺序应用：亮度、对比度、曝光、饱和度/色相、色温/着色、锐化、通道、效果。

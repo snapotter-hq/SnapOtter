@@ -9,25 +9,25 @@ i18n_output_hash: f5e522e7e238
 
 Lägg till en vinjetteringseffekt som mörknar eller tonar kanterna på en bild. Stöder justerbar styrka, färg, radie, mjukhet, rundhet och centrumposition.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/vignette`
 
 Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| strength | number | No | `0.5` | Vinjetteringens opacitet (0.1-1) |
-| color | string | No | `"#000000"` | Vinjetteringens hex-färg |
-| radius | integer | No | `70` | Yttre radie som procent av halva diagonalen (0-100) |
-| softness | integer | No | `50` | Fjädringens mjukhet (0-100); högre värden ger en mer gradvis övertoning |
-| roundness | integer | No | `100` | Form: 100 = cirkel, 0 = ellips som matchar bildens bildförhållande |
-| centerX | integer | No | `50` | Horisontell centrumposition som procent (0-100) |
-| centerY | integer | No | `50` | Vertikal centrumposition som procent (0-100) |
+| strength | number | Nej | `0.5` | Vinjetteringens opacitet (0.1-1) |
+| color | string | Nej | `"#000000"` | Vinjetteringens hex-färg |
+| radius | integer | Nej | `70` | Yttre radie som procent av halva diagonalen (0-100) |
+| softness | integer | Nej | `50` | Fjädringens mjukhet (0-100); högre värden ger en mer gradvis övertoning |
+| roundness | integer | Nej | `100` | Form: 100 = cirkel, 0 = ellips som matchar bildens bildförhållande |
+| centerX | integer | Nej | `50` | Horisontell centrumposition som procent (0-100) |
+| centerY | integer | Nej | `50` | Vertikal centrumposition som procent (0-100) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
   -F 'settings={"strength": 0.7, "radius": 60, "softness": 70}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - En mindre `radius` mörknar mer av bilden; en större radie begränsar vinjetteringen till de yttersta kanterna.
 - Använd en icke-svart `color` (t.ex. vita eller sepiatoner) för kreativa vinjetteringseffekter.

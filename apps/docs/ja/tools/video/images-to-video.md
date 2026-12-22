@@ -2,32 +2,32 @@
 description: "一連の画像を、スライドショー動画、アニメーション GIF、またはアニメーション WebP に変換します。"
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 291285e336bf
+i18n_output_hash: ca46e37ddd47
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# 画像から動画 {#images-to-video}
 
 一連の画像を、画像ごとの表示時間、解像度、フレームレートを設定できるスライドショー動画に変換します。フレームごとの時間とループ回数を指定して、アニメーション GIF や WebP に変換することもできます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 2つ以上の画像ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | 出力形式: `mp4`、`gif`、`webp` |
-| secondsPerImage | number | No | `2` | MP4 のみ。画像ごとの表示時間（秒単位、0.5-10） |
-| resolution | string | No | `"720p"` | MP4 のみ。出力解像度: `1080p`、`720p`、`square` |
-| fps | integer | No | `30` | MP4 のみ。出力フレームレート（10-60） |
-| frameDelayMs | integer | No | `500` | GIF と WebP のみ。各画像を表示する時間（ミリ秒、20-10000） |
-| loop | integer | No | `0` | GIF と WebP のみ。アニメーションの再生回数。`0` で無限ループ（0-100） |
+| outputFormat | string | いいえ | `"mp4"` | 出力形式: `mp4`、`gif`、`webp` |
+| secondsPerImage | number | いいえ | `2` | MP4 のみ。画像ごとの表示時間（秒単位、0.5-10） |
+| resolution | string | いいえ | `"720p"` | MP4 のみ。出力解像度: `1080p`、`720p`、`square` |
+| fps | integer | いいえ | `30` | MP4 のみ。出力フレームレート（10-60） |
+| frameDelayMs | integer | いいえ | `500` | GIF と WebP のみ。各画像を表示する時間（ミリ秒、20-10000） |
+| loop | integer | いいえ | `0` | GIF と WebP のみ。アニメーションの再生回数。`0` で無限ループ（0-100） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 1リクエストあたり 2〜60 個の画像ファイルを受け付けます。画像はアップロード順に動画へ表示されます。
 - MP4 では、画像はアスペクト比を保ちながら、目標解像度に合わせてリサイズおよびパディングされます。

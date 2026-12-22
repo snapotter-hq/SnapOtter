@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: c13f60413116
 ---
 
-# Split CSV {#split-csv}
+# CSV 분할 {#split-csv}
 
 큰 CSV 또는 TSV 파일을 행 수를 기준으로 더 작은 파일로 분할합니다. 분할된 부분들을 담은 ZIP 아카이브를 반환합니다.
 

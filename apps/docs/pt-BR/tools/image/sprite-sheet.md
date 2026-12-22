@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: fd3617165b30
 ---
 
-# Sprite Sheet {#sprite-sheet}
+# Folha de sprites {#sprite-sheet}
 
 Combina várias imagens em uma única grade de sprite sheet. Cada imagem é redimensionada para corresponder às dimensões da primeira imagem e posicionada na grade. Retorna a imagem do sprite sheet junto com metadados de coordenadas por quadro.
 

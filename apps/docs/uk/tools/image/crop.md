@@ -9,23 +9,23 @@ i18n_output_hash: d8eed8736521
 
 Обрізайте зображення, визначивши прямокутну область за допомогою позиції та розміру. Підтримує як піксельні, так і відсоткові одиниці.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/crop`
 
 Приймає дані форми multipart із файлом зображення та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| left | number | Yes | - | Зсув X області обрізки (від лівого краю) |
-| top | number | Yes | - | Зсув Y області обрізки (від верхнього краю) |
-| width | number | Yes | - | Ширина області обрізки |
-| height | number | Yes | - | Висота області обрізки |
-| unit | string | No | `"px"` | Одиниця для значень: `px` або `percent` |
+| left | number | Так | - | Зсув X області обрізки (від лівого краю) |
+| top | number | Так | - | Зсув Y області обрізки (від верхнього краю) |
+| width | number | Так | - | Ширина області обрізки |
+| height | number | Так | - | Висота області обрізки |
+| unit | string | Ні | `"px"` | Одиниця для значень: `px` або `percent` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/crop \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/crop \
   -F 'settings={"left": 10, "top": 10, "width": 80, "height": 80, "unit": "percent"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/crop \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Область обрізки має вміщуватися в межах зображення. Якщо область виходить за межі зображення, запит завершиться помилкою.
 - При використанні одиниці `percent` значення представляють відсотки від розмірів зображення (напр. `left: 10` означає 10% від лівого краю).

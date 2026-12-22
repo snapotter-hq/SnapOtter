@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 9572e185cb4a
 ---
 
-# PowerPoint to PDF {#powerpoint-to-pdf}
+# PowerPoint 转 PDF {#powerpoint-to-pdf}
 
 将 PowerPoint 或 OpenDocument 演示文稿转换为 PDF，每张幻灯片一页。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/powerpoint-to-pdf`
 
 接受包含 PowerPoint/ODP 文件的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。上传一个演示文稿即可将其转换为 PDF。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
   -F "file=@slides.pptx"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 返回 `202 Accepted`。通过 `/api/v1/jobs/{jobId}/progress` 处的 SSE 跟踪进度。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.pptx`、`.ppt`、`.odp`。
 - 每张幻灯片在 PDF 中成为一页。

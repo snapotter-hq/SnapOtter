@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 5c2719b08ed9
 ---
 
-# PowerPoint to PDF {#powerpoint-to-pdf}
+# PowerPoint से PDF {#powerpoint-to-pdf}
 
 PowerPoint या OpenDocument प्रस्तुतियों को PDF में बदलें, प्रति पृष्ठ एक स्लाइड के साथ।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/powerpoint-to-pdf`
 
 एक PowerPoint/ODP फ़ाइल के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। एक प्रस्तुति अपलोड करें और इसे PDF में बदल दिया जाएगा।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
   -F "file=@slides.pptx"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 `202 Accepted` लौटाता है। `/api/v1/jobs/{jobId}/progress` पर SSE के ज़रिए प्रगति ट्रैक करें।
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट प्रारूप: `.pptx`, `.ppt`, `.odp`।
 - प्रत्येक स्लाइड PDF में एक पृष्ठ बन जाती है।

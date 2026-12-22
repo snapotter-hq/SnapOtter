@@ -2,29 +2,29 @@
 description: "从视频中提取字幕轨道，保存为 SRT、WebVTT 或 ASS 文件。"
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: d83f08459c68
+i18n_output_hash: b08e13677255
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# 提取字幕 {#extract-subtitles}
 
 从视频容器中提取内嵌的字幕轨道，并将其下载为 SRT、WebVTT 或 ASS 文件。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 接受包含视频文件和可选 `settings` JSON 字符串的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Name | Type | Default | Description |
+| 名称 | 类型 | 默认值 | 说明 |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | 输出格式：`srt`、`vtt`（WebVTT）或 `ass` |
 
 提取视频容器中找到的第一个字幕轨道。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 视频必须包含内嵌的字幕轨道。如果未找到字幕轨道，请求将返回 400 错误。
 - 如果视频包含多个字幕轨道，则提取第一个。

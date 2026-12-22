@@ -2,7 +2,7 @@
 description: "Füllen Sie die Formularfelder einer PDF aus und reduzieren Sie das Ergebnis."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: 936087f0a013
+i18n_output_hash: af552b006ef5
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Geben Sie Werte in die AcroForm-Felder einer PDF ein, und brennen Sie sie standardmäßig in die Seite ein, damit der Download kein bearbeitbares Formular mehr ist.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ Die Namen stammen aus der PDF selbst. Ein Name, den mehrere Widgets teilen, beha
 
 Die Web-App liest dieselben Namen, wenn Sie eine PDF hochladen: Sie zeigt jedes Feld, lässt schreibgeschützte Felder deaktiviert, überspringt Signaturen und sendet die bearbeitbaren Werte als `fields`.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptiertes Eingabeformat: `.pdf`.
 - Dies ist ein schnelles (synchrones) Tool, das das Ergebnis direkt zurückgibt.

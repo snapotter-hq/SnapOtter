@@ -2,26 +2,26 @@
 description: "Converte tra CSV e JSON, in entrambe le direzioni."
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: 9d4ca33b8d46
+i18n_output_hash: 05fd31682f92
 ---
 
-# CSV to JSON {#csv-to-json}
+# CSV in JSON {#csv-to-json}
 
 Converte tra i formati CSV e JSON in entrambe le direzioni. Carica un file CSV o TSV per ottenere un array JSON di oggetti, oppure carica JSON (un array di oggetti, o un oggetto che ne contiene uno) per ottenere un file CSV.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 
 Accetta dati form multipart con un file CSV, TSV o JSON e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | pretty | boolean | No | `true` | Formatta l'output JSON con indentazione |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 CSV to JSON:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La direzione della conversione viene rilevata automaticamente dall'estensione del file di input: `.csv` o `.tsv` produce `.json`, e `.json` produce `.csv`.
 - Il parametro `pretty` influisce solo sull'output JSON. Quando impostato su `false`, l'output è una stringa JSON compatta su una sola riga.

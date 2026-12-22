@@ -2,15 +2,15 @@
 description: "Відновлюйте та підвищуйте різкість розмитих або низькоякісних облич на зображеннях за допомогою AI-моделей GFPGAN та CodeFormer."
 i18n_source_hash: f31067aa7ad7
 i18n_provenance: machine
-i18n_output_hash: 5f5e2df2d933
+i18n_output_hash: ccc4691c405f
 i18n_hash_version: 2
 ---
 
-# Face Enhancement {#face-enhancement}
+# Поліпшення облич {#face-enhancement}
 
 Відновлюйте та покращуйте обличчя на зображеннях за допомогою AI-моделей (GFPGAN/CodeFormer).
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/enhance-faces`
 
@@ -18,17 +18,17 @@ i18n_hash_version: 2
 
 **Model bundles:** `upscale-enhance` (5-6 GB) та `face-detection` (30-60 MB)
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Файл зображення (multipart) |
-| model | string | No | `"auto"` | Модель для використання: `auto`, `gfpgan`, `codeformer` |
-| strength | number | No | `0.8` | Сила покращення (0-1). Вищі значення дають сильніше покращення |
-| onlyCenterFace | boolean | No | `false` | Покращувати лише найбільш центральне/помітне обличчя |
-| sensitivity | number | No | `0.5` | Чутливість виявлення облич (0-1) |
+| file | file | Так | - | Файл зображення (multipart) |
+| model | string | Ні | `"auto"` | Модель для використання: `auto`, `gfpgan`, `codeformer` |
+| strength | number | Ні | `0.8` | Сила покращення (0-1). Вищі значення дають сильніше покращення |
+| onlyCenterFace | boolean | Ні | `false` | Покращувати лише найбільш центральне/помітне обличчя |
+| sensitivity | number | Ні | `0.5` | Чутливість виявлення облич (0-1) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
   -F 'settings={"model":"codeformer","strength":0.7,"onlyCenterFace":false}'
 ```
 
-## Response {#response}
+## Відповідь {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Початкова відповідь (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Прогрес (SSE на `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Кінцевий результат (через SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -76,7 +76,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Потрібні обидва пакети моделей: `upscale-enhance` (5-6 GB) та `face-detection` (30-60 MB).
 - GFPGAN дає агресивніше покращення; CodeFormer краще зберігає ідентичність. `auto` обирає найкращу модель для вхідних даних.

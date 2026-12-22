@@ -2,32 +2,32 @@
 description: "Перетворює набір зображень на відео-слайдшоу, анімований GIF або анімований WebP."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 057b715631cd
+i18n_output_hash: 5e02ba1761f6
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# Зображення у відео {#images-to-video}
 
 Перетворює набір зображень на відео-слайдшоу з налаштовуваною тривалістю на зображення, роздільною здатністю та частотою кадрів, або на анімований GIF чи WebP із заданим часом на кадр і кількістю повторів.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 Приймає дані форми multipart із двома або більше файлами зображень і полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | Вихідний формат: `mp4`, `gif`, `webp` |
-| secondsPerImage | number | No | `2` | Лише MP4. Тривалість показу кожного зображення в секундах (0.5-10) |
-| resolution | string | No | `"720p"` | Лише MP4. Вихідна роздільна здатність: `1080p`, `720p`, `square` |
-| fps | integer | No | `30` | Лише MP4. Вихідна частота кадрів (10-60) |
-| frameDelayMs | integer | No | `500` | Лише GIF і WebP. Час показу кожного зображення в мілісекундах (20-10000) |
-| loop | integer | No | `0` | Лише GIF і WebP. Скільки разів відтворюється анімація; `0` означає нескінченний цикл (0-100) |
+| outputFormat | string | Ні | `"mp4"` | Вихідний формат: `mp4`, `gif`, `webp` |
+| secondsPerImage | number | Ні | `2` | Лише MP4. Тривалість показу кожного зображення в секундах (0.5-10) |
+| resolution | string | Ні | `"720p"` | Лише MP4. Вихідна роздільна здатність: `1080p`, `720p`, `square` |
+| fps | integer | Ні | `30` | Лише MP4. Вихідна частота кадрів (10-60) |
+| frameDelayMs | integer | Ні | `500` | Лише GIF і WebP. Час показу кожного зображення в мілісекундах (20-10000) |
+| loop | integer | Ні | `0` | Лише GIF і WebP. Скільки разів відтворюється анімація; `0` означає нескінченний цикл (0-100) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Приймає 2-60 файлів зображень на запит. Зображення з'являються у відео в порядку завантаження.
 - Для MP4 зображення масштабуються й доповнюються полями, щоб вміститися в цільову роздільну здатність зі збереженням співвідношення сторін.

@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: b509a58c4264
 ---
 
-# Merge PDFs {#merge-pdfs}
+# 合并 PDF {#merge-pdfs}
 
 将两个或更多 PDF 文件合并成一个文档，保留每个输入文件的页面顺序。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 接受包含两个或更多 PDF 文件的 multipart 表单数据。无需 `settings` 字段。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有设置参数。只需上传两个或更多 PDF 文件。
 
-| Constraint | Value |
+| Constraint | 值 |
 |------------|-------|
 | Minimum files | 2 |
 | Maximum files | 20 |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 文件按上传的顺序合并。
 - 至少需要两个 PDF 文件；如果提供的文件少于两个，请求将以 400 错误失败。

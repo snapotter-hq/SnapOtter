@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 8e16f2290e49
 ---
 
-# Convert Presentation {#convert-presentation}
+# Converti Presentazione {#convert-presentation}
 
 Converte le presentazioni tra i formati PowerPoint (PPTX) e OpenDocument Presentation (ODP).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-presentation`
 
 Accetta dati form multipart con un file PowerPoint/ODP e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Formato di output: `pptx`, `odp` |
+| format | string | Sì | - | Formato di output: `pptx`, `odp` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
   -F 'settings={"format": "odp"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formati di input accettati: `.pptx`, `.ppt`, `.odp`.
 - La conversione è gestita da LibreOffice in esecuzione headless sul server.

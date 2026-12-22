@@ -2,34 +2,34 @@
 description: "시작 및 종료 시간을 지정하여 비디오에서 클립을 잘라냅니다."
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: a5231bf41a76
+i18n_output_hash: 6970348e559f
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# 동영상 자르기 {#trim-video}
 
 비디오에서 클립을 잘라냅니다. 시작 시간과 종료 시간 사이의 부분을 남기거나, 처음과 끝에서 일정한 길이를 잘라낼 수 있습니다. 프레임 단위로 정확하게 자르는 옵션도 있습니다.
 
 앱에서 시간 필드는 일반 초 단위(`90`), `MM:SS`(`1:30`) 또는 `HH:MM:SS`(`1:02:03.5`)를 받습니다. API는 초 단위를 받습니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 비디오 파일과 JSON `settings` 필드가 담긴 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range`는 `startS`부터 `endS`까지를 남깁니다. `ends`는 처음에서 `cutStartS`, 끝에서 `cutEndS`를 제거합니다 |
-| startS | number | No | `0` | Range mode: 시작 시간(초, 0 이상이어야 함) |
+| mode | string | 아니요 | `range` | `range`는 `startS`부터 `endS`까지를 남깁니다. `ends`는 처음에서 `cutStartS`, 끝에서 `cutEndS`를 제거합니다 |
+| startS | number | 아니요 | `0` | Range mode: 시작 시간(초, 0 이상이어야 함) |
 | endS | number | Range mode | - | Range mode: 종료 시간(초, startS 이후여야 함) |
-| cutStartS | number | No | `0` | Ends mode: 처음에서 제거할 초 |
-| cutEndS | number | No | `0` | Ends mode: 끝에서 제거할 초 |
-| precise | boolean | No | `false` | 다음 키프레임부터 복사하는 대신 전체 구간을 재인코딩하여 시작 프레임과 끝 프레임을 정확하게 맞춥니다 |
+| cutStartS | number | 아니요 | `0` | Ends mode: 처음에서 제거할 초 |
+| cutEndS | number | 아니요 | `0` | Ends mode: 끝에서 제거할 초 |
+| precise | boolean | 아니요 | `false` | 다음 키프레임부터 복사하는 대신 전체 구간을 재인코딩하여 시작 프레임과 끝 프레임을 정확하게 맞춥니다 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
   -F 'settings={"mode": "ends", "cutStartS": 5, "cutEndS": 10}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `precise`이(가) `false`(기본값)이면 클립은 요청한 프레임에서 정확히 시작합니다. 그 시작점부터 다음 키프레임까지의 프레임만 재인코딩하고 나머지는 복사하므로 빠르게 유지됩니다. 복사된 스트림은 앞선 프레임이 참조하는 프레임을 그대로 유지하기 때문에 끝부분은 한 프레임 정도 길어질 수 있습니다. 안전하게 이어 붙일 수 없는 소스(10비트 또는 인터레이스 H.264, 재인코딩된 시작이 필요한 다른 코덱, AVI, FLV, MPEG, TS 파일)는 대신 전체를 재인코딩합니다.
 - `precise`을(를) `true`로 설정하면 항상 전체 구간을 재인코딩하므로 양쪽 끝이 정확하지만 시간이 더 오래 걸립니다.

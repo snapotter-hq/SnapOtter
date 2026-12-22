@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: d8c1f10a9885
 ---
 
-# Resize Video {#resize-video}
+# ปรับขนาดวิดีโอ {#resize-video}
 
 ปรับสเกลวิดีโอเป็นความละเอียดใหม่โดยใช้ขนาดพิกเซลกำหนดเองหรือพรีเซ็ตมาตรฐาน
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | ความกว้างเป้าหมายเป็นพิกเซล (16-7680) |
-| height | integer | No | - | ความสูงเป้าหมายเป็นพิกเซล (16-4320) |
-| preset | string | No | `"custom"` | พรีเซ็ตความละเอียด: `custom`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` |
+| width | integer | ไม่ | - | ความกว้างเป้าหมายเป็นพิกเซล (16-7680) |
+| height | integer | ไม่ | - | ความสูงเป้าหมายเป็นพิกเซล (16-4320) |
+| preset | string | ไม่ | `"custom"` | พรีเซ็ตความละเอียด: `custom`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` |
 
 เมื่อ `preset` เป็น `"custom"` ต้องระบุ `width` หรือ `height` อย่างน้อยหนึ่งค่า อีกมิติหนึ่งจะปรับสเกลตามสัดส่วน
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ค่าพรีเซ็ตแมปไปยังความสูงมาตรฐาน (เช่น `720p` = 1280x720, `1080p` = 1920x1080) ความกว้างจะปรับสเกลตามสัดส่วนจากอัตราส่วนภาพต้นฉบับ
 - ขนาดจะถูกปัดเป็นเลขคู่ตามที่โคเดกวิดีโอส่วนใหญ่กำหนด

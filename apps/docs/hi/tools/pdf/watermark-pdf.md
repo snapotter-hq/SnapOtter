@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: fdb76a708248
 ---
 
-# Watermark PDF {#watermark-pdf}
+# PDF वॉटरमार्क {#watermark-pdf}
 
 कॉन्फ़िगर करने योग्य स्थिति, आकार, अपारदर्शिता और घूर्णन के साथ एक PDF के हर पृष्ठ पर एक टेक्स्ट वॉटरमार्क स्टैम्प करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | वॉटरमार्क टेक्स्ट (1-200 अक्षर) |
-| position | string | No | `"c"` | पृष्ठ पर स्थान: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `48` | पॉइंट में फ़ॉन्ट आकार (6-72) |
-| opacity | number | No | `0.3` | वॉटरमार्क अपारदर्शिता (0.05-1) |
-| rotation | number | No | `45` | डिग्री में घूर्णन कोण (-180 से 180) |
+| text | string | हाँ | - | वॉटरमार्क टेक्स्ट (1-200 अक्षर) |
+| position | string | नहीं | `"c"` | पृष्ठ पर स्थान: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | नहीं | `48` | पॉइंट में फ़ॉन्ट आकार (6-72) |
+| opacity | number | नहीं | `0.3` | वॉटरमार्क अपारदर्शिता (0.05-1) |
+| rotation | number | नहीं | `45` | डिग्री में घूर्णन कोण (-180 से 180) |
 
-### Position Values {#position-values}
+### पोज़िशन के मान {#position-values}
 
 - `tl` ऊपर-बाएं, `tc` ऊपर-केंद्र, `tr` ऊपर-दाएं
 - `l` केंद्र-बाएं, `c` केंद्र, `r` केंद्र-दाएं
 - `bl` नीचे-बाएं, `bc` नीचे-केंद्र, `br` नीचे-दाएं
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - वॉटरमार्क प्रत्येक पृष्ठ पर एक टेक्स्ट ओवरले के रूप में रेंडर किया जाता है।
 - वही वॉटरमार्क टेक्स्ट, स्थिति और शैली सभी पृष्ठों पर समान रूप से लागू की जाती है।

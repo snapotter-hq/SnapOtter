@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 367959b9e163
 ---
 
-# Noise Reduction {#noise-reduction}
+# Pengurangan Noise {#noise-reduction}
 
 Kurangi kebisingan latar dalam file audio menggunakan denoising berbasis FFT dengan kekuatan yang dapat dipilih.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/noise-reduction`
 

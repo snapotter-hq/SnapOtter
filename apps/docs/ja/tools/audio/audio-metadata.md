@@ -17,12 +17,12 @@ i18n_output_hash: 2662e9e871bb
 
 ## パラメータ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| strip | boolean | No | `false` | 既存のすべてのメタデータタグを削除する |
-| title | string | No | - | タイトルタグを設定する（最大 500 文字） |
-| artist | string | No | - | アーティストタグを設定する（最大 500 文字） |
-| album | string | No | - | アルバムタグを設定する（最大 500 文字） |
+| strip | boolean | いいえ | `false` | 既存のすべてのメタデータタグを削除する |
+| title | string | いいえ | - | タイトルタグを設定する（最大 500 文字） |
+| artist | string | いいえ | - | アーティストタグを設定する（最大 500 文字） |
+| album | string | いいえ | - | アルバムタグを設定する（最大 500 文字） |
 
 ## リクエスト例 {#example-request}
 

@@ -2,7 +2,7 @@
 description: "Amplía un vídeo 2x o 4x con Real-ESRGAN, fotograma a fotograma, conservando el audio original."
 i18n_source_hash: 0ffb265e39f3
 i18n_provenance: machine
-i18n_output_hash: 1b6090bfc8a8
+i18n_output_hash: 538997b510a3
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ Amplía un vídeo a 2x o 4x su tamaño. Cada fotograma pasa por el mismo modelo 
 - Una GPU NVIDIA disponible para el sidecar de IA. En un servidor sin GPU, la herramienta se niega a iniciar (HTTP 400) en lugar de empezar un trabajo que tardaría horas por clip. La página web lo indica antes de subir el archivo. La herramienta de imagen Ampliación sigue funcionando en una CPU.
 - El escalado de vídeo siempre se ejecuta en el sidecar del propio servidor, nunca en un [worker de IA remoto](/es/guide/configuration).
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/upscale-video`
 

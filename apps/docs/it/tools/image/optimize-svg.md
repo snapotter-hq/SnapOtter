@@ -2,7 +2,7 @@
 description: "Minimizza i file SVG con svgo e mantieni il risultato come SVG vettoriale, con controlli su precisione, passaggi multipli, metadati e formattazione."
 i18n_source_hash: 07a564ab53dd
 i18n_provenance: machine
-i18n_output_hash: 96384b83d734
+i18n_output_hash: 37e2ff602c6d
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Riduci le dimensioni dei file SVG rimuovendo residui dell'editor, attributi ridondanti e cifre decimali in eccesso, poi scarica il risultato come SVG. A differenza di «Ottimizza per il web», l'output non viene mai rasterizzato.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/optimize-svg`
 
 Accetta dati di modulo multipart con un file `.svg` o `.svgz` e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | precision | number | No | `3` | Cifre decimali mantenute nei dati dei tracciati e nei numeri (da 0 a 8). Valori più bassi producono file più piccoli e curve leggermente meno fini. |
 | multipass | boolean | No | `true` | Esegui l'ottimizzatore più volte finché l'output smette di ridursi |
 | removeMetadata | boolean | No | `true` | Rimuovi commenti, `<metadata>`, elementi `<desc>` vuoti o generati dagli editor e dati specifici dell'editor. Disattivalo per mantenerli. |
 | pretty | boolean | No | `false` | Indenta l'output per renderlo leggibile invece di minimizzarlo su poche righe |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/optimize-svg \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-svg \
   -F 'settings={"precision":3,"multipass":true,"removeMetadata":true,"pretty":false}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-svg \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - L'input deve essere un file SVG o SVGZ. Un'immagine raster viene rifiutata con `400` e il codice `IMAGE_UNDECODABLE`.
 - L'input `.svgz` viene prima decompresso, e l'output è sempre un `.svg` semplice.

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 76e1bceb8af9
 ---
 
-# Optimize for Web {#optimize-for-web}
+# वेब के लिए ऑप्टिमाइज़ {#optimize-for-web}
 
 एक ही चरण में इमेज को वेब डिलीवरी के लिए ऑप्टिमाइज़ करें। प्रारूप रूपांतरण, गुणवत्ता समायोजन, वैकल्पिक आकार बदलना, प्रोग्रेसिव एन्कोडिंग और मेटाडेटा हटाने को संयोजित करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/optimize-for-web`
 
@@ -17,18 +17,18 @@ i18n_output_hash: 76e1bceb8af9
 
 एक लाइव प्रीव्यू एंडपॉइंट भी `POST /api/v1/tools/image/optimize-for-web/preview` पर उपलब्ध है, जो रीयल-टाइम पैरामीटर ट्यूनिंग के लिए प्रोसेस की गई इमेज को सीधे बाइनरी के रूप में लौटाता है (कोई वर्कस्पेस निर्माण नहीं)।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"webp"` | आउटपुट प्रारूप: `webp`, `jpeg`, `avif`, `png`, `jxl` |
-| quality | number | No | `80` | आउटपुट गुणवत्ता (1-100) |
-| maxWidth | number | No | - | पिक्सेल में अधिकतम चौड़ाई। यदि इमेज अधिक चौड़ी हो तो उसे डाउनस्केल किया जाता है। |
-| maxHeight | number | No | - | पिक्सेल में अधिकतम ऊँचाई। यदि इमेज अधिक ऊँची हो तो उसे डाउनस्केल किया जाता है। |
-| progressive | boolean | No | `true` | प्रोग्रेसिव/इंटरलेस्ड एन्कोडिंग सक्षम करें |
-| stripMetadata | boolean | No | `true` | EXIF, GPS, ICC और XMP मेटाडेटा हटाएँ |
+| format | string | नहीं | `"webp"` | आउटपुट प्रारूप: `webp`, `jpeg`, `avif`, `png`, `jxl` |
+| quality | number | नहीं | `80` | आउटपुट गुणवत्ता (1-100) |
+| maxWidth | number | नहीं | - | पिक्सेल में अधिकतम चौड़ाई। यदि इमेज अधिक चौड़ी हो तो उसे डाउनस्केल किया जाता है। |
+| maxHeight | number | नहीं | - | पिक्सेल में अधिकतम ऊँचाई। यदि इमेज अधिक ऊँची हो तो उसे डाउनस्केल किया जाता है। |
+| progressive | boolean | नहीं | `true` | प्रोग्रेसिव/इंटरलेस्ड एन्कोडिंग सक्षम करें |
+| stripMetadata | boolean | नहीं | `true` | EXIF, GPS, ICC और XMP मेटाडेटा हटाएँ |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
   -F 'settings={"format": "avif", "quality": 50, "maxWidth": 1200, "maxHeight": 800}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
 }
 ```
 
-### Preview Endpoint Response {#preview-endpoint-response}
+### प्रीव्यू एंडपॉइंट की प्रतिक्रिया {#preview-endpoint-response}
 
 प्रीव्यू एंडपॉइंट (`/api/v1/tools/image/optimize-for-web/preview`) सूचनात्मक हेडर के साथ बाइनरी इमेज को सीधे लौटाता है:
 
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
 - `X-Processed-Size` - बाइट्स में प्रोसेस की गई फ़ाइल का आकार
 - `X-Output-Filename` - URL-एन्कोडेड आउटपुट फ़ाइल नाम
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - यह टूल वेब एसेट्स के लिए एक वन-स्टॉप ऑप्टिमाइज़ेशन पाइपलाइन के रूप में डिज़ाइन किया गया है। यह एक ही पास में प्रारूप रूपांतरण, गुणवत्ता ट्यूनिंग, अधिकतम आयाम सीमा और मेटाडेटा हटाना संभालता है।
 - चुने गए प्रारूप से मेल खाने के लिए आउटपुट फ़ाइल नाम एक्सटेंशन को अपडेट किया जाता है।

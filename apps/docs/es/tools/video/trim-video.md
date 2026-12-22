@@ -2,25 +2,25 @@
 description: "Extrae un clip de un vídeo especificando los tiempos de inicio y fin."
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: a30c650071a1
+i18n_output_hash: 73a7b1adaa74
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# Cortar vídeo {#trim-video}
 
 Extrae un clip de un vídeo. Puedes conservar la parte entre un tiempo de inicio y uno de fin, o recortar una cantidad fija al principio y al final. Hay una opción para cortes exactos por fotograma.
 
 En la aplicación, los campos de tiempo aceptan segundos simples (`90`), `MM:SS` (`1:30`) o `HH:MM:SS` (`1:02:03.5`). La API acepta segundos.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | mode | string | No | `range` | `range` conserva de `startS` a `endS`. `ends` elimina `cutStartS` del principio y `cutEndS` del final |
 | startS | number | No | `0` | Range mode: tiempo de inicio en segundos (debe ser >= 0) |
@@ -29,7 +29,7 @@ Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `s
 | cutEndS | number | No | `0` | Ends mode: segundos que se eliminan del final |
 | precise | boolean | No | `false` | Recodifica todo el rango para que los fotogramas de inicio y fin sean exactos, en lugar de copiar desde el siguiente fotograma clave |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
   -F 'settings={"mode": "ends", "cutStartS": 5, "cutEndS": 10}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Cuando `precise` es `false` (el valor predeterminado), el clip empieza en el fotograma exacto que pediste. Solo se recodifican los fotogramas entre ese inicio y el siguiente fotograma clave, y el resto se copia, por lo que sigue siendo rápido. El final puede alargarse un fotograma o poco más, porque un flujo copiado conserva los fotogramas de los que dependen los anteriores. Las fuentes que no se pueden empalmar con seguridad de esta forma (H.264 de 10 bits o entrelazado, otros códecs que necesitan un inicio recodificado, o archivos AVI, FLV, MPEG y TS) se recodifican por completo.
 - Establecer `precise` en `true` recodifica siempre todo el rango, de modo que ambos extremos son exactos, pero tarda más.

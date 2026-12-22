@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 75382ab82035
 ---
 
-# JSON to XML {#json-to-xml}
+# JSON sang XML {#json-to-xml}
 
 Chuyển đổi giữa các định dạng JSON và XML theo cả hai chiều. Tải lên tệp JSON để nhận XML, hoặc tải lên tệp XML để nhận JSON.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 
 Nhận dữ liệu multipart form với một tệp JSON hoặc XML và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | In đẹp đầu ra với thụt lề |
+| pretty | boolean | Không | `true` | In đẹp đầu ra với thụt lề |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 JSON sang XML:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
   -F 'settings={"pretty": true}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Chiều chuyển đổi được tự động phát hiện từ phần mở rộng tệp đầu vào: `.json` tạo ra `.xml`, còn `.xml` tạo ra `.json`.
 - Tham số `pretty` áp dụng cho cả hai chiều. Khi `false`, đầu ra gọn không có thụt lề.

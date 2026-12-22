@@ -2,36 +2,36 @@
 description: "Об'єднуйте кілька зображень у сіткові колажі з багатьма шаблонами, регульованими проміжками та кутами, а також панорамуванням і масштабуванням для кожної комірки."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: d9a0394a8552
+i18n_output_hash: de50fec8dad8
 ---
 
 # Колаж та сітка {#collage-grid}
 
 Об'єднуйте кілька зображень у красиві сіткові колажі з багатьма шаблонами. Підтримуються макети з 2-9 зображень із налаштовуваними проміжком, радіусом кутів, кольором фону та панорамуванням/масштабуванням для кожної комірки.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/collage`
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| templateId | string | Yes | - | ID макета шаблону (напр. `2-h-equal`, `3-left-large`, `4-grid`, `9-grid`) |
-| cells | array | No | - | Масив налаштувань для кожної комірки з `imageIndex`, `panX`, `panY`, `zoom`, `objectFit` |
-| cells[].imageIndex | integer | Yes | - | Індекс зображення для розміщення в цій комірці (відлік з 0) |
-| cells[].panX | number | No | 0 | Горизонтальний зсув панорамування (від -100 до 100) |
-| cells[].panY | number | No | 0 | Вертикальний зсув панорамування (від -100 до 100) |
-| cells[].zoom | number | No | 1 | Рівень масштабування (від 1 до 10) |
-| cells[].objectFit | string | No | `"cover"` | Як зображення заповнює комірку: `cover` або `contain` |
-| gap | number | No | 8 | Проміжок між комірками в пікселях (від 0 до 500) |
-| cornerRadius | number | No | 0 | Радіус кутів для кожної комірки в пікселях (від 0 до 500) |
-| backgroundColor | string | No | `"#FFFFFF"` | Колір фону як hex або `"transparent"` |
-| aspectRatio | string | No | `"free"` | Співвідношення сторін полотна: `free`, `1:1`, `4:3`, `3:2`, `16:9`, `9:16`, `4:5` |
-| outputFormat | string | No | `"png"` | Вихідний формат: `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | Якість вихідного файлу (від 1 до 100) |
+| templateId | string | Так | - | ID макета шаблону (напр. `2-h-equal`, `3-left-large`, `4-grid`, `9-grid`) |
+| cells | array | Ні | - | Масив налаштувань для кожної комірки з `imageIndex`, `panX`, `panY`, `zoom`, `objectFit` |
+| cells[].imageIndex | integer | Так | - | Індекс зображення для розміщення в цій комірці (відлік з 0) |
+| cells[].panX | number | Ні | 0 | Горизонтальний зсув панорамування (від -100 до 100) |
+| cells[].panY | number | Ні | 0 | Вертикальний зсув панорамування (від -100 до 100) |
+| cells[].zoom | number | Ні | 1 | Рівень масштабування (від 1 до 10) |
+| cells[].objectFit | string | Ні | `"cover"` | Як зображення заповнює комірку: `cover` або `contain` |
+| gap | number | Ні | 8 | Проміжок між комірками в пікселях (від 0 до 500) |
+| cornerRadius | number | Ні | 0 | Радіус кутів для кожної комірки в пікселях (від 0 до 500) |
+| backgroundColor | string | Ні | `"#FFFFFF"` | Колір фону як hex або `"transparent"` |
+| aspectRatio | string | Ні | `"free"` | Співвідношення сторін полотна: `free`, `1:1`, `4:3`, `3:2`, `16:9`, `9:16`, `4:5` |
+| outputFormat | string | Ні | `"png"` | Вихідний формат: `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | Ні | 90 | Якість вихідного файлу (від 1 до 100) |
 
-## Available Templates {#available-templates}
+## Доступні шаблони {#available-templates}
 
 | Template ID | Images | Layout |
 |-------------|--------|--------|
@@ -59,7 +59,7 @@ i18n_output_hash: d9a0394a8552
 | `8-mosaic` | 8 | Мозаїчний макет |
 | `9-grid` | 9 | Сітка 3x3 |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/collage \
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/collage \
   -F 'settings={"templateId":"4-grid","gap":12,"cornerRadius":8,"backgroundColor":"#F5F5F5","outputFormat":"png","quality":90}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -81,7 +81,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/collage \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Завантажте кілька файлів зображень у запиті multipart. Зображення призначаються коміркам шаблону в порядку завантаження.
 - Без `cells` надсилайте по одному зображенню на кожну комірку шаблону. Якщо зображень менше, сервер поверне 400 з кодом `INVALID_SETTINGS` і кількістю зображень, яку потребує шаблон. Щоб залишити комірки порожніми, передайте `cells` і встановіть `imageIndex` у `-1` для кожної порожньої комірки.

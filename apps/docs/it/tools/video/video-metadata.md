@@ -2,25 +2,25 @@
 description: "Rimuovi i metadati da un video e riporta cosa è stato trovato."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: 19db46e14de9
+i18n_output_hash: 68d1c6cc9c8c
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# Pulisci Metadati Video {#clean-video-metadata}
 
 Rimuovi i metadati (data di creazione, coordinate GPS, modello della camera, tag software, ecc.) da un video e riporta cosa è stato rimosso.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 Accetta dati form multipart con un file video. Questo strumento non ha impostazioni configurabili.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri. Rimuove tutti i metadati dal contenitore video.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - `metadata.removed` elenca i nomi dei tag del contenitore che sono stati rimossi. I valori non vengono restituiti. Un array vuoto significa che non è stato rimosso nulla.
 - I metadati rimossi includono i timestamp di creazione, i dati GPS/di posizione, le informazioni sulla camera/dispositivo e i tag software.

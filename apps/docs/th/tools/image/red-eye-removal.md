@@ -2,15 +2,15 @@
 description: "การตรวจจับและแก้ไขตาแดงจากแฟลชกล้องด้วย AI"
 i18n_source_hash: d193f30901d9
 i18n_provenance: machine
-i18n_output_hash: c96db4fc46e3
+i18n_output_hash: bbf139888eda
 i18n_hash_version: 2
 ---
 
-# Red Eye Removal {#red-eye-removal}
+# ลบตาแดง {#red-eye-removal}
 
 การตรวจจับและแก้ไขตาแดงจากแฟลชกล้องด้วย AI
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/red-eye-removal`
 
@@ -18,17 +18,17 @@ i18n_hash_version: 2
 
 **Model bundle:** `face-detection` (30-60 MB)
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์รูปภาพ (multipart) |
-| sensitivity | number | No | `50` | ความไวในการตรวจจับตาแดง (0-100) ค่ายิ่งสูงยิ่งตรวจจับตาแดงที่จางกว่าได้ |
-| strength | number | No | `70` | ความเข้มในการแก้ไข (0-100) จะลบสีแดงออกอย่างเข้มข้นเพียงใด |
-| format | string | No | - | รูปแบบเอาต์พุต (การแทนที่แบบเสริม) |
-| quality | number | No | `90` | คุณภาพเอาต์พุต (1-100) |
+| file | file | ใช่ | - | ไฟล์รูปภาพ (multipart) |
+| sensitivity | number | ไม่ | `50` | ความไวในการตรวจจับตาแดง (0-100) ค่ายิ่งสูงยิ่งตรวจจับตาแดงที่จางกว่าได้ |
+| strength | number | ไม่ | `70` | ความเข้มในการแก้ไข (0-100) จะลบสีแดงออกอย่างเข้มข้นเพียงใด |
+| format | string | ไม่ | - | รูปแบบเอาต์พุต (การแทนที่แบบเสริม) |
+| quality | number | ไม่ | `90` | คุณภาพเอาต์พุต (1-100) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
   -F 'settings={"sensitivity":60,"strength":80}'
 ```
 
-## Response {#response}
+## การตอบกลับ {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### การตอบกลับเริ่มต้น (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### ความคืบหน้า (SSE ที่ `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### ผลลัพธ์สุดท้าย (ผ่าน SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -71,7 +71,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต้องติดตั้ง model bundle `face-detection` (30-60 MB)
 - ระบบจะตรวจจับใบหน้าก่อน แล้วหาบริเวณดวงตาในแต่ละใบหน้า และสุดท้ายระบุและแก้ไขพิกเซลตาแดง

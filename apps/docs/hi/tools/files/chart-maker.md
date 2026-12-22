@@ -2,30 +2,30 @@
 description: "CSV या JSON डेटा से बार, लाइन, या पाई चार्ट बनाएं।"
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: c4527dc10477
+i18n_output_hash: 484876d12f25
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# चार्ट मेकर {#chart-maker}
 
 CSV या JSON डेटा से बार, लाइन, या पाई चार्ट बनाएं। रेंडर किए गए चार्ट की एक PNG इमेज लौटाता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 एक CSV या JSON फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| kind | string | No | `"bar"` | चार्ट प्रकार: `bar`, `line`, `pie` |
-| title | string | No | - | चार्ट शीर्षक (अधिकतम 120 वर्ण) |
-| width | integer | No | `960` | पिक्सेल में चार्ट की चौड़ाई (320-2048) |
-| height | integer | No | `540` | पिक्सेल में चार्ट की ऊंचाई (240-1536) |
+| kind | string | नहीं | `"bar"` | चार्ट प्रकार: `bar`, `line`, `pie` |
+| title | string | नहीं | - | चार्ट शीर्षक (अधिकतम 120 वर्ण) |
+| width | integer | नहीं | `960` | पिक्सेल में चार्ट की चौड़ाई (320-2048) |
+| height | integer | नहीं | `540` | पिक्सेल में चार्ट की ऊंचाई (240-1536) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `.csv` या `.json` फ़ाइल अपलोड करें। डेटा फ़ॉर्मेट फ़ाइल की सामग्री से पढ़ा जाता है, इसलिए `.json` नाम वाली CSV फ़ाइल भी पढ़ी जाती है।
 - मान कॉलम सबसे दायाँ कॉलम है जिसकी आधे से अधिक पंक्तियों में संख्याएँ हों। सबसे दाएँ वाला ऋणात्मक मानों वाला कॉलम छोड़ दिया जाता है, क्योंकि चार्ट मान ऋणात्मक नहीं हो सकते।

@@ -2,7 +2,7 @@
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
 i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: 9ecc4354b945
+i18n_output_hash: aafb3c7f0379
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 जब किसी उपयोगकर्ता के लिए MFA सक्षम होता है, तो `POST /api/auth/login` सेशन टोकन के बजाय `{"requiresMfa":true,"mfaToken":"..."}` लौटाता है। उस `mfaToken` के साथ एक TOTP या रिकवरी कोड `/api/auth/mfa/complete` को भेजें।
 
-`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
+`GET /api/v1/config/auth` हर इंस्टेंस पर `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` और `ssoEnforced` लौटाता है। `authMode` का मान `required`, `optional`, `disabled` या `sso` होता है, और `breakGlassActive` बताता है कि सिर्फ़ SSO वाले इंस्टेंस की सीमित समय की लोकल रिकवरी विंडो खुली है या नहीं। बिना लॉगिन वाले इंस्टेंस पर `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` और `toolPresetsEnabled` तब false होते हैं, जब उसकी प्रतिबंधित अनाम भूमिका साझा फ़ाइल लाइब्रेरी, सहेजी गई पाइपलाइन, API कीज़, जॉब इतिहास और रद्दीकरण, या टूल प्रीसेट की पहुँच नहीं देती। `authOptional` तब true होता है, जब ऐप बिना लॉगिन के खुला रहता है और फिर भी साइन-इन का विकल्प दिखाता है। OIDC के `oidcEnabled`, `oidcProviderName` (सेट न होने पर null) और `oidcLoginUrl` सिर्फ़ OIDC सक्षम होने पर जुड़ते हैं। SAML के `samlEnabled`, `samlProviderName` और `samlLoginUrl` सिर्फ़ तब जुड़ते हैं, जब SAML सक्षम हो और उसका लाइसेंस हो। `defaultCredentialsActive` सिर्फ़ प्रमाणीकरण सक्षम होने पर मौजूद होता है। जब प्रमाणीकरण अक्षम हो, या वैकल्पिक हो और किसी ने साइन इन न किया हो, तब `anonymousRole` और `anonymousPermissions` उस कृत्रिम उपयोगकर्ता का वर्णन करते हैं। जब तक इंस्टेंस के पास SSO अनिवार्य करने का लाइसेंस न हो, `ssoEnforced` false रहता है।
 
 ### अनुमतियाँ {#permissions}
 
@@ -572,7 +572,7 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 `GET /api/v1/jobs/:jobId` कनेक्शन खुला रखे बिना किसी जॉब की सहेजी गई स्थिति लौटाता है। `202` प्रतिक्रिया के बाद इसे पोल करें, या स्ट्रीम टूटने पर इसका सहारा लें। इस पर प्रगति स्ट्रीम वाले ही एक्सेस नियम लागू होते हैं।
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+बिना लॉगिन वाले प्रतिबंधित इंस्टेंस पर जॉब इतिहास (`GET /api/v1/jobs`), जॉब की स्थिति, रद्द करना, पुनर्स्थापना, इनपुट डाउनलोड और प्रगति स्ट्रीम (`GET /api/v1/jobs/:jobId/progress`) कोड `JOB_CONTROL_DISABLED` के साथ `403` लौटाते हैं। `202` वाले जवाब की `progressUrl` में हर जॉब का अपना टोकन होता है; उस URL से विज़िटर अपने ही रन की स्ट्रीम देखता रहता है और किसी दूसरे विज़िटर की जॉब उजागर नहीं होती। आउटपुट डाउनलोड (`GET /api/v1/download/:jobId/:filename`) खुला रहता है, क्योंकि उसकी जॉब id का अनुमान नहीं लगाया जा सकता।
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
@@ -590,10 +590,10 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | प्रमाणित | `jobId` से एक सत्र बनाएं। `201` के साथ सत्र आईडी, टोकन, मोबाइल पथ और समाप्ति लौटाता है। |
 | `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | प्रमाणित | सत्र की जाँच करें. हस्ताक्षर के साथ pending स्थिति, या ready लौटाता है। केवल उसी कार्य की जाँच करने वाला निर्माता ही इसे पढ़ सकता है। |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | सार्वजनिक | फ़ोन लिंक की जाँच करता है. pending या used स्थिति और समाप्ति लौटाता है। |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | सार्वजनिक | फ़ोन लिंक की जाँच करता है। pending या used स्थिति और समाप्ति लौटाता है। |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | सार्वजनिक | 1 एमबी तक एक पीएनजी हस्ताक्षर अपलोड करें। `{"ok":true}` लौटाता है। |
 
-टोकन फ़ोन को मिलने वाली संपूर्ण क्षमता है। यह एक बार वैध होता है, पांच मिनट के बाद समाप्त हो जाता है, और किसी दस्तावेज़, कार्य पंक्ति या उपयोगकर्ता डेटा तक नहीं पहुंचता है। एक लिंक एक अपलोड स्वीकार करता है; पहला मतदान जो हस्ताक्षर पाता है वह उसका उपभोग करता है। `404` का अर्थ है कि लिंक कभी अस्तित्व में नहीं था, `409` का अर्थ है कि यह पहले से ही उपयोग किया गया था, और `410` का अर्थ है कि यह समाप्त हो गया है। एक गैर-पीएनजी अपलोड को `415` मिलता है, एक गुम या अमान्य छवि को `400` मिलता है, और 1 एमबी से अधिक के अपलोड को `413` मिलता है। इन मार्गों पर प्रति मार्ग कोई दर सीमा निर्धारित नहीं है; वैश्विक सीमक अभी भी लागू है.
+टोकन फ़ोन को मिलने वाली संपूर्ण क्षमता है। यह एक बार वैध होता है, पांच मिनट के बाद समाप्त हो जाता है, और किसी दस्तावेज़, कार्य पंक्ति या उपयोगकर्ता डेटा तक नहीं पहुंचता है। एक लिंक एक अपलोड स्वीकार करता है; पहला मतदान जो हस्ताक्षर पाता है वह उसका उपभोग करता है। `404` का अर्थ है कि लिंक कभी अस्तित्व में नहीं था, `409` का अर्थ है कि यह पहले से ही उपयोग किया गया था, और `410` का अर्थ है कि यह समाप्त हो गया है। एक गैर-पीएनजी अपलोड को `415` मिलता है, एक गुम या अमान्य छवि को `400` मिलता है, और 1 एमबी से अधिक के अपलोड को `413` मिलता है। इन मार्गों पर प्रति मार्ग कोई दर सीमा निर्धारित नहीं है; वैश्विक सीमक अभी भी लागू है।
 
 ```bash
 # Desktop: create the session, then poll it
@@ -695,7 +695,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 ## सहेजे गए टूल प्रीसेट {#saved-tool-presets}
 
-प्रीसेट एक टूल के लिए एक नामित सेटिंग ऑब्जेक्ट है, जिसका दायरा फ़ाइल लाइब्रेरी की तरह होता है: उपयोगकर्ता अपनी पंक्तियों को देखते हैं और बदलते हैं, और `files:all` प्रत्येक मालिक तक पहुंचता है। एक टूल पेज अपने पास मौजूद सेटिंग्स को सहेजता है और उन्हें वापस उसी फॉर्म में लोड करता है, इसलिए `settings` वही JSON ऑब्जेक्ट है जिसे टूल अनुरोध स्वीकार करता है। यह 16 KB तक सीमित है.
+प्रीसेट एक टूल के लिए एक नामित सेटिंग ऑब्जेक्ट है, जिसका दायरा फ़ाइल लाइब्रेरी की तरह होता है: उपयोगकर्ता अपनी पंक्तियों को देखते हैं और बदलते हैं, और `files:all` प्रत्येक मालिक तक पहुंचता है। एक टूल पेज अपने पास मौजूद सेटिंग्स को सहेजता है और उन्हें वापस उसी फॉर्म में लोड करता है, इसलिए `settings` वही JSON ऑब्जेक्ट है जिसे टूल अनुरोध स्वीकार करता है। यह 16 KB तक सीमित है।
 
 | मेथड | पथ | पहुँच | विवरण |
 |--------|------|--------|-------------|

@@ -17,9 +17,9 @@ i18n_output_hash: e59e20ee2873
 
 ## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | Yes | - | 声道操作：`stereo-to-mono`、`mono-to-stereo`、`swap` |
+| mode | string | 是 | - | 声道操作：`stereo-to-mono`、`mono-to-stereo`、`swap` |
 
 ## 请求示例 {#example-request}
 

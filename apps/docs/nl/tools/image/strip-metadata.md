@@ -9,7 +9,7 @@ i18n_output_hash: f966cb3141d7
 
 Verwijder EXIF-, GPS-, ICC-kleurprofielen en XMP-metadata uit afbeeldingen. Handig voor privacy (het verwijderen van GPS-coördinaten, camera-informatie) en het verkleinen van de bestandsgrootte.
 
-## API Endpoints {#api-endpoints}
+## API-eindpunten {#api-endpoints}
 
 ### Metadata Verwijderen {#strip-metadata}
 

@@ -2,30 +2,30 @@
 description: "品質を制御しながら、または目標のファイルサイズへ動画ファイルを縮小します。"
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: d46407f5d5f7
+i18n_output_hash: 3a50ccceaedc
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# 動画圧縮 {#compress-video}
 
 設定可能な圧縮強度と任意の解像度ダウンスケールで動画ファイルを縮小します。または、アップロード上限に収まるよう目標のファイルサイズに圧縮します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。これは非同期エンドポイントで、即座に `202 Accepted` を返し、進捗は `GET /api/v1/jobs/{jobId}/progress` の SSE でストリーミングされます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | 圧縮モード: `quality` または `targetSize` |
-| quality | string | No | `"balanced"` | 圧縮強度: `light`、`balanced`、`strong`。モードが `quality` のときに使用 |
-| resolution | string | No | `"original"` | 出力解像度: `original`、`1080p`、`720p`、`480p` |
-| targetSizeKb | number | No | - | 目標ファイルサイズ（KB、1 KB = 1000 バイト）。モードが `targetSize` のときに必須 |
+| mode | string | いいえ | `"quality"` | 圧縮モード: `quality` または `targetSize` |
+| quality | string | いいえ | `"balanced"` | 圧縮強度: `light`、`balanced`、`strong`。モードが `quality` のときに使用 |
+| resolution | string | いいえ | `"original"` | 出力解像度: `original`、`1080p`、`720p`、`480p` |
+| targetSizeKb | number | いいえ | - | 目標ファイルサイズ（KB、1 KB = 1000 バイト）。モードが `targetSize` のときに必須 |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 品質レベルと解像度を指定して圧縮:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `light` プリセットはほぼ元のままの品質を保ちます。`strong` プリセットは視覚的な忠実度を犠牲にして積極的にファイルサイズを削減します。
 - 解像度のダウンスケール（例: 4K から 720p）は圧縮と組み合わさり、大幅なサイズ削減につながります。

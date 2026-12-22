@@ -5,19 +5,19 @@ i18n_provenance: human
 i18n_output_hash: 263be96e85c6
 ---
 
-# Resize Video {#resize-video}
+# Redimensionar vídeo {#resize-video}
 
 Escala un vídeo a una nueva resolución usando dimensiones de píxeles personalizadas o un preajuste estándar.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | width | integer | No | - | Ancho objetivo en píxeles (16-7680) |
 | height | integer | No | - | Alto objetivo en píxeles (16-4320) |
@@ -25,7 +25,7 @@ Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `s
 
 Cuando `preset` es `"custom"`, se debe proporcionar al menos uno de `width` o `height`. La otra dimensión se escala proporcionalmente.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Los valores de preajuste se corresponden con alturas estándar (por ejemplo, `720p` = 1280x720, `1080p` = 1920x1080). El ancho se escala proporcionalmente a partir de la relación de aspecto de origen.
 - Las dimensiones se redondean a números pares, tal como exigen la mayoría de los códecs de vídeo.

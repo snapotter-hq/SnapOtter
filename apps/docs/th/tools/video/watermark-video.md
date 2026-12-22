@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: d293cc610da3
 ---
 
-# Watermark Video {#watermark-video}
+# ลายน้ำวิดีโอ {#watermark-video}
 
 ฝังลายน้ำข้อความลงบนทุกเฟรมของวิดีโอ พร้อมกำหนดค่าตำแหน่ง ขนาด ความทึบแสง และสีได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | ข้อความลายน้ำ (1-200 อักขระ) |
-| position | string | No | `"br"` | ตำแหน่งบนเฟรม: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `36` | ขนาดฟอนต์เป็นพิกเซล (8-120) |
-| opacity | number | No | `0.5` | ความทึบแสงของลายน้ำ (0.05-1) |
-| color | string | No | `"#ffffff"` | สี Hex สำหรับข้อความ (เช่น `"#ffffff"`) |
+| text | string | ใช่ | - | ข้อความลายน้ำ (1-200 อักขระ) |
+| position | string | ไม่ | `"br"` | ตำแหน่งบนเฟรม: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | ไม่ | `36` | ขนาดฟอนต์เป็นพิกเซล (8-120) |
+| opacity | number | ไม่ | `0.5` | ความทึบแสงของลายน้ำ (0.05-1) |
+| color | string | ไม่ | `"#ffffff"` | สี Hex สำหรับข้อความ (เช่น `"#ffffff"`) |
 
-### Position Values {#position-values}
+### ค่าตำแหน่ง {#position-values}
 
 - **tl** - บนซ้าย, **tc** - บนกลาง, **tr** - บนขวา
 - **l** - กลางซ้าย, **c** - ตรงกลาง, **r** - กลางขวา
 - **bl** - ล่างซ้าย, **bc** - ล่างกลาง, **br** - ล่างขวา
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ลายน้ำจะถูกเรนเดอร์ลงในเฟรมของวิดีโออย่างถาวรและไม่สามารถลบออกได้หลังการประมวลผล
 - ลายน้ำใช้ฟอนต์ sans-serif ที่มีอยู่ในตัวของ FFmpeg

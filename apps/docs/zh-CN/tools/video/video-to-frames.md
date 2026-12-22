@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 940e8089bda5
 ---
 
-# Video to Frames {#video-to-frames}
+# 视频提取帧 {#video-to-frames}
 
 从视频中提取单独的帧，并将其下载为包含 PNG 或 JPG 图像的 ZIP 归档。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 接受包含视频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | 提取模式：`all`、`nth`、`timestamps` |
-| n | integer | No | `10` | 每隔第 N 帧提取一次（2-1000）。仅当 mode 为 `"nth"` 时使用 |
-| timestamps | string | No | `""` | 以逗号分隔的时间戳，单位为秒。当 mode 为 `"timestamps"` 时必填 |
-| format | string | No | `"png"` | 提取帧的图像格式：`png`、`jpg` |
+| mode | string | 否 | `"all"` | 提取模式：`all`、`nth`、`timestamps` |
+| n | integer | 否 | `10` | 每隔第 N 帧提取一次（2-1000）。仅当 mode 为 `"nth"` 时使用 |
+| timestamps | string | 否 | `""` | 以逗号分隔的时间戳，单位为秒。当 mode 为 `"timestamps"` 时必填 |
+| format | string | 否 | `"png"` | 提取帧的图像格式：`png`、`jpg` |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 每隔第 30 帧提取一次，格式为 JPG：
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - `all` 模式会提取每一帧，对于长视频可能生成非常大的 ZIP 文件。请使用 `nth` 或 `timestamps` 模式进行选择性提取。
 - PNG 保留完整质量，但生成的文件较大。JPG 更小，但为有损格式。

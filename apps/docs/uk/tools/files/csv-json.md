@@ -2,26 +2,26 @@
 description: "Конвертація між CSV та JSON в обох напрямках."
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: c810978bc2dd
+i18n_output_hash: 57977c64f185
 ---
 
-# CSV to JSON {#csv-to-json}
+# CSV у JSON {#csv-to-json}
 
 Конвертація між форматами CSV та JSON в обох напрямках. Завантажте файл CSV чи TSV, щоб отримати масив об'єктів JSON, або завантажте JSON (масив об'єктів чи об'єкт, що його містить), щоб отримати файл CSV.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 
 Приймає дані форми multipart з файлом CSV, TSV чи JSON та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | Форматований вивід JSON з відступами |
+| pretty | boolean | Ні | `true` | Форматований вивід JSON з відступами |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 CSV у JSON:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Напрямок конвертації визначається автоматично з розширення вхідного файлу: `.csv` або `.tsv` дає `.json`, а `.json` дає `.csv`.
 - Параметр `pretty` впливає лише на вивід JSON. Коли встановлено `false`, вивід є компактним однорядковим рядком JSON.

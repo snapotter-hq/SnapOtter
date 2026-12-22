@@ -9,31 +9,31 @@ i18n_output_hash: a4764dc09c6d
 
 तीन विधियों वाला उन्नत शार्पनिंग टूल: एडेप्टिव (स्मार्ट एज-अवेयर), अनशार्प मास्क (क्लासिक रेडियस/मात्रा), और हाई-पास (टेक्सचर पर जोर)। शार्पनिंग आर्टिफैक्ट को रोकने के लिए इसमें अंतर्निहित शोर कमी शामिल है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/sharpening`
 
 एक image फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart फ़ॉर्म डेटा स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| method | string | No | `"adaptive"` | शार्पनिंग एल्गोरिदम: `adaptive`, `unsharp-mask`, `high-pass` |
-| sigma | number | No | `1.0` | एडेप्टिव: Gaussian sigma (0.5 से 10) |
-| m1 | number | No | `1.0` | एडेप्टिव: सपाट क्षेत्र शार्पनिंग (0 से 10) |
-| m2 | number | No | `3.0` | एडेप्टिव: दांतेदार क्षेत्र शार्पनिंग (0 से 20) |
-| x1 | number | No | `2.0` | एडेप्टिव: सपाट/दांतेदार थ्रेशोल्ड (0 से 10) |
-| y2 | number | No | `12` | एडेप्टिव: अधिकतम सपाट शार्पनिंग (0 से 50) |
-| y3 | number | No | `20` | एडेप्टिव: अधिकतम दांतेदार शार्पनिंग (0 से 50) |
-| amount | number | No | `100` | अनशार्प मास्क: शार्पनिंग मात्रा (0 से 100000000) |
-| radius | number | No | `1.0` | अनशार्प मास्क: पिक्सेल में ब्लर रेडियस (0.1 से 5) |
-| threshold | number | No | `0` | अनशार्प मास्क: शार्प करने के लिए न्यूनतम चमक अंतर (0 से 255) |
-| strength | number | No | `50` | हाई-पास: फ़िल्टर स्ट्रेंथ (0 से 100) |
-| kernelSize | number | No | `3` | हाई-पास: कनवोल्यूशन कर्नेल आकार (3 या 5) |
-| denoise | string | No | `"off"` | शार्पनिंग से पहले शोर कमी: `off`, `light`, `medium`, `strong` |
+| method | string | नहीं | `"adaptive"` | शार्पनिंग एल्गोरिदम: `adaptive`, `unsharp-mask`, `high-pass` |
+| sigma | number | नहीं | `1.0` | एडेप्टिव: Gaussian sigma (0.5 से 10) |
+| m1 | number | नहीं | `1.0` | एडेप्टिव: सपाट क्षेत्र शार्पनिंग (0 से 10) |
+| m2 | number | नहीं | `3.0` | एडेप्टिव: दांतेदार क्षेत्र शार्पनिंग (0 से 20) |
+| x1 | number | नहीं | `2.0` | एडेप्टिव: सपाट/दांतेदार थ्रेशोल्ड (0 से 10) |
+| y2 | number | नहीं | `12` | एडेप्टिव: अधिकतम सपाट शार्पनिंग (0 से 50) |
+| y3 | number | नहीं | `20` | एडेप्टिव: अधिकतम दांतेदार शार्पनिंग (0 से 50) |
+| amount | number | नहीं | `100` | अनशार्प मास्क: शार्पनिंग मात्रा (0 से 100000000) |
+| radius | number | नहीं | `1.0` | अनशार्प मास्क: पिक्सेल में ब्लर रेडियस (0.1 से 5) |
+| threshold | number | नहीं | `0` | अनशार्प मास्क: शार्प करने के लिए न्यूनतम चमक अंतर (0 से 255) |
+| strength | number | नहीं | `50` | हाई-पास: फ़िल्टर स्ट्रेंथ (0 से 100) |
+| kernelSize | number | नहीं | `3` | हाई-पास: कनवोल्यूशन कर्नेल आकार (3 या 5) |
+| denoise | string | नहीं | `"off"` | शार्पनिंग से पहले शोर कमी: `off`, `light`, `medium`, `strong` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/sharpening \
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sharpening \
   -F 'settings={"method": "unsharp-mask", "amount": 150, "radius": 1.5, "threshold": 10}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -62,7 +62,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sharpening \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - केवल चुनी गई विधि से संबंधित पैरामीटर ही उपयोग किए जाते हैं। उदाहरण के लिए, जब `method` `adaptive` हो तो `amount`, `radius`, और `threshold` को अनदेखा किया जाता है।
 - एडेप्टिव विधि Sharp की अंतर्निहित एडेप्टिव शार्पनिंग का उपयोग करती है जिसमें कॉन्फ़िगर करने योग्य सपाट/दांतेदार क्षेत्र व्यवहार होता है।

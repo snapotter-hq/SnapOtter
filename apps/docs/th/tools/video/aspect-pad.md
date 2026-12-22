@@ -2,30 +2,30 @@
 description: "ปรับวิดีโอให้เข้ากับอัตราส่วนภาพโซเชียลด้วยแถบสีทึบ พื้นหลังเบลอ หรือการครอป"
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: 78301a2f46d6
+i18n_output_hash: ca7683da439a
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# เพิ่มขอบอัตราส่วน {#aspect-pad}
 
 ปรับวิดีโอให้เข้ากับอัตราส่วนภาพเป้าหมาย เครื่องมือสามารถเพิ่มแถบสีทึบ เติมพื้นที่ส่วนเกินด้วยสำเนาวิดีโอแบบเบลอ หรือครอปเฟรมให้เป็นรูปทรงเป้าหมาย
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"9:16"` | อัตราส่วนภาพเป้าหมาย: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` หรือ `custom` |
-| ratioW | integer | No | `1` | ความกว้างของอัตราส่วนกำหนดเอง (1-100) ใช้เมื่อ `target` เป็น `custom` |
-| ratioH | integer | No | `1` | ความสูงของอัตราส่วนกำหนดเอง (1-100) ใช้เมื่อ `target` เป็น `custom` |
-| fill | string | No | `"pad"` | วิธีเข้าถึงอัตราส่วนเป้าหมาย: `pad`, `blur` หรือ `crop` |
-| color | string | No | `"#000000"` | สีฐานสิบหกสำหรับแถบเมื่อ `fill` เป็น `pad` (เช่น `"#000000"` สำหรับสีดำ) |
-| blur | number | No | `20` | ซิกมาของการเบลอแบบเกาส์เซียนสำหรับพื้นหลังเมื่อ `fill` เป็น `blur` (2-50) |
+| target | string | ไม่ | `"9:16"` | อัตราส่วนภาพเป้าหมาย: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` หรือ `custom` |
+| ratioW | integer | ไม่ | `1` | ความกว้างของอัตราส่วนกำหนดเอง (1-100) ใช้เมื่อ `target` เป็น `custom` |
+| ratioH | integer | ไม่ | `1` | ความสูงของอัตราส่วนกำหนดเอง (1-100) ใช้เมื่อ `target` เป็น `custom` |
+| fill | string | ไม่ | `"pad"` | วิธีเข้าถึงอัตราส่วนเป้าหมาย: `pad`, `blur` หรือ `crop` |
+| color | string | ไม่ | `"#000000"` | สีฐานสิบหกสำหรับแถบเมื่อ `fill` เป็น `pad` (เช่น `"#000000"` สำหรับสีดำ) |
+| blur | number | ไม่ | `20` | ซิกมาของการเบลอแบบเกาส์เซียนสำหรับพื้นหลังเมื่อ `fill` เป็น `blur` (2-50) |
 
 ## พรีเซ็ตและโหมดการเติม {#presets-and-fill-modes}
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - หากต้นฉบับตรงกับอัตราส่วนเป้าหมายอยู่แล้ว ไม่มีแถบให้เพิ่ม และเอาต์พุตคงขนาดของต้นฉบับ
 - ใช้ `9:16` สำหรับรูปแบบโซเชียลมีเดียแนวตั้ง (TikTok, Reels, Shorts) และ `4:5` สำหรับโพสต์ฟีด Instagram ซึ่งให้พื้นที่แนวตั้งมากกว่า 1:1 โดยไม่ต้องใช้ความสูงเท่า Reel เต็ม

@@ -2,28 +2,28 @@
 description: "Lấp đầy các thanh bằng một bản sao được làm mờ của video."
 i18n_source_hash: e63392321f5e
 i18n_provenance: machine
-i18n_output_hash: caadb4c9cb22
+i18n_output_hash: feaaebacaf09
 i18n_hash_version: 2
 ---
 
-# Blur Pad {#blur-pad}
+# Viền mờ {#blur-pad}
 
 Đưa một video vừa vào một tỷ lệ khung hình mục tiêu bằng cách lấp đầy vùng đệm bằng một bản sao được làm mờ, co giãn của video thay vì các thanh màu đơn sắc.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/blur-pad`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
 | target | string | Không | `"16:9"` | Tỷ lệ khung hình mục tiêu: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
 | blur | number | Không | `20` | Sigma làm mờ Gaussian cho nền (2-50) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
   -F 'settings={"target": "16:9", "blur": 30}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Giá trị làm mờ cao hơn tạo ra nền mềm hơn, trừu tượng hơn. Giá trị thấp hơn giữ nhiều chi tiết hiển thị hơn.
 - Nếu nguồn đã khớp với tỷ lệ mục tiêu, không có thanh nào để lấp và đầu ra giữ nguyên kích thước của nguồn.

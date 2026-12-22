@@ -2,23 +2,23 @@
 description: "透過透視變形將設計圖放置到手機、筆記型電腦、海報、馬克杯或 T 恤範本上，或放置到您自己的範本圖片上。"
 i18n_source_hash: fd56c74fd8d0
 i18n_provenance: machine
-i18n_output_hash: e6711b8d2f37
+i18n_output_hash: fc0c757285db
 i18n_hash_version: 2
 ---
 
-# Mockup Generator {#mockup-generator}
+# 樣機產生器 {#mockup-generator}
 
 將設計圖放置到產品範本上。設計圖透過透視變形被扭曲到範本的螢幕或列印區域，然後與可選的陰影和背景合成。內建範本涵蓋手機、平板、筆記型電腦、顯示器、海報、馬克杯和 T 恤。自訂模式接受您自己的範本圖片以及列印區域的四個角。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/image/mockup-generator`
 
 接受 multipart 表單資料，包含一個圖片檔案（設計圖）和一個 JSON `settings` 欄位。在自訂模式下，請傳送兩個圖片檔案：先是設計圖，再是您的範本圖片。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
 | template | string | 否 | `"iphone"` | 內建範本 id，或 `"custom"` |
 | customCorners | array | 否 | 內縮 10% 的矩形 | 四個 `{x, y}` 點，每個值為 0-1，以範本圖片的比例表示，從左上角起依順時針排列。僅限自訂模式 |
@@ -33,7 +33,7 @@ i18n_hash_version: 2
 
 內建範本 id： `iphone`、`iphone-dark`、`ipad`、`ipad-dark`、`macbook`、`macbook-dark`、`phone-tilted`、`monitor`、`poster-frame`、`poster-angled`、`mug`、`tshirt`。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
   -F 'settings={"template": "custom", "customCorners": [{"x":0.2,"y":0.25},{"x":0.78,"y":0.22},{"x":0.8,"y":0.7},{"x":0.19,"y":0.72}]}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `designCorners` 給出設計圖四個角在輸出中的像素位置（左上、右上、右下、左下），已計入間距和陰影。
 - 四個自訂角點必須依該順序構成凸形。蝴蝶結形（bow-tie）或凹形會被拒絕並傳回 400。

@@ -2,7 +2,7 @@
 description: "Coloca un diseño sobre una plantilla de teléfono, portátil, póster, taza o camiseta con una deformación de perspectiva, o sobre su propia imagen de plantilla."
 i18n_source_hash: fd56c74fd8d0
 i18n_provenance: machine
-i18n_output_hash: 92a68c0d64d2
+i18n_output_hash: df00348a46ec
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 Coloque un diseño sobre una plantilla de producto. El diseño se deforma sobre la pantalla o el área de impresión de la plantilla con una transformación de perspectiva y después se compone con una sombra y un fondo opcionales. Las plantillas integradas incluyen teléfonos, tabletas, portátiles, un monitor, pósteres, una taza y una camiseta. El modo personalizado admite su propia imagen de plantilla y las cuatro esquinas del área de impresión.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/mockup-generator`
 
 Acepta datos de formulario multipart con un archivo de imagen (el diseño) y un campo JSON `settings`. En modo personalizado, envíe dos archivos de imagen: primero el diseño y después su imagen de plantilla.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|-----------|-----------|-----------|-----------|
 | template | string | No | `"iphone"` | Id de plantilla integrada, o `"custom"` |
 | customCorners | array | No | rectángulo con sangría del 10 % | Cuatro puntos `{x, y}`, cada uno de 0 a 1, como fracciones de la imagen de plantilla, en sentido horario desde la esquina superior izquierda. Solo en modo personalizado |
@@ -33,7 +33,7 @@ Acepta datos de formulario multipart con un archivo de imagen (el diseño) y un 
 
 Ids de plantillas integradas: `iphone`, `iphone-dark`, `ipad`, `ipad-dark`, `macbook`, `macbook-dark`, `phone-tilted`, `monitor`, `poster-frame`, `poster-angled`, `mug`, `tshirt`.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
   -F 'settings={"template": "custom", "customCorners": [{"x":0.2,"y":0.25},{"x":0.78,"y":0.22},{"x":0.8,"y":0.7},{"x":0.19,"y":0.72}]}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - `designCorners` indica la posición en píxeles de las cuatro esquinas del diseño en la salida (superior izquierda, superior derecha, inferior derecha, inferior izquierda), una vez aplicados el relleno y la sombra.
 - Las cuatro esquinas personalizadas deben formar una figura convexa en ese orden. Una figura en forma de pajarita o cóncava se rechaza con un 400.

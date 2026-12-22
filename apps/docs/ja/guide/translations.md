@@ -2,7 +2,7 @@
 description: "サポートされている21言語と、TypeScriptで整合性が保証されたi18nシステムを使ってSnapOtterの翻訳を作成・改善する方法。"
 i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: fa938317676d
+i18n_output_hash: 2eb91080520e
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ SnapOtterは最初から21言語を同梱しています。i18nシステムは�
 
 ## サポートされている言語 {#supported-languages}
 
-| Code | Language | Native Name | Direction |
+| コード | Language | Native Name | Direction |
 |------|----------|-------------|-----------|
 | `en` | English | English | LTR |
 | `zh-CN` | Chinese (Simplified) | 简体中文 | LTR |
@@ -169,7 +169,7 @@ DEFAULT_LOCALE: "de"  # German as the default for all new users
 
 ## ファイルリファレンス {#file-reference}
 
-| File | Purpose |
+| File | 用途 |
 |------|---------|
 | `packages/shared/src/i18n/en.ts` | 英語の文字列（参照ロケール、約1500キー） |
 | `packages/shared/src/i18n/index.ts` | `SUPPORTED_LOCALES`、`loadTranslations()`、型のエクスポート |

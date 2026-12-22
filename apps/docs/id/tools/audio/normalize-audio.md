@@ -2,14 +2,14 @@
 description: "Ratakan kenyaringan ke -16 LUFS untuk streaming dan podcast (pengukuran kenyaringan EBU R128)."
 i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: acf87ab174b2
+i18n_output_hash: d5816b543f1d
 ---
 
-# Normalize Audio {#normalize-audio}
+# Normalisasi Audio {#normalize-audio}
 
 Ratakan kenyaringan audio ke -16 LUFS menggunakan normalisasi EBU R128, target untuk streaming dan podcast.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/normalize-audio`
 

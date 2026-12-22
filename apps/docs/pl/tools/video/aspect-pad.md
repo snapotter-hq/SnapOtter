@@ -2,30 +2,30 @@
 description: "Dopasuj film do proporcji społecznościowych za pomocą jednolitych pasów, rozmytego wypełnienia lub przycięcia."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: e939a82cb63e
+i18n_output_hash: 37ef41e64043
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# Dopełnienie proporcji {#aspect-pad}
 
 Dopasuj film do docelowych proporcji obrazu. Narzędzie może dodać jednolite kolorowe pasy, wypełnić dodatkowe miejsce rozmytymi kopiami filmu lub przyciąć kadr do docelowego kształtu.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 Przyjmuje dane formularza multipart z plikiem wideo oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"9:16"` | Docelowe proporcje obrazu: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` lub `custom` |
-| ratioW | integer | No | `1` | Szerokość proporcji niestandardowych (1-100), używana gdy `target` ma wartość `custom` |
-| ratioH | integer | No | `1` | Wysokość proporcji niestandardowych (1-100), używana gdy `target` ma wartość `custom` |
-| fill | string | No | `"pad"` | Sposób osiągnięcia docelowych proporcji: `pad`, `blur` lub `crop` |
-| color | string | No | `"#000000"` | Kolor szesnastkowy pasów, gdy `fill` ma wartość `pad` (np. `"#000000"` dla czerni) |
-| blur | number | No | `20` | Sigma rozmycia gaussowskiego tła, gdy `fill` ma wartość `blur` (2-50) |
+| target | string | Nie | `"9:16"` | Docelowe proporcje obrazu: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` lub `custom` |
+| ratioW | integer | Nie | `1` | Szerokość proporcji niestandardowych (1-100), używana gdy `target` ma wartość `custom` |
+| ratioH | integer | Nie | `1` | Wysokość proporcji niestandardowych (1-100), używana gdy `target` ma wartość `custom` |
+| fill | string | Nie | `"pad"` | Sposób osiągnięcia docelowych proporcji: `pad`, `blur` lub `crop` |
+| color | string | Nie | `"#000000"` | Kolor szesnastkowy pasów, gdy `fill` ma wartość `pad` (np. `"#000000"` dla czerni) |
+| blur | number | Nie | `20` | Sigma rozmycia gaussowskiego tła, gdy `fill` ma wartość `blur` (2-50) |
 
 ## Presety i tryby wypełnienia {#presets-and-fill-modes}
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Jeśli źródło już odpowiada docelowym proporcjom, nie ma pasów do dodania, a wynik zachowuje wymiary źródła.
 - Użyj `9:16` dla pionowych/portretowych formatów mediów społecznościowych (TikTok, Reels, Shorts) i `4:5` dla postów w kanale Instagrama, które pokazują więcej pionowej przestrzeni niż 1:1 bez wysokości całego Reela.

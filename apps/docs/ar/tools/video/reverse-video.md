@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 5c5b50cb3701
 ---
 
-# Reverse Video {#reverse-video}
+# عكس الفيديو {#reverse-video}
 
 تشغيل مقطع فيديو بالعكس. يُعكَس مسار الصوت أيضاً.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو. لا توجد إعدادات قابلة للتهيئة لهذه الأداة.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 لا توجد معلمات لهذه الأداة. تعكس الفيديو بأكمله.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - محدود بمقاطع تصل مدتها إلى 5 دقائق. تُرفَض مقاطع الفيديو الأطول بخطأ 400.
 - يُعكَس مسار الفيديو والصوت معاً. لعكس الفيديو دون صوت، اكتم صوته أولاً.

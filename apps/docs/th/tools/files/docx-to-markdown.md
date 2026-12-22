@@ -2,7 +2,7 @@
 description: "แปลงเอกสาร Word เป็น Markdown โดยเก็บรูปภาพไว้ในโฟลเดอร์ media"
 i18n_source_hash: 5914acfdd8cd
 i18n_provenance: human
-i18n_output_hash: 319415bddbaf
+i18n_output_hash: e5bcbf282224
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 แปลงเอกสาร Word (DOCX) เป็น Markdown ที่เก็บไว้ในวิกิ เว็บไซต์เอกสาร หรือรีโป Git ได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/docx-to-markdown`
 
 รับข้อมูลฟอร์มแบบ multipart พร้อมไฟล์ `.docx`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ให้ตั้งค่า อัปโหลดเอกสาร Word แล้วรับ Markdown กลับไป
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
 
 หัวข้อ รายการ ตัวหนา ตัวเอียง ลิงก์ บล็อกโค้ด และตารางจะออกมาเป็น Markdown การแปลงทำงานบนเซิร์ฟเวอร์ด้วย Pandoc
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบไฟล์นำเข้าที่รองรับ: `.docx`
 - ไฟล์ DOCX ที่เสียหายหรืออ่านไม่ได้จะถูกปฏิเสธด้วย `400` และรหัส `DOCUMENT_UNREADABLE` แทนการคืนไฟล์ว่าง

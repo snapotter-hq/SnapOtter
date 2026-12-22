@@ -2,34 +2,34 @@
 description: "อ่านและเขียนข้อมูลเมทาดาทาของเอกสาร PDF"
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: 47136ab79373
+i18n_output_hash: b0f08a9c51e8
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# ข้อมูลเมตา PDF {#pdf-metadata}
 
 อ่านและอัปเดตฟิลด์เมทาดาทาของเอกสาร PDF เช่น ชื่อเรื่อง ผู้เขียน หัวเรื่อง และคำสำคัญ หรือลบเมทาดาทาของเอกสารออกทั้งหมด เมื่อไม่ได้ระบุการตั้งค่า ระบบจะคืนเมทาดาทาที่มีอยู่โดยไม่แก้ไข
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF และฟิลด์ JSON `settings` ที่ไม่บังคับ
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| title | string | No | - | ชื่อเรื่องเอกสาร (สูงสุด 500 อักขระ) |
-| author | string | No | - | ผู้เขียนเอกสาร (สูงสุด 500 อักขระ) |
-| subject | string | No | - | หัวเรื่องเอกสาร (สูงสุด 500 อักขระ) |
-| keywords | string | No | - | คำสำคัญของเอกสาร (สูงสุด 500 อักขระ) |
-| stripAll | boolean | No | false | ลบ Info dictionary ทั้งหมด (วันที่ Creator Producer และคีย์กำหนดเอง) สตรีม XMP ทุกสตรีม (เอกสาร หน้า รูปภาพ) และข้อมูลแอปพลิเคชัน PieceInfo ทั้งหมด แล้วจึงเขียนฟิลด์ที่ระบุไว้ข้างต้น |
-| removeAttachments | boolean | No | false | ลบไฟล์ที่ฝังไว้ด้วย ได้แก่ รายการไฟล์แนบของเอกสาร annotation ไฟล์แนบ และ associated files (`/AF`) ต้องใช้ร่วมกับ `stripAll` |
+| title | string | ไม่ | - | ชื่อเรื่องเอกสาร (สูงสุด 500 อักขระ) |
+| author | string | ไม่ | - | ผู้เขียนเอกสาร (สูงสุด 500 อักขระ) |
+| subject | string | ไม่ | - | หัวเรื่องเอกสาร (สูงสุด 500 อักขระ) |
+| keywords | string | ไม่ | - | คำสำคัญของเอกสาร (สูงสุด 500 อักขระ) |
+| stripAll | boolean | ไม่ | false | ลบ Info dictionary ทั้งหมด (วันที่ Creator Producer และคีย์กำหนดเอง) สตรีม XMP ทุกสตรีม (เอกสาร หน้า รูปภาพ) และข้อมูลแอปพลิเคชัน PieceInfo ทั้งหมด แล้วจึงเขียนฟิลด์ที่ระบุไว้ข้างต้น |
+| removeAttachments | boolean | ไม่ | false | ลบไฟล์ที่ฝังไว้ด้วย ได้แก่ รายการไฟล์แนบของเอกสาร annotation ไฟล์แนบ และ associated files (`/AF`) ต้องใช้ร่วมกับ `stripAll` |
 
 พารามิเตอร์ทั้งหมดไม่บังคับ ฟิลด์ที่ละเว้นจะคงเดิมไม่เปลี่ยนแปลง เว้นแต่ตั้งค่า `stripAll`
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบอินพุตที่รองรับ: `.pdf`
 - นี่เป็นเครื่องมือแบบเร็ว (ซิงโครนัส) ที่คืนผลลัพธ์โดยตรง

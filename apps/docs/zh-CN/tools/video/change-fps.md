@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 6b4462cd3b90
 ---
 
-# Change FPS {#change-fps}
+# 更改帧率 {#change-fps}
 
 将视频的帧率更改为 1 到 120 fps 之间的目标值。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 接受包含视频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| fps | number | No | `30` | 目标帧率（1-120） |
+| fps | number | 否 | `30` | 目标帧率（1-120） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 降低帧率会丢弃帧并减小文件大小。提高帧率会复制帧以填补空缺，但不会增加真实的运动细节。
 - 常用目标值：24（电影）、30（网络/广播）、60（流畅播放）。

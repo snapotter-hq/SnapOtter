@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 3281d6a75db8
 ---
 
-# Audio Channels {#audio-channels}
+# 오디오 채널 {#audio-channels}
 
 오디오를 모노와 스테레오 레이아웃 간에 변환하거나, 스테레오 파일의 좌우 채널을 서로 바꿉니다.
 
@@ -17,9 +17,9 @@ i18n_output_hash: 3281d6a75db8
 
 ## 파라미터 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| mode | string | Yes | - | 채널 작업: `stereo-to-mono`, `mono-to-stereo`, `swap` |
+| mode | string | 예 | - | 채널 작업: `stereo-to-mono`, `mono-to-stereo`, `swap` |
 
 ## 요청 예시 {#example-request}
 

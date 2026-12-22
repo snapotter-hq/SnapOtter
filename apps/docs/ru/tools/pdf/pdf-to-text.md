@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 6f9cbb151419
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF в текст {#pdf-to-text}
 
 Извлеките весь читаемый простой текст из PDF-документа в текстовый файл.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
 Принимает данные multipart form с PDF-файлом.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 У этого инструмента нет настраиваемых параметров. Загрузите PDF, и его текстовое содержимое будет извлечено.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Принимаемый входной формат: `.pdf`.
 - Это быстрый (синхронный) инструмент, который возвращает результат напрямую.

@@ -2,30 +2,30 @@
 description: "تقليص حجم ملف الفيديو مع التحكم في الجودة أو إلى حجم ملف مستهدف."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: d694b74c1e86
+i18n_output_hash: d3810a84f8d1
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# ضغط الفيديو {#compress-video}
 
 تقليص حجم ملف الفيديو باستخدام قوة ضغط قابلة للضبط وتخفيض اختياري للدقة، أو الضغط إلى حجم ملف مستهدف ليتناسب مع حد الرفع.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`. هذه نقطة نهاية غير متزامنة - تُرجع `202 Accepted` فوراً ويُبَثّ التقدم عبر SSE على `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | وضع الضغط: `quality` أو `targetSize` |
-| quality | string | No | `"balanced"` | قوة الضغط: `light` أو `balanced` أو `strong`. تُستخدم عندما يكون الوضع `quality` |
-| resolution | string | No | `"original"` | دقة الإخراج: `original` أو `1080p` أو `720p` أو `480p` |
-| targetSizeKb | number | No | - | حجم الملف المستهدف بالكيلوبايت (1 كيلوبايت = 1000 بايت). مطلوب عندما يكون الوضع `targetSize` |
+| mode | string | لا | `"quality"` | وضع الضغط: `quality` أو `targetSize` |
+| quality | string | لا | `"balanced"` | قوة الضغط: `light` أو `balanced` أو `strong`. تُستخدم عندما يكون الوضع `quality` |
+| resolution | string | لا | `"original"` | دقة الإخراج: `original` أو `1080p` أو `720p` أو `480p` |
+| targetSizeKb | number | لا | - | حجم الملف المستهدف بالكيلوبايت (1 كيلوبايت = 1000 بايت). مطلوب عندما يكون الوضع `targetSize` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 الضغط بمستوى جودة ودقة:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يحافظ الإعداد المسبق `light` على جودة قريبة من الأصل. يقلل الإعداد المسبق `strong` حجم الملف بقوة على حساب دقة الصورة.
 - تخفيض الدقة (مثلاً من 4K إلى 720p) يتضاعف مع الضغط لتقليل الحجم بشكل كبير.

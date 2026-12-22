@@ -2,33 +2,33 @@
 description: "通过指定开始和结束时间从音频文件中裁剪出一段。"
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: af32b83bcb98
+i18n_output_hash: 9a81c447efbe
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# 修剪音频 {#trim-audio}
 
 从音频文件中裁剪出一段。可以保留开始和结束时间之间的部分，也可以从开头和结尾各裁掉固定的时长。
 
 在应用中，时间字段可以填纯秒数（`90`）、`MM:SS`（`1:30`）或 `HH:MM:SS`（`1:02:03.5`）。API 使用秒数。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 接受包含音频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` 保留从 `startS` 到 `endS` 的部分。`ends` 从开头移除 `cutStartS`，从结尾移除 `cutEndS` |
-| startS | number | No | `0` | 范围模式：开始时间（单位秒，最小为 0） |
+| mode | string | 否 | `range` | `range` 保留从 `startS` 到 `endS` 的部分。`ends` 从开头移除 `cutStartS`，从结尾移除 `cutEndS` |
+| startS | number | 否 | `0` | 范围模式：开始时间（单位秒，最小为 0） |
 | endS | number | Range mode | - | 范围模式：结束时间（单位秒，必须晚于开始时间） |
-| cutStartS | number | No | `0` | 两端模式：从开头移除的秒数 |
-| cutEndS | number | No | `0` | 两端模式：从结尾移除的秒数 |
+| cutStartS | number | 否 | `0` | 两端模式：从开头移除的秒数 |
+| cutEndS | number | 否 | `0` | 两端模式：从结尾移除的秒数 |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 时间以秒为单位指定，可以包含小数（例如 `10.5`）。
 - 在范围模式下，`endS` 必须大于 `startS`。如果 `endS` 超过音频时长，文件会裁剪到结尾。

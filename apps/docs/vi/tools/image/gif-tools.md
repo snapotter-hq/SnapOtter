@@ -2,7 +2,7 @@
 description: "Thay đổi kích thước, tối ưu hóa, đổi tốc độ, đảo ngược, xoay và trích xuất khung hình từ GIF động trong một công cụ duy nhất."
 i18n_source_hash: 1b2831fe24f0
 i18n_provenance: human
-i18n_output_hash: 8dd0521ad214
+i18n_output_hash: bf11be562a60
 ---
 
 # Công cụ GIF {#gif-tools}
@@ -64,7 +64,7 @@ Thay đổi kích thước, tối ưu hóa, đổi tốc độ, đảo ngược,
 
 ## Ví dụ yêu cầu {#example-requests}
 
-### Resize {#resize}
+### Đổi kích thước {#resize}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"resize","percentage":50}'
 ```
 
-### Optimize {#optimize}
+### Tối ưu hóa {#optimize}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \

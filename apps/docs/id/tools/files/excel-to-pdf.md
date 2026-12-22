@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: cf5be447771f
 ---
 
-# Excel to PDF {#excel-to-pdf}
+# Excel ke PDF {#excel-to-pdf}
 
 Konversi spreadsheet Excel, OpenDocument, atau CSV ke PDF. Sheet yang lebar dapat dipaginasi menjadi beberapa halaman.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/excel-to-pdf`
 
 Menerima multipart form data berisi file Excel/ODS/CSV.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Tool ini tidak memiliki parameter yang dapat dikonfigurasi. Unggah spreadsheet dan file tersebut akan dikonversi ke PDF.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
   -F "file=@budget.xlsx"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Sheet yang lebar dapat dipecah menjadi beberapa halaman dalam PDF yang dihasilkan.

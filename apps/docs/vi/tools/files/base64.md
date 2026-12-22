@@ -2,31 +2,31 @@
 description: "Mã hóa văn bản thành Base64 hoặc giải mã Base64 trở lại văn bản."
 i18n_source_hash: 0e26f17348d3
 i18n_provenance: machine
-i18n_output_hash: 509051de1892
+i18n_output_hash: d0a4c3432036
 i18n_hash_version: 2
 ---
 
-# Base64 Encode / Decode {#base64}
+# Mã hóa / giải mã Base64 {#base64}
 
 Dán văn bản để nhận Base64, hoặc dán Base64 để nhận lại văn bản, rồi sao chép kết quả. Văn bản chỉ được gửi đến máy chủ SnapOtter của chính bạn và không đi đâu khác.
 
 Để chuyển một hình ảnh thành Base64, hãy dùng [Image to Base64](/vi/tools/image/image-to-base64).
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/base64`
 
 Nhận nội dung JSON, không phải multipart form data, và trả về văn bản đã chuyển đổi thay vì một tệp để tải xuống.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Name | Type | Default | Description |
+| Tên | Kiểu | Mặc định | Mô tả |
 |------|------|---------|-------------|
 | `text` | string | (bắt buộc) | Văn bản cần mã hóa, hoặc Base64 cần giải mã. Tối đa 1.000.000 ký tự. |
 | `mode` | string | (bắt buộc) | `encode` hoặc `decode`. |
 | `urlSafe` | boolean | `false` | Khi mã hóa, dùng bảng chữ cái an toàn cho URL (`-` và `_`) và bỏ phần đệm `=`. Bị bỏ qua khi giải mã. |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 Mã hóa:
 
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
   -d '{"text": "SGVsbG8sIFdvcmxkIQ==", "mode": "decode"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Văn bản được mã hóa dưới dạng UTF-8, nên chữ có dấu, CJK và emoji đều được khôi phục nguyên vẹn.
 - Giải mã bỏ qua khoảng trắng và ngắt dòng, nên Base64 được ngắt ở cột 76 (email, nội dung PEM) vẫn giải mã được như khi dán.

@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 82d84597cc95
 ---
 
-# Silence Removal {#silence-removal}
+# Stille entfernen {#silence-removal}
 
 Erkennt und entfernt stille Abschnitte aus einer Audiodatei anhand eines konfigurierbaren Schwellenwerts und einer Mindestdauer.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | thresholdDb | number | Nein | `-50` | Stille-Schwellenwert in dB (-80 bis -20). Audio unterhalb dieses Pegels gilt als still. |
 | minSilenceS | number | Nein | `0.5` | Mindestdauer der Stille in Sekunden, die entfernt werden soll (0,1 bis 5) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Ein höherer (weniger negativer) Schwellenwert ist aggressiver und entfernt neben echter Stille auch leisere Passagen.
 - Erhöhe `minSilenceS`, um nur längere Pausen zu entfernen und kurze natürliche Lücken zu erhalten.

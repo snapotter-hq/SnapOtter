@@ -2,7 +2,7 @@
 description: "إزالة العلامات المائية النصية من الصور تلقائيًا، من مناطق محددة تُحفظ كإعداد مسبق أو باكتشاف النص عبر OCR، ثم ملء الفراغ بالطلاء التصحيحي LaMa."
 i18n_source_hash: 3d32ce063caa
 i18n_provenance: human
-i18n_output_hash: 326d4a92af99
+i18n_output_hash: 42cdfa625e39
 i18n_hash_version: 2
 ---
 
@@ -25,17 +25,17 @@ i18n_hash_version: 2
 
 ## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ملف الصورة (multipart) |
-| regions | array | No | `[]` | حتى 8 مستطيلات `{x, y, width, height}`، كل قيمة كسر من 0 إلى 1 من الصورة، يُقاس من أعلى اليسار. مطلوبة ما لم يكن `detect` مفعّلًا |
-| detect | boolean | No | `false` | `false` يمحو المناطق كما رُسمت. `true` يعثر على النص عبر OCR ويمحوه وحده، داخل المناطق إن وُجدت |
-| sensitivity | integer | No | `50` | 0-100. كلما ارتفعت مُحي أيضًا النص الذي يقل يقين الكاشف منه. تنطبق على كاشف `fast` الذي يبلغ عن درجة ثقة لكل كلمة |
-| padding | integer | No | `20` | 0-100. نسبة مئوية من ارتفاع كل مربع نص تُضاف على كل جانب قبل المحو، لتغطية الحواف الناعمة والتنعيم |
-| detector | string | No | `"fast"` | `fast` أو `balanced` أو `best` |
-| language | string | No | `"en"` | `auto`، `en`، `de`، `fr`، `es`، `zh`، `ja`، `ko` أو `ar`. يدعم `fast` اللغات `en`، `de`، `fr`، `es`، `zh` و`ja` |
-| outputFormat | string | No | `"png"` | `png` أو `jpeg` أو `webp` أو `avif` |
-| quality | integer | No | `95` | جودة الإخراج لصيغ `jpeg` و`webp` و`avif` (1-100). صيغة PNG دائمًا بلا فقدان |
+| file | file | نعم | - | ملف الصورة (multipart) |
+| regions | array | لا | `[]` | حتى 8 مستطيلات `{x, y, width, height}`، كل قيمة كسر من 0 إلى 1 من الصورة، يُقاس من أعلى اليسار. مطلوبة ما لم يكن `detect` مفعّلًا |
+| detect | boolean | لا | `false` | `false` يمحو المناطق كما رُسمت. `true` يعثر على النص عبر OCR ويمحوه وحده، داخل المناطق إن وُجدت |
+| sensitivity | integer | لا | `50` | 0-100. كلما ارتفعت مُحي أيضًا النص الذي يقل يقين الكاشف منه. تنطبق على كاشف `fast` الذي يبلغ عن درجة ثقة لكل كلمة |
+| padding | integer | لا | `20` | 0-100. نسبة مئوية من ارتفاع كل مربع نص تُضاف على كل جانب قبل المحو، لتغطية الحواف الناعمة والتنعيم |
+| detector | string | لا | `"fast"` | `fast` أو `balanced` أو `best` |
+| language | string | لا | `"en"` | `auto`، `en`، `de`، `fr`، `es`، `zh`، `ja`، `ko` أو `ar`. يدعم `fast` اللغات `en`، `de`، `fr`، `es`، `zh` و`ja` |
+| outputFormat | string | لا | `"png"` | `png` أو `jpeg` أو `webp` أو `avif` |
+| quality | integer | لا | `95` | جودة الإخراج لصيغ `jpeg` و`webp` و`avif` (1-100). صيغة PNG دائمًا بلا فقدان |
 
 ## مثال على الطلب {#example-request}
 

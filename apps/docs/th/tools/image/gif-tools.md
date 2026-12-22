@@ -2,69 +2,69 @@
 description: "ปรับขนาด ปรับให้เหมาะสม เปลี่ยนความเร็ว ย้อนกลับ หมุน และแยกเฟรมจาก GIF เคลื่อนไหวในเครื่องมือเดียว"
 i18n_source_hash: 1b2831fe24f0
 i18n_provenance: human
-i18n_output_hash: 55a5122bff5f
+i18n_output_hash: cd6d4a1a75a8
 ---
 
-# GIF Tools {#gif-tools}
+# เครื่องมือ GIF {#gif-tools}
 
 ปรับขนาด ปรับให้เหมาะสม เปลี่ยนความเร็ว ย้อนกลับ แยกเฟรม และหมุน GIF เคลื่อนไหว มีโหมดการทำงานหลายแบบในเครื่องมือเดียว
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/gif-tools`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-### Common Parameters {#common-parameters}
+### พารามิเตอร์ทั่วไป {#common-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"resize"` | โหมดการทำงาน: `resize`, `optimize`, `speed`, `reverse`, `extract`, `rotate` |
-| loop | number | No | 0 | จำนวนรอบการวนซ้ำสำหรับ GIF ที่ได้ (0 = ไม่จำกัด, 1-100 = จำนวนรอบที่จำกัด) |
+| mode | string | ไม่ | `"resize"` | โหมดการทำงาน: `resize`, `optimize`, `speed`, `reverse`, `extract`, `rotate` |
+| loop | number | ไม่ | 0 | จำนวนรอบการวนซ้ำสำหรับ GIF ที่ได้ (0 = ไม่จำกัด, 1-100 = จำนวนรอบที่จำกัด) |
 
-### Resize Mode Parameters {#resize-mode-parameters}
+### พารามิเตอร์ของโหมดปรับขนาด {#resize-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | ความกว้างเป้าหมายเป็นพิกเซล (1 ถึง 16384) |
-| height | integer | No | - | ความสูงเป้าหมายเป็นพิกเซล (1 ถึง 16384) |
-| percentage | number | No | - | ปรับสัดส่วนตามเปอร์เซ็นต์ (1 ถึง 500) แทนที่ width/height หากตั้งค่า |
+| width | integer | ไม่ | - | ความกว้างเป้าหมายเป็นพิกเซล (1 ถึง 16384) |
+| height | integer | ไม่ | - | ความสูงเป้าหมายเป็นพิกเซล (1 ถึง 16384) |
+| percentage | number | ไม่ | - | ปรับสัดส่วนตามเปอร์เซ็นต์ (1 ถึง 500) แทนที่ width/height หากตั้งค่า |
 
-### Optimize Mode Parameters {#optimize-mode-parameters}
+### พารามิเตอร์ของโหมดปรับให้เหมาะสม {#optimize-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| colors | number | No | 256 | จำนวนสีสูงสุดในจานสี (2, 4, 16 หรือ 256) |
-| dither | number | No | 1.0 | ความเข้มของ dithering (0 ถึง 1 โดย 0 ปิดการใช้งาน dithering) |
-| effort | number | No | 7 | ระดับความพยายามในการปรับให้เหมาะสม (1 ถึง 10 ยิ่งสูง = ช้าลงแต่เล็กลง) |
+| colors | number | ไม่ | 256 | จำนวนสีสูงสุดในจานสี (2, 4, 16 หรือ 256) |
+| dither | number | ไม่ | 1.0 | ความเข้มของ dithering (0 ถึง 1 โดย 0 ปิดการใช้งาน dithering) |
+| effort | number | ไม่ | 7 | ระดับความพยายามในการปรับให้เหมาะสม (1 ถึง 10 ยิ่งสูง = ช้าลงแต่เล็กลง) |
 
-### Speed Mode Parameters {#speed-mode-parameters}
+### พารามิเตอร์ของโหมดความเร็ว {#speed-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| speedFactor | number | No | 1.0 | ตัวคูณความเร็ว (0.1 ถึง 10) ค่า > 1 เร่งความเร็ว, < 1 ทำให้ช้าลง |
+| speedFactor | number | ไม่ | 1.0 | ตัวคูณความเร็ว (0.1 ถึง 10) ค่า > 1 เร่งความเร็ว, < 1 ทำให้ช้าลง |
 
-### Extract Mode Parameters {#extract-mode-parameters}
+### พารามิเตอร์ของโหมดแยกเฟรม {#extract-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| extractMode | string | No | `"single"` | โหมดการแยก: `single`, `range`, `all` |
-| frameNumber | number | No | 0 | ดัชนีเฟรมที่จะแยกในโหมด `single` (เริ่มจาก 0) |
-| frameStart | number | No | 0 | ดัชนีเฟรมเริ่มต้นสำหรับโหมด `range` (เริ่มจาก 0) |
-| frameEnd | number | No | - | ดัชนีเฟรมสิ้นสุดสำหรับโหมด `range` (เริ่มจาก 0, รวมค่านี้ด้วย) |
-| extractFormat | string | No | `"png"` | รูปแบบสำหรับเฟรมที่แยก: `png`, `webp` |
+| extractMode | string | ไม่ | `"single"` | โหมดการแยก: `single`, `range`, `all` |
+| frameNumber | number | ไม่ | 0 | ดัชนีเฟรมที่จะแยกในโหมด `single` (เริ่มจาก 0) |
+| frameStart | number | ไม่ | 0 | ดัชนีเฟรมเริ่มต้นสำหรับโหมด `range` (เริ่มจาก 0) |
+| frameEnd | number | ไม่ | - | ดัชนีเฟรมสิ้นสุดสำหรับโหมด `range` (เริ่มจาก 0, รวมค่านี้ด้วย) |
+| extractFormat | string | ไม่ | `"png"` | รูปแบบสำหรับเฟรมที่แยก: `png`, `webp` |
 
-### Rotate Mode Parameters {#rotate-mode-parameters}
+### พารามิเตอร์ของโหมดหมุน {#rotate-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| angle | number | No | - | มุมการหมุน: `90`, `180`, หรือ `270` องศา |
-| flipH | boolean | No | `false` | พลิกแนวนอน |
-| flipV | boolean | No | `false` | พลิกแนวตั้ง |
+| angle | number | ไม่ | - | มุมการหมุน: `90`, `180`, หรือ `270` องศา |
+| flipH | boolean | ไม่ | `false` | พลิกแนวนอน |
+| flipV | boolean | ไม่ | `false` | พลิกแนวตั้ง |
 
-## Example Requests {#example-requests}
+## ตัวอย่างคำขอ {#example-requests}
 
-### Resize {#resize}
+### ปรับขนาด {#resize}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"resize","percentage":50}'
 ```
 
-### Optimize {#optimize}
+### ปรับให้เหมาะสม {#optimize}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -80,7 +80,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"optimize","colors":16,"effort":9}'
 ```
 
-### Speed Up {#speed-up}
+### เร่งความเร็ว {#speed-up}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"speed","speedFactor":2.0}'
 ```
 
-### Extract Single Frame {#extract-single-frame}
+### แยกเฟรมเดียว {#extract-single-frame}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -96,7 +96,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"extract","extractMode":"single","frameNumber":5,"extractFormat":"png"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -107,20 +107,20 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## เส้นทางย่อยสำหรับข้อมูล {#info-sub-route}
 
 `POST /api/v1/tools/image/gif-tools/info`
 
 คืนค่าเมทาดาทาเกี่ยวกับ GIF เคลื่อนไหวโดยไม่ประมวลผล
 
-### Info Request {#info-request}
+### คำขอข้อมูล {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools/info \
   -F "file=@animation.gif"
 ```
 
-### Info Response {#info-response}
+### การตอบกลับข้อมูล {#info-response}
 
 ```json
 {
@@ -134,7 +134,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools/info \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ใช้ factory `createToolRoute` มาตรฐานสำหรับ endpoint การประมวลผลหลัก
 - endpoint ข้อมูลต้องการเพียงการอัปโหลดไฟล์เท่านั้น (ไม่ต้องมีการตั้งค่า)

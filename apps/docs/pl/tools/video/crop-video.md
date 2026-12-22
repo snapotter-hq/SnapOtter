@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 3a1fe88a7485
 ---
 
-# Crop Video {#crop-video}
+# Kadruj wideo {#crop-video}
 
 Kadruje prostokątny obszar z wideo, określając rozmiar i położenie tego obszaru.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
 Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 | x | integer | Nie | `0` | Przesunięcie poziome od lewego górnego rogu |
 | y | integer | Nie | `0` | Przesunięcie pionowe od lewego górnego rogu |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Obszar kadrowania musi mieścić się w wymiarach wideo. Jeśli `x + width` lub `y + height` przekracza rozmiar źródła, żądanie zwraca błąd 400.
 - Minimalny rozmiar kadrowania to 16x16 pikseli.

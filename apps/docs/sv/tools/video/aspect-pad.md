@@ -2,21 +2,21 @@
 description: "Anpassa en video till ett socialt bildförhållande med enfärgade fält, en suddig fyllning eller en beskärning."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: 9cd44cf46fb3
+i18n_output_hash: c0036d51d18e
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# Bildförhållandefyllnad {#aspect-pad}
 
 Anpassa en video till ett målbildförhållande. Verktyget kan lägga till enfärgade fält, fylla det extra utrymmet med en suddig kopia av videon eller beskära bilden till målformen.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 Tar emot multipart-formulärdata med en videofil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Om källan redan matchar målförhållandet finns det inga fält att lägga till och utdata behåller källans mått.
 - Använd `9:16` för vertikala/porträttformat för sociala medier (TikTok, Reels, Shorts) och `4:5` för Instagram-flödesinlägg, som visar mer vertikalt utrymme än 1:1 utan höjden av en hel Reel.

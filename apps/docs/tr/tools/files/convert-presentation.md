@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 2aa4ad2ee270
 ---
 
-# Convert Presentation {#convert-presentation}
+# Sunum Dönüştür {#convert-presentation}
 
 Sunumları PowerPoint (PPTX) ve OpenDocument Presentation (ODP) formatları arasında dönüştürün.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-presentation`
 
 Bir PowerPoint/ODP dosyası ve JSON `settings` alanı içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Çıktı formatı: `pptx`, `odp` |
+| format | string | Evet | - | Çıktı formatı: `pptx`, `odp` |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
   -F 'settings={"format": "odp"}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 `202 Accepted` döndürür. İlerlemeyi `/api/v1/jobs/{jobId}/progress` adresinde SSE üzerinden izleyin.
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Kabul edilen giriş formatları: `.pptx`, `.ppt`, `.odp`.
 - Dönüştürme, sunucuda başsız (headless) çalışan LibreOffice tarafından gerçekleştirilir.

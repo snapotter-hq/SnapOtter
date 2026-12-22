@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: dbc255ad4a19
 ---
 
-# Barcode Reader {#barcode-reader}
+# Đọc mã vạch {#barcode-reader}
 
 Quét các hình ảnh được tải lên để tìm mọi loại mã vạch và mã QR. Trả về văn bản đã giải mã, loại mã vạch và dữ liệu vị trí cho mỗi mã được phát hiện. Cũng tạo một hình ảnh được chú thích với các hộp giới hạn có màu quanh những mã được phát hiện.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-read`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp hình ảnh và một trường JSON `settings` tùy chọn.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| tryHarder | boolean | No | `true` | Bật chế độ quét tích cực cho các mã vạch khó đọc hơn (chậm hơn nhưng kỹ càng hơn) |
+| tryHarder | boolean | Không | `true` | Bật chế độ quét tích cực cho các mã vạch khó đọc hơn (chậm hơn nhưng kỹ càng hơn) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
   -F 'settings={"tryHarder": true}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -62,30 +62,30 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
 }
 ```
 
-## Response Fields {#response-fields}
+## Trường phản hồi {#response-fields}
 
-| Field | Type | Description |
+| Trường | Kiểu | Mô tả |
 |-------|------|-------------|
 | filename | string | Tên tệp gốc |
 | barcodes | array | Mảng các đối tượng mã vạch được phát hiện |
 | annotatedUrl | string or null | URL để tải hình ảnh được chú thích (null nếu không tìm thấy mã vạch) |
 | previewUrl | string or null | Giống annotatedUrl (để tương thích xem trước ở frontend) |
 
-### Barcode Object {#barcode-object}
+### Đối tượng mã vạch {#barcode-object}
 
-| Field | Type | Description |
+| Trường | Kiểu | Mô tả |
 |-------|------|-------------|
 | type | string | Định dạng mã vạch (QRCode, EAN-13, Code128, DataMatrix, PDF417, v.v.) |
 | text | string | Nội dung đã giải mã của mã vạch |
 | position | object | Hộp giới hạn với tọa độ topLeft, topRight, bottomLeft, bottomRight |
 
-## Supported Barcode Types {#supported-barcode-types}
+## Các loại mã vạch được hỗ trợ {#supported-barcode-types}
 
 Mã vạch 1D: Code128, Code39, Code93, Codabar, EAN-8, EAN-13, ITF, UPC-A, UPC-E
 
 Mã vạch 2D: QRCode, DataMatrix, PDF417, Aztec, MaxiCode
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Sử dụng thư viện zxing-wasm để phát hiện mã vạch.
 - Hình ảnh được chú thích phủ lên các hộp giới hạn đa giác có màu và nhãn được đánh số trên mỗi mã vạch được phát hiện.

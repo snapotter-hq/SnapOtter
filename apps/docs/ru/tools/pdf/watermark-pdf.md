@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 4b382763b021
 ---
 
-# Watermark PDF {#watermark-pdf}
+# Водяной знак PDF {#watermark-pdf}
 
 Наложите текстовый водяной знак на каждую страницу PDF с настраиваемым положением, размером, непрозрачностью и поворотом.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 Принимает данные multipart form с PDF-файлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
@@ -25,13 +25,13 @@ i18n_output_hash: 4b382763b021
 | opacity | number | Нет | `0.3` | Непрозрачность водяного знака (0.05-1) |
 | rotation | number | Нет | `45` | Угол поворота в градусах (-180 до 180) |
 
-### Position Values {#position-values}
+### Значения положения {#position-values}
 
 - `tl` вверху слева, `tc` вверху по центру, `tr` вверху справа
 - `l` по центру слева, `c` по центру, `r` по центру справа
 - `bl` внизу слева, `bc` внизу по центру, `br` внизу справа
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Водяной знак отображается как текстовое наложение на каждой странице.
 - Один и тот же текст, положение и стиль водяного знака применяются единообразно ко всем страницам.

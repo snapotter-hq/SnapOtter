@@ -2,31 +2,31 @@
 description: "PDF के सभी पृष्ठों को मार्जिन से या किसी क्षेत्र तक क्रॉप करें।"
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: 6f8d3c02e8c1
+i18n_output_hash: 3760fb00a1c5
 i18n_hash_version: 2
 ---
 
-# Crop PDF {#crop-pdf}
+# PDF क्रॉप {#crop-pdf}
 
 PDF के सभी पृष्ठों को हर किनारे पर एक मार्जिन से, प्रत्येक किनारे के अलग मार्जिन से, या किसी क्षेत्र तक क्रॉप करें, जैसे शीट के एक कोने में छपा शिपिंग लेबल।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `uniform` | `uniform`, `sides`, या `region` |
-| margin | number | No | `20` | `uniform` मोड: हर किनारे के लिए पॉइंट में क्रॉप मार्जिन (0-2000) |
-| top, right, bottom, left | number | No | `0` | `sides` मोड: प्रत्येक किनारे के लिए पॉइंट में क्रॉप मार्जिन (0-2000) |
-| x, y | number | No | `0` | `region` मोड: पृष्ठ के बाएँ और ऊपरी किनारों से क्षेत्र की दूरी पॉइंट में |
-| width, height | number | No | `288`, `432` | `region` मोड: क्षेत्र का आकार पॉइंट में (4x6 in का लेबल) |
+| mode | string | नहीं | `uniform` | `uniform`, `sides`, या `region` |
+| margin | number | नहीं | `20` | `uniform` मोड: हर किनारे के लिए पॉइंट में क्रॉप मार्जिन (0-2000) |
+| top, right, bottom, left | number | नहीं | `0` | `sides` मोड: प्रत्येक किनारे के लिए पॉइंट में क्रॉप मार्जिन (0-2000) |
+| x, y | number | नहीं | `0` | `region` मोड: पृष्ठ के बाएँ और ऊपरी किनारों से क्षेत्र की दूरी पॉइंट में |
+| width, height | number | नहीं | `288`, `432` | `region` मोड: क्षेत्र का आकार पॉइंट में (4x6 in का लेबल) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - सभी मान PDF पॉइंट में हैं (1 पॉइंट = 1/72 इंच)। US Letter पृष्ठ 612 x 792 पॉइंट का होता है।
 - हर मोड केवल अपने फ़ील्ड पढ़ता है, इसलिए जो अनुरोध केवल `margin` भेजता है वह पहले की तरह काम करता है।

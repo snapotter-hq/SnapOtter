@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: c1b9109b0f82
 ---
 
-# Resize Video {#resize-video}
+# Zmień rozmiar wideo {#resize-video}
 
 Skaluje wideo do nowej rozdzielczości przy użyciu niestandardowych wymiarów w pikselach lub standardowego ustawienia wstępnego.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
 Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 
 Gdy `preset` ma wartość `"custom"`, należy podać co najmniej jeden z parametrów `width` lub `height`. Drugi wymiar skaluje się proporcjonalnie.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Wartości ustawień wstępnych odpowiadają standardowym wysokościom (np. `720p` = 1280x720, `1080p` = 1920x1080). Szerokość skaluje się proporcjonalnie na podstawie proporcji źródła.
 - Wymiary są zaokrąglane do liczb parzystych, zgodnie z wymaganiami większości kodeków wideo.

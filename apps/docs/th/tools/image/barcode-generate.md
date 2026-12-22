@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 8a8da6b3a98f
 ---
 
-# Barcode Generator {#barcode-generator}
+# สร้างบาร์โค้ด {#barcode-generator}
 
 สร้างรูปภาพบาร์โค้ดจากข้อความอินพุต รองรับรูปแบบ Code 128, EAN-13, UPC-A, Code 39, ITF-14 และ Data Matrix
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-generate`
 
 รับเนื้อหา `application/json` (ไม่ใช่ multipart) บาร์โค้ดถูกสร้างจากข้อความที่ให้มา ไม่ใช่จากไฟล์ที่อัปโหลด
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | ข้อความที่จะเข้ารหัสในบาร์โค้ด ไม่มีการจำกัดความยาวแบบตายตัว แต่ละรูปแบบจะปฏิเสธข้อความที่บรรจุไม่ได้ |
-| type | string | No | `"code128"` | รูปแบบบาร์โค้ด: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
-| scale | integer | No | `3` | ปัจจัยการปรับขนาดรูปภาพ (1-8) |
-| includeText | boolean | No | `true` | จะเรนเดอร์ข้อความใต้บาร์โค้ดหรือไม่ |
+| text | string | ใช่ | - | ข้อความที่จะเข้ารหัสในบาร์โค้ด ไม่มีการจำกัดความยาวแบบตายตัว แต่ละรูปแบบจะปฏิเสธข้อความที่บรรจุไม่ได้ |
+| type | string | ไม่ | `"code128"` | รูปแบบบาร์โค้ด: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
+| scale | integer | ไม่ | `3` | ปัจจัยการปรับขนาดรูปภาพ (1-8) |
+| includeText | boolean | ไม่ | `true` | จะเรนเดอร์ข้อความใต้บาร์โค้ดหรือไม่ |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
   -d '{"text": "5901234123457", "type": "ean13", "scale": 4}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต่างจากเครื่องมือส่วนใหญ่ เอนด์พอยต์นี้รับเนื้อหา JSON ไม่ใช่ multipart form data เนื่องจากบาร์โค้ดถูกสร้างจากข้อความมากกว่าไฟล์ที่อัปโหลด
 - EAN-13 ต้องมี 12 หรือ 13 หลักพอดี UPC-A ต้องมี 11 หรือ 12 หลักพอดี หากละเว้นหลักตรวจสอบ ระบบจะคำนวณให้อัตโนมัติ

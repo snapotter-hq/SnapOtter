@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 7d3fe3aec067
 ---
 
-# Convert Presentation {#convert-presentation}
+# Konversi Presentasi {#convert-presentation}
 
 Konversi presentasi antar format PowerPoint (PPTX) dan OpenDocument Presentation (ODP).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-presentation`
 
 Menerima multipart form data berisi file PowerPoint/ODP dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Format output: `pptx`, `odp` |
+| format | string | Ya | - | Format output: `pptx`, `odp` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
   -F 'settings={"format": "odp"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.pptx`, `.ppt`, `.odp`.
 - Konversi ditangani oleh LibreOffice yang berjalan headless di server.

@@ -2,7 +2,7 @@
 description: "ピクセル、パーセンテージ、選択した DPI での物理サイズ、またはフィットモードで画像をリサイズします。"
 i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: ee070a7a7920
+i18n_output_hash: 0a8739af7af1
 i18n_hash_version: 2
 ---
 
@@ -20,15 +20,15 @@ i18n_hash_version: 2
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| width | number | No | - | `unit` が `px` の場合はピクセル単位のターゲット幅（最大 16383）、それ以外は選択した単位の物理サイズ |
-| height | number | No | - | `unit` が `px` の場合はピクセル単位のターゲット高さ（最大 16383）、それ以外は選択した単位の物理サイズ |
-| unit | string | No | `"px"` | `width` と `height` の単位: `px`、`cm`、`mm`、`in`。物理単位は `dpi` でピクセルに変換され、`percentage` や `preset` とは組み合わせられません |
-| dpi | integer | No | `300` | 物理単位の変換に使用され、出力に書き込まれる印刷解像度（1〜2400） |
-| fit | string | No | `"contain"` | 画像を寸法にどう合わせるか: `contain`, `cover`, `fill`, `inside`, `outside` |
-| withoutEnlargement | boolean | No | `false` | 画像がターゲットより小さい場合に拡大を防ぐ |
-| percentage | number | No | - | パーセンテージでスケールする（例: 半分のサイズなら 50） |
-| preset | string | No | - | 下記の一覧にあるソーシャルメディアのキャンバス ID。幅と高さを設定し、`fit` のデフォルトを `cover` にします。 |
-| background | string | No | - | `fit: "contain"` の余白に使う 6 桁の 16 進カラー（例: `"#ffffff"`）。指定しない場合、アルファ対応形式は透明のままで、JPEG は黒で埋められます。 |
+| width | number | いいえ | - | `unit` が `px` の場合はピクセル単位のターゲット幅（最大 16383）、それ以外は選択した単位の物理サイズ |
+| height | number | いいえ | - | `unit` が `px` の場合はピクセル単位のターゲット高さ（最大 16383）、それ以外は選択した単位の物理サイズ |
+| unit | string | いいえ | `"px"` | `width` と `height` の単位: `px`、`cm`、`mm`、`in`。物理単位は `dpi` でピクセルに変換され、`percentage` や `preset` とは組み合わせられません |
+| dpi | integer | いいえ | `300` | 物理単位の変換に使用され、出力に書き込まれる印刷解像度（1〜2400） |
+| fit | string | いいえ | `"contain"` | 画像を寸法にどう合わせるか: `contain`, `cover`, `fill`, `inside`, `outside` |
+| withoutEnlargement | boolean | いいえ | `false` | 画像がターゲットより小さい場合に拡大を防ぐ |
+| percentage | number | いいえ | - | パーセンテージでスケールする（例: 半分のサイズなら 50） |
+| preset | string | いいえ | - | 下記の一覧にあるソーシャルメディアのキャンバス ID。幅と高さを設定し、`fit` のデフォルトを `cover` にします。 |
+| background | string | いいえ | - | `fit: "contain"` の余白に使う 6 桁の 16 進カラー（例: `"#ffffff"`）。指定しない場合、アルファ対応形式は透明のままで、JPEG は黒で埋められます。 |
 
 `width`、`height`、`percentage`、`preset` のうち少なくとも 1 つを指定する必要があります。プリセットがサイズを決めるため、`width`、`height`、`percentage` と同時には送信できません。
 

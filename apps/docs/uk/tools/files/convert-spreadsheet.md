@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 586f6b3bc56f
 ---
 
-# Convert Spreadsheet {#convert-spreadsheet}
+# Конвертація таблиці {#convert-spreadsheet}
 
 Конвертація електронних таблиць між форматами Excel (XLSX), OpenDocument Spreadsheet (ODS) та CSV. Багатоаркушеві книги експортують перший аркуш під час конвертації в CSV.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-spreadsheet`
 
 Приймає дані форми multipart з файлом Excel/ODS/CSV та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Формат виводу: `xlsx`, `ods`, `csv` |
+| format | string | Так | - | Формат виводу: `xlsx`, `ods`, `csv` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
   -F 'settings={"format": "csv"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 Повертає `202 Accepted`. Відстежуйте прогрес через SSE за адресою `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятні вхідні формати: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Під час конвертації багатоаркушевої книги в CSV експортується лише перший аркуш.

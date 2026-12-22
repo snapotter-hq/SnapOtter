@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 54b7da47b8a4
 ---
 
-# Video to Frames {#video-to-frames}
+# Wideo na klatki {#video-to-frames}
 
 Wyodrębnia pojedyncze klatki z wideo i pobiera je jako archiwum ZIP obrazów PNG lub JPG.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`.
 | timestamps | string | Nie | `""` | Znaczniki czasu oddzielone przecinkami w sekundach. Wymagane, gdy tryb to `"timestamps"` |
 | format | string | Nie | `"png"` | Format obrazu dla wyodrębnionych klatek: `png`, `jpg` |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 Wyodrębnij co 30. klatkę jako JPG:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Tryb `all` wyodrębnia każdą klatkę i może tworzyć bardzo duże pliki ZIP dla długich filmów. Użyj trybu `nth` lub `timestamps` do selektywnego wyodrębniania.
 - PNG zachowuje pełną jakość, ale tworzy większe pliki. JPG jest mniejszy, ale stratny.

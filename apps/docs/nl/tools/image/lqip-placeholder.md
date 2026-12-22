@@ -9,7 +9,7 @@ i18n_output_hash: b04cea872353
 
 Genereer een kleine low-quality afbeeldingsplaceholder (LQIP) vanuit een bronafbeelding. Retourneert een klein placeholderbestand samen met een base64 data-URI, een kant-en-klare HTML `<img>`-tag en een CSS `background-image`-snippet voor directe inbedding.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/lqip-placeholder`
 

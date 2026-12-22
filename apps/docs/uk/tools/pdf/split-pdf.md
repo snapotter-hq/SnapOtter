@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 27ef41b009c3
 ---
 
-# Split PDF {#split-pdf}
+# Розділення PDF {#split-pdf}
 
 Витягуйте діапазон сторінок у новий PDF або розділяйте документ на частини по N сторінок.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"range"` | Режим розділення: `range` або `every` |
+| mode | string | Ні | `"range"` | Режим розділення: `range` або `every` |
 | range | string | Коли режим `range` | - | Діапазон сторінок у синтаксисі qpdf, наприклад `"1-5,8,10-z"` |
 | everyN | integer | Коли режим `every` | - | Розділити на частини по N сторінок (1-500) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 Витягання конкретних сторінок:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - У режимі `range` повертається один PDF, що містить вибрані сторінки.
 - У режимі `every` результатом є архів ZIP, що містить окремі частини.

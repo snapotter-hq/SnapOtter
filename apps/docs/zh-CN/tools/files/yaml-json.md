@@ -9,17 +9,17 @@ i18n_output_hash: 6a8b52e9fe79
 
 在 YAML 与 JSON 格式之间双向转换。上传 YAML 文件可得到 JSON，或上传 JSON 文件可得到 YAML。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/yaml-json`
 
 接受包含 YAML 或 JSON 文件的 multipart 表单数据。无需 settings 字段。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。转换方向由输入文件的扩展名决定。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 YAML 转 JSON：
 
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/yaml-json \
   -F "file=@config.json"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/yaml-json \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 转换方向会从输入文件的扩展名自动检测：`.yaml` 或 `.yml` 生成 `.json`，而 `.json` 生成 `.yaml`。
 - `.yaml` 和 `.yml` 两种扩展名都被接受。

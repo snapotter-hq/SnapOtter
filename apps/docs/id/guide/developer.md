@@ -2,7 +2,7 @@
 description: "Penyiapan pengembangan lokal, perintah, konvensi kode, dan cara menambahkan tool baru ke SnapOtter."
 i18n_source_hash: 51bc3897c52f
 i18n_provenance: machine
-i18n_output_hash: ae6327738a97
+i18n_output_hash: d2a2be7f352c
 i18n_hash_version: 2
 ---
 
@@ -81,7 +81,7 @@ pnpm test:coverage      # tests with coverage report
 - Zod untuk semua validasi input API
 - Tidak ada modifikasi pada file konfigurasi Biome, TypeScript, atau editor. Perbaiki kodenya, bukan linter-nya.
 
-## Database {#database}
+## Basis data {#database}
 
 PostgreSQL 17 melalui Drizzle ORM (pg-core). Dev lokal memerlukan Postgres dan Redis yang berjalan - mulai keduanya dengan:
 

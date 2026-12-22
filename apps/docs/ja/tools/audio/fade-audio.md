@@ -17,10 +17,10 @@ i18n_output_hash: a506e108365e
 
 ## パラメータ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| fadeInS | number | No | `1` | フェードインの長さ（秒、0〜30） |
-| fadeOutS | number | No | `1` | フェードアウトの長さ（秒、0〜30） |
+| fadeInS | number | いいえ | `1` | フェードインの長さ（秒、0〜30） |
+| fadeOutS | number | いいえ | `1` | フェードアウトの長さ（秒、0〜30） |
 
 ## リクエスト例 {#example-request}
 

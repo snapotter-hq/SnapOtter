@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 8f952ccbb441
 ---
 
-# AI Colorization {#ai-colorization}
+# تلوين بـ AI {#ai-colorization}
 
 حوّل الصور بالأبيض والأسود أو بتدرّج الرمادي إلى ألوان كاملة باستخدام الذكاء الاصطناعي (نموذج DDColor مع OpenCV DNN كخيار احتياطي).
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/colorize`
 
@@ -17,15 +17,15 @@ i18n_output_hash: 8f952ccbb441
 
 **حزمة النموذج:** `object-eraser-colorize` (1-2 غيغابايت)
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ملف الصورة (multipart) |
-| intensity | number | No | `1.0` | شدة اللون (0-1). القيم الأقل تنتج تلوينًا أكثر خفوتًا |
-| model | string | No | `"auto"` | النموذج المستخدم: `auto`، `ddcolor`، `opencv` |
+| file | file | نعم | - | ملف الصورة (multipart) |
+| intensity | number | لا | `1.0` | شدة اللون (0-1). القيم الأقل تنتج تلوينًا أكثر خفوتًا |
+| model | string | لا | `"auto"` | النموذج المستخدم: `auto`، `ddcolor`، `opencv` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
@@ -33,9 +33,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
   -F 'settings={"intensity":0.9,"model":"auto"}'
 ```
 
-## Response {#response}
+## الاستجابة {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### الاستجابة الأولية (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -44,14 +44,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### التقدّم (SSE على `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Colorizing...","percent":55}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### النتيجة النهائية (عبر SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Colorizing...","percent":55}
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يتطلب تثبيت حزمة النموذج `object-eraser-colorize` (1-2 غيغابايت).
 - ينتج DDColor نتائج أعلى جودة لكنه أبطأ؛ وOpenCV DNN أسرع بجودة أقل قليلًا. يستخدم `auto` نموذج DDColor عند توفره مع OpenCV كخيار احتياطي.

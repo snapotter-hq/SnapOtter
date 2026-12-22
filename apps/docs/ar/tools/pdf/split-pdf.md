@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: a54bcf3b9649
 ---
 
-# Split PDF {#split-pdf}
+# تقسيم PDF {#split-pdf}
 
 استخرج نطاقاً من الصفحات إلى ملف PDF جديد، أو قسّم مستنداً إلى أجزاء من N صفحة.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF وحقل `settings` بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"range"` | وضع التقسيم: `range` أو `every` |
+| mode | string | لا | `"range"` | وضع التقسيم: `range` أو `every` |
 | range | string | عندما يكون الوضع `range` | - | نطاق الصفحات بصيغة qpdf، مثل `"1-5,8,10-z"` |
 | everyN | integer | عندما يكون الوضع `every` | - | التقسيم إلى أجزاء من N صفحة (من 1 إلى 500) |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 استخراج صفحات محدّدة:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - في وضع `range`، يُعاد ملف PDF واحد يحتوي على الصفحات المحدّدة.
 - في وضع `every`، تكون النتيجة أرشيف ZIP يحتوي على الأجزاء الفردية.

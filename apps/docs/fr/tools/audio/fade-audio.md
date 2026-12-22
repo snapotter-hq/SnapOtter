@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/fade-audio \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Réglez l'une ou l'autre des valeurs sur `0` pour ignorer ce sens de fondu. Au moins une doit être supérieure à 0.
 - La durée du fondu est bornée à la longueur de l'audio si elle la dépasse.

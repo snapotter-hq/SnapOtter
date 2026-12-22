@@ -90,7 +90,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement/analyze 
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Cet outil utilise la factory synchrone `createToolRoute`, il renvoie donc une réponse standard (pas de 202 asynchrone).
 - Le paramètre `mode` ajuste la pondération des corrections (par exemple, le mode portrait est plus doux sur les tons chair, le mode paysage renforce la saturation).

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 8bffef670f80
 ---
 
-# Web-Optimize PDF {#web-optimize-pdf}
+# PDF Web 最適化 {#web-optimize-pdf}
 
 PDF をリニアライズし、ファイル全体を待たずに Web ブラウザでプログレッシブにダウンロード・表示できるようにします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 PDF ファイルを含む multipart フォームデータを受け付けます。`settings` フィールドは不要です。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定パラメータはありません。PDF ファイルをそのままアップロードしてください。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - リニアライズは PDF の内部構造を再配置し、ファイル全体のダウンロードが完了する前に最初のページをレンダリングできるようにします。
 - リニアライズ用データが追加されるため、出力ファイルは入力よりわずかに大きくなる場合があります。

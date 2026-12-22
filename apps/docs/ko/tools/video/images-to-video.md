@@ -2,32 +2,32 @@
 description: "여러 이미지를 슬라이드쇼 비디오, 애니메이션 GIF 또는 애니메이션 WebP로 만듭니다."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 657cddaeb38b
+i18n_output_hash: 35d464f49247
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# 이미지를 동영상으로 {#images-to-video}
 
 이미지 세트를 이미지당 지속 시간, 해상도, 프레임 레이트를 구성할 수 있는 슬라이드쇼 비디오로 만들거나, 프레임당 시간과 반복 횟수를 지정한 애니메이션 GIF 또는 WebP로 만듭니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 이미지 파일 두 개 이상과 JSON `settings` 필드가 담긴 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | 출력 형식: `mp4`, `gif`, `webp` |
-| secondsPerImage | number | No | `2` | MP4 전용. 이미지당 표시 지속 시간(초, 0.5-10) |
-| resolution | string | No | `"720p"` | MP4 전용. 출력 해상도: `1080p`, `720p`, `square` |
-| fps | integer | No | `30` | MP4 전용. 출력 프레임 레이트(10-60) |
-| frameDelayMs | integer | No | `500` | GIF 및 WebP 전용. 각 이미지를 표시하는 시간(밀리초, 20-10000) |
-| loop | integer | No | `0` | GIF 및 WebP 전용. 애니메이션을 재생하는 횟수. `0`이면 무한 반복(0-100) |
+| outputFormat | string | 아니요 | `"mp4"` | 출력 형식: `mp4`, `gif`, `webp` |
+| secondsPerImage | number | 아니요 | `2` | MP4 전용. 이미지당 표시 지속 시간(초, 0.5-10) |
+| resolution | string | 아니요 | `"720p"` | MP4 전용. 출력 해상도: `1080p`, `720p`, `square` |
+| fps | integer | 아니요 | `30` | MP4 전용. 출력 프레임 레이트(10-60) |
+| frameDelayMs | integer | 아니요 | `500` | GIF 및 WebP 전용. 각 이미지를 표시하는 시간(밀리초, 20-10000) |
+| loop | integer | 아니요 | `0` | GIF 및 WebP 전용. 애니메이션을 재생하는 횟수. `0`이면 무한 반복(0-100) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 요청당 이미지 파일 2-60개를 허용합니다. 이미지는 업로드 순서대로 비디오에 나타납니다.
 - MP4의 경우 이미지는 종횡비를 유지하면서 목표 해상도에 맞게 크기가 조정되고 패딩됩니다.

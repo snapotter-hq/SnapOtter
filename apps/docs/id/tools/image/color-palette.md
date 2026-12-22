@@ -9,7 +9,7 @@ i18n_output_hash: f5e6cff88bc4
 
 Ekstrak warna dominan dari gambar dan kembalikan sebagai nilai warna hex. Menggunakan analisis frekuensi terkuantisasi untuk mengidentifikasi warna yang paling menonjol dan berbeda secara visual.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/color-palette`
 
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
 
 ## Field Respons {#response-fields}
 
-| Field | Tipe | Deskripsi |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | filename | string | Nama file yang disanitasi |
 | colors | array | Array string warna dalam format yang diminta, diurutkan berdasarkan dominasi (paling sering muncul lebih dulu) |

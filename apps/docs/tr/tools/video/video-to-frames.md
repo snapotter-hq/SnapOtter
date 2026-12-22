@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: a622be5da8ce
 ---
 
-# Video to Frames {#video-to-frames}
+# Videodan Kareler {#video-to-frames}
 
 Bir videodan tek tek kareleri çıkarın ve bunları PNG veya JPG görüntülerinden oluşan bir ZIP arşivi olarak indirin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | Çıkarma modu: `all`, `nth`, `timestamps` |
-| n | integer | No | `10` | Her N'inci kareyi çıkar (2-1000). Yalnızca mode `"nth"` olduğunda kullanılır |
-| timestamps | string | No | `""` | Saniye cinsinden virgülle ayrılmış zaman damgaları. mode `"timestamps"` olduğunda gereklidir |
-| format | string | No | `"png"` | Çıkarılan kareler için görüntü formatı: `png`, `jpg` |
+| mode | string | Hayır | `"all"` | Çıkarma modu: `all`, `nth`, `timestamps` |
+| n | integer | Hayır | `10` | Her N'inci kareyi çıkar (2-1000). Yalnızca mode `"nth"` olduğunda kullanılır |
+| timestamps | string | Hayır | `""` | Saniye cinsinden virgülle ayrılmış zaman damgaları. mode `"timestamps"` olduğunda gereklidir |
+| format | string | Hayır | `"png"` | Çıkarılan kareler için görüntü formatı: `png`, `jpg` |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 Her 30. kareyi JPG olarak çıkar:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - `all` modu her kareyi çıkarır ve uzun videolar için çok büyük ZIP dosyaları üretebilir. Seçici çıkarma için `nth` veya `timestamps` modunu kullanın.
 - PNG tam kaliteyi korur ancak daha büyük dosyalar üretir. JPG daha küçüktür ancak kayıplıdır.

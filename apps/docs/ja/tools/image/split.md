@@ -9,22 +9,22 @@ i18n_output_hash: ed25c8d33ed5
 
 1枚の画像を、列/行数または特定のピクセル寸法でグリッドタイルに分割します。すべてのタイルを含むZIPアーカイブを返します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/split`
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| columns | integer | No | 3 | 分割する列数（1〜100） |
-| rows | integer | No | 3 | 分割する行数（1〜100） |
-| tileWidth | integer | No | - | タイルの幅（ピクセル、最小10）。`tileWidth`と`tileHeight`の両方が設定されている場合、`columns`より優先されます。 |
-| tileHeight | integer | No | - | タイルの高さ（ピクセル、最小10）。`tileWidth`と`tileHeight`の両方が設定されている場合、`rows`より優先されます。 |
-| outputFormat | string | No | `"original"` | タイルの出力フォーマット: `original`, `png`, `jpg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | 非可逆フォーマットの出力品質（1〜100） |
+| columns | integer | いいえ | 3 | 分割する列数（1〜100） |
+| rows | integer | いいえ | 3 | 分割する行数（1〜100） |
+| tileWidth | integer | いいえ | - | タイルの幅（ピクセル、最小10）。`tileWidth`と`tileHeight`の両方が設定されている場合、`columns`より優先されます。 |
+| tileHeight | integer | いいえ | - | タイルの高さ（ピクセル、最小10）。`tileWidth`と`tileHeight`の両方が設定されている場合、`rows`より優先されます。 |
+| outputFormat | string | いいえ | `"original"` | タイルの出力フォーマット: `original`, `png`, `jpg`, `webp`, `avif`, `jxl` |
+| quality | number | いいえ | 90 | 非可逆フォーマットの出力品質（1〜100） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/split \
@@ -33,13 +33,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/split \
   --output split-tiles.zip
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 レスポンスは`Content-Type: application/zip`とともにZIPファイルとして直接ストリーミングされます。ファイル名は`split-<jobId>.zip`のパターンに従います。
 
 ZIP内の各タイルは`<originalBaseName>_r<row>_c<col>.<ext>`という名前になります（例: `photo_r1_c1.png`, `photo_r2_c3.webp`）。
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 単一の画像ファイルを受け付けます。
 - HEIC、RAW、PSD、SVGの入力フォーマットに対応します（自動的にデコードされます）。

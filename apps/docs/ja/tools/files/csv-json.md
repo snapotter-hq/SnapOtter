@@ -2,26 +2,26 @@
 description: "CSV と JSON を双方向に変換します。"
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: 759f7f7c0979
+i18n_output_hash: c20dcf89a1a6
 ---
 
-# CSV to JSON {#csv-to-json}
+# CSV / JSON 変換 {#csv-to-json}
 
 CSV と JSON 形式を双方向に変換します。CSV または TSV ファイルをアップロードするとオブジェクトの JSON 配列が得られ、JSON（オブジェクトの配列、またはそれを包むオブジェクト）をアップロードすると CSV ファイルが得られます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 
 CSV、TSV、または JSON ファイルと JSON `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | JSON 出力をインデント付きで整形して表示します |
+| pretty | boolean | いいえ | `true` | JSON 出力をインデント付きで整形して表示します |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 CSV から JSON:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 変換方向は入力ファイルの拡張子から自動検出されます。`.csv` または `.tsv` は `.json` を生成し、`.json` は `.csv` を生成します。
 - `pretty` パラメータは JSON 出力にのみ影響します。`false` に設定すると、出力はコンパクトな 1 行の JSON 文字列になります。

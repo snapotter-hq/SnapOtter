@@ -17,10 +17,10 @@ i18n_output_hash: f3535f1e8bb2
 
 ## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| startS | number | No | `0` | 起始时间，单位秒（最小 0） |
-| durationS | number | No | `30` | 片段时长，单位秒（1 到 30） |
+| startS | number | 否 | `0` | 起始时间，单位秒（最小 0） |
+| durationS | number | 否 | `30` | 片段时长，单位秒（1 到 30） |
 
 ## 请求示例 {#example-request}
 

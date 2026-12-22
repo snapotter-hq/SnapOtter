@@ -2,7 +2,7 @@
 description: "Vul de formuliervelden van een PDF in en vlakt het resultaat af."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: 119a137672f2
+i18n_output_hash: 8da17b27c2a8
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Typ waarden in de AcroForm-velden van een PDF en bak ze standaard in de pagina, zodat de download geen bewerkbaar formulier meer is.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
@@ -37,7 +37,7 @@ De namen komen uit de PDF zelf. Een naam die meerdere widgets delen, behandelt d
 
 De webapp leest dezelfde namen wanneer je een PDF uploadt: hij toont elk veld, laat alleen-lezen velden uitgeschakeld, slaat handtekeningen over en stuurt de bewerkbare waarden als `fields`.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd invoerformaat: `.pdf`.
 - Dit is een snel (synchroon) hulpmiddel dat het resultaat direct teruggeeft.

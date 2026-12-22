@@ -6,33 +6,33 @@ i18n_output_hash: c4ce9aecc620
 i18n_hash_version: 2
 ---
 
-# Text Overlay {#text-overlay}
+# 텍스트 오버레이 {#text-overlay}
 
 선택적 드롭 섀도우와 반투명 배경 상자와 함께 스타일이 적용된 텍스트를 이미지에 추가합니다. 사진의 제목, 캡션 또는 주석에 적합합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/text-overlay`
 
 이미지 파일과 JSON `settings` 필드를 담은 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | 오버레이할 텍스트. 고정된 길이 제한은 없습니다. 설정 페이로드 크기가 한도입니다. |
-| fontSize | number | No | `48` | 글꼴 크기(픽셀) (8 ~ 200) |
-| color | string | No | `"#FFFFFF"` | 텍스트 색상(hex 형식, `#RRGGBB`) |
-| position | string | No | `"bottom"` | 배치: `top`, `center`, `bottom` 또는 `custom`(텍스트를 `x`와 `y`에 배치) |
-| x | number | No | `50` | 텍스트 블록의 가로 중심으로, 이미지 너비에 대한 백분율 (0 ~ 100). `position`이 `custom`일 때만 사용됩니다 |
-| y | number | No | `50` | 텍스트 블록의 세로 중심으로, 이미지 높이에 대한 백분율 (0 ~ 100). `position`이 `custom`일 때만 사용됩니다 |
-| wrap | boolean | No | `true` | 긴 텍스트를 여러 줄로 줄바꿈 |
-| maxWidth | number | No | `90` | 줄바꿈된 한 줄의 최대 너비로, 이미지 너비에 대한 백분율 (10 ~ 100) |
-| backgroundBox | boolean | No | `false` | 텍스트 뒤에 반투명 배경 사각형 표시 |
-| backgroundColor | string | No | `"#000000"` | 배경 상자 색상(hex 형식, `#RRGGBB`) |
-| shadow | boolean | No | `true` | 텍스트 뒤에 드롭 섀도우 적용 |
+| text | string | 예 | - | 오버레이할 텍스트. 고정된 길이 제한은 없습니다. 설정 페이로드 크기가 한도입니다. |
+| fontSize | number | 아니요 | `48` | 글꼴 크기(픽셀) (8 ~ 200) |
+| color | string | 아니요 | `"#FFFFFF"` | 텍스트 색상(hex 형식, `#RRGGBB`) |
+| position | string | 아니요 | `"bottom"` | 배치: `top`, `center`, `bottom` 또는 `custom`(텍스트를 `x`와 `y`에 배치) |
+| x | number | 아니요 | `50` | 텍스트 블록의 가로 중심으로, 이미지 너비에 대한 백분율 (0 ~ 100). `position`이 `custom`일 때만 사용됩니다 |
+| y | number | 아니요 | `50` | 텍스트 블록의 세로 중심으로, 이미지 높이에 대한 백분율 (0 ~ 100). `position`이 `custom`일 때만 사용됩니다 |
+| wrap | boolean | 아니요 | `true` | 긴 텍스트를 여러 줄로 줄바꿈 |
+| maxWidth | number | 아니요 | `90` | 줄바꿈된 한 줄의 최대 너비로, 이미지 너비에 대한 백분율 (10 ~ 100) |
+| backgroundBox | boolean | 아니요 | `false` | 텍스트 뒤에 반투명 배경 사각형 표시 |
+| backgroundColor | string | 아니요 | `"#000000"` | 배경 상자 색상(hex 형식, `#RRGGBB`) |
+| shadow | boolean | 아니요 | `true` | 텍스트 뒤에 드롭 섀도우 적용 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
   -F 'settings={"text": "Caption", "fontSize": 36, "position": "bottom", "backgroundBox": true, "backgroundColor": "#000000"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `top`, `center`, `bottom`에서는 텍스트가 가로로 가운데 정렬됩니다. `top`과 `bottom`은 가장자리에서 글꼴 크기만큼 여백을 둡니다.
 - `custom`에서는 블록이 `x`와 `y`를 중심으로 배치되며, 들어갈 수 있으면 이미지 안에 유지됩니다.

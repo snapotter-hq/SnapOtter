@@ -2,7 +2,7 @@
 description: "Đặt hoặc kiểm tra độ phân giải in (DPI) của ảnh."
 i18n_source_hash: 4c0dd13b499a
 i18n_provenance: machine
-i18n_output_hash: fa87d6e17ded
+i18n_output_hash: a7994efd5cee
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Đặt độ phân giải in được lưu trong ảnh, hoặc lấy mẫu lại các pixel để ảnh giữ nguyên kích thước vật lý ở độ phân giải mới. Phản hồi cũng báo mật độ mà tệp mang trước khi thay đổi.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-dpi`
 
@@ -18,10 +18,10 @@ Nhận dữ liệu biểu mẫu multipart gồm một tệp ảnh và một trư
 
 ## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| dpi | integer | No | `300` | Độ phân giải in tính bằng số chấm trên mỗi inch (1-2400) |
-| mode | string | No | `"metadataOnly"` | `metadataOnly` chỉ đổi thẻ; `resample` co giãn các pixel để kích thước in giữ nguyên |
+| dpi | integer | Không | `300` | Độ phân giải in tính bằng số chấm trên mỗi inch (1-2400) |
+| mode | string | Không | `"metadataOnly"` | `metadataOnly` chỉ đổi thẻ; `resample` co giãn các pixel để kích thước in giữ nguyên |
 
 ### Chế độ {#modes}
 

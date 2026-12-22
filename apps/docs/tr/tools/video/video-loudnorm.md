@@ -2,24 +2,24 @@
 description: "Video ses seviyesini -16 LUFS akış hedefine normalize edin."
 i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 42667091c115
+i18n_output_hash: 4cc914fc298d
 ---
 
 # Video Sesini Normalleştir {#normalize-audio}
 
 Video ses seviyesini, akış ve podcast'ler için bir hedef olan -16 LUFS değerine EBU R128 ses yüksekliği ölçümüyle normalize edin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/video-loudnorm`
 
 Bir video dosyası içeren multipart form data kabul eder. Bu aracın yapılandırılabilir ayarı yoktur.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın parametresi yoktur. Ses parçasına -16 LUFS değerinde EBU R128 ses yüksekliği normalizasyonu uygular.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - FFmpeg'in `loudnorm` filtresini kullanır; -16 LUFS entegre ses yüksekliği, -1.5 dBTP gerçek tepe ve 11 LU ses yüksekliği aralığını hedefler. EBU R128 ses yüksekliği ölçümüdür; -16 LUFS akış ve podcast'ler için bir hedeftir.
 - Kaynak ses örnekleme hızı çıktıda korunur.

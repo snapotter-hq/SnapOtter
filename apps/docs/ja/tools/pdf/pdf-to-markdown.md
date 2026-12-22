@@ -2,25 +2,25 @@
 description: "PDF を Markdown に変換し、PDF にある見出し、リスト、表を保持します。"
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: 87ffe5323a20
+i18n_output_hash: d2759b6c4edd
 i18n_hash_version: 2
 ---
 
-# PDF to Markdown {#pdf-to-markdown}
+# PDF から Markdown {#pdf-to-markdown}
 
 PDF を Markdown ファイルに変換します。wiki、静的サイト、LLM パイプラインにそのまま使えます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 PDF ファイルを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定可能なパラメータはありません。PDF をアップロードすると `.md` ファイルが返されます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
 
 大きな PDF は同期ウィンドウを超えることがあります。その場合、API は `202` と `jobId` を返し、進捗は `/api/v1/jobs/{jobId}/progress` で確認できます。
 
-## What gets kept {#what-gets-kept}
+## 保持される内容 {#what-gets-kept}
 
 PDF は構造ではなく位置付きのテキストを保存しているため、変換時に構造を推定します。
 
@@ -53,7 +53,7 @@ PDF は構造ではなく位置付きのテキストを保存しているため�
 
 画像は破棄されます。複数段組みや特殊なページデザインはベストエフォートのため、使用前に出力を確認してください。
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.pdf`。
 - レスポンスの `chars` フィールドは、Markdown 出力の長さです。

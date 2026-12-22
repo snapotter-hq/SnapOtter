@@ -2,11 +2,11 @@
 description: "圍繞主體裁切攝影棚拍攝的產品照片並逐張提升曝光,裁切使用 AI 背景移除。"
 i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: f806c848e2b0
+i18n_output_hash: a4a79b232393
 i18n_hash_version: 2
 ---
 
-# Product Photo Finish {#product-photo-finish}
+# 商品圖精修 {#product-photo-finish}
 
 在攝影棚拍攝的產品照片中找出主體,依邊距圍繞主體裁切,並逐張提升曝光。它適用於在純色攝影棚背景上拍攝的一切照片:裁切會跟隨主體而不是背景,因此漸層背景、柔和陰影以及碰到畫面邊緣的道具都不會像 Smart Crop 的 Auto Trim 那樣造成干擾。
 

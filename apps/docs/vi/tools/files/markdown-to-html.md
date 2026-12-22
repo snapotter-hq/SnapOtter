@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 85942e6caf12
 ---
 
-# Markdown to HTML {#markdown-to-html}
+# Markdown sang HTML {#markdown-to-html}
 
 Chuyển đổi một tệp Markdown thành một trang HTML độc lập. Các ảnh từ xa được tham chiếu trong nguồn được giữ nguyên trong đầu ra.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-html`
 
 Nhận dữ liệu multipart form với một tệp Markdown.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số cấu hình. Tải lên một tệp Markdown và nó sẽ được chuyển đổi sang HTML.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
   -F "file=@notes.md"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Các định dạng đầu vào được chấp nhận: `.md`, `.markdown`.
 - Đây là một công cụ nhanh (đồng bộ) trả về kết quả trực tiếp.

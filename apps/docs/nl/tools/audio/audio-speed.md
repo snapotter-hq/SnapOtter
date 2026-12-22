@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: e12f8459ba08
 ---
 
-# Audio Speed {#audio-speed}
+# Audiosnelheid {#audio-speed}
 
 Versnel of vertraag audioweergave door een snelheidsvermenigvuldiger toe te passen.
 

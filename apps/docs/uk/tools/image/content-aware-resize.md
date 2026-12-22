@@ -2,15 +2,15 @@
 description: "Зміна розміру методом швів, що додає або видаляє пікселі вздовж малозначущих шляхів для збереження ключового вмісту та облич."
 i18n_source_hash: 80f3a367ed3a
 i18n_provenance: machine
-i18n_output_hash: 9fd960b81a2a
+i18n_output_hash: b1ac4137a142
 i18n_hash_version: 2
 ---
 
-# Content-Aware Resize {#content-aware-resize}
+# Контентно-залежне масштабування {#content-aware-resize}
 
 Зміна розміру методом швів, що інтелектуально видаляє або додає пікселі вздовж шляхів найменшої візуальної значущості, зберігаючи важливий вміст і за бажанням захищаючи обличчя.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/content-aware-resize`
 
@@ -18,21 +18,21 @@ i18n_hash_version: 2
 
 **Model bundle:** Не потрібен для базової роботи. Захист облич використовує пакет `face-detection` (30-60 MB), якщо увімкнено.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Файл зображення (multipart) |
-| width | number | No | - | Цільова ширина в пікселях |
-| height | number | No | - | Цільова висота в пікселях |
-| protectFaces | boolean | No | `false` | Виявляти та захищати обличчя від видалення швів |
-| blurRadius | number | No | `4` | Радіус попереднього розмиття для розрахунку енергії (0-20) |
-| sobelThreshold | number | No | `2` | Поріг виявлення країв за методом Собеля (1-20). Вищі значення роблять алгоритм агресивнішим |
-| square | boolean | No | `false` | Змінити розмір до квадрата (використовує меншу сторону) |
+| file | file | Так | - | Файл зображення (multipart) |
+| width | number | Ні | - | Цільова ширина в пікселях |
+| height | number | Ні | - | Цільова висота в пікселях |
+| protectFaces | boolean | Ні | `false` | Виявляти та захищати обличчя від видалення швів |
+| blurRadius | number | Ні | `4` | Радіус попереднього розмиття для розрахунку енергії (0-20) |
+| sobelThreshold | number | Ні | `2` | Поріг виявлення країв за методом Собеля (1-20). Вищі значення роблять алгоритм агресивнішим |
+| square | boolean | Ні | `false` | Змінити розмір до квадрата (використовує меншу сторону) |
 
 Потрібно вказати принаймні один із `width`, `height` або `square`.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/content-aware-resize \
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/content-aware-resize \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Використовує бібліотеку швів `caire` для зміни розміру з урахуванням вмісту.
 - Зменшує, видаляючи шви, або збільшує, вставляючи їх. Кожна сторона може зрости щонайбільше вдвічі від оригінального розміру.

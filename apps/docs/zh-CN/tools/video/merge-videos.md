@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 3ee706e3e2c9
 ---
 
-# Merge Videos {#merge-videos}
+# 合并视频 {#merge-videos}
 
 将多个视频片段合并为单个 MP4 文件。所有输入都会归一化为第一个视频的分辨率和 30 fps。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/merge-videos`
 
 接受包含两个或更多视频文件的 multipart 表单数据。这是一个异步端点：它会立即返回 `202 Accepted`，进度通过 SSE 在 `GET /api/v1/jobs/{jobId}/progress` 处流式传输。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有设置参数。上传 2-10 个视频文件作为多个 `file` 部分。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
   -F "file=@outro.mp4"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 片段按上传顺序拼接。
 - 所有片段都会重新编码以匹配第一个片段的分辨率、帧率（30 fps）和编解码器（H.264）。不匹配的输入会自动归一化。

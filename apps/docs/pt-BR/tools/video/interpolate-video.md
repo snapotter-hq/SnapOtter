@@ -2,7 +2,7 @@
 description: "Aumenta a taxa de quadros de um vídeo gerando novos quadros intermediários."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: ab3851904ca1
+i18n_output_hash: 5d0a97b688ff
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Aumenta a taxa de quadros de um vídeo gerando quadros intermediários com estimativa de movimento. Um clipe de 30 fps vira 60 fps de verdade em vez de duplicar cada quadro. Consome muita CPU e é bem mais lento que [Alterar FPS](/pt-BR/tools/video/change-fps).
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 Aceita dados multipart com um arquivo de vídeo e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` define uma taxa alvo absoluta. `multiplier` multiplica a taxa de origem |
-| fps | number | No | `60` | Taxa de quadros alvo (1-240), usada quando `mode` é `fps` |
-| multiplier | number | No | `2` | Multiplicador da taxa de origem, `2` ou `4`, usado quando `mode` é `multiplier` |
-| quality | string | No | `standard` | `standard` ou `high`. `high` amplia a busca de movimento e custa bem mais CPU |
+| mode | string | Não | `fps` | `fps` define uma taxa alvo absoluta. `multiplier` multiplica a taxa de origem |
+| fps | number | Não | `60` | Taxa de quadros alvo (1-240), usada quando `mode` é `fps` |
+| multiplier | number | Não | `2` | Multiplicador da taxa de origem, `2` ou `4`, usado quando `mode` é `multiplier` |
+| quality | string | Não | `standard` | `standard` ou `high`. `high` amplia a busca de movimento e custa bem mais CPU |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - A saída mantém o contêiner e o áudio da origem. A faixa de áudio é copiada, então duração e sincronia não mudam.
 - A estimativa de movimento sofre em oclusões e cortes secos, o que pode borrar bordas. A qualidade `high` busca mais, mas não elimina isso.

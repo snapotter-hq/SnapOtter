@@ -2,7 +2,7 @@
 description: "Amplía imágenes de 2x a 4x con la superresolución por IA Real-ESRGAN conservando el detalle fino."
 i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: 987ce1ac5323
+i18n_output_hash: c6ac25988358
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Mejora por superresolución con IA usando Real-ESRGAN. Amplía imágenes de 2x a 4x conservando el detalle.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/upscale`
 

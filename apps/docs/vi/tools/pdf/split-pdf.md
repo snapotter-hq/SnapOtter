@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 7d1c45b9ffc5
 ---
 
-# Split PDF {#split-pdf}
+# Tách PDF {#split-pdf}
 
 Trích xuất một phạm vi trang thành một PDF mới, hoặc chia một tài liệu thành các khối gồm N trang.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một
 | range | string | Khi mode là `range` | - | Phạm vi trang theo cú pháp qpdf, ví dụ `"1-5,8,10-z"` |
 | everyN | integer | Khi mode là `every` | - | Chia thành các khối gồm N trang (1-500) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 Trích xuất các trang cụ thể:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Ở chế độ `range`, một PDF duy nhất chứa các trang đã chọn được trả về.
 - Ở chế độ `every`, kết quả là một kho lưu trữ ZIP chứa các phần riêng lẻ.

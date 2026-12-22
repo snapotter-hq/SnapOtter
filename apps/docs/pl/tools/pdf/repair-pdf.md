@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: ad4bb1033364
 ---
 
-# Repair PDF {#repair-pdf}
+# Napraw PDF {#repair-pdf}
 
 Spróbuj naprawić uszkodzony lub zniszczony plik PDF, rekonstruując jego wewnętrzną strukturę.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF. Pole `settings` nie jest wymagane.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma parametrów ustawień. Prześlij uszkodzony plik PDF bezpośrednio.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Walidacja strukturalna na wejściu jest pomijana, aby przepuścić uszkodzone pliki.
 - Naprawa działa na zasadzie najlepszego wysiłku; poważnie uszkodzone pliki mogą nie zostać w pełni odzyskane.

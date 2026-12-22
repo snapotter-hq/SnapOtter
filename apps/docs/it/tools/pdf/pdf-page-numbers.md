@@ -9,25 +9,25 @@ i18n_output_hash: 8ec33a3992b8
 
 Aggiungi i numeri di pagina "Pagina N di M" a ogni pagina di un PDF.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | position | string | No | `"bc"` | Posizionamento del numero di pagina: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
 | fontSize | integer | No | `10` | Dimensione del carattere in punti (6-24) |
 
-### Position Values {#position-values}
+### Valori di posizione {#position-values}
 
 - `tl` in alto a sinistra, `tc` in alto al centro, `tr` in alto a destra
 - `bl` in basso a sinistra, `bc` in basso al centro, `br` in basso a destra
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - I numeri di pagina vengono resi nel formato "Pagina 1 di 10".
 - I numeri vengono aggiunti a ogni pagina, incluse eventuali pagine di titolo o di copertina.

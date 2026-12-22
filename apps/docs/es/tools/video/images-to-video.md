@@ -2,23 +2,23 @@
 description: "Convierte un conjunto de imágenes en un vídeo de presentación, un GIF animado o un WebP animado."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 317d2b92f922
+i18n_output_hash: 3c11a14bc87f
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# Imágenes a vídeo {#images-to-video}
 
 Convierte un conjunto de imágenes en un vídeo de presentación con duración por imagen, resolución y velocidad de fotogramas configurables, o en un GIF o WebP animado con un tiempo fijo por fotograma y un número de repeticiones.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 Acepta datos de formulario multipart con dos o más archivos de imagen y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | outputFormat | string | No | `"mp4"` | Formato de salida: `mp4`, `gif`, `webp` |
 | secondsPerImage | number | No | `2` | Solo MP4. Duración de visualización por imagen en segundos (0.5-10) |
@@ -27,7 +27,7 @@ Acepta datos de formulario multipart con dos o más archivos de imagen y un camp
 | frameDelayMs | integer | No | `500` | Solo GIF y WebP. Tiempo que se muestra cada imagen, en milisegundos (20-10000) |
 | loop | integer | No | `0` | Solo GIF y WebP. Cuántas veces se reproduce la animación; `0` se repite sin fin (0-100) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Acepta de 2 a 60 archivos de imagen por petición. Las imágenes aparecen en el vídeo en el orden de subida.
 - En MP4, las imágenes se redimensionan y se rellenan para ajustarse a la resolución objetivo conservando la relación de aspecto.

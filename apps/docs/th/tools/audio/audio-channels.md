@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: ed8deb0adf27
 ---
 
-# Audio Channels {#audio-channels}
+# ช่องสัญญาณเสียง {#audio-channels}
 
 แปลงเสียงระหว่างเลย์เอาต์โมโนกับสเตอริโอ หรือสลับช่องสัญญาณซ้ายและขวาของไฟล์สเตอริโอ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/audio-channels`
 

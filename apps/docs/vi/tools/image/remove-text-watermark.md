@@ -2,7 +2,7 @@
 description: "Tự động xóa hình mờ văn bản khỏi ảnh, từ các vùng cố định được lưu thành preset hoặc bằng cách phát hiện văn bản qua OCR, rồi lấp khoảng trống bằng LaMa inpainting."
 i18n_source_hash: 3d32ce063caa
 i18n_provenance: human
-i18n_output_hash: 98d2fc635d05
+i18n_output_hash: 55d9ecfd84aa
 i18n_hash_version: 2
 ---
 
@@ -15,7 +15,7 @@ Có hai cách chỉ ra vị trí hình mờ, và có thể kết hợp cả hai:
 - **Vùng cố định.** Một hình chữ nhật cho theo tỷ lệ của ảnh, chẳng hạn góc dưới bên phải. Cùng một vùng co giãn theo mọi kích thước ảnh, nên một preset đã lưu dùng được cho nhà cung cấp luôn đặt hình mờ ở cùng một chỗ.
 - **Phát hiện.** OCR tìm văn bản và chỉ văn bản đó bị xóa. Khi đã đặt vùng, việc phát hiện chỉ diễn ra trong các vùng đó, nhờ vậy tránh nhãn sản phẩm ở chỗ khác trong khung hình.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/remove-text-watermark`
 

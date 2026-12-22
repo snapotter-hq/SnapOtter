@@ -2,7 +2,7 @@
 description: "Word डॉक्यूमेंट को Markdown में बदलें, छवियाँ media फ़ोल्डर में रखी जाती हैं।"
 i18n_source_hash: 5914acfdd8cd
 i18n_provenance: human
-i18n_output_hash: d3ea2d7c5f5c
+i18n_output_hash: c1b7fce16dde
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 Word डॉक्यूमेंट (DOCX) को Markdown में बदलें, जिसे आप विकी, डॉक्स साइट या Git रिपॉज़िटरी में रख सकते हैं।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/docx-to-markdown`
 
 `.docx` फ़ाइल के साथ multipart फ़ॉर्म डेटा स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। Word डॉक्यूमेंट अपलोड करें और Markdown पाएँ।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
 
 शीर्षक, सूचियाँ, बोल्ड, इटैलिक, लिंक, कोड ब्लॉक और तालिकाएँ Markdown में बदल जाती हैं। रूपांतरण सर्वर पर Pandoc में चलता है।
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.docx`।
 - खराब या अपठनीय DOCX को खाली फ़ाइल लौटाने के बजाय `400` और कोड `DOCUMENT_UNREADABLE` के साथ अस्वीकार किया जाता है।

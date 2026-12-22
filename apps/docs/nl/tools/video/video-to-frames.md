@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 39fce0ef9ffc
 ---
 
-# Video to Frames {#video-to-frames}
+# Video naar frames {#video-to-frames}
 
 Haal individuele frames uit een video en download ze als een ZIP-archief met PNG- of JPG-afbeeldingen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
@@ -24,7 +24,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 | timestamps | string | Nee | `""` | Door komma's gescheiden tijdstempels in seconden. Vereist wanneer mode `"timestamps"` is |
 | format | string | Nee | `"png"` | Afbeeldingsformaat voor geëxtraheerde frames: `png`, `jpg` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 Elk 30ste frame extraheren als JPG:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De modus `all` extraheert elk frame en kan voor lange video's zeer grote ZIP-bestanden opleveren. Gebruik de modus `nth` of `timestamps` voor selectieve extractie.
 - PNG behoudt de volledige kwaliteit maar produceert grotere bestanden. JPG is kleiner maar lossy.

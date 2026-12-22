@@ -2,21 +2,21 @@
 description: "Endpoint preset konversi khusus yang dihasilkan dari katalog tool SnapOtter."
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: 20e33ecedfec
+i18n_output_hash: 4a776b4374f9
 i18n_hash_version: 2
 ---
 
-# Conversion Presets {#conversion-presets}
+# Preset Konversi {#conversion-presets}
 
 SnapOtter menyediakan 121 endpoint preset konversi khusus selain tool konverter dasar. Setiap preset mengunci format output dan mendelegasikan ke pipeline pemrosesan dasarnya, sehingga perilaku, validasi, dan kontrak output-nya sesuai dengan tool dasar yang tercantum di bawah.
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## Pola endpoint API {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 Kirim `multipart/form-data` dengan bagian `file` dan string JSON `settings` opsional. Preset mengikuti kontrak respons dari tool dasar. Preset cepat biasanya mengembalikan `200` dengan `downloadUrl`, tetapi dapat mengembalikan `202` jika melampaui jendela tunggu sinkron. Preset video dan preset file/dokumen yang berjalan lama mengembalikan `202` dan aliran progres dari `/api/v1/jobs/<jobId>/progress`. Preset PDF-ke-gambar mengembalikan URL unduhan halaman ditambah URL ZIP.
 
-## Image Presets {#image-presets}
+## Preset Gambar {#image-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ Kirim `multipart/form-data` dengan bagian `file` dan string JSON `settings` opsi
 | `gif-to-pdf` | GIF to PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS to PDF | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## Preset Video {#video-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ Kirim `multipart/form-data` dengan bagian `file` dan string JSON `settings` opsi
 | `ass-to-srt` | ASS to SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | none |
 | `srt-to-ass` | SRT to ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | none |
 
-## Audio Presets {#audio-presets}
+## Preset Audio {#audio-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ Kirim `multipart/form-data` dengan bagian `file` dan string JSON `settings` opsi
 | `aiff-to-ogg` | AIFF to OGG | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | none |
 | `aiff-to-m4a` | AIFF to M4A | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | none |
 
-## PDF Presets {#pdf-presets}
+## Preset PDF {#pdf-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ Kirim `multipart/form-data` dengan bagian `file` dan string JSON `settings` opsi
 | `pdf-to-png` | PDF to PNG | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF to TIFF | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## Preset File {#files-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ Kirim `multipart/form-data` dengan bagian `file` dan string JSON `settings` opsi
 | `woff2-to-ttf` | WOFF2 to TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | none |
 | `ttf-to-woff2` | TTF to WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | none |
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Preset adalah endpoint API kelas satu dan juga valid dalam permintaan batch di mana route dasarnya mendukung pemrosesan batch.
 - Preset yang menggunakan konversi video dapat mengembalikan `202 Accepted`; sambungkan ke endpoint SSE progres pekerjaan sebelum mengunduh hasilnya.

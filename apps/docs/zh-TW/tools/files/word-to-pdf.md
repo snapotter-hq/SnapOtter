@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 24dc9904a254
 ---
 
-# Word to PDF {#word-to-pdf}
+# Word 轉 PDF {#word-to-pdf}
 
 將 Word 文件、OpenDocument 文字、RTF 或純文字檔案轉換為 PDF。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/word-to-pdf`
 
 接受包含 Word/ODT/RTF/TXT 檔案的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有可設定的參數。上傳一個文件，它就會被轉換為 PDF。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 回傳 `202 Accepted`。可透過 SSE 在 `/api/v1/jobs/{jobId}/progress` 追蹤進度。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 接受的輸入格式：`.docx`、`.doc`、`.odt`、`.rtf`、`.txt`。
 - 轉換由伺服器上以無介面模式執行的 LibreOffice 處理。

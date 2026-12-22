@@ -9,7 +9,7 @@ i18n_output_hash: a54ac814a64e
 
 Convierte un archivo Markdown en una página HTML independiente. Las imágenes remotas referenciadas en el origen se dejan tal cual en la salida.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-html`
 

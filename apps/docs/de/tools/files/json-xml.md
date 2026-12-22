@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: a13754d9a95d
 ---
 
-# JSON to XML {#json-to-xml}
+# JSON zu XML {#json-to-xml}
 
 Konvertiert zwischen den Formaten JSON und XML in beide Richtungen. Lade eine JSON-Datei hoch, um XML zu erhalten, oder lade eine XML-Datei hoch, um JSON zu erhalten.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 
 Akzeptiert Multipart-Formulardaten mit einer JSON- oder XML-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | pretty | boolean | Nein | `true` | Ausgabe mit Einrückung formatiert ausgeben |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 JSON zu XML:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
   -F 'settings={"pretty": true}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Die Konvertierungsrichtung wird automatisch aus der Dateierweiterung der Eingabe erkannt: `.json` erzeugt `.xml`, und `.xml` erzeugt `.json`.
 - Der Parameter `pretty` gilt für beide Richtungen. Bei `false` ist die Ausgabe kompakt und ohne Einrückung.

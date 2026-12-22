@@ -9,20 +9,20 @@ i18n_output_hash: 01b93cef469b
 
 Divide un archivo CSV o TSV grande en archivos más pequeños según el número de filas. Devuelve un archivo ZIP que contiene las partes.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/split-csv`
 
 Acepta datos de formulario multipart con un archivo CSV y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | rowsPerFile | integer | No | `1000` | Número de filas de datos por archivo de salida (1-1.000.000) |
 | keepHeader | boolean | No | `true` | Repetir la fila de encabezado en cada archivo de salida |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
   -F 'settings={"rowsPerFile": 500, "keepHeader": true}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - La salida siempre es un archivo ZIP que contiene las partes del CSV dividido, nombradas secuencialmente (por ejemplo, `part-1.csv`, `part-2.csv`).
 - Cuando `keepHeader` es `true`, cada parte incluye la fila de encabezado original para que cada archivo pueda usarse de forma independiente.

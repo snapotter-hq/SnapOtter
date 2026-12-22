@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 99ec6a975387
 ---
 
-# Merge PDFs {#merge-pdfs}
+# Об'єднання PDF {#merge-pdfs}
 
 Об'єднуйте два або більше файлів PDF в один документ, зберігаючи порядок сторінок кожного вхідного файлу.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 Приймає багаточастинні (multipart) дані форми з двома або більше файлами PDF. Поле `settings` не потрібне.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має параметрів налаштувань. Просто завантажте два або більше файлів PDF.
 
-| Constraint | Value |
+| Constraint | Значення |
 |------------|-------|
 | Minimum files | 2 |
 | Maximum files | 20 |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Файли об'єднуються в тому порядку, в якому їх завантажено.
 - Потрібно щонайменше два файли PDF; запит завершиться помилкою 400, якщо надано менше.

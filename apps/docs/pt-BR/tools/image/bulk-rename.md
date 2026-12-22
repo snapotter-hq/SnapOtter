@@ -9,7 +9,7 @@ i18n_output_hash: e37bffd2121d
 
 Renomeie várias imagens usando um modelo de padrão com marcadores para índice, índice com preenchimento de zeros e nome de arquivo original. Retorna um arquivo ZIP contendo todas as imagens renomeadas.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/bulk-rename`
 

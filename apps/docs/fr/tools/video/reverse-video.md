@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 06cd0ece1e18
 ---
 
-# Reverse Video {#reverse-video}
+# Inverser une vidéo {#reverse-video}
 
 Lit un clip vidéo à l'envers. La piste audio est également inversée.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 Accepte des données de formulaire multipart avec un fichier vidéo. Cet outil n'a aucun réglage configurable.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 Cet outil n'a aucun paramètre. Il inverse la vidéo entière.
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Limité aux clips d'une durée maximale de 5 minutes. Les vidéos plus longues sont rejetées avec une erreur 400.
 - Les pistes vidéo et audio sont toutes deux inversées. Pour inverser la vidéo sans l'audio, coupez le son au préalable.

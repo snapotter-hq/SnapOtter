@@ -2,7 +2,7 @@
 description: "ลบการป้องกันชีตและสมุดงานออกจากไฟล์ Office หรือถอดรหัสไฟล์ด้วยรหัสผ่านที่ทราบ"
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: edd8601a033e
+i18n_output_hash: 104bb0fc298c
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 ลบการป้องกันชีตและสมุดงานออกจากไฟล์ Excel หรือถอดรหัสไฟล์ .xlsx, .docx หรือ .pptx เมื่อทราบรหัสผ่าน
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 รับข้อมูลแบบฟอร์ม multipart พร้อมไฟล์ Office และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 | พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | รหัสผ่านสำหรับถอดรหัสไฟล์ที่เข้ารหัส (1-256 ตัวอักษร) |
+| password | string | ไม่ | - | รหัสผ่านสำหรับถอดรหัสไฟล์ที่เข้ารหัส (1-256 ตัวอักษร) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - การป้องกันชีตและสมุดงานไม่ใช่การเข้ารหัส เว้นรหัสผ่านว่างไว้เพื่อลบการป้องกันโดยไม่ต้องใช้รหัสผ่าน
 - สำหรับไฟล์ที่เข้ารหัสด้วยรหัสผ่านสำหรับเปิด ให้ใส่รหัสผ่านนั้นในฟิลด์การตั้งค่า

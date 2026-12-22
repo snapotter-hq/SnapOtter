@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 9b907993cf84
 ---
 
-# Unlock PDF {#unlock-pdf}
+# PDF अनलॉक {#unlock-pdf}
 
 सही पासवर्ड प्रदान करके एक एन्क्रिप्टेड PDF से पासवर्ड सुरक्षा हटाएं।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| password | string | Yes | - | PDF को डिक्रिप्ट करने के लिए पासवर्ड (1-256 अक्षर) |
+| password | string | हाँ | - | PDF को डिक्रिप्ट करने के लिए पासवर्ड (1-256 अक्षर) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - सही पासवर्ड प्रदान किया जाना चाहिए; एक गलत पासवर्ड 400 त्रुटि लौटाता है।
 - डिक्रिप्शन के लिए यूज़र पासवर्ड या ओनर पासवर्ड में से कोई भी काम करेगा।

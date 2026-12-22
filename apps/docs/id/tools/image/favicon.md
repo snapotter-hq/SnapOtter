@@ -5,31 +5,31 @@ i18n_provenance: human
 i18n_output_hash: 8d0c0e40c85d
 ---
 
-# Favicon Generator {#favicon-generator}
+# Generator Favicon {#favicon-generator}
 
 Hasilkan satu set lengkap file favicon dan ikon aplikasi dari gambar sumber. Menghasilkan semua ukuran standar yang dibutuhkan untuk browser, perangkat Apple, dan Android, beserta web manifest dan cuplikan HTML.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/favicon`
 
 Menerima multipart form data dengan satu atau lebih file gambar dan sebuah field JSON `settings` opsional.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| background | string | No | - | Warna hex latar belakang (mis. `"#ffffff"`). Bila diatur, ikon akan diratakan ke warna ini. |
-| padding | integer | No | `0` | Persentase padding di sekitar konten ikon (0 hingga 40) |
-| radius | integer | No | `0` | Persentase radius sudut untuk ikon dengan sudut membulat (0 hingga 50) |
-| sizes | integer[] | No | - | Batasi output ke ukuran piksel tertentu (mis. `[16, 32, 180]`). Kosongkan untuk menghasilkan semua ukuran standar. |
-| themeColor | string | No | `"#ffffff"` | Warna hex tema untuk web manifest |
+| background | string | Tidak | - | Warna hex latar belakang (mis. `"#ffffff"`). Bila diatur, ikon akan diratakan ke warna ini. |
+| padding | integer | Tidak | `0` | Persentase padding di sekitar konten ikon (0 hingga 40) |
+| radius | integer | Tidak | `0` | Persentase radius sudut untuk ikon dengan sudut membulat (0 hingga 50) |
+| sizes | integer[] | Tidak | - | Batasi output ke ukuran piksel tertentu (mis. `[16, 32, 180]`). Kosongkan untuk menghasilkan semua ukuran standar. |
+| themeColor | string | Tidak | `"#ffffff"` | Warna hex tema untuk web manifest |
 
-## Generated Files {#generated-files}
+## File yang Dihasilkan {#generated-files}
 
 Untuk setiap gambar input, file-file berikut dihasilkan:
 
-| File | Size | Purpose |
+| File | Size | Tujuan |
 |------|------|---------|
 | `favicon-16x16.png` | 16x16 | Ikon tab browser |
 | `favicon-32x32.png` | 32x32 | Ikon tab browser (HiDPI) |
@@ -41,7 +41,7 @@ Untuk setiap gambar input, file-file berikut dihasilkan:
 | `manifest.json` | - | Web app manifest dengan referensi ikon |
 | `favicon-snippet.html` | - | Tag link HTML siap pakai |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Gambar sumber tunggal dengan sudut membulat dan padding:
 
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/favicon \
   -F "file=@logo-dark.png"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 Responsnya adalah file ZIP yang di-stream langsung. Header respons adalah:
 
@@ -70,7 +70,7 @@ Content-Type: application/zip
 Content-Disposition: attachment; filename="favicons-a1b2c3d4.zip"
 ```
 
-## HTML Snippet Included {#html-snippet-included}
+## Cuplikan HTML yang Disertakan {#html-snippet-included}
 
 ZIP menyertakan sebuah file `favicon-snippet.html` yang bisa Anda tempelkan ke `<head>` HTML Anda:
 
@@ -83,7 +83,7 @@ ZIP menyertakan sebuah file `favicon-snippet.html` yang bisa Anda tempelkan ke `
 <link rel="manifest" href="/manifest.json">
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Gambar sumber diubah ukurannya menggunakan mode fit `cover`, artinya gambar dipotong untuk mengisi setiap ukuran persegi. Untuk hasil terbaik, gunakan gambar sumber berbentuk persegi.
 - Bila beberapa file diunggah, masing-masing mendapat subfoldernya sendiri di ZIP (dinamai sesuai file sumber).

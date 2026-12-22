@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 721a7cb8c4e2
 ---
 
-# Rotate PDF {#rotate-pdf}
+# Поворот PDF {#rotate-pdf}
 
 Поверните все или выбранные страницы PDF на указанный угол.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/rotate-pdf`
 
 Принимает данные multipart form с PDF-файлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
 | angle | integer | Нет | `90` | Угол поворота: `90`, `180` или `270` |
 | range | string | Нет | `"1-z"` | Диапазон страниц в синтаксисе qpdf, например `"1-5,8"` (`"1-z"` = все страницы) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
   -F 'settings={"angle": 90, "range": "1-3"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Поворот выполняется по часовой стрелке.
 - Диапазоны страниц используют синтаксис qpdf: `1-5` для страниц с 1 по 5, `z` для последней страницы, а запятые для объединения диапазонов.

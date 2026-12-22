@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: b81d7d533585
 ---
 
-# Replace Audio {#replace-audio}
+# 音声差し替え {#replace-audio}
 
 動画の音声トラックを音声ファイルに差し替えます。動画と音声ファイルの両方をアップロードします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 ちょうど2つのファイルを含む multipart フォームデータを受け付けます。動画ファイルの後に音声ファイルを続けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定パラメータはありません。動画ファイルと音声ファイルを2つの `file` パートとしてアップロードします。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - ちょうど2つのファイルをアップロードする必要があります。1つ目は動画、2つ目は音声ファイルである必要があります。
 - 音声ファイルが動画より長い場合、動画の長さに合わせてトリミングされます。短い場合、残りの動画は無音で再生されます。

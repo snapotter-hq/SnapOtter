@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: b49f60ebee62
 ---
 
-# Image Info {#image-info}
+# ข้อมูลภาพ {#image-info}
 
 เครื่องมือวิเคราะห์แบบอ่านอย่างเดียวที่คืนค่าเมทาดาทาของภาพอย่างครบถ้วน รวมถึงขนาด รูปแบบ พื้นที่สี การมีอยู่ของ EXIF/ICC/XMP และสถิติ histogram ต่อช่องสัญญาณ ไม่ผลิตไฟล์ผลลัพธ์ที่ประมวลผลแล้ว
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/info`
 
 รับข้อมูลแบบ multipart form data ที่มีไฟล์ภาพ ไม่จำเป็นต้องมีฟิลด์การตั้งค่า
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ที่กำหนดค่าได้ เพียงอัปโหลดไฟล์ภาพ
 
-| Field | Type | Required | Description |
+| ฟิลด์ | ชนิด | จำเป็น | คำอธิบาย |
 |-------|------|----------|-------------|
-| file | file | Yes | ภาพที่จะวิเคราะห์ |
+| file | file | ใช่ | ภาพที่จะวิเคราะห์ |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/info \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/info \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -60,9 +60,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/info \
 }
 ```
 
-## Response Fields {#response-fields}
+## ฟิลด์ในการตอบกลับ {#response-fields}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | filename | string | ชื่อไฟล์ที่ทำความสะอาดแล้ว |
 | fileSize | number | ขนาดไฟล์เป็นไบต์ |
@@ -83,7 +83,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/info \
 | pages | number | จำนวนหน้า (สำหรับรูปแบบหลายหน้าเช่น TIFF, GIF) |
 | histogram | array | สถิติต่อช่องสัญญาณ (ค่าต่ำสุด สูงสุด ค่าเฉลี่ย ส่วนเบี่ยงเบนมาตรฐาน) |
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - นี่คือ endpoint แบบอ่านอย่างเดียว ไม่ผลิตไฟล์ผลลัพธ์ที่ดาวน์โหลดได้หรือ `jobId`
 - สำหรับภาพรูปแบบ RAW (DNG, CR2, NEF, ARW เป็นต้น) จะใช้ ExifTool เพื่อดึงขนาดเซนเซอร์ที่แท้จริงและ flag เมทาดาทาที่ Sharp อ่านโดยตรงไม่ได้

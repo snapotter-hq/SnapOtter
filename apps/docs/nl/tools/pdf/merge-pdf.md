@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 948726ac482d
 ---
 
-# Merge PDFs {#merge-pdfs}
+# PDF's samenvoegen {#merge-pdfs}
 
 Combineer twee of meer PDF-bestanden tot één document, met behoud van de paginavolgorde van elk invoerbestand.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
@@ -24,7 +24,7 @@ Dit hulpmiddel heeft geen instellingsparameters. Upload gewoon twee of meer PDF-
 | Minimum aantal bestanden | 2 |
 | Maximum aantal bestanden | 20 |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Bestanden worden samengevoegd in de volgorde waarin ze worden geüpload.
 - Er zijn minstens twee PDF-bestanden vereist; het verzoek mislukt met een 400-fout als er minder worden aangeleverd.

@@ -9,7 +9,7 @@ i18n_output_hash: 479ac15b53a7
 
 Converta apresentações do PowerPoint ou OpenDocument em PDF, com um slide por página.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/files/powerpoint-to-pdf`
 

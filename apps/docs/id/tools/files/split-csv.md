@@ -9,7 +9,7 @@ i18n_output_hash: 8e7485f67004
 
 Pisahkan berkas CSV atau TSV besar menjadi berkas-berkas lebih kecil berdasarkan jumlah baris. Mengembalikan arsip ZIP yang berisi bagian-bagiannya.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/split-csv`
 

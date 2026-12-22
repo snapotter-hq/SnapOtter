@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 66d33a80de5a
 ---
 
-# Watermark PDF {#watermark-pdf}
+# PDF 透かし {#watermark-pdf}
 
 位置、サイズ、不透明度、回転を設定できるテキスト透かしを PDF のすべてのページにスタンプします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 PDF ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | 透かしのテキスト（1〜200 文字） |
-| position | string | No | `"c"` | ページ上の配置: `tl`、`tc`、`tr`、`l`、`c`、`r`、`bl`、`bc`、`br` |
-| fontSize | integer | No | `48` | フォントサイズ（ポイント単位、6〜72） |
-| opacity | number | No | `0.3` | 透かしの不透明度（0.05〜1） |
-| rotation | number | No | `45` | 回転角度（度単位、-180〜180） |
+| text | string | はい | - | 透かしのテキスト（1〜200 文字） |
+| position | string | いいえ | `"c"` | ページ上の配置: `tl`、`tc`、`tr`、`l`、`c`、`r`、`bl`、`bc`、`br` |
+| fontSize | integer | いいえ | `48` | フォントサイズ（ポイント単位、6〜72） |
+| opacity | number | いいえ | `0.3` | 透かしの不透明度（0.05〜1） |
+| rotation | number | いいえ | `45` | 回転角度（度単位、-180〜180） |
 
-### Position Values {#position-values}
+### 位置の値 {#position-values}
 
 - `tl` 左上、`tc` 中央上、`tr` 右上
 - `l` 左中央、`c` 中央、`r` 右中央
 - `bl` 左下、`bc` 中央下、`br` 右下
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 透かしは各ページ上のテキストオーバーレイとしてレンダリングされます。
 - 同じ透かしテキスト、位置、スタイルがすべてのページに一様に適用されます。

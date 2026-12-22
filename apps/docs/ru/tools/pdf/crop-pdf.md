@@ -2,21 +2,21 @@
 description: "Обрезка всех страниц PDF по полям или до заданной области."
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: 5a30f8f4cd9c
+i18n_output_hash: 8444cff6262f
 i18n_hash_version: 2
 ---
 
-# Crop PDF {#crop-pdf}
+# Обрезка PDF {#crop-pdf}
 
 Обрежьте все страницы PDF с одним полем на каждом краю, с отдельным полем для каждого края или до заданной области, например транспортной этикетки, напечатанной в углу листа.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
 Принимает данные multipart form с PDF-файлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
@@ -26,7 +26,7 @@ i18n_hash_version: 2
 | x, y | number | Нет | `0` | Режим `region`: смещение области от левого и верхнего краёв страницы в пунктах |
 | width, height | number | Нет | `288`, `432` | Режим `region`: размер области в пунктах (этикетка 4x6 in) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Все значения задаются в пунктах PDF (1 пункт = 1/72 дюйма). Страница US Letter имеет размер 612 x 792 пункта.
 - Каждый режим читает только свои поля, поэтому запрос, отправляющий только `margin`, продолжает работать.

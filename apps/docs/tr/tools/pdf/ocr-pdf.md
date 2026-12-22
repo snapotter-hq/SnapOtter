@@ -2,11 +2,11 @@
 description: "Yerleşik Tesseract veya isteğe bağlı yüksek doğruluklu RapidOCR çalışma zamanı ile taranan PDF'lerden metni yerel olarak çıkarın."
 i18n_source_hash: 9eaea1789626
 i18n_provenance: human
-i18n_output_hash: e65f24e2650b
+i18n_output_hash: 79b342ff7bb0
 i18n_hash_version: 2
 ---
 
-# PDF OCR {#pdf-ocr}
+# PDF'den Metin Çıkarma (OCR) {#pdf-ocr}
 
 PDF'yi harici bir hizmete göndermeden, taranan PDF belgelerinden metni sayfa sayfa çıkarın. Yerleşik `fast` katmanı Tesseract'yi kullanır. İsteğe bağlı `balanced` ve `best` katmanları, sabitlenmiş PP-OCR ONNX modelleriyle RapidOCR'yi kullanır.
 

@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: ed48742a7fdb
 ---
 
-# Video Speed {#video-speed}
+# Vitesse vidéo {#video-speed}
 
 Accélère ou ralentit une vidéo avec une option pour préserver la hauteur tonale de l'audio.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-speed`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `2` | Multiplicateur de vitesse (0.25-4). Les valeurs supérieures à 1 accélèrent, inférieures à 1 ralentissent |
-| keepPitch | boolean | No | `true` | Préserve la hauteur tonale de l'audio lors du changement de vitesse |
+| factor | number | Non | `2` | Multiplicateur de vitesse (0.25-4). Les valeurs supérieures à 1 accélèrent, inférieures à 1 ralentissent |
+| keepPitch | boolean | Non | `true` | Préserve la hauteur tonale de l'audio lors du changement de vitesse |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
   -F 'settings={"factor": 0.5, "keepPitch": true}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Un facteur de `2` double la vitesse de lecture (réduit de moitié la durée). Un facteur de `0.5` réduit de moitié la vitesse de lecture (double la durée).
 - Lorsque `keepPitch` vaut `true`, l'audio est étiré temporellement pour que les voix sonnent de façon naturelle. Lorsqu'il vaut `false`, la hauteur tonale se décale proportionnellement à la vitesse.

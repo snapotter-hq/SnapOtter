@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 77ddd3007fa2
 ---
 
-# Markdown to HTML {#markdown-to-html}
+# Markdown을 HTML로 {#markdown-to-html}
 
 Markdown 파일을 독립형 HTML 페이지로 변환합니다. 소스에서 참조된 원격 이미지는 출력에 그대로 남습니다.
 

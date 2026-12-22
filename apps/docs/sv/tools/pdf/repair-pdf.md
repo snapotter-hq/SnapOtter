@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 6c2f016abc0a
 ---
 
-# Repair PDF {#repair-pdf}
+# Reparera PDF {#repair-pdf}
 
 Försök reparera en skadad eller korrupt PDF genom att rekonstruera dess interna struktur.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil. Inget fält `settings` krävs.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga inställningsparametrar. Ladda upp den skadade PDF-filen direkt.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Strukturell validering hoppas över på indata för att släppa igenom felaktigt utformade filer.
 - Reparation är bästa möjliga försök; allvarligt korrupta filer kanske inte kan återställas helt.

@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 2094f1b77eb2
 ---
 
-# Crop Video {#crop-video}
+# Recadrer une vidéo {#crop-video}
 
 Recadre une région rectangulaire d'une vidéo en spécifiant la taille et la position de la région.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| width | integer | Yes | - | Largeur de la région de recadrage en pixels (minimum 16) |
-| height | integer | Yes | - | Hauteur de la région de recadrage en pixels (minimum 16) |
-| x | integer | No | `0` | Décalage horizontal par rapport au coin supérieur gauche |
-| y | integer | No | `0` | Décalage vertical par rapport au coin supérieur gauche |
+| width | integer | Oui | - | Largeur de la région de recadrage en pixels (minimum 16) |
+| height | integer | Oui | - | Hauteur de la région de recadrage en pixels (minimum 16) |
+| x | integer | Non | `0` | Décalage horizontal par rapport au coin supérieur gauche |
+| y | integer | Non | `0` | Décalage vertical par rapport au coin supérieur gauche |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - La région de recadrage doit tenir dans les dimensions de la vidéo. Si `x + width` ou `y + height` dépasse la taille source, la requête renvoie une erreur 400.
 - La taille de recadrage minimale est de 16x16 pixels.

@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 29449012b96a
 ---
 
-# Video to Frames {#video-to-frames}
+# 影片轉影格 {#video-to-frames}
 
 從影片中擷取個別影格，並以 PNG 或 JPG 圖片的 ZIP 封存檔形式下載。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 接受包含一個影片檔案和一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | 擷取模式：`all`、`nth`、`timestamps` |
-| n | integer | No | `10` | 每隔 N 個影格擷取一次（2-1000）。僅在模式為 `"nth"` 時使用 |
-| timestamps | string | No | `""` | 以逗號分隔、以秒為單位的時間戳記。當模式為 `"timestamps"` 時為必填 |
-| format | string | No | `"png"` | 擷取影格的圖片格式：`png`、`jpg` |
+| mode | string | 否 | `"all"` | 擷取模式：`all`、`nth`、`timestamps` |
+| n | integer | 否 | `10` | 每隔 N 個影格擷取一次（2-1000）。僅在模式為 `"nth"` 時使用 |
+| timestamps | string | 否 | `""` | 以逗號分隔、以秒為單位的時間戳記。當模式為 `"timestamps"` 時為必填 |
+| format | string | 否 | `"png"` | 擷取影格的圖片格式：`png`、`jpg` |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 每隔 30 個影格擷取一次並輸出為 JPG：
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `all` 模式會擷取每一個影格，對於長影片可能產生非常大的 ZIP 檔案。請使用 `nth` 或 `timestamps` 模式進行選擇性擷取。
 - PNG 保留完整品質但檔案較大。JPG 較小但為有損格式。

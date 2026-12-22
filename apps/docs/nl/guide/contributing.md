@@ -40,7 +40,7 @@ We accepteren pull requests voor:
 - Functies die niet vooraf zijn besproken en goedgekeurd
 - Wijzigingen aan `packages/ai/` zonder voorafgaand overleg
 
-## Contributor License Agreement {#contributor-license-agreement}
+## Licentieovereenkomst voor bijdragers {#contributor-license-agreement}
 
 Voordat we je eerste PR kunnen samenvoegen, moet je onze [Individual CLA](https://github.com/snapotter-hq/snapotter/blob/main/CLA.md) ondertekenen. Dit is een eenmalige vereiste.
 

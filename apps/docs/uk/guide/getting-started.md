@@ -2,7 +2,7 @@
 description: "Встановіть SnapOtter через Docker однією командою, увійдіть і відкрийте перший інструмент. Охоплює прискорення на GPU, слабкі машини, Docker Compose і збірку з вихідного коду."
 i18n_source_hash: 64abe2ea3000
 i18n_provenance: human
-i18n_output_hash: 42d3e4ca5f3b
+i18n_output_hash: e0a59b26cc8e
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ volumes:
 
 У Podman із SELinux див. [Podman і SELinux](/uk/guide/deployment#podman-selinux).
 
-### Docker Compose (production) {#docker-compose}
+### Docker Compose (продакшн) {#docker-compose}
 
 Використовуйте виробничий файл, який підтримується і тестується з кожним релізом, замість копіювання скороченого прикладу Compose з цієї сторінки:
 

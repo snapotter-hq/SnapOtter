@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: fcb97abe8b99
 ---
 
-# Video to Frames {#video-to-frames}
+# Video zu Einzelbildern {#video-to-frames}
 
 Einzelne Frames aus einem Video extrahieren und als ZIP-Archiv mit PNG- oder JPG-Bildern herunterladen.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` entgegen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | Extraktionsmodus: `all`, `nth`, `timestamps` |
-| n | integer | No | `10` | Jeden N-ten Frame extrahieren (2-1000). Wird nur verwendet, wenn der Modus `"nth"` ist |
-| timestamps | string | No | `""` | Kommagetrennte Zeitstempel in Sekunden. Erforderlich, wenn der Modus `"timestamps"` ist |
-| format | string | No | `"png"` | Bildformat für extrahierte Frames: `png`, `jpg` |
+| mode | string | Nein | `"all"` | Extraktionsmodus: `all`, `nth`, `timestamps` |
+| n | integer | Nein | `10` | Jeden N-ten Frame extrahieren (2-1000). Wird nur verwendet, wenn der Modus `"nth"` ist |
+| timestamps | string | Nein | `""` | Kommagetrennte Zeitstempel in Sekunden. Erforderlich, wenn der Modus `"timestamps"` ist |
+| format | string | Nein | `"png"` | Bildformat für extrahierte Frames: `png`, `jpg` |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 Jeden 30. Frame als JPG extrahieren:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Der Modus `all` extrahiert jeden Frame und kann bei langen Videos sehr große ZIP-Dateien erzeugen. Verwenden Sie den Modus `nth` oder `timestamps` für eine selektive Extraktion.
 - PNG bewahrt die volle Qualität, erzeugt aber größere Dateien. JPG ist kleiner, aber verlustbehaftet.

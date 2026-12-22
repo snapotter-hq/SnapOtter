@@ -2,29 +2,29 @@
 description: "จัดเรียง หมุน ลบ และดึงหน้าจาก PDF อื่นในตัวแก้ไขเดียวหรือผ่าน API"
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 521df823a350
+i18n_output_hash: d0dc71e9767d
 i18n_hash_version: 2
 ---
 
-# PDF Multi-Tool {#multi-tool-pdf}
+# PDF มัลติเครื่องมือ {#multi-tool-pdf}
 
 ประกอบ PDF จากแผนหน้าเพจที่ชัดเจน: จัดเรียง ทำซ้ำ หมุน หรือลบหน้า และดึงหน้าจาก PDF เพิ่มเติม ทั้งหมดในคำขอเดียว
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/multi-tool-pdf`
 
 ยอมรับข้อมูลฟอร์มแบบ multipart พร้อมไฟล์ PDF หนึ่งไฟล์ขึ้นไปและฟิลด์ JSON `settings`
 รองรับเอกสารอินพุตสูงสุด 20 ฉบับและหน้าเอาต์พุต 1,200 หน้าต่อคำขอ
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | คำอธิบาย |
 |-----------|------|----------|-------------|
-| items | array | Yes | แผนหน้าเอาต์พุตตามลำดับเอาต์พุต แต่ละรายการคือ `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }` `doc` ใช้จัดลำดับไฟล์ที่อัปโหลดตามลำดับการอัปโหลด (เริ่มที่ 0); `page` คือหมายเลขหน้าที่เริ่มที่ 1 ในเอกสารนั้น |
-| pageCounts | array | Yes | จำนวนหน้าจริงของแต่ละเอกสารที่อัปโหลด ตามลำดับเดียวกัน หน้าที่อยู่ในแผนเกินจำนวนหน้าของเอกสารจะถูกปฏิเสธด้วย 400 |
+| items | array | ใช่ | แผนหน้าเอาต์พุตตามลำดับเอาต์พุต แต่ละรายการคือ `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }` `doc` ใช้จัดลำดับไฟล์ที่อัปโหลดตามลำดับการอัปโหลด (เริ่มที่ 0); `page` คือหมายเลขหน้าที่เริ่มที่ 1 ในเอกสารนั้น |
+| pageCounts | array | ใช่ | จำนวนหน้าจริงของแต่ละเอกสารที่อัปโหลด ตามลำดับเดียวกัน หน้าที่อยู่ในแผนเกินจำนวนหน้าของเอกสารจะถูกปฏิเสธด้วย 400 |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 นำหน้า 3 และ 1 ของเอกสารแรก จากนั้นหน้า 1 และ 2 ของเอกสารที่สอง โดยหมุนหน้าเอาต์พุตแรก 90° ตามเข็มนาฬิกา:
 
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
   -F 'settings={"items":[{"doc":0,"page":3,"rot":90},{"doc":0,"page":1},{"doc":1,"page":1},{"doc":1,"page":2}],"pageCounts":[3,2]}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - หน้าเดียวกันสามารถปรากฏหลายครั้งใน `items` เพื่อทำซ้ำ
 - หน้าที่ไม่อยู่ใน `items` จะถูกตัดออกจากเอาต์พุต

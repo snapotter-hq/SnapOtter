@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 717183aae703
 ---
 
-# Reverse Video {#reverse-video}
+# Videoyu Ters Oynat {#reverse-video}
 
 Bir video klibini geri sarın. Ses parçası da tersine çevrilir.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 Bir video dosyası içeren multipart form data kabul eder. Bu aracın yapılandırılabilir ayarı yoktur.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın parametresi yoktur. Videonun tamamını tersine çevirir.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - 5 dakikaya kadar olan kliplerle sınırlıdır. Daha uzun videolar 400 hatasıyla reddedilir.
 - Hem video hem de ses parçaları tersine çevrilir. Videoyu sessiz olarak tersine çevirmek için önce sesini kapatın.

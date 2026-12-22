@@ -2,7 +2,7 @@
 description: "Memperbesar video 2x atau 4x dengan Real-ESRGAN, bingkai demi bingkai, dengan audio asli tetap dipertahankan."
 i18n_source_hash: 0ffb265e39f3
 i18n_provenance: machine
-i18n_output_hash: fd65d7f0b63b
+i18n_output_hash: c9ab64ba6742
 i18n_hash_version: 2
 ---
 
@@ -10,25 +10,25 @@ i18n_hash_version: 2
 
 Memperbesar video menjadi 2x atau 4x ukurannya. Setiap bingkai melewati model Real-ESRGAN yang sama dengan alat gambar [Perbesar](/id/tools/image/upscale), lalu video dibangun ulang pada laju bingkai aslinya dengan audio asli disalin. Alat ini membutuhkan GPU.
 
-## Requirements {#requirements}
+## Persyaratan {#requirements}
 
 - Fitur AI Upscale & Enhance, dipasang dari Settings > AI Features.
 - GPU NVIDIA yang tersedia untuk sidecar AI. Di server tanpa GPU, alat ini menolak berjalan (HTTP 400) daripada memulai job yang memakan waktu berjam-jam per klip. Halaman web menyampaikannya sebelum Anda mengunggah. Alat Perbesar untuk gambar tetap bisa berjalan di CPU.
 - Pembesaran video selalu berjalan di sidecar milik server itu sendiri, tidak pernah di [worker AI jarak jauh](/id/guide/configuration).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/upscale-video`
 
 Menerima data multipart dengan berkas video dan kolom JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Jenis | Wajib | Bawaan | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| scale | number | No | `2` | Faktor pembesaran, `2` atau `4` |
+| scale | number | Tidak | `2` | Faktor pembesaran, `2` atau `4` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
   -F 'settings={"scale": 2}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
 }
 ```
 
-## Limits {#limits}
+## Batasan {#limits}
 
 Setiap batas adalah variabel lingkungan, dan `0` menonaktifkan batas tersebut.
 
@@ -60,7 +60,7 @@ Setiap batas adalah variabel lingkungan, dan `0` menonaktifkan batas tersebut.
 
 Klip yang melewati batas dijawab 400 sebelum job apa pun dimulai. Selama job berjalan, bingkai disimpan di disk sebagai berkas PNG, jadi saat menaikkan batas ini perhatikan ruang disk kosong pada direktori scratch. `MAX_VIDEO_DURATION_S` dan tenggat job tetap berlaku di atasnya.
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Hasil mempertahankan kontainer dan laju bingkai sumber. Setiap aliran audio disalin tanpa enkode ulang, jadi sinkronisasi tidak bergeser. Aliran subtitle dan data tidak ikut dibawa.
 - Hasil berupa H.264 8-bit (atau codec bawaan kontainer). Sumber HDR dan 10-bit keluar sebagai SDR 8-bit.

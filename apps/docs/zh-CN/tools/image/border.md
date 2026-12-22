@@ -2,21 +2,21 @@
 description: "以可预测、可控的顺序为图像添加边框、内边距、圆角和投影。"
 i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 45a2dd16fa2d
+i18n_output_hash: 6bfa8893f02c
 i18n_hash_version: 2
 ---
 
-# Border & Frame {#border-frame}
+# 边框与相框 {#border-frame}
 
 为图像添加边框、内边距、圆角和投影。该工具按顺序应用效果：内边距、边框、圆角，然后是阴影。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/image/border`
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | borderWidth | number | 否 | 10 | 边框厚度（像素，0 到 16383）。输出还受输出像素上限限制。 |
 | borderColor | string | 否 | `"#000000"` | 边框颜色（十六进制，例如 `#FF0000`） |
@@ -30,7 +30,7 @@ i18n_hash_version: 2
 | shadowColor | string | 否 | `"#000000"` | 阴影颜色（十六进制） |
 | shadowOpacity | number | 否 | 40 | 阴影不透明度百分比（0 到 100） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/border \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
   -F 'settings={"borderWidth":20,"borderColor":"#333333","cornerRadius":16,"shadow":true,"shadowBlur":25,"shadowOpacity":50}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 使用标准的 `createToolRoute` 工厂。通过 multipart 上传接受单个图像文件。
 - 支持 HEIC、RAW、PSD 和 SVG 输入格式（自动解码）。

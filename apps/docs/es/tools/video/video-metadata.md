@@ -2,25 +2,25 @@
 description: "Elimina los metadatos de un vídeo e informa de lo que se encontró."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: 7cb4a02d4226
+i18n_output_hash: 2935c3da8bae
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# Limpiar metadatos de vídeo {#clean-video-metadata}
 
 Elimina los metadatos (fecha de creación, coordenadas GPS, modelo de cámara, etiquetas de software, etc.) de un vídeo e informa de lo que se eliminó.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 Acepta datos de formulario multipart con un archivo de vídeo. Esta herramienta no tiene ajustes configurables.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 Esta herramienta no tiene parámetros. Elimina todos los metadatos del contenedor de vídeo.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - `metadata.removed` enumera los nombres de las etiquetas del contenedor que se eliminaron. No se devuelven los valores. Una matriz vacía significa que no se eliminó nada.
 - Los metadatos eliminados incluyen marcas de tiempo de creación, datos de GPS/ubicación, información de cámara/dispositivo y etiquetas de software.

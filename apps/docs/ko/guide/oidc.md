@@ -2,7 +2,7 @@
 description: "OpenID Connect로 싱글 사인온을 설정하세요. Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta 및 기타 OIDC 공급자에 대한 단계별 가이드입니다."
 i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: 220f6cf528e6
+i18n_output_hash: 59dfc44e481e
 ---
 
 # OIDC / Single Sign-On {#oidc-single-sign-on}
@@ -13,7 +13,7 @@ SnapOtter는 싱글 사인온을 위해 OpenID Connect(OIDC)를 지원합니다.
 [SAML SSO](/ko/guide/saml) | [SCIM Provisioning](/ko/guide/scim) | [Users, Roles & Permissions](/ko/guide/users-roles)
 :::
 
-## Quick start {#quick-start}
+## 빠른 시작 {#quick-start}
 
 `docker-compose.yml`에 다음 환경 변수를 추가하세요:
 
@@ -37,9 +37,9 @@ ${EXTERNAL_URL}/api/auth/oidc/callback
 
 예를 들어 `EXTERNAL_URL`가 `https://photos.example.com`라면, 공급자의 리디렉션 URI를 `https://photos.example.com/api/auth/oidc/callback`으로 구성하세요.
 
-## Configuration reference {#configuration-reference}
+## 설정 참조 {#configuration-reference}
 
-| Variable | Default | Description |
+| 변수 | 기본값 | 설명 |
 |---|---|---|
 | `OIDC_ENABLED` | `false` | OIDC 로그인을 활성화합니다. 로그인 페이지에 "Sign in with SSO" 버튼이 나타납니다. |
 | `OIDC_ISSUER_URL` | | 공급자의 issuer URL. OIDC Discovery(`/.well-known/openid-configuration`)를 지원해야 합니다. |
@@ -57,7 +57,7 @@ ${EXTERNAL_URL}/api/auth/oidc/callback
 | `EXTERNAL_URL` | | SnapOtter에 접근할 수 있는 공개 URL. OIDC가 올바른 리디렉션 URI를 구성하려면 필요합니다. |
 | `COOKIE_SECRET` | auto-generated | 세션 쿠키 서명을 위한 시크릿. 여러 레플리카를 실행할 때 명시적으로 설정하세요. |
 
-## Provider guides {#provider-guides}
+## 제공업체 가이드 {#provider-guides}
 
 ### Keycloak {#keycloak}
 
@@ -115,15 +115,15 @@ OIDC Discovery를 지원하는 공급자라면 어떤 것이든 같은 방식으
 
 SnapOtter는 ID 공급자의 그룹을 역할에 매핑하지 않습니다. 새 SSO 사용자는 `OIDC_DEFAULT_ROLE`을 받고, 관리자는 **Settings > Users**에서 역할을 변경하며, `OIDC_SCOPES`를 통해 그룹 클레임을 요청해도 아무 효과가 없습니다.
 
-## User provisioning {#user-provisioning}
+## 사용자 프로비저닝 {#user-provisioning}
 
-### Auto-create {#auto-create}
+### 자동 생성 {#auto-create}
 
 `OIDC_AUTO_CREATE_USERS`가 `true`일 때(기본값), 누군가 OIDC로 처음 로그인하면 로컬 사용자 계정이 생성됩니다. 사용자 이름은 `OIDC_USERNAME_CLAIM`로 지정된 클레임에서 가져오며, 역할은 `OIDC_DEFAULT_ROLE`로 설정됩니다.
 
 사용자 이름 충돌이 발생하면 숫자 접미사가 추가됩니다(예: `jane`이 `jane_2`이 됨).
 
-### Auto-link {#auto-link}
+### 자동 연결 {#auto-link}
 
 `OIDC_AUTO_LINK_USERS`가 `true`일 때, SnapOtter는 이메일 주소가 일치하면 OIDC ID를 기존 로컬 계정에 연결합니다. 사용자 계정을 미리 생성해 두고, 데이터를 잃지 않으면서 SSO를 사용하기 시작하도록 하려는 경우에 유용합니다.
 
@@ -131,7 +131,7 @@ SnapOtter는 ID 공급자의 그룹을 역할에 매핑하지 않습니다. 새 
 OIDC 공급자가 이메일 주소를 검증한다고 신뢰하는 경우에만 auto-link를 활성화하세요. 검증되지 않은 이메일은 누군가가 다른 사용자의 계정을 탈취하도록 허용할 수 있습니다.
 :::
 
-### Disabling local login {#disabling-local-login}
+### 로컬 로그인 비활성화 {#disabling-local-login}
 
 OIDC는 로컬 사용자 이름/비밀번호 로그인을 비활성화하지 않습니다. 두 방식 모두 계속 사용할 수 있습니다. OIDC 공급자에 접근할 수 없는 경우에도 관리자는 로컬 자격 증명으로 로그인할 수 있습니다.
 
@@ -143,7 +143,7 @@ SnapOtter에서 로그아웃하면 항상 로컬 세션이 삭제되고 세션 �
 
 `OIDC_POST_LOGOUT_URL`은 공급자가 세션을 끝낸 뒤 브라우저를 보낼 위치를 정합니다. 기본값은 `${EXTERNAL_URL}/login`입니다. 대부분의 공급자는 등록된 URI로만 리디렉션하므로 설정하기 전에 해당 값을 공급자에 추가하세요. 공급자가 URI를 거부하면 공급자 자체 오류 페이지가 표시되며, 로컬 로그아웃은 이미 완료되었기 때문에 SnapOtter가 개입할 수 없습니다.
 
-## Self-signed certificates {#self-signed-certificates}
+## 자체 서명 인증서 {#self-signed-certificates}
 
 OIDC 공급자가 자체 서명 또는 사설 CA 인증서를 사용하는 경우, CA 번들을 컨테이너에 마운트하고 `NODE_EXTRA_CA_CERTS`이 이를 가리키도록 하세요:
 
@@ -169,9 +169,9 @@ services:
 
 SnapOtter는 `EXTERNAL_URL`도 암호화되지 않은 http일 때만 `http://` 발급자 URL을 허용하며, 이는 로컬 또는 LAN 테스트 환경에 적합합니다. 이 경우 디스커버리, 로그인 코드 교환, 토큰이 모두 암호화되지 않은 상태로 네트워크를 지나가므로, SnapOtter는 시작할 때 발급자 호스트를 명시한 경고를 로그에 남깁니다. `EXTERNAL_URL`이 `https://`이면 http 발급자는 로그인 시 거부되며, 시작 경고에도 그렇게 표시됩니다. 어느 경우든 해결 방법은 ID 공급자를 https로 제공하는 것입니다.
 
-## Troubleshooting {#troubleshooting}
+## 문제 해결 {#troubleshooting}
 
-### Redirect URI mismatch {#redirect-uri-mismatch}
+### 리디렉션 URI 불일치 {#redirect-uri-mismatch}
 
 가장 흔한 오류입니다. 공급자가 기대하는 것과 SnapOtter가 보내는 것 사이에서 다음 차이를 확인하세요:
 
@@ -186,7 +186,7 @@ SnapOtter는 `EXTERNAL_URL`도 암호화되지 않은 http일 때만 `http://` �
 
 OIDC 공급자가 Node.js가 신뢰하지 않는 인증서를 사용하고 있습니다. 위의 [Self-signed certificates](#self-signed-certificates)를 참고하세요.
 
-### Clock skew errors {#clock-skew-errors}
+### 시계 오차 오류 {#clock-skew-errors}
 
 서버 시계와 OIDC 공급자 시계가 동기화되지 않으면 토큰 검증이 실패할 수 있습니다. `OIDC_CLOCK_TOLERANCE`을 늘리세요(기본값은 30초). 더 나은 해결책은 두 머신 모두에서 NTP를 실행하는 것입니다.
 
@@ -198,7 +198,7 @@ SnapOtter는 시작 시점과 로그인 중에 공급자의 discovery 문서를 
 - 컨테이너와 공급자 사이의 방화벽 규칙
 - `OIDC_ISSUER_URL` 값 - 브라우저뿐만 아니라 서버에서도 접근할 수 있어야 합니다
 
-### Missing claims {#missing-claims}
+### 누락된 클레임 {#missing-claims}
 
 로그인 후 사용자 이름이나 이메일이 비어 있다면, 공급자가 기대하는 클레임을 반환하지 않을 수 있습니다. 다음을 확인하세요:
 

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: c14d8d7a26ea
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown naar Word {#markdown-to-word}
 
 Converteer een Markdown-bestand naar een Word-document (DOCX), met behoud van koppen, lijsten, codeblokken en andere opmaak.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formulierdata met een Markdown-bestand.
 
 Deze tool heeft geen instelbare parameters. Upload een Markdown-bestand en het wordt naar DOCX geconverteerd.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
   -F "file=@README.md"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerde invoerformaten: `.md`, `.markdown`.
 - Dit is een snelle (synchrone) tool die het resultaat rechtstreeks retourneert.

@@ -9,17 +9,17 @@ i18n_output_hash: 49f702ce85db
 
 将 PDF 转换为 PDF/A-2 归档格式，适用于长期保存和合规要求。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdfa-convert`
 
 接受包含一个 PDF 文件的 multipart 表单数据。无需 `settings` 字段。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有设置参数。直接上传 PDF 文件即可。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 输出符合 PDF/A-2 标准。
 - PDF/A 会嵌入所有字体并禁止外部引用，因此输出文件可能比原始文件更大。

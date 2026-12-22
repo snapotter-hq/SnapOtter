@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: 0405dfb3b316
 ---
 
-# Image Composition {#image-composition}
+# Композиція зображень {#image-composition}
 
 Накладайте зображення-накладку поверх базового зображення з налаштовуваними позицією, непрозорістю та режимом накладання. Корисно для композиції логотипів, графіки або об'єднання кількох зображень.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/compose`
 
 Приймає дані форми multipart із **двома** файлами зображень та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| x | number | No | `0` | Горизонтальний зсув накладки від верхнього лівого кута в пікселях (мін. 0) |
-| y | number | No | `0` | Вертикальний зсув накладки від верхнього лівого кута в пікселях (мін. 0) |
-| opacity | number | No | `100` | Відсоток непрозорості накладки (від 0 до 100) |
-| blendMode | string | No | `"over"` | Режим накладання для композиції |
+| x | number | Ні | `0` | Горизонтальний зсув накладки від верхнього лівого кута в пікселях (мін. 0) |
+| y | number | Ні | `0` | Вертикальний зсув накладки від верхнього лівого кута в пікселях (мін. 0) |
+| opacity | number | Ні | `100` | Відсоток непрозорості накладки (від 0 до 100) |
+| blendMode | string | Ні | `"over"` | Режим накладання для композиції |
 
-### Blend Modes {#blend-modes}
+### Режими змішування {#blend-modes}
 
-| Value | Description |
+| Значення | Опис |
 |-------|-------------|
 | `over` | Звичайна накладка (за замовчуванням) |
 | `multiply` | Затемнення множенням значень пікселів |
@@ -39,14 +39,14 @@ i18n_output_hash: 0405dfb3b316
 | `difference` | Абсолютна різниця між шарами |
 | `exclusion` | Схоже на різницю, але з нижчим контрастом |
 
-### File Fields {#file-fields}
+### Поля файлів {#file-fields}
 
-| Field Name | Required | Description |
+| Field Name | Обов'язковий | Опис |
 |------------|----------|-------------|
-| file | Yes | Базове/фонове зображення |
-| overlay | Yes | Зображення-накладка/передній план |
+| file | Так | Базове/фонове зображення |
+| overlay | Так | Зображення-накладка/передній план |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/compose \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compose \
   -F 'settings={"x": 0, "y": 0, "opacity": 50, "blendMode": "multiply"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compose \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Обидва зображення перевіряються та декодуються (підтримуються HEIC, RAW, PSD, SVG) перед композицією.
 - Накладка розміщується за точними піксельними координатами, вказаними в `x` та `y`. Вона не масштабується для підгонки.

@@ -2,28 +2,28 @@
 description: "ملء الأشرطة بنسخة مموّهة من الفيديو."
 i18n_source_hash: e63392321f5e
 i18n_provenance: machine
-i18n_output_hash: 6aa88b1598ac
+i18n_output_hash: 39a9be8f614f
 i18n_hash_version: 2
 ---
 
-# Blur Pad {#blur-pad}
+# حشو ضبابي {#blur-pad}
 
 لائم مقطع فيديو ضمن نسبة أبعاد مستهدفة عن طريق ملء منطقة الحشو بنسخة مموّهة ومُقيَّسة من الفيديو بدلاً من أشرطة بلون خالص.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/blur-pad`
 
 يقبل بيانات نموذج multipart تحتوي على ملف فيديو وحقل `settings` بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"16:9"` | نسبة الأبعاد المستهدفة: `16:9` أو `9:16` أو `1:1` أو `4:3` أو `3:4` |
-| blur | number | No | `20` | قيمة sigma للتمويه الغاوسي للخلفية (من 2 إلى 50) |
+| target | string | لا | `"16:9"` | نسبة الأبعاد المستهدفة: `16:9` أو `9:16` أو `1:1` أو `4:3` أو `3:4` |
+| blur | number | لا | `20` | قيمة sigma للتمويه الغاوسي للخلفية (من 2 إلى 50) |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
   -F 'settings={"target": "16:9", "blur": 30}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - تُنتِج قيم التمويه الأعلى خلفية أنعم وأكثر تجريداً. وتُبقي القيم الأقل مزيداً من التفاصيل مرئية.
 - إذا كان المصدر يطابق بالفعل النسبة المستهدفة، فلا توجد أشرطة لملئها وتحتفظ المخرجات بأبعاد المصدر.

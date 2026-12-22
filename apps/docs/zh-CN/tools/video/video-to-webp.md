@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 94fe44796987
 ---
 
-# Video to WebP {#video-to-webp}
+# 视频转 WebP {#video-to-webp}
 
 将视频片段转换为动画 WebP 图像，并可配置帧率、宽度和质量。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 接受包含视频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | 输出帧率（1-30） |
-| width | integer | No | `480` | 输出宽度，单位为像素（16-1920）。高度按比例缩放 |
-| quality | integer | No | `75` | WebP 压缩质量（1-100） |
-| loop | boolean | No | `true` | 循环播放动画 |
+| fps | integer | 否 | `12` | 输出帧率（1-30） |
+| width | integer | 否 | `480` | 输出宽度，单位为像素（16-1920）。高度按比例缩放 |
+| quality | integer | 否 | `75` | WebP 压缩质量（1-100） |
+| loop | boolean | 否 | `true` | 循环播放动画 |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 动画 WebP 生成的文件比 GIF 更小，且色彩支持更好（24 位对比 8 位调色板）。
 - 较低的 `quality` 值会以牺牲视觉保真度为代价生成更小的文件。

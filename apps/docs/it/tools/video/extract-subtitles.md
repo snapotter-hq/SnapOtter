@@ -2,29 +2,29 @@
 description: "Estrai la traccia di sottotitoli da un video come file SRT, WebVTT o ASS."
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: 709e954e7a57
+i18n_output_hash: ceb07f4a1757
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# Estrai Sottotitoli {#extract-subtitles}
 
 Estrai la traccia di sottotitoli incorporata da un contenitore video e scaricala come file SRT, WebVTT o ASS.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 Accetta dati form multipart con un file video e una stringa JSON `settings` facoltativa.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Name | Type | Default | Description |
+| Nome | Tipo | Predefinito | Descrizione |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | Formato di output: `srt`, `vtt` (WebVTT) o `ass` |
 
 Viene estratta la prima traccia di sottotitoli trovata nel contenitore video.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Il video deve contenere una traccia di sottotitoli incorporata. Se non viene trovata alcuna traccia di sottotitoli, la richiesta restituisce un errore 400.
 - Se il video ha più tracce di sottotitoli, viene estratta la prima.

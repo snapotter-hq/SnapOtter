@@ -2,7 +2,7 @@
 description: "يكبّر الفيديو مرتين أو أربع مرات باستخدام Real-ESRGAN، إطارًا بإطار، مع الاحتفاظ بالصوت الأصلي."
 i18n_source_hash: 0ffb265e39f3
 i18n_provenance: machine
-i18n_output_hash: 76e0ae354233
+i18n_output_hash: a2711e972e80
 i18n_hash_version: 2
 ---
 
@@ -16,19 +16,19 @@ i18n_hash_version: 2
 - وحدة GPU من NVIDIA متاحة للخدمة المساندة للذكاء الاصطناعي. على الخادم الذي يعمل بالمعالج فقط ترفض الأداة البدء (HTTP 400) بدل بدء مهمة تستغرق ساعات لكل مقطع. تذكر صفحة الويب ذلك قبل الرفع. أداة تكبير الصورة تعمل على المعالج كما هي.
 - يعمل تكبير الفيديو دائمًا على الخدمة المساندة الخاصة بالخادم، ولا يعمل أبدًا على [عامل ذكاء اصطناعي بعيد](/ar/guide/configuration).
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/upscale-video`
 
 يقبل بيانات multipart مع ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 | المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
 | scale | number | لا | `2` | عامل التكبير: `2` أو `4` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
   -F 'settings={"scale": 2}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {

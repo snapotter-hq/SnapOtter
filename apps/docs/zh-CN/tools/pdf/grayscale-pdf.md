@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 42ba9d288dca
 ---
 
-# Grayscale PDF {#grayscale-pdf}
+# PDF 灰度化 {#grayscale-pdf}
 
 将 PDF 中的所有颜色转换为灰度，生成文档的黑白版本。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/grayscale-pdf`
 
 接受包含一个 PDF 文件的 multipart 表单数据。无需 `settings` 字段。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有设置参数。直接上传 PDF 文件即可。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 所有色彩空间（RGB、CMYK）都会转换为灰度，包括嵌入的图像、矢量图形和文本。
 - 输出文件通常比原始文件更小，因为灰度数据每像素所需的字节更少。

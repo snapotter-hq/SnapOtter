@@ -2,7 +2,7 @@
 description: "Wypełnij pola formularza PDF i spłaszcz wynik."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: fe85e7e97947
+i18n_output_hash: de23fa61b70f
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Wpisz wartości w pola AcroForm dokumentu PDF i domyślnie wtop je w stronę, aby pobrany plik nie był już edytowalnym formularzem.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 Przyjmuje dane formularza multipart z plikiem PDF i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagane | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ Nazwy pochodzą z samego PDF-a. Nazwa wspólna dla wielu widżetów obejmuje ca�
 
 Aplikacja internetowa odczytuje te same nazwy po przesłaniu PDF-a: wyświetla każde pole, pozostawia pola tylko do odczytu wyłączone, pomija podpisy i wysyła edytowalne wartości jako `fields`.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Akceptowany format danych wejściowych: `.pdf`.
 - To szybkie (synchroniczne) narzędzie, które od razu zwraca wynik.

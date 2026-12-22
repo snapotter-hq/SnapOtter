@@ -2,23 +2,23 @@
 description: "Безвозвратное удаление текста или любой нарисованной области из PDF (проверенная настоящая редакция)."
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: fed137bef381
+i18n_output_hash: 88db3767f21a
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# Затирание PDF {#redact-pdf}
 
 Безвозвратно удаляйте указанный текст или любую отмеченную область страницы из PDF с помощью проверенной настоящей редакции. Отредактированное содержимое полностью удаляется из файла, а не просто закрывается чёрным прямоугольником.
 
 В приложении нажмите **Draw areas**, чтобы открыть страницы и обвести рамками всё, что нужно убрать: текст, изображения, отсканированное содержимое, подписи. Перетащите рамку, чтобы переместить её, или её угол, чтобы изменить размер. Отмеченные области применяются к одному файлу за раз.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 Принимает данные multipart form с PDF-файлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
@@ -27,7 +27,7 @@ i18n_hash_version: 2
 | fill | string | Нет | `"black"` | Цвет оставшегося прямоугольника: `black` или `white` |
 | caseSensitive | boolean | Нет | `false` | Учитывается ли регистр при сопоставлении |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Принимаемый входной формат: `.pdf`.
 - Это быстрый (синхронный) инструмент, который возвращает результат напрямую.

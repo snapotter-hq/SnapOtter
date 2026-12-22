@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 6e303ee0a840
 ---
 
-# Video Speed {#video-speed}
+# वीडियो स्पीड {#video-speed}
 
 ऑडियो पिच को सुरक्षित रखने के विकल्प के साथ किसी वीडियो को तेज़ या धीमा करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/video/video-speed`
 
 एक वीडियो फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `2` | गति गुणक (0.25-4)। 1 से ऊपर के मान तेज़ करते हैं, नीचे के धीमा करते हैं |
-| keepPitch | boolean | No | `true` | गति बदलते समय ऑडियो पिच को सुरक्षित रखें |
+| factor | number | नहीं | `2` | गति गुणक (0.25-4)। 1 से ऊपर के मान तेज़ करते हैं, नीचे के धीमा करते हैं |
+| keepPitch | boolean | नहीं | `true` | गति बदलते समय ऑडियो पिच को सुरक्षित रखें |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
   -F 'settings={"factor": 0.5, "keepPitch": true}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `2` का factor प्लेबैक गति दोगुनी कर देता है (अवधि आधी)। `0.5` का factor प्लेबैक गति आधी कर देता है (अवधि दोगुनी)।
 - जब `keepPitch` `true` हो, तो ऑडियो को समय-अनुसार खींचा जाता है ताकि आवाज़ें स्वाभाविक लगें। जब `false`, तो पिच गति के अनुपात में शिफ्ट होती है।

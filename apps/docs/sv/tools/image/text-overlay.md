@@ -10,29 +10,29 @@ i18n_hash_version: 2
 
 Lägg till stilsatt text på bilder med valfri slagskugga och halvgenomskinlig bakgrundsruta. Lämpligt för titlar, bildtexter eller anteckningar på foton.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/text-overlay`
 
 Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Text att lägga över. Det finns ingen fast längdgräns; storleken på inställningsnyttolasten är gränsen. |
-| fontSize | number | No | `48` | Teckenstorlek i pixlar (8 till 200) |
-| color | string | No | `"#FFFFFF"` | Textfärg i hex-format (`#RRGGBB`) |
-| position | string | No | `"bottom"` | Placering: `top`, `center`, `bottom` eller `custom` för att placera texten vid `x` och `y` |
-| x | number | No | `50` | Textblockets horisontella mittpunkt som procent av bildbredden (0 till 100). Används bara när `position` är `custom` |
-| y | number | No | `50` | Textblockets vertikala mittpunkt som procent av bildhöjden (0 till 100). Används bara när `position` är `custom` |
-| wrap | boolean | No | `true` | Radbryt lång text till flera rader |
-| maxWidth | number | No | `90` | Bredaste tillåtna radbrutna rad, som procent av bildbredden (10 till 100) |
-| backgroundBox | boolean | No | `false` | Visa en halvgenomskinlig bakgrundsrektangel bakom texten |
-| backgroundColor | string | No | `"#000000"` | Bakgrundsruteens färg i hex-format (`#RRGGBB`) |
-| shadow | boolean | No | `true` | Lägg till en slagskugga bakom texten |
+| text | string | Ja | - | Text att lägga över. Det finns ingen fast längdgräns; storleken på inställningsnyttolasten är gränsen. |
+| fontSize | number | Nej | `48` | Teckenstorlek i pixlar (8 till 200) |
+| color | string | Nej | `"#FFFFFF"` | Textfärg i hex-format (`#RRGGBB`) |
+| position | string | Nej | `"bottom"` | Placering: `top`, `center`, `bottom` eller `custom` för att placera texten vid `x` och `y` |
+| x | number | Nej | `50` | Textblockets horisontella mittpunkt som procent av bildbredden (0 till 100). Används bara när `position` är `custom` |
+| y | number | Nej | `50` | Textblockets vertikala mittpunkt som procent av bildhöjden (0 till 100). Används bara när `position` är `custom` |
+| wrap | boolean | Nej | `true` | Radbryt lång text till flera rader |
+| maxWidth | number | Nej | `90` | Bredaste tillåtna radbrutna rad, som procent av bildbredden (10 till 100) |
+| backgroundBox | boolean | Nej | `false` | Visa en halvgenomskinlig bakgrundsrektangel bakom texten |
+| backgroundColor | string | Nej | `"#000000"` | Bakgrundsruteens färg i hex-format (`#RRGGBB`) |
+| shadow | boolean | Nej | `true` | Lägg till en slagskugga bakom texten |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
   -F 'settings={"text": "Caption", "fontSize": 36, "position": "bottom", "backgroundBox": true, "backgroundColor": "#000000"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Med `top`, `center` eller `bottom` centreras texten horisontellt. `top` och `bottom` behåller en marginal från kanten som motsvarar teckenstorleken.
 - Med `custom` centreras blocket på `x` och `y` och hålls inom bilden när det ryms.

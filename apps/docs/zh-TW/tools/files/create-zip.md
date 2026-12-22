@@ -9,17 +9,17 @@ i18n_output_hash: 73948f9e778b
 
 將任意類型的多個檔案打包成單一 ZIP 壓縮檔。重複的檔名會自動去除重複。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
 接受包含兩個或以上檔案的 multipart form data。不需要 settings 欄位。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有可設定的參數。上傳 2 至 50 個任意類型的檔案來打包。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 需要 2 到 50 個輸入檔案。
 - 接受任何檔案類型；對輸入格式沒有限制。

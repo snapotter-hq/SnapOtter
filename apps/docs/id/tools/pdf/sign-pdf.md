@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 80406594e43c
 ---
 
-# Sign PDF {#sign-pdf}
+# Tanda Tangani PDF {#sign-pdf}
 
 Cap satu atau lebih gambar PNG tanda tangan yang diunggah ke halaman mana pun dalam PDF. Rute ini menggunakan kontrak multipart khusus karena membutuhkan PDF, satu atau lebih gambar tanda tangan, dan koordinat penempatan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 Menerima data form multipart. PDF dikirim sebagai `file`; tanda tangan dikirim sebagai `sig0`, `sig1`, dan seterusnya; penempatan dikirim dalam field JSON `placements`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | File PDF yang akan ditandatangani |
-| sig0 | file | Yes | - | Gambar tanda tangan pertama. Gambar tambahan menggunakan `sig1`, `sig2`, dan seterusnya |
-| placements | JSON string | Yes | - | Array objek penempatan: `{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
-| clientJobId | string | No | - | UUID opsional untuk pelacakan progres melalui SSE |
-| fileId | string | No | - | ID pustaka file opsional untuk menyimpan hasil yang ditandatangani sebagai versi baru |
+| file | file | Ya | - | File PDF yang akan ditandatangani |
+| sig0 | file | Ya | - | Gambar tanda tangan pertama. Gambar tambahan menggunakan `sig1`, `sig2`, dan seterusnya |
+| placements | JSON string | Ya | - | Array objek penempatan: `{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
+| clientJobId | string | Tidak | - | UUID opsional untuk pelacakan progres melalui SSE |
+| fileId | string | Tidak | - | ID pustaka file opsional untuk menyimpan hasil yang ditandatangani sebagai versi baru |
 
-## Placement Coordinates {#placement-coordinates}
+## Koordinat Penempatan {#placement-coordinates}
 
-| Field | Type | Description |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | sig | integer | Indeks gambar tanda tangan. `0` dipetakan ke `sig0` |
 | page | integer | Indeks halaman PDF berbasis nol |
@@ -38,7 +38,7 @@ Menerima data form multipart. PDF dikirim sebagai `file`; tanda tangan dikirim s
 
 Koordinat menggunakan titik asal kiri-atas. Nilai mungkin sedikit melampaui tepi halaman; perender PDF memotong cap akhir agar sesuai halaman.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ Jika permintaan tidak dapat selesai dalam jendela tunggu sinkron, API mengembali
 
 Sambungkan ke `/api/v1/jobs/<jobId>/progress` dan unduh hasilnya saat job selesai.
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input PDF yang diterima: `.pdf`.
 - Gambar tanda tangan harus berupa file gambar yang valid, biasanya PNG dengan transparansi.

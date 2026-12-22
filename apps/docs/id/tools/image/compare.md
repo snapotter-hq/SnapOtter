@@ -9,7 +9,7 @@ i18n_output_hash: 8f37f0388351
 
 Unggah dua gambar untuk menghitung peta perbedaan tingkat piksel dan persentase kemiripan numerik. Outputnya adalah gambar diff yang menyoroti area yang berubah dengan warna merah.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/compare`
 
@@ -19,7 +19,7 @@ Menerima data formulir multipart dengan **dua** file gambar. Tidak diperlukan fi
 
 Alat ini tidak memiliki parameter yang dapat dikonfigurasi. Unggah tepat dua file gambar.
 
-| Field | Tipe | Wajib | Deskripsi |
+| Bidang | Tipe | Wajib | Deskripsi |
 |-------|------|----------|-------------|
 | file (pertama) | file | Ya | Gambar pertama |
 | file (kedua) | file | Ya | Gambar kedua |
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 
 ## Field Respons {#response-fields}
 
-| Field | Tipe | Deskripsi |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | jobId | string | Pengenal pekerjaan untuk mengunduh gambar diff |
 | similarity | number | Persentase kemiripan antara kedua gambar (0 hingga 100) |

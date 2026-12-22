@@ -2,7 +2,7 @@
 description: "Draai afbeeldingen onder elke hoek en spiegel ze horizontaal of verticaal."
 i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: fff9a39dabc0
+i18n_output_hash: 55e9f8fe05ba
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Draai afbeeldingen onder een willekeurige hoek en/of spiegel ze horizontaal of verticaal. Draai- en spiegelbewerkingen kunnen in één verzoek worden gecombineerd.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/rotate`
 
@@ -25,7 +25,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON `settings`
 | vertical | boolean | Nee | `false` | De afbeelding verticaal spiegelen |
 | transparent | boolean | Nee | `false` | Vul de hoeken die een draaiing over een hoek die geen veelvoud van 90 graden is toevoegt met transparantie. Alleen PNG-, WebP-, AVIF-, TIFF- en JXL-uitvoer kan een alfakanaal opslaan; JPEG en GIF blijven dekkend zwart. Een expliciet ingestelde achtergrondkleur heeft nog steeds voorrang. |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 90 graden met de klok mee draaien:
 
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
   -F 'settings={"angle": 45, "vertical": true}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De draaiing wordt eerst toegepast, daarna de spiegelbewerkingen.
 - Draaiingen die geen veelvoud van 90 graden zijn (bijv. 45 graden) vergroten het canvas om de gedraaide afbeelding te laten passen. De blootgelegde hoeken zijn transparant wanneer `transparent` true is en het uitvoerformaat alfa ondersteunt (PNG, WebP, AVIF, TIFF, JXL); JPEG en GIF behouden de dekkend zwarte hoeken.

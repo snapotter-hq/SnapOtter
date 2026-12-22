@@ -2,7 +2,7 @@
 description: "任意の角度で画像を回転し、水平方向または垂直方向に反転します。"
 i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: b50bc0aa58c3
+i18n_output_hash: 515e9beddf3a
 i18n_hash_version: 2
 ---
 
@@ -20,10 +20,10 @@ i18n_hash_version: 2
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| angle | number | No | `0` | 回転角度（度、時計回り）。任意の数値を受け付ける。 |
-| horizontal | boolean | No | `false` | 画像を水平方向に反転（ミラー） |
-| vertical | boolean | No | `false` | 画像を垂直方向に反転 |
-| transparent | boolean | No | `false` | 90 度の倍数以外の回転で追加される角を透明で埋めます。PNG、WebP、AVIF、TIFF、JXL の出力のみアルファチャンネルを保持できます。JPEG と GIF は不透明な黒のままです。明示的な背景色が指定された場合はそちらが優先されます。 |
+| angle | number | いいえ | `0` | 回転角度（度、時計回り）。任意の数値を受け付ける。 |
+| horizontal | boolean | いいえ | `false` | 画像を水平方向に反転（ミラー） |
+| vertical | boolean | いいえ | `false` | 画像を垂直方向に反転 |
+| transparent | boolean | いいえ | `false` | 90 度の倍数以外の回転で追加される角を透明で埋めます。PNG、WebP、AVIF、TIFF、JXL の出力のみアルファチャンネルを保持できます。JPEG と GIF は不透明な黒のままです。明示的な背景色が指定された場合はそちらが優先されます。 |
 
 ## リクエスト例 {#example-request}
 

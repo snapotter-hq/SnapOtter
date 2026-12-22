@@ -9,48 +9,48 @@ i18n_output_hash: 44bdc9fac5c5
 
 แก้ไขฟิลด์เมทาดาทาของภาพรวมถึง EXIF, IPTC, พิกัด GPS, วันที่ และคีย์เวิร์ด ใช้ ExifTool เบื้องหลัง ดังนั้นเมทาดาทาจึงถูกเขียนแบบในตำแหน่งเดิมโดยไม่ต้องเข้ารหัสพิกเซลใหม่ รักษาคุณภาพภาพเต็มรูปแบบเอาไว้
 
-## API Endpoints {#api-endpoints}
+## เอนด์พอยต์ API {#api-endpoints}
 
-### Edit Metadata {#edit-metadata-1}
+### แก้ไขข้อมูลเมตา {#edit-metadata-1}
 
 `POST /api/v1/tools/image/edit-metadata`
 
 เขียนฟิลด์เมทาดาทาลงในภาพและส่งคืนไฟล์ที่แก้ไขแล้ว
 
-### Inspect Metadata {#inspect-metadata}
+### ตรวจสอบข้อมูลเมตา {#inspect-metadata}
 
 `POST /api/v1/tools/image/edit-metadata/inspect`
 
 ส่งคืนเมทาดาทาทั้งหมดจากภาพผ่าน ExifTool เป็น JSON ไม่แก้ไขภาพ
 
-## Parameters (Edit) {#parameters-edit}
+## พารามิเตอร์ (แก้ไข) {#parameters-edit}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| title | string | No | - | ชื่อภาพ (XMP/EXIF) |
-| author | string | No | - | ชื่อผู้สร้าง |
-| artist | string | No | - | ชื่อศิลปิน (แท็ก EXIF Artist) |
-| copyright | string | No | - | ประกาศลิขสิทธิ์ |
-| imageDescription | string | No | - | คำอธิบายภาพ (EXIF) |
-| software | string | No | - | แท็กซอฟต์แวร์ |
-| dateTime | string | No | - | ค่า EXIF DateTime |
-| dateTimeOriginal | string | No | - | ค่า EXIF DateTimeOriginal |
-| setAllDates | string | No | - | ตั้งค่าฟิลด์วันที่ทั้งหมดพร้อมกัน |
-| dateShift | string | No | - | เลื่อนวันที่ทั้งหมดด้วยออฟเซ็ต (รูปแบบ: `+HH:MM` หรือ `-HH:MM`) |
-| clearGps | boolean | No | `false` | ลบข้อมูล GPS ทั้งหมด |
-| gpsLatitude | number | No | - | ตั้งค่าละติจูด GPS (-90 ถึง 90) |
-| gpsLongitude | number | No | - | ตั้งค่าลองจิจูด GPS (-180 ถึง 180) |
-| gpsAltitude | number | No | - | ตั้งค่าความสูง GPS เป็นเมตร |
-| keywords | string[] | No | - | คีย์เวิร์ด/แท็กที่จะเพิ่มหรือตั้งค่า |
-| keywordsMode | string | No | `"add"` | วิธีจัดการคีย์เวิร์ด: `add` (ต่อท้าย) หรือ `set` (แทนที่) |
-| fieldsToRemove | string[] | No | `[]` | รายชื่อฟิลด์เมทาดาทาเฉพาะที่จะลบ |
-| iptcTitle | string | No | - | IPTC Object Name |
-| iptcHeadline | string | No | - | IPTC Headline |
-| iptcCity | string | No | - | IPTC City |
-| iptcState | string | No | - | IPTC Province/State |
-| iptcCountry | string | No | - | IPTC Country |
+| title | string | ไม่ | - | ชื่อภาพ (XMP/EXIF) |
+| author | string | ไม่ | - | ชื่อผู้สร้าง |
+| artist | string | ไม่ | - | ชื่อศิลปิน (แท็ก EXIF Artist) |
+| copyright | string | ไม่ | - | ประกาศลิขสิทธิ์ |
+| imageDescription | string | ไม่ | - | คำอธิบายภาพ (EXIF) |
+| software | string | ไม่ | - | แท็กซอฟต์แวร์ |
+| dateTime | string | ไม่ | - | ค่า EXIF DateTime |
+| dateTimeOriginal | string | ไม่ | - | ค่า EXIF DateTimeOriginal |
+| setAllDates | string | ไม่ | - | ตั้งค่าฟิลด์วันที่ทั้งหมดพร้อมกัน |
+| dateShift | string | ไม่ | - | เลื่อนวันที่ทั้งหมดด้วยออฟเซ็ต (รูปแบบ: `+HH:MM` หรือ `-HH:MM`) |
+| clearGps | boolean | ไม่ | `false` | ลบข้อมูล GPS ทั้งหมด |
+| gpsLatitude | number | ไม่ | - | ตั้งค่าละติจูด GPS (-90 ถึง 90) |
+| gpsLongitude | number | ไม่ | - | ตั้งค่าลองจิจูด GPS (-180 ถึง 180) |
+| gpsAltitude | number | ไม่ | - | ตั้งค่าความสูง GPS เป็นเมตร |
+| keywords | string[] | ไม่ | - | คีย์เวิร์ด/แท็กที่จะเพิ่มหรือตั้งค่า |
+| keywordsMode | string | ไม่ | `"add"` | วิธีจัดการคีย์เวิร์ด: `add` (ต่อท้าย) หรือ `set` (แทนที่) |
+| fieldsToRemove | string[] | ไม่ | `[]` | รายชื่อฟิลด์เมทาดาทาเฉพาะที่จะลบ |
+| iptcTitle | string | ไม่ | - | IPTC Object Name |
+| iptcHeadline | string | ไม่ | - | IPTC Headline |
+| iptcCity | string | ไม่ | - | IPTC City |
+| iptcState | string | ไม่ | - | IPTC Province/State |
+| iptcCountry | string | ไม่ | - | IPTC Country |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ตั้งค่าผู้สร้างและลิขสิทธิ์:
 
@@ -87,7 +87,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/edit-metadata/inspect \
   -F "file=@photo.jpg"
 ```
 
-## Example Response (Edit) {#example-response-edit}
+## ตัวอย่างการตอบกลับ (แก้ไข) {#example-response-edit}
 
 ```json
 {
@@ -98,7 +98,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/edit-metadata/inspect \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - เครื่องมือนี้ต้องติดตั้ง ExifTool บนเซิร์ฟเวอร์ ซึ่งรวมอยู่ในอิมเมจ Docker
 - เมทาดาทาถูกเขียนแบบในตำแหน่งเดิม จึงไม่มีการเข้ารหัสพิกเซลใหม่ ขนาดไฟล์เปลี่ยนแปลงน้อยมาก (เพียงไบต์ของเมทาดาทา)

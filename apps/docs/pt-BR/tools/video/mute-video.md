@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 8cb8043195b5
 ---
 
-# Mute Video {#mute-video}
+# Silenciar Vídeo {#mute-video}
 
 Remove a faixa de áudio de um vídeo, deixando apenas o stream visual.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 Aceita dados de formulário multipart com um arquivo de vídeo. Esta ferramenta não tem configurações ajustáveis.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 Esta ferramenta não tem parâmetros. Ela remove a faixa de áudio do vídeo enviado.
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - O stream de vídeo é copiado sem recodificação, então não há perda de qualidade.
 - Se o vídeo de entrada não tiver faixa de áudio, o arquivo é retornado inalterado.

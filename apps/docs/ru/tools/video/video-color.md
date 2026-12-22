@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: a7ee213a943b
 ---
 
-# Video Color {#video-color}
+# Цвет видео {#video-color}
 
 Настройка яркости, контрастности, насыщенности и гамма-коррекции видео.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 Принимает multipart form data с файлом видео и полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | Настройка яркости (от -1 до 1) |
-| contrast | number | No | `1` | Множитель контрастности (0-4) |
-| saturation | number | No | `1` | Множитель насыщенности (0-3). Установите 0 для оттенков серого |
-| gamma | number | No | `1` | Гамма-коррекция (0.1-10) |
+| brightness | number | Нет | `0` | Настройка яркости (от -1 до 1) |
+| contrast | number | Нет | `1` | Множитель контрастности (0-4) |
+| saturation | number | Нет | `1` | Множитель насыщенности (0-3). Установите 0 для оттенков серого |
+| gamma | number | Нет | `1` | Гамма-коррекция (0.1-10) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Все значения по умолчанию (яркость 0, контрастность 1, насыщенность 1, гамма 1) не вносят изменений.
 - Установка насыщенности в `0` преобразует видео в оттенки серого.

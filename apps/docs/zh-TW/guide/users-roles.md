@@ -2,7 +2,7 @@
 description: "在 SnapOtter 中管理使用者、內建與自訂角色、權限、API 金鑰、團隊、工作階段以及稽核日誌。"
 i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 07cd405703d4
+i18n_output_hash: 4d081cfc412a
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ SnapOtter 內建三種角色、17 項細緻權限，並支援具備可選之每�
 
 首次啟動時，SnapOtter 會建立一個預設管理員帳號。憑證來自環境變數：
 
-| Variable | Default | Description |
+| 變數 | 預設值 | 說明 |
 |---|---|---|
 | `DEFAULT_USERNAME` | `admin` | 初始管理員帳號的使用者名稱 |
 | `DEFAULT_PASSWORD` | `admin` | 初始管理員帳號的密碼 |
@@ -78,7 +78,7 @@ SnapOtter 包含三種內建角色。它們無法被修改或刪除。
 
 ## 權限參考 {#permissions-reference}
 
-| Permission | Description |
+| 權限 | 說明 |
 |---|---|
 | `tools:use` | 使用任何處理工具 |
 | `files:own` | 檢視並管理自己的檔案 |
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/roles \
 
 團隊會將使用者分組，以進行儲存與保留管理。首次啟動時會建立一個 `Default` 團隊。
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |---|---|---|
 | `name` | string | 唯一的團隊名稱（1 至 50 個字元） |
 | `storageQuota` | number | 每個團隊的儲存上限（位元組）（無需企業版也可運作） |

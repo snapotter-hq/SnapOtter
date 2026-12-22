@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 522bf26fedef
 ---
 
-# AI Colorization {#ai-colorization}
+# AI-колоризація {#ai-colorization}
 
 Перетворюйте чорно-білі фотографії або фотографії у відтінках сірого на повнокольорові за допомогою AI (модель DDColor із резервним варіантом OpenCV DNN).
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/colorize`
 
@@ -17,15 +17,15 @@ i18n_output_hash: 522bf26fedef
 
 **Model bundle:** `object-eraser-colorize` (1-2 GB)
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Файл зображення (multipart) |
-| intensity | number | No | `1.0` | Інтенсивність кольору (0-1). Нижчі значення дають більш ненав'язливе розфарбовування |
-| model | string | No | `"auto"` | Модель для використання: `auto`, `ddcolor`, `opencv` |
+| file | file | Так | - | Файл зображення (multipart) |
+| intensity | number | Ні | `1.0` | Інтенсивність кольору (0-1). Нижчі значення дають більш ненав'язливе розфарбовування |
+| model | string | Ні | `"auto"` | Модель для використання: `auto`, `ddcolor`, `opencv` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
@@ -33,9 +33,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
   -F 'settings={"intensity":0.9,"model":"auto"}'
 ```
 
-## Response {#response}
+## Відповідь {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Початкова відповідь (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -44,14 +44,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Прогрес (SSE на `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Colorizing...","percent":55}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Кінцевий результат (через SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Colorizing...","percent":55}
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Потрібно встановити пакет моделі `object-eraser-colorize` (1-2 GB).
 - DDColor дає результати вищої якості, але працює повільніше; OpenCV DNN швидший із дещо нижчою якістю. `auto` використовує DDColor за наявності з резервним варіантом OpenCV.

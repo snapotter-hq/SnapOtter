@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 71437e257511
 ---
 
-# Video to Frames {#video-to-frames}
+# فيديو إلى إطارات {#video-to-frames}
 
 استخراج إطارات فردية من الفيديو وتنزيلها كأرشيف ZIP من صور PNG أو JPG.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | وضع الاستخراج: `all` أو `nth` أو `timestamps` |
-| n | integer | No | `10` | استخراج كل إطار رقم N (2-1000). يُستخدَم فقط عندما يكون الوضع `"nth"` |
-| timestamps | string | No | `""` | طوابع زمنية مفصولة بفواصل بالثواني. مطلوبة عندما يكون الوضع `"timestamps"` |
-| format | string | No | `"png"` | صيغة صورة الإطارات المستخرجة: `png` أو `jpg` |
+| mode | string | لا | `"all"` | وضع الاستخراج: `all` أو `nth` أو `timestamps` |
+| n | integer | لا | `10` | استخراج كل إطار رقم N (2-1000). يُستخدَم فقط عندما يكون الوضع `"nth"` |
+| timestamps | string | لا | `""` | طوابع زمنية مفصولة بفواصل بالثواني. مطلوبة عندما يكون الوضع `"timestamps"` |
+| format | string | لا | `"png"` | صيغة صورة الإطارات المستخرجة: `png` أو `jpg` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 استخراج كل إطار رقم 30 بصيغة JPG:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يستخرج الوضع `all` كل إطار وقد ينتج ملفات ZIP كبيرة جداً لمقاطع الفيديو الطويلة. استخدم الوضع `nth` أو `timestamps` للاستخراج الانتقائي.
 - يحافظ PNG على الجودة الكاملة لكنه ينتج ملفات أكبر. JPG أصغر لكنه ذو فقد.

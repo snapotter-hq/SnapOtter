@@ -2,7 +2,7 @@
 description: "Desteklenen 21 dil ve TypeScript ile zorunlu kılınan i18n sistemini kullanarak SnapOtter için nasıl çeviri oluşturulacağı veya iyileştirileceği."
 i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 705af47ade1c
+i18n_output_hash: 2d2d18880b82
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ SnapOtter kutudan çıktığı gibi 21 dille gelir. i18n sistemi, TypeScript ile
 
 ## Desteklenen diller {#supported-languages}
 
-| Code | Language | Native Name | Direction |
+| Kod | Language | Native Name | Direction |
 |------|----------|-------------|-----------|
 | `en` | İngilizce | English | LTR |
 | `zh-CN` | Çince (Basitleştirilmiş) | 简体中文 | LTR |
@@ -169,7 +169,7 @@ DEFAULT_LOCALE: "de"  # German as the default for all new users
 
 ## Dosya referansı {#file-reference}
 
-| File | Purpose |
+| File | Amaç |
 |------|---------|
 | `packages/shared/src/i18n/en.ts` | İngilizce dizeler (referans yerel ayar, ~1500 anahtar) |
 | `packages/shared/src/i18n/index.ts` | `SUPPORTED_LOCALES`, `loadTranslations()`, tür dışa aktarımları |

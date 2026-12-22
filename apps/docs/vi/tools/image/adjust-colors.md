@@ -5,34 +5,34 @@ i18n_provenance: human
 i18n_output_hash: 38aff163a3e0
 ---
 
-# Adjust Colors {#adjust-colors}
+# Điều chỉnh màu sắc {#adjust-colors}
 
 Công cụ điều chỉnh màu toàn diện kết hợp độ sáng, độ tương phản, độ phơi sáng, độ bão hòa, nhiệt độ, tông màu, xoay sắc độ, mức độ theo từng kênh và các hiệu ứng một chạm (grayscale, sepia, invert) trong một endpoint duy nhất.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/adjust-colors`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp hình ảnh và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | Điều chỉnh độ sáng (-100 đến 100) |
-| contrast | number | No | `0` | Điều chỉnh độ tương phản (-100 đến 100) |
-| exposure | number | No | `0` | Độ phơi sáng / gamma vùng trung (-100 đến 100) |
-| saturation | number | No | `0` | Độ bão hòa màu (-100 đến 100) |
-| temperature | number | No | `0` | Cân bằng trắng: lạnh/xanh dương đến ấm/cam (-100 đến 100) |
-| tint | number | No | `0` | Dịch tông màu: xanh lá đến hồng tím (-100 đến 100) |
-| hue | number | No | `0` | Xoay sắc độ theo độ. Mọi số nguyên đều được chấp nhận và quấn vào khoảng -180 đến 180. |
-| sharpness | number | No | `0` | Cường độ làm sắc nét (0 đến 100) |
-| red | number | No | `100` | Mức kênh đỏ (0 đến 200, 100 = không đổi) |
-| green | number | No | `100` | Mức kênh xanh lá (0 đến 200, 100 = không đổi) |
-| blue | number | No | `100` | Mức kênh xanh dương (0 đến 200, 100 = không đổi) |
-| effect | string | No | `"none"` | Hiệu ứng màu: `none`, `grayscale`, `sepia`, `invert` |
+| brightness | number | Không | `0` | Điều chỉnh độ sáng (-100 đến 100) |
+| contrast | number | Không | `0` | Điều chỉnh độ tương phản (-100 đến 100) |
+| exposure | number | Không | `0` | Độ phơi sáng / gamma vùng trung (-100 đến 100) |
+| saturation | number | Không | `0` | Độ bão hòa màu (-100 đến 100) |
+| temperature | number | Không | `0` | Cân bằng trắng: lạnh/xanh dương đến ấm/cam (-100 đến 100) |
+| tint | number | Không | `0` | Dịch tông màu: xanh lá đến hồng tím (-100 đến 100) |
+| hue | number | Không | `0` | Xoay sắc độ theo độ. Mọi số nguyên đều được chấp nhận và quấn vào khoảng -180 đến 180. |
+| sharpness | number | Không | `0` | Cường độ làm sắc nét (0 đến 100) |
+| red | number | Không | `100` | Mức kênh đỏ (0 đến 200, 100 = không đổi) |
+| green | number | Không | `100` | Mức kênh xanh lá (0 đến 200, 100 = không đổi) |
+| blue | number | Không | `100` | Mức kênh xanh dương (0 đến 200, 100 = không đổi) |
+| effect | string | Không | `"none"` | Hiệu ứng màu: `none`, `grayscale`, `sepia`, `invert` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
   -F 'settings={"temperature": 40, "saturation": -15, "contrast": 10, "effect": "sepia"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Tất cả tham số mặc định về giá trị trung tính để bạn chỉ điều chỉnh những gì cần thiết.
 - Các điều chỉnh được áp dụng theo thứ tự này: độ sáng, độ tương phản, độ phơi sáng, độ bão hòa/sắc độ, nhiệt độ/tông màu, độ sắc nét, kênh màu, hiệu ứng.

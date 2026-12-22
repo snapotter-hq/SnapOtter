@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: df502a36e5c0
 ---
 
-# Video to Frames {#video-to-frames}
+# Vidéo vers images {#video-to-frames}
 
 Extrait les images individuelles d'une vidéo et les télécharge sous forme d'archive ZIP d'images PNG ou JPG.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | Mode d'extraction : `all`, `nth`, `timestamps` |
-| n | integer | No | `10` | Extrait chaque Nième image (2-1000). Utilisé uniquement lorsque le mode est `"nth"` |
-| timestamps | string | No | `""` | Horodatages en secondes séparés par des virgules. Requis lorsque le mode est `"timestamps"` |
-| format | string | No | `"png"` | Format d'image pour les images extraites : `png`, `jpg` |
+| mode | string | Non | `"all"` | Mode d'extraction : `all`, `nth`, `timestamps` |
+| n | integer | Non | `10` | Extrait chaque Nième image (2-1000). Utilisé uniquement lorsque le mode est `"nth"` |
+| timestamps | string | Non | `""` | Horodatages en secondes séparés par des virgules. Requis lorsque le mode est `"timestamps"` |
+| format | string | Non | `"png"` | Format d'image pour les images extraites : `png`, `jpg` |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 Extraire chaque 30e image en JPG :
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Le mode `all` extrait chaque image et peut produire des fichiers ZIP très volumineux pour les longues vidéos. Utilisez le mode `nth` ou `timestamps` pour une extraction sélective.
 - Le PNG préserve la qualité intégrale mais produit des fichiers plus volumineux. Le JPG est plus petit mais avec perte.

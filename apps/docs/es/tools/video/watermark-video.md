@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 95035d60ba89
 ---
 
-# Watermark Video {#watermark-video}
+# Marca de agua en vídeo {#watermark-video}
 
 Incrusta una marca de agua de texto en cada fotograma de un vídeo con posición, tamaño, opacidad y color configurables.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Texto de la marca de agua (1-200 caracteres) |
+| text | string | Sí | - | Texto de la marca de agua (1-200 caracteres) |
 | position | string | No | `"br"` | Posición en el fotograma: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
 | fontSize | integer | No | `36` | Tamaño de fuente en píxeles (8-120) |
 | opacity | number | No | `0.5` | Opacidad de la marca de agua (0.05-1) |
 | color | string | No | `"#ffffff"` | Color hexadecimal para el texto (por ejemplo, `"#ffffff"`) |
 
-### Position Values {#position-values}
+### Valores de posición {#position-values}
 
 - **tl** - Arriba a la izquierda, **tc** - Arriba al centro, **tr** - Arriba a la derecha
 - **l** - Centro a la izquierda, **c** - Centro, **r** - Centro a la derecha
 - **bl** - Abajo a la izquierda, **bc** - Abajo al centro, **br** - Abajo a la derecha
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - La marca de agua se renderiza de forma permanente en los fotogramas del vídeo y no puede eliminarse después del procesamiento.
 - La marca de agua usa una fuente sans-serif integrada en FFmpeg.

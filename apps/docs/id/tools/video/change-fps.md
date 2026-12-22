@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: e94b80dc805d
 ---
 
-# Change FPS {#change-fps}
+# Ubah FPS {#change-fps}
 
 Mengubah frame rate sebuah video ke nilai target antara 1 dan 120 fps.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 Menerima multipart form data dengan file video dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| fps | number | No | `30` | Frame rate target (1-120) |
+| fps | number | Tidak | `30` | Frame rate target (1-120) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Menurunkan frame rate akan membuang frame dan mengurangi ukuran file. Menaikkannya akan menduplikasi frame untuk mengisi celah tetapi tidak menambahkan detail gerak yang sebenarnya.
 - Nilai target umum: 24 (sinema), 30 (web/siaran), 60 (pemutaran mulus).

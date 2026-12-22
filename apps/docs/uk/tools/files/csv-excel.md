@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: ea756ad786ed
 ---
 
-# CSV to Excel {#csv-to-excel}
+# CSV у Excel {#csv-to-excel}
 
 Конвертація між форматами CSV та Excel (XLSX) в обох напрямках. Завантажте файл CSV чи TSV, щоб отримати XLSX, або завантажте файл XLSX, щоб отримати CSV.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-excel`
 
 Приймає дані форми multipart з файлом CSV, TSV чи XLSX та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| sheet | integer | No | `1` | Номер аркуша для експорту під час конвертації з XLSX (мінімум 1) |
+| sheet | integer | Ні | `1` | Номер аркуша для експорту під час конвертації з XLSX (мінімум 1) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 CSV у Excel:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
   -F 'settings={"sheet": 2}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Напрямок конвертації визначається автоматично з розширення вхідного файлу: `.csv` або `.tsv` дає `.xlsx`, а `.xlsx` дає `.csv`.
 - Параметр `sheet` застосовується лише під час конвертації з XLSX. Він вибирає, який аркуш експортувати.

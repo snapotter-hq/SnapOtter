@@ -2,7 +2,7 @@
 description: "प्रति शीट कई PDF पृष्ठ व्यवस्थित करें (2-up, 4-up, आदि)।"
 i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: 204686f860f3
+i18n_output_hash: 75b8f967730c
 i18n_hash_version: 2
 ---
 
@@ -10,21 +10,21 @@ i18n_hash_version: 2
 
 प्रिंट करते समय कागज़ बचाने के लिए प्रति शीट कई पृष्ठ व्यवस्थित करें, जैसे 2-up या 4-up लेआउट।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/nup-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| perSheet | integer | No | `2` | प्रति शीट पृष्ठ: `2`, `3`, `4`, `8`, `9`, `12`, या `16` |
-| border | boolean | No | `true` | हर पृष्ठ के चारों ओर बॉर्डर बनाएं। पृष्ठों के बीच रेखाओं के बिना प्रिंट करने के लिए इसे `false` पर सेट करें |
-| margin | number | No | `0` | हर व्यवस्थित पृष्ठ के चारों ओर की जगह, पॉइंट्स में (0-72)। `0` डिफ़ॉल्ट लेआउट बनाए रखता है |
+| perSheet | integer | नहीं | `2` | प्रति शीट पृष्ठ: `2`, `3`, `4`, `8`, `9`, `12`, या `16` |
+| border | boolean | नहीं | `true` | हर पृष्ठ के चारों ओर बॉर्डर बनाएं। पृष्ठों के बीच रेखाओं के बिना प्रिंट करने के लिए इसे `false` पर सेट करें |
+| margin | number | नहीं | `0` | हर व्यवस्थित पृष्ठ के चारों ओर की जगह, पॉइंट्स में (0-72)। `0` डिफ़ॉल्ट लेआउट बनाए रखता है |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
   -F 'settings={"perSheet": 4}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - पृष्ठ पढ़ने के क्रम में व्यवस्थित किए जाते हैं (बाएं से दाएं, ऊपर से नीचे)।
 - आउटपुट पृष्ठ आकार मूल से मेल खाता है; अलग-अलग पृष्ठों को ग्रिड में फिट करने के लिए छोटा किया जाता है।

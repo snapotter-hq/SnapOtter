@@ -2,30 +2,30 @@
 description: "Crea grafici a barre, a linee o a torta da dati CSV o JSON."
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: d6cc7b6a770d
+i18n_output_hash: 1390f69f04e3
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# Generatore di Grafici {#chart-maker}
 
 Crea grafici a barre, a linee o a torta da dati CSV o JSON. Restituisce un'immagine PNG del grafico renderizzato.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 Accetta dati form multipart con un file CSV o JSON e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | kind | string | No | `"bar"` | Tipo di grafico: `bar`, `line`, `pie` |
 | title | string | No | - | Titolo del grafico (massimo 120 caratteri) |
 | width | integer | No | `960` | Larghezza del grafico in pixel (320-2048) |
 | height | integer | No | `540` | Altezza del grafico in pixel (240-1536) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Carica un file `.csv` o `.json`. Il formato dei dati viene letto dal contenuto del file, quindi un file CSV chiamato `.json` viene comunque analizzato.
 - La colonna dei valori è la colonna più a destra che contiene numeri in più della metà delle sue righe. Una colonna all'estrema destra con valori negativi viene ignorata, perché i valori del grafico non possono essere negativi.

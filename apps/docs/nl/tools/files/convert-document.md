@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 1f4adf01567a
 ---
 
-# Convert Document {#convert-document}
+# Document converteren {#convert-document}
 
 Converteer documenten tussen Word (DOCX), OpenDocument (ODT), RTF en platte-tekstformaten met LibreOffice.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-document`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formulierdata met een Word-/ODT-/RTF-/TXT-bestand en een JS
 |-----------|------|----------|---------|-------------|
 | format | string | Ja | - | Uitvoerformaat: `docx`, `odt`, `rtf`, `txt` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
   -F 'settings={"format": "odt"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/p
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerde invoerformaten: `.docx`, `.doc`, `.odt`, `.rtf`, `.txt`.
 - De conversie wordt uitgevoerd door LibreOffice dat headless op de server draait.

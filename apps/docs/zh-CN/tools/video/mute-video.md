@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: bd8745f68463
 ---
 
-# Mute Video {#mute-video}
+# 视频静音 {#mute-video}
 
 从视频中移除音轨，仅保留视觉流。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 接受包含视频文件的 multipart 表单数据。此工具没有可配置的设置。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有参数。它会从上传的视频中剥离音轨。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 视频流会被直接复制而不重新编码，因此没有质量损失。
 - 如果输入视频没有音轨，文件将原样返回。

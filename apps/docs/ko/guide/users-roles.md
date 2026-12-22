@@ -2,7 +2,7 @@
 description: "SnapOtter에서 사용자, 기본 및 커스텀 역할, 권한, API 키, 팀, 세션, 감사 로그를 관리합니다."
 i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 6cc73659f56b
+i18n_output_hash: bfed7f8b84b1
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ SnapOtter는 기본 역할 3개, 세분화된 권한 17개, 그리고 선택적 
 
 첫 시작 시 SnapOtter는 기본 관리자 계정을 생성합니다. 자격 증명은 환경 변수에서 옵니다:
 
-| Variable | Default | Description |
+| 변수 | 기본값 | 설명 |
 |---|---|---|
 | `DEFAULT_USERNAME` | `admin` | 초기 관리자 계정의 사용자 이름 |
 | `DEFAULT_PASSWORD` | `admin` | 초기 관리자 계정의 비밀번호 |
@@ -78,7 +78,7 @@ SnapOtter에는 기본 역할 3개가 포함됩니다. 이들은 수정하거나
 
 ## 권한 참조 {#permissions-reference}
 
-| Permission | Description |
+| 권한 | 설명 |
 |---|---|
 | `tools:use` | 모든 처리 도구 사용 |
 | `files:own` | 자신의 파일 조회 및 관리 |
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/roles \
 
 팀은 스토리지 및 보존 관리를 위해 사용자를 그룹화합니다. 첫 시작 시 `Default` 팀이 생성됩니다.
 
-| Field | Type | Description |
+| 필드 | 타입 | 설명 |
 |---|---|---|
 | `name` | string | 고유한 팀 이름(1~50자) |
 | `storageQuota` | number | 팀별 스토리지 한도(바이트 단위, 엔터프라이즈 없이 작동) |

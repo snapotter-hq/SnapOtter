@@ -2,15 +2,15 @@
 description: "ขยายภาพ 2 เท่าถึง 4 เท่าด้วย Real-ESRGAN AI super-resolution พร้อมรักษารายละเอียดที่ละเอียด"
 i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: 4900bcee1a19
+i18n_output_hash: 00707d9900c6
 i18n_hash_version: 2
 ---
 
-# Image Upscaling {#image-upscaling}
+# ขยายภาพ {#image-upscaling}
 
 การเพิ่มความละเอียดด้วย AI super-resolution ที่ใช้ Real-ESRGAN ขยายภาพ 2 เท่าถึง 4 เท่าพร้อมรักษารายละเอียด
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/upscale`
 
@@ -18,19 +18,19 @@ i18n_hash_version: 2
 
 **ชุดโมเดล:** `upscale-enhance` (5-6 GB)
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์ภาพ (multipart) |
-| scale | number | No | `2` | ตัวคูณการขยาย (เช่น 2, 3, 4) |
-| model | string | No | `"auto"` | โมเดลที่จะใช้ (เช่น `auto`, ชื่อโมเดลเฉพาะ) |
-| faceEnhance | boolean | No | `false` | ใช้การปรับปรุงใบหน้าระหว่างการขยาย |
-| denoise | number | No | `0` | ความแรงของการลดสัญญาณรบกวน (0 = ปิด) |
-| format | string | No | `"auto"` | รูปแบบผลลัพธ์: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | number | No | `95` | คุณภาพผลลัพธ์ (1-100) |
+| file | file | ใช่ | - | ไฟล์ภาพ (multipart) |
+| scale | number | ไม่ | `2` | ตัวคูณการขยาย (เช่น 2, 3, 4) |
+| model | string | ไม่ | `"auto"` | โมเดลที่จะใช้ (เช่น `auto`, ชื่อโมเดลเฉพาะ) |
+| faceEnhance | boolean | ไม่ | `false` | ใช้การปรับปรุงใบหน้าระหว่างการขยาย |
+| denoise | number | ไม่ | `0` | ความแรงของการลดสัญญาณรบกวน (0 = ปิด) |
+| format | string | ไม่ | `"auto"` | รูปแบบผลลัพธ์: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | number | ไม่ | `95` | คุณภาพผลลัพธ์ (1-100) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
   -F 'settings={"scale":4,"model":"auto","faceEnhance":true,"format":"png"}'
 ```
 
-## Response {#response}
+## การตอบกลับ {#response}
 
 ### การตอบกลับเริ่มต้น (202 Accepted) {#initial-response-202-accepted}
 
@@ -75,7 +75,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - จำเป็นต้องติดตั้งชุดโมเดล `upscale-enhance` (5-6 GB)
 - ใช้ Real-ESRGAN เมื่อพร้อมใช้งาน จะย้อนกลับไปใช้การประมาณค่าแบบ Lanczos หากไม่มีโมเดล AI

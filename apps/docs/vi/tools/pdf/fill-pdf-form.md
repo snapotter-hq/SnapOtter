@@ -2,7 +2,7 @@
 description: "Điền các trường biểu mẫu của PDF và làm phẳng kết quả."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: cb509842bdd4
+i18n_output_hash: 7d860dcfb161
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Nhập giá trị vào các trường AcroForm của PDF và theo mặc định, ghi chúng vào trang để tệp tải xuống không còn là biểu mẫu có thể chỉnh sửa.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 Chấp nhận dữ liệu biểu mẫu multipart với tệp PDF và trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Loại | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ Tên đến từ chính PDF. Một tên được nhiều widget dùng chung sẽ
 
 Ứng dụng web đọc cùng các tên đó khi bạn tải PDF lên: ứng dụng hiển thị mọi trường, để các trường chỉ đọc ở trạng thái tắt, bỏ qua chữ ký và gửi các giá trị có thể chỉnh sửa dưới dạng `fields`.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Định dạng đầu vào được chấp nhận: `.pdf`.
 - Đây là công cụ nhanh (đồng bộ) trả kết quả trực tiếp.

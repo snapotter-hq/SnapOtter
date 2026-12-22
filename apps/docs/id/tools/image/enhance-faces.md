@@ -2,7 +2,7 @@
 description: "Pulihkan dan pertajam wajah buram atau berkualitas rendah dalam gambar dengan model AI GFPGAN dan CodeFormer."
 i18n_source_hash: f31067aa7ad7
 i18n_provenance: machine
-i18n_output_hash: a6860c201d22
+i18n_output_hash: 63bba963ae52
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Pulihkan dan tingkatkan wajah dalam gambar menggunakan model AI (GFPGAN/CodeFormer).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/enhance-faces`
 

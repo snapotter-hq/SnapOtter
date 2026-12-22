@@ -2,7 +2,7 @@
 description: "複数のテキスト、Markdown、メールファイルを、選んだ順序で 1 つに結合します。"
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: 11444293374e
+i18n_output_hash: 9246a99dcc47
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 複数のテキスト、Markdown、メールファイルを 1 つのファイルに結合します。ファイルはアップロード順に連結されるため、順序が重要な場合は実行前にファイル一覧で並べ替えてください。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-text`
 
 2 つ以上のテキストファイルと、任意の `settings` JSON 文字列を含むマルチパートフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 | パラメータ | 型 | デフォルト | 説明 |
 |-----------|------|---------|-------------|
 | `separator` | string | `"blank-line"` | ファイル間に挿入するもの: `"blank-line"`、`"rule"`(`---` の行)、または `"filename-heading"`(各ファイル名を見出しとして挿入) |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
   -F 'settings={"separator":"filename-heading"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `.txt`、`.md`、`.markdown`、`.csv`、`.log`、`.eml` ファイルを受け付け、1 回のリクエストにつき 2 ～ 50 個です。
 - テキストファイルはすべて UTF-8 テキストである必要があります。バイナリファイルまたは UTF-8 以外のテキストファイルは、エラーにファイル名を示して拒否されます。

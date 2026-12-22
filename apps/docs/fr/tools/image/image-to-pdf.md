@@ -109,7 +109,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Les images sont centrées sur la page et mises à l'échelle pour tenir dans les marges tout en préservant le rapport d'aspect. Les images ne sont jamais agrandies.
 - Lorsque `collate` vaut `false`, chaque image devient un fichier PDF distinct, et le téléchargement est une archive ZIP contenant tous les PDF.

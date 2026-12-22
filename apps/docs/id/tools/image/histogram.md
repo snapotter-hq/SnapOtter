@@ -9,19 +9,19 @@ i18n_output_hash: 3694326d0131
 
 Hasilkan bagan histogram RGB dari sebuah gambar. Mengembalikan gambar histogram PNG beserta statistik per-channel dan data histogram 256-bin mentah dalam JSON respons.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/histogram`
 
 Menerima multipart form data dengan file gambar dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| scale | string | No | `"linear"` | Skala sumbu Y: `linear` atau `log` |
+| scale | string | Tidak | `"linear"` | Skala sumbu Y: `linear` atau `log` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/histogram \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/histogram \
   -F 'settings={"scale": "linear"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/histogram \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - `downloadUrl` menunjuk ke bagan histogram PNG yang telah dirender, menampilkan distribusi R, G, B, dan luminansi.
 - `bins` berisi array 256-nilai mentah untuk setiap channel (red, green, blue, luminance), cocok untuk merender visualisasi kustom.

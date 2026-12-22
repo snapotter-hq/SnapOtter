@@ -2,7 +2,7 @@
 description: "Retirez les objets indésirables des images avec l'inpainting par IA (LaMa), guidé par un masque de la région à effacer."
 i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 82f29e067cca
+i18n_output_hash: 3194ea7fc868
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Retirez les objets indésirables des images à l'aide de l'inpainting par IA (modèle LaMa). Accepte une image et un masque indiquant la région à effacer.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/erase-object`
 
@@ -18,7 +18,7 @@ Retirez les objets indésirables des images à l'aide de l'inpainting par IA (mo
 
 **Bundle de modèle :** `object-eraser-colorize` (1-2 Go)
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
@@ -28,7 +28,7 @@ Retirez les objets indésirables des images à l'aide de l'inpainting par IA (mo
 | quality | integer | Non | `95` | Qualité de sortie (1-100) |
 | qualityMode | string | Non | `"fast"` | `fast` utilise LaMa. `hq` utilise l'inpainting Stable Diffusion 1.5 et nécessite le bundle `inpaint-hq` (5-7 Go) |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
   -F "quality=95"
 ```
 
-## Response {#response}
+## Réponse {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Réponse initiale (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,14 +49,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Progression (SSE sur `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Inpainting...","percent":70}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Résultat final (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -72,7 +72,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Nécessite l'installation du bundle de modèle `object-eraser-colorize` (1-2 Go).
 - Le masque doit avoir les mêmes dimensions que l'image source. Les pixels blancs indiquent les zones à effacer ; l'IA les remplit avec un contenu plausible.

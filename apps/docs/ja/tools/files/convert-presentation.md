@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 042e80a39e0b
 ---
 
-# Convert Presentation {#convert-presentation}
+# プレゼンテーション変換 {#convert-presentation}
 
 プレゼンテーションを PowerPoint（PPTX）と OpenDocument Presentation（ODP）形式間で変換します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-presentation`
 
 PowerPoint／ODP ファイルと JSON `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | 出力形式: `pptx`、`odp` |
+| format | string | はい | - | 出力形式: `pptx`、`odp` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
   -F 'settings={"format": "odp"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 `202 Accepted` を返します。`/api/v1/jobs/{jobId}/progress` の SSE で進捗を追跡します。
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.pptx`、`.ppt`、`.odp`。
 - 変換はサーバー上でヘッドレスで動作する LibreOffice によって処理されます。

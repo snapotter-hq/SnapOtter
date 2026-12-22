@@ -2,7 +2,7 @@
 description: "Aumenta la frequenza dei fotogrammi di un video generando nuovi fotogrammi intermedi."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 0f169aa5c0fb
+i18n_output_hash: a439618970cd
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Aumenta la frequenza dei fotogrammi di un video generando fotogrammi intermedi con stima del movimento. Una clip a 30 fps diventa 60 fps reali invece di duplicare ogni fotogramma. Richiede molta CPU ed è molto più lento di [Cambia FPS](/it/tools/video/change-fps).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 Accetta dati multipart con un file video e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 | Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Accetta dati multipart con un file video e un campo JSON `settings`.
 | multiplier | number | No | `2` | Moltiplicatore della frequenza di origine, `2` o `4`, usato quando `mode` è `multiplier` |
 | quality | string | No | `standard` | `standard` o `high`. `high` amplia la ricerca del movimento e costa molta più CPU |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - L’output mantiene contenitore e audio della sorgente. La traccia audio viene copiata, quindi durata e sincronia non cambiano.
 - La stima del movimento fatica con occlusioni e tagli netti, che possono sbavare i bordi. `high` cerca di più ma non elimina il problema.
