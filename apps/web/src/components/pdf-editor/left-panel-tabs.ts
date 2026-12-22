@@ -13,6 +13,7 @@ import {
 import type { ComponentType } from "react";
 import type { PdfEditorLeftPanel } from "@/stores/pdf-editor-store";
 import { AttachmentsPanel } from "./panels/attachments-panel";
+import { CommentsPanel } from "./panels/comments-panel";
 import { LayersPanel } from "./panels/layers-panel";
 import { OutlinePanel } from "./panels/outline-panel";
 import { PagesPanel } from "./panels/pages-panel";
@@ -42,7 +43,7 @@ export const LEFT_PANEL_TABS: readonly LeftPanelTab[] = [
   { id: "pages", icon: LayoutGrid, labelKey: "pages", component: PagesPanel },
   { id: "outline", icon: Bookmark, labelKey: "outline", component: OutlinePanel },
   { id: "search", icon: Search, labelKey: "search", component: SearchPanel },
-  { id: "comments", icon: MessageSquare, labelKey: "comments" },
+  { id: "comments", icon: MessageSquare, labelKey: "comments", component: CommentsPanel },
   { id: "attachments", icon: Paperclip, labelKey: "attachments", component: AttachmentsPanel },
   { id: "layers", icon: Layers, labelKey: "layers", component: LayersPanel },
   { id: "signatures", icon: Signature, labelKey: "signatures" },

@@ -1,9 +1,12 @@
 import type { EditObject } from "@snapotter/shared";
 import type { ComponentType } from "react";
+import { AnnotationProperties } from "./comment-section";
 import { DocumentProperties } from "./document-properties";
 import { ImageProperties } from "./image-properties";
 import { LinkProperties } from "./link-properties";
+import { MarkupProperties } from "./markup-properties";
 import { MultiProperties } from "./multi-properties";
+import { NoteProperties } from "./note-properties";
 import { TextBoxProperties } from "./text-box-properties";
 import { TextEditProperties } from "./text-edit-properties";
 import { WhiteoutProperties } from "./whiteout-properties";
@@ -41,6 +44,13 @@ export const PROPERTY_SECTIONS: Partial<
   image: ImageProperties,
   whiteout: WhiteoutProperties,
   link: LinkProperties,
+  markup: MarkupProperties,
+  note: NoteProperties,
+  // Until their own sections exist, these annotations show only their comment.
+  ink: AnnotationProperties,
+  shape: AnnotationProperties,
+  stamp: AnnotationProperties,
+  measure: AnnotationProperties,
 };
 
 export function propertySectionKey(objects: readonly EditObject[]): PropertySectionKey {

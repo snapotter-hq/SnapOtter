@@ -1,11 +1,14 @@
 import type { EditObject, EditObjectType } from "@snapotter/shared";
 import type { ComponentType } from "react";
+import { useCommentStore } from "../comment-store";
 import { startTextEditing, useEditingStore } from "../editing-store";
 import type { PageGeometry } from "../page-geometry-context";
 import { startEditingTextEdit } from "../text-edit-actions";
 import { GenericObject } from "./generic-object";
 import { ImageObject } from "./image-object";
 import { LinkObject } from "./link-object";
+import { MarkupObjectView } from "./markup-object";
+import { NoteObject } from "./note-object";
 import { TextBoxObject } from "./text-box-object";
 import { TextEditObject } from "./text-edit-object";
 import { WhiteoutObject } from "./whiteout-object";
@@ -48,6 +51,8 @@ export const OBJECT_RENDERERS: Partial<Record<EditObjectType, ComponentType<Obje
     image: ImageObject,
     whiteout: WhiteoutObject,
     link: LinkObject,
+    markup: MarkupObjectView,
+    note: NoteObject,
   };
 
 export function objectRenderer(type: EditObjectType): ComponentType<ObjectRendererProps> {
@@ -65,4 +70,6 @@ export const OBJECT_ACTIVATORS: Partial<Record<EditObjectType, (object: EditObje
   },
   link: (object) =>
     useEditingStore.getState().openLinkDialog({ mode: "edit", objectId: object.id }),
+  note: (object) => useCommentStore.getState().openPopup(object.id),
+  markup: (object) => useCommentStore.getState().openPopup(object.id),
 };

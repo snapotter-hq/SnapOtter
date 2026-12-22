@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
+import { isMarkupSubtype } from "@/lib/pdf-editor/markup";
 import { cn } from "@/lib/utils";
 import { type PdfEditorToolId, usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { TOOL_GROUPS } from "./tool-groups";
@@ -39,6 +40,8 @@ export function ToolRail() {
                 aria-pressed={active}
                 title={label(id)}
                 aria-label={label(id)}
+                // A markup tool marks up text already selected, so pressing it keeps the selection.
+                onMouseDown={(event) => isMarkupSubtype(id) && event.preventDefault()}
                 onClick={() => setTool(id)}
                 className={cn(
                   "flex h-8 w-8 items-center justify-center rounded-md transition-colors",

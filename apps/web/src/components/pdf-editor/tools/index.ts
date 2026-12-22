@@ -5,5 +5,6 @@ import "./image-tool";
 import "./whiteout-tool";
 import "./link-tool";
 import "./crop-tool";
+import "./note-tool";
 
 export * from "./tool-handlers";

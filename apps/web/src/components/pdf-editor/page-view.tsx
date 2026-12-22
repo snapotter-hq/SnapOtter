@@ -31,10 +31,12 @@ import { selectObjectsByPage, usePdfEditorStore } from "@/stores/pdf-editor-stor
 import { CropOverlay } from "./crop-overlay";
 import { imageDropHandlers } from "./image-insert";
 import { ObjectLayer } from "./object-layer";
+import { BlendFrameProvider, MarkupBlendLayer } from "./objects/markup-object";
 import { CANVAS_RENDERED_EVENT } from "./objects/text-edit-object";
 import { type PageGeometry, PageGeometryProvider } from "./page-geometry-context";
 import type { LoadedPdf } from "./pdf-documents-context";
 import { SearchLayer } from "./search-layer";
+import { PAGE_ID_ATTRIBUTE, useRegisterPageGeometry } from "./text-selection-dom";
 import { ToolCaptureLayer } from "./tool-capture-layer";
 import {
   selectPageContextMenu,
@@ -267,6 +269,9 @@ export const PageView = memo(function PageView({
     [crop, geometry.uToViewport],
   );
 
+  useRegisterPageGeometry(geometry);
+  const [blendFrame, setBlendFrame] = useState<HTMLDivElement | null>(null);
+
   const setPageBounds = usePdfEditorStore((s) => s.setPageBounds);
   useEffect(() => {
     setPageBounds(
@@ -295,6 +300,7 @@ export const PageView = memo(function PageView({
           }}
           data-rendered={rendered ? "true" : "false"}
           data-inspected={inspectPage ? "true" : "false"}
+          {...{ [PAGE_ID_ATTRIBUTE]: pageRef.id }}
           onPointerDown={(event) => selectPagePointerDown(event, geometry)}
           onContextMenu={selectPageContextMenu}
           onDoubleClick={selectPageDoubleClick}
@@ -303,7 +309,10 @@ export const PageView = memo(function PageView({
           <div ref={canvasHostRef} className="absolute inset-0 z-0" />
           <div ref={textHostRef} data-testid="pe-page-text" />
           <SearchLayer />
-          <ObjectLayer />
+          <MarkupBlendLayer ref={setBlendFrame} />
+          <BlendFrameProvider value={blendFrame}>
+            <ObjectLayer />
+          </BlendFrameProvider>
           <ToolCaptureLayer />
           {tool === "crop" && <CropOverlay />}
           {failed && (

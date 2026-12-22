@@ -2,6 +2,9 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useMobile } from "@/hooks/use-mobile";
 import { shouldIgnoreShortcut } from "@/lib/pdf-editor/keyboard";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { CommentPopup } from "./comment-popup";
+import { useCommentStore } from "./comment-store";
+import { useCommentAuthorSync } from "./comment-thread";
 import { CropPrompt } from "./crop-prompt";
 import { DocumentViewport, type ViewportHandle } from "./document-viewport";
 import { FindReplaceDialog } from "./find-replace-dialog";
@@ -17,6 +20,7 @@ import { PropertiesPanel } from "./properties-panel";
 import { SaveWarnings } from "./save-warnings";
 import { useSearchStore } from "./search-store";
 import { SelectionAnnouncer } from "./selection-announcer";
+import { SelectionPopover, useMarkupToolSelection } from "./selection-popover";
 import { StatusBar } from "./status-bar";
 import { ToolRail } from "./tool-rail";
 import { useSelectionShortcuts } from "./use-selection-shortcuts";
@@ -108,6 +112,9 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
   useSelectionShortcuts();
   useEditorPaste();
   useTextSearch();
+  useMarkupToolSelection();
+  useCommentAuthorSync();
+  useEffect(() => () => useCommentStore.getState().reset(), []);
   useSearchShortcuts(() => {
     setPanels({ left: "search" });
     if (isMobile) setSheet("panels");
@@ -132,6 +139,8 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         </div>
         <MobileToolBar viewport={viewportRef} sheet={sheet} onSheetChange={setSheet} />
         <ObjectContextMenu />
+        <SelectionPopover />
+        <CommentPopup />
         <SelectionAnnouncer />
         <ImageInsertInput />
         <LinkDialog />
@@ -164,6 +173,8 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       </div>
       <StatusBar viewport={viewportRef} />
       <ObjectContextMenu />
+      <SelectionPopover />
+      <CommentPopup />
       <SelectionAnnouncer />
       <ImageInsertInput />
       <LinkDialog />
