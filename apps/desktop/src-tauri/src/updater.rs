@@ -29,8 +29,10 @@
 //! - Nothing downloads or installs without a press of the card's button, and
 //!   if the runtime is busy the user is asked again before the restart. The
 //!   running app and its runtime aren't touched until then.
-//! - A `.deb` install can't replace itself without root, so its card links to
-//!   the download page; a dev build (no install format) installs nothing.
+//! - A `.deb` install needs root, so the system asks for the password and apt
+//!   installs the verified package (backend::linux::deb_update) before anything
+//!   stops. If that fails the card links to the download page instead. A dev
+//!   build (no install format) installs nothing.
 //! - Test builds point the updater at a local `latest.json` signed with a
 //!   throwaway key: `SNAPOTTER_TEST_UPDATE_ENDPOINT` and
 //!   `SNAPOTTER_TEST_UPDATE_PUBKEY` in a `fleet-test` build (debug or release
@@ -169,7 +171,10 @@ const PROGRESS_EVERY: Duration = Duration::from_millis(250);
 pub enum HowToApply {
     /// Download, install and restart (dmg's .app, NSIS, AppImage).
     Install,
-    /// Say it's there and link to the download page (.deb).
+    /// The same, but the system asks for a password and apt installs it (.deb).
+    InstallDeb,
+    /// Say it's there and link to the download page: a .deb whose install
+    /// already failed in this run.
     Link,
     /// A dev build: nothing to replace.
     NotInThisBuild,
@@ -180,7 +185,7 @@ pub fn how_to_apply(format: Option<InstallFormat>) -> HowToApply {
         Some(InstallFormat::Dmg | InstallFormat::ExeNsis | InstallFormat::AppImage) => {
             HowToApply::Install
         }
-        Some(InstallFormat::Deb) => HowToApply::Link,
+        Some(InstallFormat::Deb) => HowToApply::InstallDeb,
         None => HowToApply::NotInThisBuild,
     }
 }
@@ -372,7 +377,7 @@ fn step_for(click: Click, current: Option<&str>, how: HowToApply) -> Option<Step
     match (click.action, click.kind) {
         (Action::Later, _) => Some(Step::PutOff),
         (Action::Primary, OFFERED) => match how {
-            HowToApply::Install => Some(Step::Download),
+            HowToApply::Install | HowToApply::InstallDeb => Some(Step::Download),
             HowToApply::Link => Some(Step::OpenDownloadPage),
             HowToApply::NotInThisBuild => None,
         },
@@ -446,7 +451,11 @@ fn offer_card(
         (detail, UpdateStrings::fill(&t.update_to, version, current))
     };
     Card {
-        title: t.available_title.clone(),
+        // The link only takes over once an install here has failed.
+        title: match how {
+            HowToApply::Link => t.failed_title.clone(),
+            _ => t.available_title.clone(),
+        },
         detail,
         progress: Progress::None,
         primary: Some(primary),
@@ -990,7 +999,7 @@ impl Worker {
         if manual {
             self.bring_back();
         }
-        if accepts_by_itself() && self.how == HowToApply::Install {
+        if accepts_by_itself() && self.how != HowToApply::Link {
             self.click(Click {
                 action: Action::Primary,
                 kind: OFFERED,
@@ -1059,6 +1068,10 @@ impl Worker {
         }
         self.menu_activity(true, false);
         self.show(INSTALLING, installing_card);
+        if self.how == HowToApply::InstallDeb {
+            self.install_deb(update, bytes);
+            return;
+        }
         let telemetry = self.host.telemetry.clone();
         let report = move |event| telemetry.report(event);
         if !(self.host.stop_runtime)() {
@@ -1109,6 +1122,59 @@ impl Worker {
         }
         crate::app::finish_update_restart(&self.app, outcome);
     }
+
+    /// Unlike the other formats this installs before anything stops: the
+    /// password prompt can be dismissed and apt can refuse, and the app keeps
+    /// working either way.
+    fn install_deb(&mut self, update: Update, bytes: Vec<u8>) {
+        let version = update.version.clone();
+        let telemetry = self.host.telemetry.clone();
+        let report = move |event| telemetry.report(event);
+        let mark = |v: Option<&str>| (self.host.mark_update_pending)(v);
+        record_install_started(&version, &mark, &report);
+        match apply_deb(&bytes, &version) {
+            DebOutcome::Installed => {
+                self.log(&format!("updates: installed {version}, restarting"));
+                if !(self.host.stop_runtime)() {
+                    self.log("updates: a quit is already under way, not restarting");
+                    return;
+                }
+                crate::app::restart_after_update(&self.app);
+            }
+            DebOutcome::Declined => {
+                mark(None);
+                self.log("updates: the password prompt was dismissed");
+                self.report(TelemetryEvent::update_action("declined", Some(&version)));
+                self.menu_activity(false, false);
+                self.enter(Stage::Ready(Box::new(update), bytes));
+            }
+            DebOutcome::Failed(why) => {
+                record_install_result(false, &version, &mark, &report);
+                self.log(&format!("updates: install failed: {why}"));
+                self.menu_activity(false, false);
+                // No password prompt on this system, or apt said no. Doing it
+                // by hand is the way that's left.
+                self.how = HowToApply::Link;
+                self.enter(Stage::Offered(Box::new(update)));
+            }
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+use crate::backend::linux::deb_update::{install as apply_deb, Outcome as DebOutcome};
+
+#[cfg(not(target_os = "linux"))]
+#[allow(dead_code)]
+enum DebOutcome {
+    Installed,
+    Declined,
+    Failed(String),
+}
+
+#[cfg(not(target_os = "linux"))]
+fn apply_deb(_: &[u8], _: &str) -> DebOutcome {
+    DebOutcome::Failed("only on Linux".into())
 }
 
 #[cfg(test)]
@@ -1144,7 +1210,10 @@ mod tests {
             how_to_apply(Some(InstallFormat::AppImage)),
             HowToApply::Install
         );
-        assert_eq!(how_to_apply(Some(InstallFormat::Deb)), HowToApply::Link);
+        assert_eq!(
+            how_to_apply(Some(InstallFormat::Deb)),
+            HowToApply::InstallDeb
+        );
         assert_eq!(how_to_apply(None), HowToApply::NotInThisBuild);
     }
 
@@ -1489,9 +1558,10 @@ mod tests {
     }
 
     #[test]
-    fn a_deb_card_opens_the_download_page() {
+    fn a_failed_deb_install_says_so_and_offers_the_download_page() {
         let n = NativeStrings::english();
         let card = offer_card(&n, HowToApply::Link, "2.5.0", "2.4.0", Sizes::default());
+        assert_eq!(card.title, n.update.failed_title);
         assert_eq!(card.primary.as_deref(), Some("Open Download Page"));
         assert!(card.detail.unwrap().contains("2.5.0"));
     }

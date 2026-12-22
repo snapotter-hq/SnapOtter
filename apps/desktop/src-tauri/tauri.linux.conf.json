@@ -9,11 +9,14 @@
     "linux": {
       "deb": {
         "depends": ["libselinux1", "libcap2"],
+        "recommends": ["pkexec | policykit-1"],
         "conflicts": ["snap-otter"],
         "replaces": ["snap-otter"],
         "files": {
           "/usr/lib/snapotter/bwrap": "linux/bwrap",
-          "/usr/share/snapotter/snapotter-bwrap.apparmor": "linux/snapotter-bwrap.apparmor"
+          "/usr/share/snapotter/snapotter-bwrap.apparmor": "linux/snapotter-bwrap.apparmor",
+          "/usr/lib/snapotter/install-update": "linux/install-update.sh",
+          "/usr/share/polkit-1/actions/com.snapotter.desktop.policy": "linux/com.snapotter.desktop.policy"
         },
         "postInstallScript": "linux/deb-postinst.sh",
         "preRemoveScript": "linux/deb-prerm.sh",

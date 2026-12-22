@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: e70e2535e59f
+i18n_output_hash: 4be8990b4c51
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Linux {#snapotter-for-linux}
@@ -91,7 +91,7 @@ Kunci publiknya adalah `current` di [`docker/desktop/release-keys.json`](https:/
 
 ## Pembaruan {#updates}
 
-SnapOtter memeriksa `dl.snapotter.com` untuk versi baru satu menit setelah dimulai, lalu sekali sehari. Permintaan itu tidak membawa pengenal apa pun dan terpisah dari analitik: matikan dengan **Check for Updates Automatically** di menu SnapOtter, dan gunakan **Check for Updates…** kapan saja. Saat ada versi baru, SnapOtter bertanya sebelum mengunduh apa pun. AppImage memperbarui dirinya sendiri: SnapOtter memeriksa tanda tangan unduhan, mengganti file AppImage, dan memulai ulang, serta bertanya lagi lebih dulu jika masih ada yang berjalan. Instalasi `.deb` tidak dapat mengganti dirinya tanpa root, jadi SnapOtter memberi tahu Anda tentang versi baru dan membuka halaman unduhan.
+SnapOtter memeriksa `dl.snapotter.com` untuk versi baru satu menit setelah dimulai, lalu sekali sehari. Permintaan itu tidak membawa pengenal apa pun dan terpisah dari analitik: matikan dengan **Check for Updates Automatically** di menu SnapOtter, dan gunakan **Check for Updates…** kapan saja. Saat ada versi baru, SnapOtter bertanya sebelum mengunduh apa pun. AppImage memperbarui dirinya sendiri: SnapOtter memeriksa tanda tangan unduhan, mengganti file AppImage, dan memulai ulang, serta bertanya lagi lebih dulu jika masih ada yang berjalan. Untuk `.deb`, SnapOtter memeriksa tanda tangan dengan cara yang sama, lalu sistem Anda meminta kata sandi dan `apt` memasang paketnya. Jika itu tidak berhasil di sistem Anda, SnapOtter tetap berjalan dan menawarkan halaman unduhan.
 
 ## Lokasi berbagai hal {#where-things-live}
 

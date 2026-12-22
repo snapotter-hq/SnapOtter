@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: bd450485930c
+i18n_output_hash: b4c761687ab6
 i18n_hash_version: 2
 ---
 # SnapOtter cho Linux {#snapotter-for-linux}
@@ -91,7 +91,7 @@ Khóa công khai là `current` trong [`docker/desktop/release-keys.json`](https:
 
 ## Cập nhật {#updates}
 
-SnapOtter kiểm tra `dl.snapotter.com` để tìm phiên bản mới sau khi khởi động một phút rồi mỗi ngày một lần. Yêu cầu này không mang định danh nào và tách biệt với phân tích: tắt nó bằng **Check for Updates Automatically** trong menu SnapOtter, và dùng **Check for Updates…** bất cứ lúc nào bạn muốn. Khi có phiên bản mới, SnapOtter hỏi trước khi tải bất cứ thứ gì. AppImage tự cập nhật: SnapOtter kiểm tra chữ ký của bản tải, thay tệp AppImage rồi khởi động lại, và hỏi lại trước nếu còn việc đang chạy. Bản cài bằng `.deb` không thể tự thay thế nếu không có quyền root, nên SnapOtter báo cho bạn về phiên bản mới và mở trang tải xuống.
+SnapOtter kiểm tra `dl.snapotter.com` để tìm phiên bản mới sau khi khởi động một phút rồi mỗi ngày một lần. Yêu cầu này không mang định danh nào và tách biệt với phân tích: tắt nó bằng **Check for Updates Automatically** trong menu SnapOtter, và dùng **Check for Updates…** bất cứ lúc nào bạn muốn. Khi có phiên bản mới, SnapOtter hỏi trước khi tải bất cứ thứ gì. AppImage tự cập nhật: SnapOtter kiểm tra chữ ký của bản tải, thay tệp AppImage rồi khởi động lại, và hỏi lại trước nếu còn việc đang chạy. Với `.deb`, SnapOtter kiểm tra chữ ký theo cùng cách, sau đó hệ thống hỏi mật khẩu của bạn và `apt` cài đặt gói. Nếu cách này không dùng được trên hệ thống của bạn, SnapOtter vẫn tiếp tục chạy và đưa ra trang tải xuống.
 
 ## Các thành phần nằm ở đâu {#where-things-live}
 

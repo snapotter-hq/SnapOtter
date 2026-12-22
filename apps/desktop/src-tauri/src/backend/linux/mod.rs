@@ -4,6 +4,7 @@
 //! launch except tsx's cache), runtime.pid.
 
 pub mod bwrap;
+pub mod deb_update;
 pub mod gpu;
 pub mod helper;
 pub mod select;

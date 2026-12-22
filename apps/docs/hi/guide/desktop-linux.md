@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: c693b6c4d946
+i18n_output_hash: 2e9bed4d7b7e
 i18n_hash_version: 2
 ---
 # Linux के लिए SnapOtter {#snapotter-for-linux}
@@ -91,7 +91,7 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 ## अपडेट {#updates}
 
-SnapOtter शुरू होने के एक मिनट बाद और फिर दिन में एक बार `dl.snapotter.com` पर नए वर्शन की जाँच करता है। अनुरोध में कोई पहचानकर्ता नहीं होता, और यह एनालिटिक्स से अलग है: SnapOtter मेनू में **Check for Updates Automatically** से इसे बंद करें, और जब चाहें **Check for Updates…** इस्तेमाल करें। नया वर्शन मिलने पर SnapOtter कुछ भी डाउनलोड करने से पहले पूछता है। AppImage खुद को अपडेट कर लेता है: SnapOtter डाउनलोड का सिग्नेचर जाँचता है, AppImage फ़ाइल बदलता है और रीस्टार्ट करता है, और अगर कुछ चल रहा हो तो पहले फिर से पूछता है। `.deb` से किया गया इंस्टॉल root के बिना खुद को नहीं बदल सकता, इसलिए SnapOtter आपको नए वर्शन की सूचना देता है और डाउनलोड पेज खोल देता है।
+SnapOtter शुरू होने के एक मिनट बाद और फिर दिन में एक बार `dl.snapotter.com` पर नए वर्शन की जाँच करता है। अनुरोध में कोई पहचानकर्ता नहीं होता, और यह एनालिटिक्स से अलग है: SnapOtter मेनू में **Check for Updates Automatically** से इसे बंद करें, और जब चाहें **Check for Updates…** इस्तेमाल करें। नया वर्शन मिलने पर SnapOtter कुछ भी डाउनलोड करने से पहले पूछता है। AppImage खुद को अपडेट कर लेता है: SnapOtter डाउनलोड का सिग्नेचर जाँचता है, AppImage फ़ाइल बदलता है और रीस्टार्ट करता है, और अगर कुछ चल रहा हो तो पहले फिर से पूछता है। `.deb` के साथ SnapOtter सिग्नेचर उसी तरह जाँचता है, फिर आपका सिस्टम आपका पासवर्ड माँगता है और `apt` पैकेज इंस्टॉल करता है। अगर यह आपके सिस्टम पर काम न करे, तो SnapOtter चलता रहता है और इसके बजाय डाउनलोड पेज खोलने का विकल्प देता है।
 
 ## चीज़ें कहाँ रहती हैं {#where-things-live}
 

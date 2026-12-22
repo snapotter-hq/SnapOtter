@@ -85,7 +85,7 @@ The public key is `current` in [`docker/desktop/release-keys.json`](https://gith
 
 ## Updates {#updates}
 
-SnapOtter checks `dl.snapotter.com` for a new version a minute after it starts and then once a day. The request carries no identifier, and it's separate from analytics: turn it off with **Check for Updates Automatically** in the SnapOtter menu, and use **Check for Updates…** whenever you like. When a new version is there, SnapOtter asks before it downloads anything. The AppImage updates itself: SnapOtter checks the download's signature, replaces the AppImage file, and restarts, asking again first if something is still running. A `.deb` install can't replace itself without root, so SnapOtter tells you about the new version and opens the download page instead.
+SnapOtter checks `dl.snapotter.com` for a new version a minute after it starts and then once a day. The request carries no identifier, and it's separate from analytics: turn it off with **Check for Updates Automatically** in the SnapOtter menu, and use **Check for Updates…** whenever you like. When a new version is there, SnapOtter asks before it downloads anything. The AppImage updates itself: SnapOtter checks the download's signature, replaces the AppImage file, and restarts, asking again first if something is still running. With the `.deb`, SnapOtter checks the signature the same way, then your system asks for your password and `apt` installs the package. If that doesn't work on your system, SnapOtter keeps running and offers the download page instead.
 
 ## Where things live {#where-things-live}
 

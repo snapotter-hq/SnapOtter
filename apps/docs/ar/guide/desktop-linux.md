@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: f04a531bb1e2
+i18n_output_hash: 92fb66629bef
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Linux {#snapotter-for-linux}
@@ -91,7 +91,7 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 ## التحديثات {#updates}
 
-يتحقق SnapOtter من `dl.snapotter.com` بحثًا عن إصدار جديد بعد دقيقة من بدء التشغيل ثم مرة واحدة كل يوم. لا يحمل الطلب أي معرّف، وهو منفصل عن التحليلات: أوقفه عبر **Check for Updates Automatically** في قائمة SnapOtter، واستخدم **Check for Updates…** متى شئت. عند توفر إصدار جديد يسألك SnapOtter قبل أن ينزّل أي شيء. يحدّث AppImage نفسه بنفسه: يتحقق SnapOtter من توقيع التنزيل، ويستبدل ملف AppImage، ثم يعيد التشغيل، ويسألك مجددًا أولًا إذا كان هناك ما يزال قيد التشغيل. أما تثبيت `.deb` فلا يستطيع استبدال نفسه دون صلاحيات root، لذلك يخبرك SnapOtter بالإصدار الجديد ويفتح صفحة التنزيل بدلًا من ذلك.
+يتحقق SnapOtter من `dl.snapotter.com` بحثًا عن إصدار جديد بعد دقيقة من بدء التشغيل ثم مرة واحدة كل يوم. لا يحمل الطلب أي معرّف، وهو منفصل عن التحليلات: أوقفه عبر **Check for Updates Automatically** في قائمة SnapOtter، واستخدم **Check for Updates…** متى شئت. عند توفر إصدار جديد يسألك SnapOtter قبل أن ينزّل أي شيء. يحدّث AppImage نفسه بنفسه: يتحقق SnapOtter من توقيع التنزيل، ويستبدل ملف AppImage، ثم يعيد التشغيل، ويسألك مجددًا أولًا إذا كان هناك ما يزال قيد التشغيل. ومع حزمة `.deb` يتحقق SnapOtter من التوقيع بالطريقة نفسها، ثم يطلب نظامك كلمة مرورك ويثبّت `apt` الحزمة. وإذا لم ينجح ذلك على نظامك، يواصل SnapOtter عمله ويعرض عليك صفحة التنزيل بدلًا من ذلك.
 
 ## أين توجد الأشياء {#where-things-live}
 

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: 594dd61d510c
+i18n_output_hash: adad61a90255
 i18n_hash_version: 2
 ---
 # Linux için SnapOtter {#snapotter-for-linux}
@@ -91,7 +91,7 @@ Genel anahtar, depodaki [`docker/desktop/release-keys.json`](https://github.com/
 
 ## Güncellemeler {#updates}
 
-SnapOtter başladıktan bir dakika sonra ve ardından günde bir kez yeni sürüm için `dl.snapotter.com` adresini denetler. İstek hiçbir tanımlayıcı taşımaz ve analizden ayrıdır: SnapOtter menüsündeki **Check for Updates Automatically** ile kapatın, istediğiniz zaman **Check for Updates…** kullanın. Yeni bir sürüm olduğunda SnapOtter bir şey indirmeden önce sorar. AppImage kendini günceller: SnapOtter indirmenin imzasını doğrular, AppImage dosyasını değiştirir ve yeniden başlar; hâlâ çalışan bir şey varsa önce yeniden sorar. `.deb` kurulumu root yetkisi olmadan kendini değiştiremez; bu yüzden SnapOtter yeni sürümü size bildirir ve bunun yerine indirme sayfasını açar.
+SnapOtter başladıktan bir dakika sonra ve ardından günde bir kez yeni sürüm için `dl.snapotter.com` adresini denetler. İstek hiçbir tanımlayıcı taşımaz ve analizden ayrıdır: SnapOtter menüsündeki **Check for Updates Automatically** ile kapatın, istediğiniz zaman **Check for Updates…** kullanın. Yeni bir sürüm olduğunda SnapOtter bir şey indirmeden önce sorar. AppImage kendini günceller: SnapOtter indirmenin imzasını doğrular, AppImage dosyasını değiştirir ve yeniden başlar; hâlâ çalışan bir şey varsa önce yeniden sorar. `.deb` için SnapOtter imzayı aynı şekilde doğrular; ardından sisteminiz parolanızı ister ve `apt` paketi kurar. Bu, sisteminizde çalışmazsa SnapOtter çalışmaya devam eder ve bunun yerine indirme sayfasını önerir.
 
 ## Dosyalar nerede duruyor {#where-things-live}
 

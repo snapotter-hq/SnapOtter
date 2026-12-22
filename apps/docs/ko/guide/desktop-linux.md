@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: dcc13e66038f
+i18n_output_hash: 110a4bf161de
 i18n_hash_version: 2
 ---
 # Linux용 SnapOtter {#snapotter-for-linux}
@@ -91,7 +91,7 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 ## 업데이트 {#updates}
 
-SnapOtter는 시작하고 1분 뒤에 `dl.snapotter.com`에서 새 버전을 확인하고, 이후 하루에 한 번 확인합니다. 요청에는 식별자가 없으며 분석과는 별개입니다. SnapOtter 메뉴의 **Check for Updates Automatically**로 끌 수 있고, **Check for Updates…**로 언제든 직접 확인할 수 있습니다. 새 버전이 있으면 SnapOtter는 내려받기 전에 먼저 묻습니다. AppImage는 스스로 업데이트합니다. SnapOtter가 내려받은 파일의 서명을 확인하고 AppImage 파일을 교체한 뒤 다시 시작하며, 작업이 아직 실행 중이면 먼저 한 번 더 묻습니다. `.deb`로 설치한 경우에는 root 권한 없이 스스로 교체할 수 없으므로, SnapOtter가 새 버전이 있음을 알리고 다운로드 페이지를 엽니다.
+SnapOtter는 시작하고 1분 뒤에 `dl.snapotter.com`에서 새 버전을 확인하고, 이후 하루에 한 번 확인합니다. 요청에는 식별자가 없으며 분석과는 별개입니다. SnapOtter 메뉴의 **Check for Updates Automatically**로 끌 수 있고, **Check for Updates…**로 언제든 직접 확인할 수 있습니다. 새 버전이 있으면 SnapOtter는 내려받기 전에 먼저 묻습니다. AppImage는 스스로 업데이트합니다. SnapOtter가 내려받은 파일의 서명을 확인하고 AppImage 파일을 교체한 뒤 다시 시작하며, 작업이 아직 실행 중이면 먼저 한 번 더 묻습니다. `.deb`의 경우 SnapOtter가 같은 방식으로 서명을 확인한 다음, 시스템이 비밀번호를 묻고 `apt`가 패키지를 설치합니다. 시스템에서 이 방법이 되지 않으면 SnapOtter는 계속 실행되며 대신 다운로드 페이지를 안내합니다.
 
 ## 파일 위치 {#where-things-live}
 
