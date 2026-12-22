@@ -51,14 +51,14 @@ export function printPdfBlob(blob: Blob): HTMLIFrameElement {
     URL.revokeObjectURL(url);
     frame.remove();
   };
-  const timer = window.setTimeout(cleanup, PRINT_URL_TTL_MS);
+  let timer = window.setTimeout(cleanup, PRINT_URL_TTL_MS);
   frame.onload = () => {
     const win = frame.contentWindow;
     if (!win) return;
     win.addEventListener("afterprint", () => {
       window.clearTimeout(timer);
       // Some viewers fire afterprint before they have spooled the job.
-      window.setTimeout(cleanup, 1000);
+      timer = window.setTimeout(cleanup, 1000);
     });
     try {
       win.focus();
