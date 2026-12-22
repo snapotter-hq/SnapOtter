@@ -208,7 +208,66 @@ async function ltPlain(s) {
   await shot(s, "plain");
   await quitWith("SIGTERM");
 }
+/** Setup only, then quit. */
+async function ltSetup(s) {
+  await setupCard(s);
+  await s.exec("document.querySelector('[data-testid=setup-analytics-checkbox]').click()");
+  await s.exec("document.querySelector('[data-testid=setup-start]').focus()");
+  pressKey("Return");
+  await openApp(s);
+  check("setup reaches the app", true);
+  await quitWith("ctrl+q");
+}
+
+/** Watches the page for 25 s: how many files it lists, and whether the shell's error box showed. */
+async function watchOpen(s, label, names, route) {
+  const deadline = Date.now() + 25_000;
+  let max = 0;
+  let last = null;
+  let error = "";
+  while (Date.now() < deadline) {
+    last = await s
+      .exec(
+        `const t = document.body.innerText;
+         return { path: location.pathname, count: Number((t.match(/Files \\((\\d+)\\)/) || [])[1] || 0),
+           names: arguments[0].map((n) => t.includes(n)),
+           error: document.getElementById('snapotter-open-error')?.textContent || '' };`,
+        [names],
+      )
+      .catch(() => last);
+    if (last?.path === route) max = Math.max(max, last.count);
+    if (last?.error) error = last.error;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  await shot(s, label);
+  check(`${label}: opens ${route}`, last?.path === route, last?.path);
+  check(`${label}: ${names.length} file(s) listed once each`, max === names.length && last.count === max && last.names.every(Boolean), `most ${max}, final ${last?.count}`);
+  check(`${label}: no error shown`, error === "", error);
+}
+
+const PNG1 = ["image/formats/sample.png"];
+const PDF2 = ["document/valid/test-3page.pdf", "document/valid/alt-2page.pdf"];
+/** The app was started by a wrapper that passed COLD (one|two) files. */
+async function ltOpen(s) {
+  await openApp(s);
+  const one = process.env.COLD === "one";
+  const base = (list) => list.map((f) => f.split("/").pop());
+  await watchOpen(s, one ? "closed-one" : "closed-two", base(one ? PNG1 : PDF2), one ? "/image/convert" : "/pdf/compress-pdf");
+  const send = (list) => {
+    const paths = list.map((f) => join(FX, f));
+    if (process.env.DESKTOP_FILE) execFileSync("gio", ["launch", process.env.DESKTOP_FILE, ...paths], { timeout: 30_000 });
+    else execFileSync(process.env.OPEN_BIN, paths, { timeout: 60_000 });
+  };
+  // The other kind now, so the page under test starts without files.
+  const next = one ? PDF2 : PNG1;
+  send(next);
+  await watchOpen(s, one ? "running-two" : "running-one", base(next), one ? "/pdf/compress-pdf" : "/image/convert");
+  check("still one app process", appPids().length === 1, String(appPids().length));
+  await quitWith("ctrl+q");
+}
 const phases = {
+  "lt-setup": ltSetup,
+  "lt-open": ltOpen,
   smoke,
   "prereq-card": prereqCard,
   "lt-first": ltFirst,
