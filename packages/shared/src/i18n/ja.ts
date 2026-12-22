@@ -7911,9 +7911,12 @@ export const ja: TranslationKeys = {
     update: {
       downloading: "アップデートをダウンロード中…",
       availableTitle: "アップデートがあります",
-      availableBody:
-        "SnapOtter {version} が利用できます。現在のバージョンは {current} です。今すぐダウンロードしてインストールしますか？完了すると SnapOtter が再起動します。",
-      install: "インストールして再起動",
+      updateTo: "{version} にアップデート",
+      downloadSize: "ダウンロードサイズ: {size}",
+      downloadSizeRuntime: "ダウンロードサイズ: {size}、再起動後にさらに {runtime}",
+      readyTitle: "SnapOtter {version} の準備ができました",
+      restartToUpdate: "再起動してアップデート",
+      installing: "アップデートをインストール中…",
       later: "あとで",
       debBody:
         "SnapOtter {version} が利用できます。現在のバージョンは {current} です。このコピーは .deb パッケージからインストールされているため、ダウンロードページから新しいバージョンを入手してください。",

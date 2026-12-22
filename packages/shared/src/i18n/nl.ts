@@ -8016,9 +8016,12 @@ export const nl: TranslationKeys = {
     update: {
       downloading: "Update downloaden…",
       availableTitle: "Update beschikbaar",
-      availableBody:
-        "SnapOtter {version} is beschikbaar. Je hebt {current}. Nu downloaden en installeren? SnapOtter start daarna opnieuw.",
-      install: "Installeren en opnieuw starten",
+      updateTo: "Bijwerken naar {version}",
+      downloadSize: "Downloadgrootte: {size}.",
+      downloadSizeRuntime: "Downloadgrootte: {size}, daarna nog {runtime} na het opnieuw starten.",
+      readyTitle: "SnapOtter {version} is klaar",
+      restartToUpdate: "Opnieuw starten om bij te werken",
+      installing: "Update installeren…",
       later: "Later",
       debBody:
         "SnapOtter {version} is beschikbaar. Je hebt {current}. Deze kopie is geïnstalleerd vanuit een .deb-pakket, dus download de nieuwe versie via de downloadpagina.",

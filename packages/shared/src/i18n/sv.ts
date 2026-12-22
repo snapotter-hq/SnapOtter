@@ -7965,9 +7965,12 @@ export const sv: TranslationKeys = {
     update: {
       downloading: "Hämtar uppdatering…",
       availableTitle: "Uppdatering tillgänglig",
-      availableBody:
-        "SnapOtter {version} finns. Du har {current}. Vill du hämta och installera den nu? SnapOtter startar om när det är klart.",
-      install: "Installera och starta om",
+      updateTo: "Uppdatera till {version}",
+      downloadSize: "Hämtningsstorlek: {size}.",
+      downloadSizeRuntime: "Hämtningsstorlek: {size}, sedan {runtime} till efter omstarten.",
+      readyTitle: "SnapOtter {version} är redo",
+      restartToUpdate: "Starta om för att uppdatera",
+      installing: "Installerar uppdatering…",
       later: "Senare",
       debBody:
         "SnapOtter {version} finns. Du har {current}. Den här kopian installerades från ett .deb-paket, så hämta den nya versionen från nedladdningssidan.",

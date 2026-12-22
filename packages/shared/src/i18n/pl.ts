@@ -8046,9 +8046,13 @@ export const pl: TranslationKeys = {
     update: {
       downloading: "Pobieranie aktualizacji…",
       availableTitle: "Dostępna aktualizacja",
-      availableBody:
-        "Dostępny jest SnapOtter {version}. Masz wersję {current}. Pobrać i zainstalować ją teraz? Po zakończeniu SnapOtter uruchomi się ponownie.",
-      install: "Zainstaluj i uruchom ponownie",
+      updateTo: "Zaktualizuj do {version}",
+      downloadSize: "Rozmiar pobierania: {size}.",
+      downloadSizeRuntime:
+        "Rozmiar pobierania: {size}, a po ponownym uruchomieniu jeszcze {runtime}.",
+      readyTitle: "SnapOtter {version} jest gotowy",
+      restartToUpdate: "Uruchom ponownie, aby zaktualizować",
+      installing: "Instalowanie aktualizacji…",
       later: "Później",
       debBody:
         "Dostępny jest SnapOtter {version}. Masz wersję {current}. Ta kopia została zainstalowana z pakietu .deb, więc pobierz nową wersję ze strony pobierania.",

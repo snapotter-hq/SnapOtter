@@ -20,20 +20,27 @@
 //! - Automatic checks are their own setting (shell.json `check_updates`), on
 //!   by default and independent of analytics: a minute after launch, then
 //!   once a day. Their failures are only logged.
-//! - Nothing installs without the user saying so, and if the runtime is busy
-//!   when the download is ready, the user is asked again before the restart.
-//! - A `.deb` install can't replace itself without root, so it only links to
+//! - A new version shows as a card over the page (update_pill.rs), not as a
+//!   dialog: update, then the download's progress, then restart. Later puts
+//!   the card away until the next launch or the next version, and the menu's
+//!   check item brings it back. Only answers to a manual check and the
+//!   questions around a restart are dialogs.
+//! - Nothing downloads or installs without a press of the card's button, and
+//!   if the runtime is busy the user is asked again before the restart. The
+//!   running app and its runtime aren't touched until then.
+//! - A `.deb` install can't replace itself without root, so its card links to
 //!   the download page; a dev build (no install format) installs nothing.
 //! - Test builds point the updater at a local `latest.json` signed with a
 //!   throwaway key: `SNAPOTTER_TEST_UPDATE_ENDPOINT` and
 //!   `SNAPOTTER_TEST_UPDATE_PUBKEY` in a `fleet-test` build (debug or release
-//!   profile), `SNAPOTTER_DEV_UPDATE_*` in another debug build. Release
-//!   builds read neither.
+//!   profile), `SNAPOTTER_DEV_UPDATE_*` in another debug build. A
+//!   `fleet-test` build also takes `SNAPOTTER_TEST_UPDATE_ACCEPT=1`, which
+//!   presses the card's button by itself. Release builds read none of them.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use tauri::{AppHandle, Manager, Url};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
@@ -41,11 +48,12 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 
 use crate::app::ShellLog;
 use crate::backend::InstallFormat;
-use crate::commands::{AppState, UpdateStrings};
+use crate::commands::{AppState, NativeStrings, UpdateStrings};
 use crate::manifest;
 use crate::menu::Menus;
 use crate::quit_flow::UpdateRestart;
 use crate::telemetry::{Telemetry, TelemetryEvent};
+use crate::update_pill::{Action, Card, Click, Progress, Source, UpdatePill};
 
 /// The pending-update marker the next launch reads to confirm whether the
 /// previous process's install attempt changed the shell version.
@@ -152,6 +160,8 @@ const CHECK_TIMEOUT: Duration = Duration::from_secs(30);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 /// A download that stalls this long fails instead of hanging the thread.
 const READ_TIMEOUT: Duration = Duration::from_secs(60);
+/// How often a download redraws its progress.
+const PROGRESS_EVERY: Duration = Duration::from_millis(250);
 
 /// What this install can do with a newer version.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -333,10 +343,178 @@ fn show_install_failure_dialog(outcome: UpdateRestart) -> bool {
     matches!(outcome, UpdateRestart::Relaunch)
 }
 
+/// The cards this updater shows. The names are also what the page's card
+/// carries in `data-kind`.
+const OFFERED: &str = "offered";
+const DOWNLOADING: &str = "downloading";
+const READY: &str = "ready";
+const INSTALLING: &str = "installing";
+const FAILED: &str = "failed";
+
+/// What a press of the card's button does next.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Step {
+    Download,
+    /// Ask again for the newest version, then download that.
+    FindAndDownload,
+    Restart,
+    OpenDownloadPage,
+    PutOff,
+}
+
+/// `current` is the card the updater is on now. A press meant for an earlier
+/// card (a double click, or one made while a download ran) does nothing.
+fn step_for(click: Click, current: Option<&str>, how: HowToApply) -> Option<Step> {
+    if current != Some(click.kind) {
+        return None;
+    }
+    match (click.action, click.kind) {
+        (Action::Later, _) => Some(Step::PutOff),
+        (Action::Primary, OFFERED) => match how {
+            HowToApply::Install => Some(Step::Download),
+            HowToApply::Link => Some(Step::OpenDownloadPage),
+            HowToApply::NotInThisBuild => None,
+        },
+        (Action::Primary, READY) => Some(Step::Restart),
+        (Action::Primary, FAILED) => Some(Step::FindAndDownload),
+        (Action::Primary, _) => None,
+    }
+}
+
+/// How big the download is, from the additions desktop-release.mjs makes to
+/// `latest.json`: the bundle's own `size`, and the runtime that release
+/// needs. Neither is signed, so they are only ever shown.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Sizes {
+    shell: Option<u64>,
+    /// Set only when the new version has to fetch another runtime.
+    runtime: Option<u64>,
+}
+
+fn sizes(latest: &serde_json::Value, url: &str, os: &str, runtime_now: &str) -> Sizes {
+    let shell = latest["platforms"]
+        .as_object()
+        .into_iter()
+        .flat_map(|p| p.values())
+        .find(|p| p["url"] == url)
+        .and_then(|p| p["size"].as_u64())
+        .filter(|n| *n > 0);
+    let runtime = &latest["runtime"];
+    let runtime = runtime["version"]
+        .as_str()
+        .filter(|v| *v != runtime_now)
+        .and_then(|_| runtime["sizes"][os].as_u64())
+        .filter(|n| *n > 0);
+    Sizes { shell, runtime }
+}
+
+/// A size inside a card's sentence. In a right-to-left sentence "96 MB" would
+/// read "MB 96" without the Unicode isolate marks around it.
+pub(crate) fn card_size(n: &NativeStrings, bytes: u64) -> String {
+    let size = n.format_size(bytes);
+    if n.dir == "rtl" {
+        format!("\u{2068}{size}\u{2069}")
+    } else {
+        size
+    }
+}
+
+fn offer_card(
+    n: &NativeStrings,
+    how: HowToApply,
+    version: &str,
+    current: &str,
+    sizes: Sizes,
+) -> Card {
+    let t = &n.update;
+    let (detail, primary) = if how == HowToApply::Link {
+        (
+            Some(UpdateStrings::fill(&t.deb_body, version, current)),
+            t.open_downloads.clone(),
+        )
+    } else {
+        let detail = sizes.shell.map(|shell| {
+            let template = match sizes.runtime {
+                Some(_) => &t.download_size_runtime,
+                None => &t.download_size,
+            };
+            template
+                .replace("{size}", &card_size(n, shell))
+                .replace("{runtime}", &card_size(n, sizes.runtime.unwrap_or(0)))
+        });
+        (detail, UpdateStrings::fill(&t.update_to, version, current))
+    };
+    Card {
+        title: t.available_title.clone(),
+        detail,
+        progress: Progress::None,
+        primary: Some(primary),
+        later: Some(t.later.clone()),
+    }
+}
+
+fn download_card(n: &NativeStrings, done: u64, total: Option<u64>) -> Card {
+    let total = total.filter(|t| *t > 0);
+    Card {
+        title: n.update.downloading.clone(),
+        detail: total.map(|total| {
+            n.update
+                .progress
+                .replace("{done}", &card_size(n, done.min(total)))
+                .replace("{total}", &card_size(n, total))
+        }),
+        progress: total.map_or(Progress::Busy, |total| {
+            Progress::Value((done as f64 / total as f64).min(1.0))
+        }),
+        ..Card::default()
+    }
+}
+
+fn ready_card(n: &NativeStrings, version: &str) -> Card {
+    Card {
+        title: UpdateStrings::fill(&n.update.ready_title, version, ""),
+        primary: Some(n.update.restart_to_update.clone()),
+        later: Some(n.update.later.clone()),
+        ..Card::default()
+    }
+}
+
+fn installing_card(n: &NativeStrings) -> Card {
+    Card {
+        title: n.update.installing.clone(),
+        progress: Progress::Busy,
+        ..Card::default()
+    }
+}
+
+fn failed_card(n: &NativeStrings) -> Card {
+    Card {
+        title: n.update.failed_title.clone(),
+        detail: Some(n.update.download_failed_body.clone()),
+        primary: Some(n.update.retry.clone()),
+        later: Some(n.update.later.clone()),
+        ..Card::default()
+    }
+}
+
+/// Whether this run presses the card's button by itself, for update tests
+/// that have no one to click. Only the presses are automatic: what was found
+/// is still verified the same way.
+#[cfg(feature = "fleet-test")]
+fn accepts_by_itself() -> bool {
+    std::env::var("SNAPOTTER_TEST_UPDATE_ACCEPT").is_ok_and(|v| v == "1")
+}
+#[cfg(not(feature = "fleet-test"))]
+fn accepts_by_itself() -> bool {
+    false
+}
+
 pub enum Request {
     Check {
         manual: bool,
     },
+    /// A press of the update card's button.
+    Click(Click),
     /// "Check for Updates Automatically" changed: look at the schedule again.
     SettingChanged,
 }
@@ -385,6 +563,11 @@ pub fn start(
 ) -> std::io::Result<Updates> {
     let (tx, rx) = mpsc::channel();
     let auto = Arc::new(AtomicBool::new(auto));
+    let clicks = Mutex::new(tx.clone());
+    app.state::<UpdatePill>()
+        .on_click(Source::Shell, move |click| {
+            let _ = clicks.lock().unwrap().send(Request::Click(click));
+        });
     host.log.line(&format!(
         "updates: {} keys, {:?}, automatic checks {}",
         source.keys.len(),
@@ -402,6 +585,7 @@ pub fn start(
         auto: auto.clone(),
         host,
         put_off: None,
+        stage: Stage::Idle,
     };
     std::thread::Builder::new()
         .name("updater".into())
@@ -419,11 +603,84 @@ struct Worker {
     auto: Arc<AtomicBool>,
     host: Host,
     put_off: Option<String>,
+    stage: Stage,
+}
+
+/// How far this run got with a newer version.
+enum Stage {
+    Idle,
+    Offered(Box<Update>),
+    /// Downloaded and verified. Kept after Later, so coming back to it
+    /// doesn't download again.
+    Ready(Box<Update>, Vec<u8>),
+    /// The download failed; trying again asks for the newest version first.
+    Failed(String),
+}
+
+impl Stage {
+    fn kind(&self) -> Option<&'static str> {
+        match self {
+            Stage::Idle => None,
+            Stage::Offered(_) => Some(OFFERED),
+            Stage::Ready(..) => Some(READY),
+            Stage::Failed(_) => Some(FAILED),
+        }
+    }
+
+    fn version(&self) -> Option<&str> {
+        match self {
+            Stage::Idle => None,
+            Stage::Offered(u) | Stage::Ready(u, _) => Some(&u.version),
+            Stage::Failed(v) => Some(v),
+        }
+    }
 }
 
 enum Answer {
     Yes,
     No,
+}
+
+/// Asks a native yes or no question. Not for the main thread.
+fn ask(app: &AppHandle, title: &str, body: &str, yes: &str, no: &str) -> Answer {
+    let ok = app
+        .dialog()
+        .message(body)
+        .title(title)
+        .kind(MessageDialogKind::Info)
+        .buttons(MessageDialogButtons::OkCancelCustom(yes.into(), no.into()))
+        .blocking_show();
+    if ok {
+        Answer::Yes
+    } else {
+        Answer::No
+    }
+}
+
+/// Whether a restart may go ahead: yes when the runtime is idle, otherwise
+/// (busy, or the shell couldn't tell) only if the user agrees. Not for the
+/// main thread.
+pub(crate) fn confirm_restart(app: &AppHandle, busy: &Result<bool, String>) -> bool {
+    if !ask_before_restart(busy) || accepts_by_itself() {
+        return true;
+    }
+    let t = strings(app).update;
+    matches!(
+        ask(
+            app,
+            &t.busy_title,
+            &t.busy_body,
+            &t.restart_anyway,
+            &t.later
+        ),
+        Answer::Yes
+    )
+}
+
+fn strings(app: &AppHandle) -> NativeStrings {
+    app.try_state::<AppState>()
+        .map(|s| s.native.lock().unwrap().clone())
+        .unwrap_or_else(NativeStrings::english)
 }
 
 impl Worker {
@@ -454,6 +711,7 @@ impl Worker {
                     self.check(true);
                     schedule.checked(SystemTime::now());
                 }
+                Ok(Request::Click(click)) => self.click(click),
                 Ok(Request::Check { manual: false }) | Ok(Request::SettingChanged) => {}
                 Err(RecvTimeoutError::Timeout) => {
                     if schedule.wait(SystemTime::now()).is_zero() {
@@ -464,13 +722,6 @@ impl Worker {
                 Err(RecvTimeoutError::Disconnected) => return,
             }
         }
-    }
-
-    fn strings(&self) -> UpdateStrings {
-        self.app
-            .try_state::<AppState>()
-            .map(|s| s.native.lock().unwrap().update.clone())
-            .unwrap_or_else(UpdateStrings::english)
     }
 
     fn menu_activity(&self, busy: bool, downloading: bool) {
@@ -484,6 +735,115 @@ impl Worker {
         menus.set_update_activity(&n, busy, downloading);
     }
 
+    fn menu_available(&self, version: Option<&str>) {
+        if let Some(menus) = self.app.try_state::<Menus>() {
+            menus.set_update_available(&strings(&self.app), version);
+        }
+    }
+
+    fn show(
+        &self,
+        kind: &'static str,
+        render: impl Fn(&NativeStrings) -> Card + Send + Sync + 'static,
+    ) {
+        self.app
+            .state::<UpdatePill>()
+            .show(&self.app, Source::Shell, kind, render);
+    }
+
+    /// Moves to `stage`, names its version on the menu item and shows its
+    /// card, or takes the card away for Idle.
+    fn enter(&mut self, stage: Stage) {
+        self.stage = stage;
+        self.menu_available(self.stage.version());
+        self.show_stage();
+    }
+
+    fn show_stage(&self) {
+        match &self.stage {
+            Stage::Idle => self
+                .app
+                .state::<UpdatePill>()
+                .hide(&self.app, Source::Shell),
+            Stage::Offered(update) => {
+                let runtime_now = self
+                    .app
+                    .try_state::<AppState>()
+                    .map(|s| s.facts.runtime_version.clone())
+                    .unwrap_or_default();
+                let sizes = sizes(
+                    &update.raw_json,
+                    update.download_url.as_str(),
+                    std::env::consts::OS,
+                    &runtime_now,
+                );
+                let (how, version, current) = (self.how, update.version.clone(), self.current());
+                self.show(OFFERED, move |n| {
+                    offer_card(n, how, &version, &current, sizes)
+                });
+            }
+            Stage::Ready(update, _) => {
+                let version = update.version.clone();
+                self.show(READY, move |n| ready_card(n, &version));
+            }
+            Stage::Failed(_) => self.show(FAILED, failed_card),
+        }
+    }
+
+    fn click(&mut self, click: Click) {
+        let Some(step) = step_for(click, self.stage.kind(), self.how) else {
+            return;
+        };
+        match step {
+            Step::Download => {
+                if let Stage::Offered(update) = std::mem::replace(&mut self.stage, Stage::Idle) {
+                    self.download(*update);
+                }
+            }
+            Step::FindAndDownload => self.find_and_download(),
+            Step::Restart => {
+                if let Stage::Ready(update, bytes) = std::mem::replace(&mut self.stage, Stage::Idle)
+                {
+                    self.install(*update, bytes);
+                }
+            }
+            Step::OpenDownloadPage => {
+                crate::app::open_link(&self.app, DOWNLOAD_PAGE);
+                // The card's button takes one press; draw it again in case
+                // the browser didn't open.
+                self.show_stage();
+            }
+            Step::PutOff => {
+                let version = self.stage.version().unwrap_or_default().to_string();
+                self.report(TelemetryEvent::update_action("declined", Some(&version)));
+                self.log(&format!("updates: {version} put off"));
+                self.put_off = Some(version);
+                // The stage stays, so the menu item can bring the card back.
+                self.app
+                    .state::<UpdatePill>()
+                    .hide(&self.app, Source::Shell);
+            }
+        }
+    }
+
+    fn find_and_download(&mut self) {
+        self.show(DOWNLOADING, |n| download_card(n, 0, None));
+        self.menu_activity(true, true);
+        let found = self.find();
+        self.menu_activity(false, false);
+        match found {
+            Ok(Some(update)) => self.download(update),
+            Ok(None) => {
+                self.log("updates: up to date");
+                self.enter(Stage::Idle);
+            }
+            Err(e) => {
+                self.log(&format!("updates: check failed: {e}"));
+                self.show_stage();
+            }
+        }
+    }
+
     fn tell(&self, title: &str, body: &str, kind: MessageDialogKind) {
         self.app
             .dialog()
@@ -493,28 +853,12 @@ impl Worker {
             .blocking_show();
     }
 
-    fn ask(&self, title: &str, body: &str, yes: &str, no: &str) -> Answer {
-        let ok = self
-            .app
-            .dialog()
-            .message(body)
-            .title(title)
-            .kind(MessageDialogKind::Info)
-            .buttons(MessageDialogButtons::OkCancelCustom(yes.into(), no.into()))
-            .blocking_show();
-        if ok {
-            Answer::Yes
-        } else {
-            Answer::No
-        }
-    }
-
     fn current(&self) -> String {
         self.app.package_info().version.to_string()
     }
 
     fn check(&mut self, manual: bool) {
-        let t = self.strings();
+        let t = strings(&self.app).update;
         let trigger = if manual { "manual" } else { "auto" };
         if self.source.keys.is_empty() {
             self.report(TelemetryEvent::update_checked(trigger, "unavailable", None));
@@ -528,8 +872,15 @@ impl Worker {
             }
             return;
         }
+        if manual && matches!(self.stage, Stage::Ready(..)) {
+            // Already here and verified: nothing to ask the server.
+            self.bring_back();
+            return;
+        }
         self.menu_activity(true, false);
-        match self.find() {
+        let found = self.find();
+        self.menu_activity(false, false);
+        match found {
             Err(e) => {
                 // Offline is normal; never more than a log line unless asked.
                 self.report(TelemetryEvent::update_checked(trigger, "failed", None));
@@ -545,6 +896,8 @@ impl Worker {
             Ok(None) => {
                 self.report(TelemetryEvent::update_checked(trigger, "up_to_date", None));
                 self.log("updates: up to date");
+                // A version that was offered and has been withdrawn since.
+                self.enter(Stage::Idle);
                 if manual {
                     let body = UpdateStrings::fill(&t.current_body, "", &self.current());
                     self.tell(&t.current_title, &body, MessageDialogKind::Info);
@@ -560,7 +913,13 @@ impl Worker {
                 self.offer(update, manual, &t);
             }
         }
-        self.menu_activity(false, false);
+    }
+
+    /// Shows the current card to someone who asked for it.
+    fn bring_back(&mut self) {
+        self.put_off = None;
+        crate::app::bring_window_forward(&self.app);
+        self.show_stage();
     }
 
     fn updater(&self, key: &str) -> Result<tauri_plugin_updater::Updater, String> {
@@ -608,88 +967,97 @@ impl Worker {
         self.log(&format!(
             "updates: {version} is available ({current} installed)"
         ));
+        if self.how == HowToApply::NotInThisBuild {
+            if manual {
+                self.tell(
+                    &t.unavailable_title,
+                    &t.unavailable_body,
+                    MessageDialogKind::Info,
+                );
+            }
+            return;
+        }
         if !should_offer(manual, &version, self.put_off.as_deref()) {
             return;
         }
-        match self.how {
-            HowToApply::NotInThisBuild => {
-                if manual {
-                    self.tell(
-                        &t.unavailable_title,
-                        &t.unavailable_body,
-                        MessageDialogKind::Info,
-                    );
-                }
-            }
-            HowToApply::Link => {
-                let body = UpdateStrings::fill(&t.deb_body, &version, &current);
-                match self.ask(&t.available_title, &body, &t.open_downloads, &t.later) {
-                    Answer::Yes => crate::app::open_link(&self.app, DOWNLOAD_PAGE),
-                    Answer::No => {
-                        self.report(TelemetryEvent::update_action("declined", Some(&version)));
-                        self.put_off = Some(version);
-                    }
-                }
-            }
-            HowToApply::Install => {
-                let body = UpdateStrings::fill(&t.available_body, &version, &current);
-                match self.ask(&t.available_title, &body, &t.install, &t.later) {
-                    Answer::Yes => self.install(update, t),
-                    Answer::No => {
-                        self.report(TelemetryEvent::update_action("declined", Some(&version)));
-                        self.log(&format!("updates: {version} put off"));
-                        self.put_off = Some(version);
-                    }
-                }
-            }
+        // The daily check found what is already downloaded.
+        if !matches!(&self.stage, Stage::Ready(u, _) if u.version == version) {
+            self.enter(Stage::Offered(Box::new(update)));
+        }
+        if manual {
+            self.bring_back();
+        }
+        if accepts_by_itself() && self.how == HowToApply::Install {
+            self.click(Click {
+                action: Action::Primary,
+                kind: OFFERED,
+            });
         }
     }
 
-    fn install(&mut self, update: Update, t: &UpdateStrings) {
+    fn download(&mut self, update: Update) {
         let version = update.version.clone();
         self.menu_activity(true, true);
         self.report(TelemetryEvent::update_action(
             "download_started",
             Some(&version),
         ));
-        let bytes = tauri::async_runtime::block_on(update.download(|_, _| {}, || {}));
-        self.menu_activity(true, false);
+        let expected = sizes(&update.raw_json, update.download_url.as_str(), "", "").shell;
+        self.show(DOWNLOADING, move |n| download_card(n, 0, expected));
+        let mut done = 0u64;
+        let mut drawn = Instant::now();
+        let bytes = tauri::async_runtime::block_on(update.download(
+            |chunk, total| {
+                done += chunk as u64;
+                let total = total.or(expected);
+                if drawn.elapsed() >= PROGRESS_EVERY {
+                    drawn = Instant::now();
+                    self.show(DOWNLOADING, move |n| download_card(n, done, total));
+                }
+            },
+            || {},
+        ));
+        self.menu_activity(false, false);
         let telemetry = self.host.telemetry.clone();
         let report = move |event| telemetry.report(event);
-        let bytes = match bytes {
-            Ok(b) => {
-                record_download_result(true, &version, &report);
-                b
+        record_download_result(bytes.is_ok(), &version, &report);
+        match bytes {
+            Ok(bytes) => {
+                self.log(&format!("updates: downloaded and verified {version}"));
+                self.enter(Stage::Ready(Box::new(update), bytes));
+                if accepts_by_itself() {
+                    self.click(Click {
+                        action: Action::Primary,
+                        kind: READY,
+                    });
+                }
             }
             Err(e) => {
-                record_download_result(false, &version, &report);
                 self.log(&format!("updates: download failed: {e}"));
-                self.tell(
-                    &t.failed_title,
-                    &t.download_failed_body,
-                    MessageDialogKind::Warning,
-                );
-                return;
+                self.enter(Stage::Failed(version));
             }
-        };
-        self.log(&format!(
-            "updates: downloaded and verified {}",
-            update.version
-        ));
+        }
+    }
+
+    fn install(&mut self, update: Update, bytes: Vec<u8>) {
+        let version = update.version.clone();
         let busy = (self.host.busy)();
         if let Err(e) = &busy {
             self.log(&format!(
                 "updates: couldn't tell whether the runtime is busy: {e}"
             ));
         }
-        if ask_before_restart(&busy) {
-            if let Answer::No = self.ask(&t.busy_title, &t.busy_body, &t.restart_anyway, &t.later) {
-                self.report(TelemetryEvent::update_action("declined", Some(&version)));
-                self.log("updates: restart put off while the runtime was busy");
-                self.put_off = Some(update.version.clone());
-                return;
-            }
+        if !confirm_restart(&self.app, &busy) {
+            self.report(TelemetryEvent::update_action("declined", Some(&version)));
+            self.log("updates: restart put off while the runtime was busy");
+            // Still wanted, just not now: the card waits with its button.
+            self.enter(Stage::Ready(Box::new(update), bytes));
+            return;
         }
+        self.menu_activity(true, false);
+        self.show(INSTALLING, installing_card);
+        let telemetry = self.host.telemetry.clone();
+        let report = move |event| telemetry.report(event);
         if !(self.host.stop_runtime)() {
             self.log("updates: a quit is already under way, not installing");
             return;
@@ -729,6 +1097,7 @@ impl Worker {
         // dialog and gets the queued AppKit reply.
         let outcome = crate::app::claim_update_restart(&self.app);
         if show_install_failure_dialog(outcome) {
+            let t = strings(&self.app).update;
             self.tell(
                 &t.failed_title,
                 &t.install_failed_body,
@@ -1032,6 +1401,130 @@ mod tests {
             should_offer(true, "2.4.0", Some("2.4.0")),
             "a manual check always asks"
         );
+    }
+
+    #[test]
+    fn a_press_moves_the_update_on_by_one_step() {
+        let press = |kind| Click {
+            action: Action::Primary,
+            kind,
+        };
+        let install = |kind| step_for(press(kind), Some(kind), HowToApply::Install);
+        assert_eq!(install(OFFERED), Some(Step::Download));
+        assert_eq!(install(READY), Some(Step::Restart));
+        assert_eq!(install(FAILED), Some(Step::FindAndDownload));
+        assert_eq!(install(DOWNLOADING), None);
+        // A .deb never downloads or installs by itself.
+        assert_eq!(
+            step_for(press(OFFERED), Some(OFFERED), HowToApply::Link),
+            Some(Step::OpenDownloadPage)
+        );
+        assert_eq!(
+            step_for(press(OFFERED), Some(OFFERED), HowToApply::NotInThisBuild),
+            None
+        );
+        for kind in [OFFERED, READY, FAILED] {
+            let later = Click {
+                action: Action::Later,
+                kind,
+            };
+            assert_eq!(
+                step_for(later, Some(kind), HowToApply::Install),
+                Some(Step::PutOff)
+            );
+        }
+    }
+
+    #[test]
+    fn a_second_press_of_update_never_restarts() {
+        let click = Click {
+            action: Action::Primary,
+            kind: OFFERED,
+        };
+        for now in [Some(READY), Some(FAILED), None] {
+            assert_eq!(step_for(click, now, HowToApply::Install), None);
+        }
+    }
+
+    #[test]
+    fn the_offer_is_honest_about_what_it_downloads() {
+        let n = NativeStrings::english();
+        let latest = serde_json::json!({
+            "platforms": {
+                "linux-x86_64": { "url": "https://x/a", "signature": "s", "size": 96_000_000 },
+                "darwin-aarch64": { "url": "https://x/b", "signature": "s" },
+            },
+            "runtime": { "version": "2.5.0-r1", "sizes": { "linux": 2_749_839_361u64 } },
+        });
+        let detail = |url, os, now| {
+            let s = sizes(&latest, url, os, now);
+            offer_card(&n, HowToApply::Install, "2.5.0", "2.4.0", s).detail
+        };
+        assert_eq!(
+            detail("https://x/a", "linux", "2.4.0-r1").unwrap(),
+            "Download size: 96 MB, then 2.7 GB more after the restart."
+        );
+        // The runtime it already has isn't downloaded again.
+        assert_eq!(
+            detail("https://x/a", "linux", "2.5.0-r1").unwrap(),
+            "Download size: 96 MB."
+        );
+        // Sizes this shell can't read are left out, never guessed.
+        assert_eq!(detail("https://x/b", "macos", "2.4.0-r1"), None);
+        assert_eq!(
+            sizes(
+                &serde_json::json!({"platforms": [], "runtime": "?"}),
+                "u",
+                "linux",
+                ""
+            ),
+            Sizes::default()
+        );
+        let card = offer_card(&n, HowToApply::Install, "2.5.0", "2.4.0", Sizes::default());
+        assert_eq!(card.primary.as_deref(), Some("Update to 2.5.0"));
+        assert_eq!(card.later.as_deref(), Some("Later"));
+    }
+
+    #[test]
+    fn a_deb_card_opens_the_download_page() {
+        let n = NativeStrings::english();
+        let card = offer_card(&n, HowToApply::Link, "2.5.0", "2.4.0", Sizes::default());
+        assert_eq!(card.primary.as_deref(), Some("Open Download Page"));
+        assert!(card.detail.unwrap().contains("2.5.0"));
+    }
+
+    #[test]
+    fn sizes_keep_their_order_in_right_to_left_cards() {
+        let mut n = NativeStrings::english();
+        n.dir = "rtl".into();
+        let card = download_card(&n, 24_000_000, Some(96_000_000));
+        let detail = card.detail.unwrap();
+        assert!(detail.contains("\u{2068}24 MB\u{2069}"), "{detail:?}");
+        assert!(detail.contains("\u{2068}96 MB\u{2069}"), "{detail:?}");
+    }
+
+    #[test]
+    fn the_download_card_shows_real_progress_and_no_buttons() {
+        let n = NativeStrings::english();
+        let card = download_card(&n, 24_000_000, Some(96_000_000));
+        assert_eq!(card.detail.as_deref(), Some("24 MB of 96 MB"));
+        assert_eq!(card.progress, Progress::Value(0.25));
+        assert_eq!((card.primary, card.later), (None, None));
+        // A server that sends more than it said never passes 100%.
+        assert_eq!(download_card(&n, 9, Some(3)).progress, Progress::Value(1.0));
+        for unknown in [None, Some(0)] {
+            let card = download_card(&n, 5, unknown);
+            assert_eq!((card.detail, card.progress), (None, Progress::Busy));
+        }
+    }
+
+    #[cfg(not(feature = "fleet-test"))]
+    #[test]
+    fn only_a_fleet_test_build_can_press_its_own_button() {
+        assert!(!accepts_by_itself());
+        let source = include_str!("updater.rs");
+        let hook = source.find("fn accepts_by_itself").unwrap();
+        assert!(source[..hook].ends_with("#[cfg(feature = \"fleet-test\")]\n"));
     }
 
     #[test]

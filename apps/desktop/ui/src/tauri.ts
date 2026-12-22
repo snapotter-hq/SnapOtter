@@ -69,10 +69,14 @@ export interface NativeStrings {
   diskWarnTitle: string;
   /** Holds `{free}`. */
   diskWarnBody: string;
-  /** The locale's gigabyte template, holds `{n}`. */
+  /** The locale's megabyte and gigabyte templates, holding `{n}`. */
+  diskUnitMb: string;
   diskUnitGb: string;
   /** The locale's decimal separator. */
   decimalSeparator: string;
+  /** The strings' language and its direction. */
+  lang: string;
+  dir: string;
   checkUpdates: string;
   autoUpdates: string;
   /** Shown when files opened from the OS could not be handed to the app. */
@@ -82,7 +86,7 @@ export interface NativeStrings {
   reset: DesktopResetStrings;
   downloadFailedTitle: string;
   downloadFailedBody: string;
-  /** The updater's dialogs (updater.rs); `{version}` and `{current}` are filled there. */
+  /** The updater's card and dialogs (updater.rs), which fills the placeholders. */
   update: DesktopUpdateStrings;
 }
 
@@ -98,8 +102,14 @@ export interface DesktopResetStrings {
 export interface DesktopUpdateStrings {
   downloading: string;
   availableTitle: string;
-  availableBody: string;
-  install: string;
+  updateTo: string;
+  downloadSize: string;
+  downloadSizeRuntime: string;
+  progress: string;
+  readyTitle: string;
+  restartToUpdate: string;
+  installing: string;
+  retry: string;
   later: string;
   debBody: string;
   openDownloads: string;
