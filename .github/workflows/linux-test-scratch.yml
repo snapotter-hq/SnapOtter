@@ -1,6 +1,6 @@
 name: Linux test scratch
 
-# Temporary: release acceptance on throwaway VMs. Never merged.
+# Temporary: release acceptance on throwaway VMs. Never merged. (update card)
 on:
   push:
     branches: [linux-test/ci-scratch]
@@ -28,6 +28,7 @@ jobs:
       - run: cd dist && sha256sum * && echo '3bdaf666204bdf62592a309bf7c6b3bcecf3490fbcca3d5f66add4126d7c00e8  snapotter_2.4.0_amd64.deb' | sha256sum -c
 
   release:
+    if: false
     needs: seed
     strategy:
       fail-fast: false

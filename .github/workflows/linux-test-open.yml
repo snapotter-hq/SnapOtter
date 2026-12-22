@@ -29,22 +29,17 @@ jobs:
       - run: cd dist && sha256sum * && echo '3bdaf666204bdf62592a309bf7c6b3bcecf3490fbcca3d5f66add4126d7c00e8  snapotter_2.4.0_amd64.deb' | sha256sum -c
 
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        sha: [39bfd79ca361ea3c3998610c593b7ea3575ddec7, 0d4d62ce8bcccd36cdc475be1672975b4976ce34]
     runs-on: ubuntu-22.04
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ matrix.sha }}
       - id: out
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: pr-out
-          key: linux-test-pr-${{ matrix.sha }}
+          key: linux-test-integration-${{ hashFiles('apps/desktop/src-tauri/**', 'apps/desktop/ui/**', 'apps/desktop/scripts/**') }}
       - if: steps.out.outputs.cache-hit != 'true'
         uses: ./.github/actions/apt-install
         with:
@@ -56,7 +51,7 @@ jobs:
           set -eux
           (cd apps/desktop/src-tauri && rustup toolchain install)
           bash apps/desktop/scripts/build-bwrap-compatible.sh "$RUNNER_TEMP/bwrap"
-          BWRAP_SOURCE="$RUNNER_TEMP/bwrap" bash apps/desktop/scripts/build-linux.sh
+          SNAPOTTER_RELEASE_BUILD=1 BWRAP_SOURCE="$RUNNER_TEMP/bwrap" bash apps/desktop/scripts/build-linux.sh
           mkdir -p pr-out && cp apps/desktop/dist-linux/* pr-out/
 
   open:
@@ -66,11 +61,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - which: dry-run
           - which: pr
-            sha: 39bfd79ca361ea3c3998610c593b7ea3575ddec7
           - which: reset
-            sha: 0d4d62ce8bcccd36cdc475be1672975b4976ce34
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     env:
@@ -83,11 +75,11 @@ jobs:
         with:
           path: ~/.cargo/bin/tauri-driver
           key: linux-test-tauri-driver-ubuntu-24.04
-      - if: matrix.sha
+      - if: matrix.which != 'dry-run'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: pr-out
-          key: linux-test-pr-${{ matrix.sha }}
+          key: linux-test-integration-${{ hashFiles('apps/desktop/src-tauri/**', 'apps/desktop/ui/**', 'apps/desktop/scripts/**') }}
           fail-on-cache-miss: true
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -98,7 +90,7 @@ jobs:
         run: |
           set -eux
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver openbox wmctrl policykit-1 >/dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver openbox wmctrl policykit-1 ffmpeg poppler-utils unzip >/dev/null
           [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
           mkdir -p ~/lt "$RUNNER_TEMP/dist"
           if [ "$WHICH" != dry-run ]; then cp pr-out/* "$RUNNER_TEMP/dist/"

@@ -20,7 +20,7 @@ async function main() {
     const { from } = await checkAgainst(fixture.endpoints.good, fixture.publicKey, OFFERED);
     check("the .deb is offered the update", true, `installed ${version()}`);
     const before = await state();
-    await clickDialog("Update available", 2, "deb-offer");
+    await pressCard("offer", "deb-offer");
     await waitFor("the browser to be asked", () => existsSync(OPENED), 20_000).catch(() => {});
     const url = existsSync(OPENED) ? readFileSync(OPENED, "utf8").trim() : "nothing opened";
     check("the button opens the download page", url === "https://snapotter.com/download", url);

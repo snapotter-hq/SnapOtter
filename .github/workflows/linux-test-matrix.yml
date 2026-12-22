@@ -52,7 +52,7 @@ jobs:
         run: |
           set -eux
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver polkitd pkexec poppler-utils ffmpeg tshark tcpdump xclip openbox wmctrl unzip jq >/dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver polkitd pkexec poppler-utils ffmpeg tshark tcpdump xclip psmisc openbox wmctrl unzip jq >/dev/null
           [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
           mkdir -p "$RUNNER_TEMP/dist"
           cp dist/* "$RUNNER_TEMP/dist/"

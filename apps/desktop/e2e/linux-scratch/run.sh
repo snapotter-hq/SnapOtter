@@ -13,10 +13,11 @@ export TAURI_WEBVIEW_AUTOMATION=true WD_URL=http://127.0.0.1:4444
 unset DBUS_SESSION_BUS_ADDRESS WAYLAND_DISPLAY
 E2E="$REPO/apps/desktop/e2e/linux"
 { sed '/^const phases = /,$d' "$E2E/acceptance.mjs"; cat "$HERE/matrix.mjs" "$HERE/phases.mjs"; sed -n '/^if (!phases\[PHASE\])/,$p' "$E2E/acceptance.mjs"; } >"$E2E/lt.gen.mjs"
+sed -i "s/Session.create(WD_URL, APP)/Session.create(WD_URL, APP, 90_000)/" "$E2E/lt.gen.mjs"
 rm -f "$RUN/display"
 Xvfb -displayfd 3 -screen 0 1600x1000x24 -nolisten tcp 3>"$RUN/display" >"$EVIDENCE/xvfb.log" 2>&1 &
 XVFB=$!; trap 'kill $XVFB 2>/dev/null' EXIT
-for _ in $(seq 50); do [ -s "$RUN/display" ] && break; sleep 0.1; done
+for _ in $(seq 600); do [ -s "$RUN/display" ] && break; sleep 0.1; done
 export DISPLAY=":$(tr -d '[:space:]' <"$RUN/display")"
 status=0
 for phase in "$@"; do

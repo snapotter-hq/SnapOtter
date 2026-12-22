@@ -47,7 +47,11 @@ install_app() {
 s install; install_app
 if [ "$FMT" = appimage ]; then
   echo 'polkit.addRule(function(a,s){ if (a.id=="org.freedesktop.policykit.exec") return polkit.Result.YES; });' | sudo tee /etc/polkit-1/rules.d/00-lt.rules >/dev/null
+  # Which step fails, and whether the inherited runtime dir is what it trips on.
+  (cd / && sudo -u $U -H env | grep -E '^(XDG|TMPDIR)'; sudo -u $U ls -ld "/run/user/$UIDN" /tmp)
   (cd / && sudo -u $U -H "$APP" --install-sandbox-helper); echo "helper exit $?"
+  if [ ! -e /usr/local/lib/snapotter/bwrap ]; then (cd / && sudo -u $U -H env -u XDG_RUNTIME_DIR "$APP" --install-sandbox-helper); echo "helper without XDG_RUNTIME_DIR exit $?"; fi
+  [ -e /usr/local/lib/snapotter/bwrap ] || { echo "FAIL no sandbox helper; stopping"; exit 1; }
 fi
 
 s "small disk"
@@ -55,7 +59,7 @@ sudo truncate -s 24G /mnt/small.img; sudo mkfs.ext4 -qm 0 /mnt/small.img
 sudo -u $U mkdir -p "$LT/small"; sudo mount -o loop /mnt/small.img "$LT/small"; sudo chown $U "$LT/small"
 sudo fallocate -l 19G "$LT/small/balloon"; df -h "$LT/small"
 phases "RUN=$LT/small" "BALLOON=$LT/small/balloon" -- m-disk
-sudo cp -r "$LT/small/evidence" "/tmp/ev-disk"; sudo umount "$LT/small"; sudo rm -f /mnt/small.img
+sudo cp -r "$LT/small/evidence" "/tmp/ev-disk"; sudo fuser -km "$LT/small"; sleep 1; sudo umount "$LT/small"; sudo rm -f /mnt/small.img
 
 cap_on opt-out
 phases -- m-offline m-resume m-work m-idle

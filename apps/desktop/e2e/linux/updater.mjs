@@ -5,8 +5,8 @@
 // build at the next patch version, from a local server and a throwaway key.
 //
 // WebDriver can't follow the app through its restart, so this drives the app
-// from outside: shell.log, the session file, HTTP, and xdotool for the native
-// dialogs. Every case waits for the real automatic check, 60 s after launch.
+// from outside: shell.log, the session file, HTTP, and xdotool for the update
+// card and the one native dialog, after a failed install. Every case waits for the real automatic check, 60 s after launch.
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -135,6 +135,41 @@ function geometry(id) {
   return box.HEIGHT > 50 ? box : null;
 }
 
+/**
+ * The update card's primary button, found by its fill colour in the strip along
+ * the bottom of the window: the card is part of the page, not a window.
+ */
+function cardButton() {
+  const win = shOk("xdotool", ["search", "--onlyvisible", "--class", "snapotter"]).split("\n")[0];
+  const box = win && geometry(win);
+  if (!box) return null;
+  const top = box.Y + box.HEIGHT - 90;
+  const found = shOk("sh", [
+    "-c",
+    `import -window root -crop ${box.WIDTH}x90+${box.X}+${top} +repage png:- | convert - -fill black +opaque '#e07832' -trim -format '%w %h %X %Y' info:`,
+  ]);
+  const [w, h, x, y] = found.split(" ").map(Number);
+  // The progress bar shares the colour, but is only a few pixels tall.
+  return w > 40 && w < 300 && h > 18 ? { x: box.X + x + Math.round(w / 2), y: top + y + 5 } : null;
+}
+/** Presses the card's primary button once, when the card has stopped moving. */
+async function pressCard(what, shot) {
+  let last = "";
+  const at = await waitFor(
+    `the ${what} card`,
+    () => {
+      const now = cardButton();
+      const settled = now && JSON.stringify(now) === last;
+      last = JSON.stringify(now);
+      return settled ? now : null;
+    },
+    30_000,
+    500,
+  );
+  shOk("import", ["-window", "root", join(EVIDENCE, `updater-${shot}.png`)]);
+  shOk("xdotool", ["mousemove", "--sync", String(at.x), String(at.y), "click", "1"]);
+}
+
 /** Serves the fixture; /broken/ is good/ with the download cut halfway. */
 function serve(dir, port, hits) {
   const server = createServer((req, res) => {
@@ -167,6 +202,16 @@ async function checkAgainst(endpoint, pubkey, settled) {
 const OFFERED = /updates: \S+ is available[^\n]*/u;
 const waitLog = (from, what, pattern) =>
   waitFor(what, () => logSince(from).match(pattern)?.[0], 180_000);
+
+async function downloadFromCard(from, shot) {
+  await pressCard("offer", `${shot}-offer`);
+  const line = await waitLog(
+    from,
+    "the download",
+    /updates: (download failed|downloaded and verified)[^\n]*/u,
+  );
+  check(`${shot}: the update downloads`, line.includes("verified"), line);
+}
 
 /** The old version still runs, unchanged, with its data. */
 async function oldStillWorks(name, oldSha, before, pids) {
@@ -231,14 +276,22 @@ async function main() {
     ]) {
       run = await checkAgainst(endpoint, key, OFFERED);
       const pids = appPids();
-      await clickDialog("Update available", 2, `${name.split(" ")[0]}-offer`);
+      await pressCard("offer", `${name.split(" ")[0]}-offer`);
       const line = await waitLog(
         run.from,
         name,
         /updates: (download failed|downloaded and verified)[^\n]*/u,
       );
       check(`${name}: refused`, line.includes("download failed") && why.test(line), line);
-      await clickDialog("The update didn't install", 1, `${name.split(" ")[0]}-refused`);
+      check(
+        `${name}: the card offers another try`,
+        !!(await waitFor("the failure card", cardButton, 30_000)),
+      );
+      shOk("import", [
+        "-window",
+        "root",
+        join(EVIDENCE, `updater-${name.split(" ")[0]}-refused.png`),
+      ]);
       await oldStillWorks(name, oldSha, before, pids);
       await quit();
     }
@@ -247,7 +300,8 @@ async function main() {
     chmodSync(HOME_DIR, 0o555);
     run = await checkAgainst(fixture.endpoints.good, key, OFFERED);
     let old = appPids().join();
-    await clickDialog("Update available", 2, "readonly-offer");
+    await downloadFromCard(run.from, "readonly");
+    await pressCard("restart", "readonly-ready");
     const readonly = await waitLog(
       run.from,
       "the read-only install",
@@ -264,13 +318,14 @@ async function main() {
 
     run = await checkAgainst(fixture.endpoints.good, key, OFFERED);
     old = appPids().join();
+    await downloadFromCard(run.from, "good");
     rmSync(SESSION_FILE, { force: true });
     const started = Date.now();
-    await clickDialog("Update available", 2, "good-offer");
+    await pressCard("restart", "good-ready");
     const good = await waitLog(
       run.from,
       "the install",
-      /updates: (install failed|download failed|installed)[^\n]*/u,
+      /updates: (install failed|installed)[^\n]*/u,
     );
     check("the update installs", good === `updates: installed ${next}, restarting`, good);
     await ready("the new version");

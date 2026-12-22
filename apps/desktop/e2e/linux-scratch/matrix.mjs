@@ -34,15 +34,33 @@ const partial = () => {
 const DL = 2_749_839_361;
 
 async function mOffline(s) {
+  try {
+    await offlineSteps(s);
+  } finally {
+    restoreNetwork();
+  }
+}
+/** The setup card, or the failure card that stands in its place with no network. */
+const startOrError = (s) =>
+  waitFor("the setup or failure card", async () =>
+    (await s.findOrNull("[data-testid=setup-start]")) ? "setup" : (await s.findOrNull("[data-testid=setup-error]")) ? "error" : null, 180_000);
+async function offlineSteps(s) {
   cutNetwork("REJECT");
   check("control: the network is cut for this user", online() !== "200");
-  await start(s);
+  const first = await startOrError(s);
+  note(`offline at first launch: the ${first} card`);
+  if (first === "setup") await start(s);
   await waitFor("a failure card", () => s.findOrNull("[data-testid=setup-error]"), 180_000);
   note(`offline card: ${await card(s)}`);
   await shot(s, "offline");
   check("offline: the card offers Retry", !!(await s.findOrNull("[data-testid=retry]")));
   restoreNetwork();
   await s.click(await s.find("[data-testid=retry]"));
+  await waitFor("Retry to do something", async () => partial() > 0 || (await s.findOrNull("[data-testid=setup-start]")), 120_000);
+  if (partial() === 0) {
+    note("Retry led to the setup card");
+    await start(s);
+  }
   await waitFor("the download to begin", () => partial() > 50_000_000, 120_000);
   check("Retry starts the download once the network is back", true);
   // Unplugged mid-download: packets vanish, nobody says so.
@@ -565,6 +583,8 @@ async function mReset(s) {
     act(w);
     await sleep(6000);
     const ok = existsSync(marker) && pg();
+    const alive = await job(s, ...WIDE[0].slice(0, 4)).catch((e) => ({ fail: e.message }));
+    check(`reset dialog: after ${name} the app still works`, !alive.fail, alive.fail ?? `${alive.ms} ms`);
     check(`reset dialog: ${name} deletes nothing`, ok, ok ? "" : "the data folder was emptied");
     await shot(s, `after-${name}`);
     if (!ok) return;
@@ -576,6 +596,8 @@ async function mReset(s) {
   check("reset dialog: Remove Data deletes the data", gone);
   await sleep(5000);
   sh("import", ["-window", "root", join(EVIDENCE, `${PHASE}-after-confirm.png`)]);
+  const back = await waitFor("the setup card", () => s.findOrNull("[data-testid=setup-start]"), 60_000).then(() => true, () => false);
+  check("reset dialog: Remove Data returns to setup", back);
   note(`left in the data folder: ${existsSync(DATA_ROOT) ? readdirSync(DATA_ROOT).join(", ") : "nothing"}`);
 }
 const MATRIX = { "m-offline": mOffline, "m-resume": mResume, "m-disk": mDisk, "m-port": mPort, "m-work": mWork, "m-ai": mAi, "m-offline-use": mOfflineUse, "m-ui": mUi, "m-local": mLocal, "m-crash": mCrash, "m-kept": mKept, "m-idle": mIdle, "m-analytics-on": mAnalyticsOn, "m-reset": mReset };
