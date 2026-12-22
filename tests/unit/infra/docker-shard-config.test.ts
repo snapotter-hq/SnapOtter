@@ -24,6 +24,15 @@ function testUnitService(): string {
   return compose.slice(start, end);
 }
 
+function testE2eService(): string {
+  const compose = readFileSync(resolve(root, "docker/docker-compose.test.yml"), "utf8");
+  const start = compose.indexOf("\n  test-e2e:\n") + 1;
+  const end = compose.indexOf("\n  postgres:\n") + 1;
+  expect(start, "test-e2e service not found").toBeGreaterThan(0);
+  expect(end, "postgres service not found").toBeGreaterThan(start);
+  return compose.slice(start, end);
+}
+
 describe("docker container suite shard configuration", () => {
   it("selects the docker cost profile and the shared shard argument in test-unit", () => {
     const service = testUnitService();
@@ -51,6 +60,15 @@ describe("docker container suite shard configuration", () => {
       Number(match?.[1]),
       `docker-e2e matrix has ${shards.length} shards but the run command uses /${match?.[1]}`,
     ).toBe(shards.length);
+  });
+
+  it("runs test-e2e with NODE_ENV unset so Vite builds production React", () => {
+    const service = testE2eService();
+    // Dockerfile.test exports NODE_ENV=test; Vite folds it into the preview
+    // build, and a development React build double-invokes StrictMode effects.
+    // The sign-pdf handoff then creates two sessions and polls the wrong one.
+    expect(service).toContain("env -u NODE_ENV pnpm playwright test --project=chromium ");
+    expect(service).toContain("env -u NODE_ENV pnpm playwright test --project=chromium-serial ");
   });
 
   it("leaves scripts/test-docker.sh unsharded for local runs", () => {

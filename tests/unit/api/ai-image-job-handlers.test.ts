@@ -67,6 +67,20 @@ vi.mock("@snapotter/ai", () => ({
   upscale: aiMocks.upscale,
 }));
 
+const featureMocks = vi.hoisted(() => ({ installedBundles: new Set<string>() }));
+
+vi.mock("../../../apps/api/src/lib/feature-status.js", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../../../apps/api/src/lib/feature-status.js")>();
+  return {
+    ...actual,
+    isFeatureInstalled: (bundleId: string, options?: { includeRemote?: boolean }) =>
+      featureMocks.installedBundles.has(bundleId)
+        ? true
+        : actual.isFeatureInstalled(bundleId, options),
+  };
+});
+
 const PNG = readFixture(fixtures.image.base.png200);
 const SCRATCH_DIR = join(tmpdir(), "snapotter-ai-handler-test");
 
@@ -146,6 +160,8 @@ function resetAiMocks() {
 beforeEach(() => {
   vi.clearAllMocks();
   resetAiMocks();
+  featureMocks.installedBundles.clear();
+  featureMocks.installedBundles.add("object-eraser-colorize");
   ctx.report = vi.fn();
 });
 
@@ -400,6 +416,29 @@ describe("AI image job handlers", () => {
         colorized: true,
       },
     });
+  });
+
+  it("fails restore-photo colorize jobs when object-eraser-colorize is absent", async () => {
+    featureMocks.installedBundles.delete("object-eraser-colorize");
+    await expect(
+      runAiToolJob(job("restore-photo", { colorize: true }), PNG, ctx),
+    ).rejects.toMatchObject({ code: "FEATURE_NOT_INSTALLED" });
+    expect(restorePhoto).not.toHaveBeenCalled();
+
+    registerRestorePhoto(fakeApp);
+    const restoreConfig = getToolConfig("restore-photo");
+    await expect(
+      restoreConfig?.process(PNG, { colorize: true }, "photo.png", ctx),
+    ).rejects.toMatchObject({ code: "FEATURE_NOT_INSTALLED" });
+    expect(restorePhoto).not.toHaveBeenCalled();
+  });
+
+  it("runs restore-photo colorize jobs without the optional pack when colorize is off", async () => {
+    featureMocks.installedBundles.delete("object-eraser-colorize");
+    await expect(
+      runAiToolJob(job("restore-photo", { colorize: false }), PNG, ctx),
+    ).resolves.toMatchObject({ filename: "photo_restored.png" });
+    expect(restorePhoto).toHaveBeenCalledTimes(1);
   });
 
   it("runs face enhancement and red-eye handlers with AI result payloads", async () => {

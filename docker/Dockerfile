@@ -42,8 +42,8 @@ RUN go mod download all && go mod verify && \
 # TARGETPLATFORM. Pinning this to the build platform would put a foreign-arch
 # redis-server in the image, which fails the same way #734 did.
 FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS redis-builder
-ARG REDIS_VERSION=8.10.1
-# The local deb carries Ubuntu's redis epoch so Trivy compares 8.10.1 above the
+ARG REDIS_VERSION=8.10.5
+# The local deb carries Ubuntu's redis epoch so Trivy compares 8.10.5 above the
 # 7.0.15 fixes in the 24.04 tracker. Without it every already-patched CVE would
 # look unfixed and fail the release gate. Revision is ours, not Debian's.
 ARG REDIS_DEB_EPOCH=5
@@ -56,7 +56,7 @@ RUN set -eux; \
       --proto '=https' --tlsv1.2 \
       "https://github.com/redis/redis/releases/download/${REDIS_VERSION}/redis-full.tar.gz" \
       -o redis.tar.gz; \
-    echo "e5cae2686231290bf55ae5cc4da01e646c3424233cae7618ebf3a64250ef1583 *redis.tar.gz" \
+    echo "4ffc64a954d3be793535cac41706bd2d081ebc06a4dc565772fd638f47a3390d *redis.tar.gz" \
       | sha256sum -c -; \
     mkdir -p /usr/src/redis; \
     tar -xzf redis.tar.gz -C /usr/src/redis --strip-components=1; \

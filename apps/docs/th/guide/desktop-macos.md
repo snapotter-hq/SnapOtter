@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f2c868d375a
+i18n_source_hash: 13296625798e
 i18n_provenance: human
 i18n_output_hash: 043a6dc9eeaa
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ i18n_hash_version: 2
 ## ติดตั้ง {#install}
 
 1. ดาวน์โหลดดิสก์อิมเมจจาก[หน้าดาวน์โหลด](https://snapotter.com/download) (ลิงก์ตรง: `https://dl.snapotter.com/latest/SnapOtter.dmg`) เปิดไฟล์ แล้วลาก SnapOtter ไปไว้ใน Applications
-2. เปิด SnapOtter การเปิดครั้งแรกจะดาวน์โหลดรันไทม์ (ประมาณ 1 GB) ตรวจสอบลายเซ็นและ checksum แล้วแตกไฟล์เป็นประมาณ 4.5 GB บน Mac ที่เราใช้ทดสอบ การแตกไฟล์นี้ใช้เวลา 24 วินาทีบน M2 Max และ 39 วินาทีบน MacBook Air M4 หลังดาวน์โหลดเสร็จ ควรมีพื้นที่ดิสก์ว่างประมาณ 11 GB
+2. เปิด SnapOtter การเปิดครั้งแรกจะดาวน์โหลดรันไทม์ (ประมาณ 0.9 GB) ตรวจสอบลายเซ็นและ checksum แล้วแตกไฟล์เป็นประมาณ 5.1 GB บน Mac ที่เราใช้ทดสอบ การแตกไฟล์นี้ใช้เวลา 24 วินาทีบน M2 Max และ 39 วินาทีบน MacBook Air M4 หลังดาวน์โหลดเสร็จ ควรมีพื้นที่ดิสก์ว่างประมาณ 11 GB
 
 แอปจะตรวจหาเวอร์ชันใหม่ ปิดได้ที่เมนู SnapOtter (ดู[การอัปเดต](#updates))
 

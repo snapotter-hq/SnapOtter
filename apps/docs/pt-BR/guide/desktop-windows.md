@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: b3218808959d
 i18n_provenance: human
 i18n_output_hash: 904aafc502c2
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ O aplicativo desktop do SnapOtter executa as mesmas ferramentas da imagem Docker
 - Windows 11, ou Windows 10 versão 2004 (build 19041) ou posterior, em um PC x64. O Windows em Arm ainda não é compatível.
 - WSL 2. Se não estiver instalado, o SnapOtter se oferece para instalá-lo para você (veja [Primeira execução](#first-run)).
 - Virtualização de hardware ativada (Intel VT-x ou AMD-V). A maioria dos PCs já vem com ela ativada.
-- Cerca de 15 GB de espaço livre em disco para a primeira configuração: 2 GB de download, os 7 GB para os quais ele é descompactado e 5 GB de folga para trabalhar.
+- Cerca de 16 GB de espaço livre em disco para a primeira configuração: 2,7 GB de download, os 8,4 GB para os quais ele é descompactado e 5 GB de folga para trabalhar.
 - 8 GB de RAM ou mais. O reconhecimento de texto (OCR) e as ferramentas de IA exigem que o WSL tenha pelo menos 4,5 GB.
 
 ## Instalação {#install}
@@ -37,7 +37,7 @@ Compare o resultado com a linha desse arquivo em `SHA256SUMS`. O arquivo de chec
 
 ## Primeira execução {#first-run}
 
-Na primeira inicialização, o SnapOtter verifica seu PC, depois baixa o próprio runtime (cerca de 2 GB), confere a assinatura e o checksum e o descompacta. No nosso notebook de teste (um Intel Core i7-8550U com 16 GB de RAM), a primeira execução inteira levou cerca de 4 minutos em uma rede local rápida. A velocidade do seu download define a maior parte disso.
+Na primeira inicialização, o SnapOtter verifica seu PC, depois baixa o próprio runtime (cerca de 2,7 GB), confere a assinatura e o checksum e o descompacta. No nosso notebook de teste (um Intel Core i7-8550U com 16 GB de RAM), a primeira execução inteira levou cerca de 4 minutos em uma rede local rápida. A velocidade do seu download define a maior parte disso.
 
 O aplicativo verifica se há novas versões. Você pode desativar isso no menu do SnapOtter (veja [Atualizações](#updates)).
 

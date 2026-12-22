@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: 0b54276624d1
 i18n_provenance: machine
-i18n_output_hash: 9d7ee6c4ddf8
+i18n_output_hash: abd238504285
 i18n_hash_version: 2
 ---
 # SnapOtter per Linux {#snapotter-for-linux}
@@ -48,7 +48,7 @@ Ci sono tre modi per installarla, ma l'app è la stessa. Il `.deb` e l'AppImage 
 
 ## Primo avvio {#first-run}
 
-Al primo avvio SnapOtter scarica il proprio runtime (circa 2,5 GB), ne controlla firma e checksum e lo decomprime fino a circa 7,5 GB. Servono circa 15 GB liberi. Gli avvii successivi richiedono pochi secondi e non usano la rete.
+Al primo avvio SnapOtter scarica il proprio runtime (circa 2,7 GB), ne controlla firma e checksum e lo decomprime fino a circa 8,4 GB. Servono circa 16 GB liberi. Gli avvii successivi richiedono pochi secondi e non usano la rete.
 
 L'app cerca nuove versioni. Puoi disattivare il controllo dal menu SnapOtter (vedi [Aggiornamenti](#updates)).
 

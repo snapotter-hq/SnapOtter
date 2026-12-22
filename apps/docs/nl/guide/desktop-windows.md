@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: b3218808959d
 i18n_provenance: human
 i18n_output_hash: 93a8be475d54
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ De desktop-app van SnapOtter draait dezelfde tools als de Docker-image, op uw ei
 - Windows 11, of Windows 10 versie 2004 (build 19041) of nieuwer, op een x64-pc. Windows on Arm wordt nog niet ondersteund.
 - WSL 2. Is dat niet geïnstalleerd, dan biedt SnapOtter aan het voor u te installeren (zie [Eerste start](#first-run)).
 - Hardwarevirtualisatie ingeschakeld (Intel VT-x of AMD-V). Bij de meeste pc's staat die al aan.
-- Ongeveer 15 GB vrije schijfruimte voor de eerste installatie: een download van 2 GB, de 7 GB waartoe die wordt uitgepakt en 5 GB werkruimte.
+- Ongeveer 16 GB vrije schijfruimte voor de eerste installatie: een download van 2,7 GB, de 8,4 GB waartoe die wordt uitgepakt en 5 GB werkruimte.
 - 8 GB RAM of meer. Tekstherkenning (OCR) en de AI-tools hebben WSL met minimaal 4,5 GB nodig.
 
 ## Installeren {#install}
@@ -37,7 +37,7 @@ Vergelijk het resultaat met de regel voor dat bestand in `SHA256SUMS`. Het contr
 
 ## Eerste start {#first-run}
 
-Bij de eerste start controleert SnapOtter uw pc, downloadt daarna zijn runtime (ongeveer 2 GB), controleert de handtekening en het controlegetal en pakt alles uit. Op onze testlaptop (een Intel Core i7-8550U met 16 GB RAM) duurde de hele eerste start ongeveer 4 minuten op een snel lokaal netwerk. Uw downloadsnelheid bepaalt het grootste deel daarvan.
+Bij de eerste start controleert SnapOtter uw pc, downloadt daarna zijn runtime (ongeveer 2,7 GB), controleert de handtekening en het controlegetal en pakt alles uit. Op onze testlaptop (een Intel Core i7-8550U met 16 GB RAM) duurde de hele eerste start ongeveer 4 minuten op een snel lokaal netwerk. Uw downloadsnelheid bepaalt het grootste deel daarvan.
 
 De app controleert op nieuwe versies. Dat kunt u uitzetten in het SnapOtter-menu (zie [Updates](#updates)).
 

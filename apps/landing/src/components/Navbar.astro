@@ -1,6 +1,7 @@
 ---
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
 import { t } from "@/i18n";
+import { DESKTOP_RELEASED } from "@/lib/desktop-release";
 import { enOnlyHref, localizeHref } from "@/lib/i18n-page";
 import { formatCompact, getStarCount } from "@/lib/stats";
 
@@ -29,11 +30,15 @@ const productLinks: NavItem[] = [
     href: localizeHref(locale, "/alternatives"),
     desc: t(locale, "nav.product.alternatives.desc"),
   },
-  {
-    label: t(locale, "nav.product.desktop.label"),
-    href: enOnlyHref("/download"),
-    desc: t(locale, "nav.product.desktop.desc"),
-  },
+  ...(DESKTOP_RELEASED
+    ? [
+        {
+          label: t(locale, "nav.product.desktop.label"),
+          href: enOnlyHref("/download"),
+          desc: t(locale, "nav.product.desktop.desc"),
+        },
+      ]
+    : []),
 ];
 const links: NavItem[] = [
   { label: t(locale, "nav.enterprise"), href: localizeHref(locale, "/#enterprise") },

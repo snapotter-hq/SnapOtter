@@ -1,0 +1,23 @@
+---
+// What /download shows until DESKTOP_RELEASED is true. No installer links: they would 404.
+// biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
+// biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import { t } from "@/i18n";
+
+const locale = "en";
+---
+
+<section class="mx-auto max-w-4xl px-6 pt-28 pb-16 text-center md:pt-36" data-download-soon>
+  <h1 class="font-display text-4xl font-bold tracking-tight md:text-5xl">{t(locale, "downloadSoon.title")}</h1>
+  <p class="mx-auto mt-4 max-w-2xl text-lg text-muted md:text-xl">{t(locale, "downloadSoon.body")}</p>
+  <a
+    href="https://docs.snapotter.com/guide/getting-started.html"
+    class="btn-primary mt-8 inline-block rounded-lg px-6 py-3 text-base font-semibold"
+    data-cta="install"
+    data-cta-location="download-page-docker"
+  >{t(locale, "common.deployWithDocker")}</a>
+  <div class="mx-auto mt-12 max-w-xl rounded-2xl border border-border bg-surface p-8 text-start">
+    <h2 class="font-display text-xl font-bold">{t(locale, "downloadSoon.appsTitle")}</h2>
+    <p class="mt-2 text-sm text-muted">{t(locale, "downloadSoon.appsBody")}</p>
+  </div>
+</section>
