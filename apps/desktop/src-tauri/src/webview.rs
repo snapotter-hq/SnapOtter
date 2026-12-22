@@ -75,9 +75,9 @@ pub fn replace_location_script(url: &Url) -> String {
 /// Turns off the page's "Leave this page?" prompt for the rest of its life:
 /// a capturing listener stops every other beforeunload listener, and the
 /// event can no longer ask for the prompt even if one runs first. Only for
-/// a page the shell is taking away on purpose (an idle stop): the editor
-/// keeps its own recovery copy, and WebKitGTK and WebView2 would otherwise
-/// leave the window stuck on the prompt while the runtime stops under it.
+/// a page the shell is taking away on purpose (an idle stop), after asking it
+/// about unsaved work: WebKitGTK and WebView2 would otherwise leave the
+/// window stuck on the prompt while the runtime stops under it.
 const NO_LEAVE_PROMPT: &str = r#"(()=>{try{window.onbeforeunload=null;window.addEventListener("beforeunload",e=>e.stopImmediatePropagation(),true);const p=window.BeforeUnloadEvent&&BeforeUnloadEvent.prototype;if(p){Object.defineProperty(p,"preventDefault",{value(){},configurable:true});Object.defineProperty(p,"returnValue",{get(){return ""},set(){},configurable:true});}}catch(_){}})();"#;
 
 /// replace_location_script without the page's leave prompt.
@@ -85,18 +85,34 @@ pub fn leave_without_prompt_script(url: &Url) -> String {
     format!("{NO_LEAVE_PROMPT}{}", replace_location_script(url))
 }
 
-/// Evaluates to "none" when leaving the page loses nothing, and "unsaved"
-/// when it would lose work. It asks the web app's own leave guard
-/// (navigation-guard.tsx) by sending it the event a real navigation would,
-/// which covers a running job and a result nobody has downloaded. The editor
-/// is left out: it keeps a recovery copy, so an unsaved document there
-/// shouldn't hold the runtime up.
-pub const UNSAVED_WORK: &str = r#"(()=>{try{if(/^\/editor\/?$/i.test(window.location.pathname))return"none";const e=new Event("beforeunload",{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented?"unsaved":"none"}catch(_){return"unsaved"}})()"#;
+/// Remembers in the page whether somebody has put work into it.
+pub const WORK_MARK_SCRIPT: &str = include_str!("js/work-mark.js");
 
-/// Whether the answer to UNSAVED_WORK (a JSON string) says the page can go.
-/// Only an exact "none" does: an empty or odd answer counts as work.
-pub fn nothing_unsaved(answer: &str) -> bool {
-    answer == "\"none\""
+/// Evaluates to "none" when leaving the page loses nothing, and "unsaved"
+/// when it would lose work. WORK_MARK_SCRIPT knows about added files, changed
+/// settings and edits. The web app's own leave guard (navigation-guard.tsx),
+/// asked by sending it the event a real navigation would, knows about a
+/// running job, a result nobody has downloaded and an unsaved editor document.
+pub const UNSAVED_WORK: &str = r#"(()=>{try{const holds=window.__snapotterHoldsWork;if(typeof holds!=="function")return"unknown";if(holds())return"unsaved";const e=new Event("beforeunload",{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented?"unsaved":"none"}catch(_){return"unknown"}})()"#;
+
+/// What the page said when asked whether it holds work.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PageWork {
+    None,
+    Unsaved,
+    /// No answer, or an odd one: the page is stuck, crashed or blank.
+    Unknown,
+}
+
+impl PageWork {
+    /// Reads the answer to UNSAVED_WORK, a JSON string.
+    pub fn from_answer(answer: &str) -> Self {
+        match answer {
+            "\"none\"" => Self::None,
+            "\"unsaved\"" => Self::Unsaved,
+            _ => Self::Unknown,
+        }
+    }
 }
 
 /// Stem bytes kept from a long name. With an extension of at most
@@ -424,10 +440,11 @@ mod tests {
     }
 
     #[test]
-    fn only_a_clear_answer_says_nothing_is_unsaved() {
-        assert!(nothing_unsaved("\"none\""));
-        for odd in ["\"unsaved\"", "", "null", "none", "false"] {
-            assert!(!nothing_unsaved(odd), "{odd}");
+    fn only_a_clear_answer_says_what_the_page_holds() {
+        assert_eq!(PageWork::from_answer("\"none\""), PageWork::None);
+        assert_eq!(PageWork::from_answer("\"unsaved\""), PageWork::Unsaved);
+        for odd in ["\"unknown\"", "", "null", "none", "false"] {
+            assert_eq!(PageWork::from_answer(odd), PageWork::Unknown, "{odd}");
         }
     }
 

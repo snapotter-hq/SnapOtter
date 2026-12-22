@@ -40,7 +40,7 @@ use crate::supervisor::{self, Command, Hooks, Parts, RemoteSource, Supervisor};
 use crate::telemetry::{Telemetry, TelemetryEvent};
 use crate::token;
 use crate::updater::{self, Updates};
-use crate::webview::{self, is_bundled, DownloadNamer, NavDecision};
+use crate::webview::{self, is_bundled, DownloadNamer, NavDecision, PageWork};
 
 /// The bundled page's URL, learned from its first load (it differs per OS).
 static BUNDLED_URL: OnceLock<Url> = OnceLock::new();
@@ -627,9 +627,9 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let probe = ActivityProbe::new();
             Box::new(move |port, token| probe.busy(port, token))
         },
-        unsaved_work: {
+        page_work: {
             let app = app.clone();
-            Box::new(move || page_has_unsaved_work(&app))
+            Box::new(move || page_work(&app))
         },
         leave_app: {
             let app = app.clone();
@@ -805,7 +805,9 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
         .disable_drag_drop_handler()
         // Sends target=_blank and window.open web links through
         // on_navigation below; see the script for why.
-        .initialization_script(include_str!("external_links.js"));
+        .initialization_script(include_str!("external_links.js"))
+        // Lets an idle stop ask whether the page holds work.
+        .initialization_script(webview::WORK_MARK_SCRIPT);
     #[cfg(target_os = "linux")]
     let builder = builder.initialization_script(crate::webview_bridge::PASTE_BRIDGE_SCRIPT);
     let window = builder
@@ -1462,22 +1464,22 @@ fn window_focused_at_start(app: &AppHandle) -> bool {
 }
 
 /// How long an idle stop waits for the page to say whether it holds work.
-const UNSAVED_WORK_WAIT: Duration = Duration::from_secs(3);
+const PAGE_WORK_WAIT: Duration = Duration::from_secs(3);
 
-/// The supervisor's unsaved_work hook. A page that doesn't answer counts as
-/// holding work: an unknown never stops the runtime.
-fn page_has_unsaved_work(app: &AppHandle) -> bool {
+/// The supervisor's page_work hook.
+fn page_work(app: &AppHandle) -> PageWork {
     let Some(w) = app.get_webview_window("main") else {
-        return false;
+        return PageWork::None;
     };
     let (tx, rx) = mpsc::channel();
     let asked = w.eval_with_callback(webview::UNSAVED_WORK, move |answer| {
         let _ = tx.send(answer);
     });
-    asked.is_err()
-        || rx
-            .recv_timeout(UNSAVED_WORK_WAIT)
-            .map_or(true, |answer| !webview::nothing_unsaved(&answer))
+    if asked.is_err() {
+        return PageWork::Unknown;
+    }
+    rx.recv_timeout(PAGE_WORK_WAIT)
+        .map_or(PageWork::Unknown, |answer| PageWork::from_answer(&answer))
 }
 
 /// How long an idle stop waits for the window to leave the app page.
@@ -1485,9 +1487,9 @@ const LEAVE_FOR_IDLE_WAIT: Duration = Duration::from_secs(3);
 
 /// The supervisor's leave_app hook: remembers the app page and replaces it
 /// with the bundled page (location.replace, so Back can't return to a page
-/// whose runtime is gone), without the page's leave prompt: unsaved editor
-/// work survives in the editor's recovery copy, and a prompt would hold the
-/// window on the old page while the runtime stops. Waits until the window
+/// whose runtime is gone), without the page's leave prompt: the page has
+/// already said it holds nothing, and a prompt would hold the window on the
+/// old page while the runtime stops. Waits until the window
 /// shows the bundled page, navigating directly if the script didn't take.
 fn leave_app_for_idle(app: &AppHandle) {
     let Some(w) = app.get_webview_window("main") else {
