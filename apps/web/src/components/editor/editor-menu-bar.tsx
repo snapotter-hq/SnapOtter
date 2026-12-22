@@ -673,7 +673,7 @@ function MenuItemRow({ item, onClose }: { item: MenuItem; onClose: () => void })
           data-testid={`menu-item-${item.id}`}
         >
           <span>{item.label}</span>
-          <ChevronRight size={12} className="ms-4 text-muted-foreground" />
+          <ChevronRight size={12} className="ms-4 text-muted-foreground rtl:rotate-180" />
         </button>
         {submenuOpen && item.submenu.length > 0 && (
           <div
@@ -761,10 +761,10 @@ export function EditorMenuBar(props: MenuBarCallbacks) {
       <button
         type="button"
         onClick={() => navigate("/")}
-        className="flex items-center gap-1.5 px-2.5 h-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors border-r border-border"
+        className="flex items-center gap-1.5 px-2.5 h-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors border-e border-border"
         title={t.editor.menuBar.backTitle}
       >
-        <ArrowLeft size={14} />
+        <ArrowLeft size={14} className="rtl:rotate-180" />
       </button>
       <div className="flex items-center px-1">
         {menus.map((menu) => (
@@ -787,7 +787,7 @@ export function EditorMenuBar(props: MenuBarCallbacks) {
             </button>
             {openMenu === menu.testId && (
               <div
-                className="absolute left-0 top-full min-w-[220px] bg-card border border-border rounded-md shadow-lg py-1 z-50"
+                className="absolute start-0 top-full min-w-[220px] bg-card border border-border rounded-md shadow-lg py-1 z-50"
                 data-testid={`menu-dropdown-${menu.testId}`}
                 role="menu"
               >

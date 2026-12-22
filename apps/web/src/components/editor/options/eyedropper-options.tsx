@@ -77,7 +77,7 @@ export function EyedropperOptions({
             <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
             <div
               className={cn(
-                "absolute top-full left-0 mt-1 z-50 py-1 rounded-md shadow-lg",
+                "absolute top-full start-0 mt-1 z-50 py-1 rounded-md shadow-lg",
                 "bg-card border border-border min-w-[140px]",
               )}
             >

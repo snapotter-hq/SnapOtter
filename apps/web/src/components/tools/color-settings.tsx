@@ -298,7 +298,11 @@ export function ColorControls({
         onClick={() => setChannelsOpen(!channelsOpen)}
         className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground w-full"
       >
-        {channelsOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        {channelsOpen ? (
+          <ChevronDown className="h-3 w-3" />
+        ) : (
+          <ChevronRight className="h-3 w-3 rtl:rotate-180" />
+        )}
         {t.toolSettings.color.colorChannels}
         {hasChannelChanges && (
           <span className="ms-auto text-primary-ink text-[10px]">

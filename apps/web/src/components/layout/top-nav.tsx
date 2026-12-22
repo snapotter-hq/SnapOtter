@@ -103,7 +103,7 @@ export function TopNav({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
             </Link>
             <span className={cn("text-sm truncate", isDark ? "text-[#e0e0e0]" : "text-foreground")}>
               {breadcrumb.modality && (
@@ -212,7 +212,7 @@ export function TopNav({
             <>
               <ChevronRight
                 className={cn(
-                  "h-3.5 w-3.5 shrink-0",
+                  "h-3.5 w-3.5 shrink-0 rtl:rotate-180",
                   isDark ? "text-[#8a8a8a]" : "text-muted-foreground",
                 )}
               />
@@ -237,7 +237,7 @@ export function TopNav({
           )}
           <ChevronRight
             className={cn(
-              "h-3.5 w-3.5 shrink-0",
+              "h-3.5 w-3.5 shrink-0 rtl:rotate-180",
               isDark ? "text-[#8a8a8a]" : "text-muted-foreground",
             )}
           />

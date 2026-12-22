@@ -845,7 +845,11 @@ function EffectToggleSection({
               : format(t.editor.panels.layers.effects.expandAria, { label })
           }
         >
-          {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+          {expanded ? (
+            <ChevronDown size={12} />
+          ) : (
+            <ChevronRight size={12} className="rtl:rotate-180" />
+          )}
         </button>
         <label className="flex items-center gap-1.5 flex-1 cursor-pointer text-xs text-foreground">
           <input

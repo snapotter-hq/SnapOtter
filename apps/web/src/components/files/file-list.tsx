@@ -139,11 +139,11 @@ export function FileList({ filterMimePrefix, onFileActivate }: FileListProps) {
     "flex-1 overflow-y-auto p-2 space-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden border-r border-border">
+    <div className="flex-1 flex flex-col overflow-hidden border-e border-border">
       {/* Search */}
       <div className="p-3 border-b border-border">
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
             placeholder={t.files.searchPlaceholder}

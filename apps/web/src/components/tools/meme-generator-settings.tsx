@@ -115,7 +115,7 @@ function EditorSettings() {
         onClick={backToGallery}
         className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
       >
-        <ArrowLeft className="h-3 w-3" />
+        <ArrowLeft className="h-3 w-3 rtl:rotate-180" />
         {ts.backToTemplates}
       </button>
 

@@ -163,7 +163,7 @@ function TemplateGallery() {
       <div className="max-w-5xl mx-auto space-y-4">
         {/* Search */}
         <div className="relative max-w-md">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             data-testid="template-search"
             type="text"
@@ -276,7 +276,7 @@ function LayoutPicker() {
           onClick={backToGallery}
           className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
-          <ArrowLeft className="h-3 w-3" />
+          <ArrowLeft className="h-3 w-3 rtl:rotate-180" />
           {ts.backToTemplates}
         </button>
 

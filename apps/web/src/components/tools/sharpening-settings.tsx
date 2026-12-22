@@ -274,7 +274,11 @@ export function SharpeningSettings() {
         onClick={() => setAdvancedOpen(!advancedOpen)}
         className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground w-full"
       >
-        {advancedOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        {advancedOpen ? (
+          <ChevronDown className="h-3 w-3" />
+        ) : (
+          <ChevronRight className="h-3 w-3 rtl:rotate-180" />
+        )}
         {t.toolSettings.sharpening.advancedControls}
       </button>
 

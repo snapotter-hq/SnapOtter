@@ -64,9 +64,11 @@ export function EditorRightPanel() {
       e.preventDefault();
       const startX = e.clientX;
       const startWidth = width;
-      // Panel is anchored to the right edge, so dragging left widens it.
+      // Panel is anchored to the inline end, so dragging toward the canvas
+      // widens it: left normally, right in a right-to-left language.
+      const direction = document.documentElement.dir === "rtl" ? -1 : 1;
       const onMove = (me: MouseEvent) =>
-        setWidth(clampPanelWidth(startWidth + (startX - me.clientX)));
+        setWidth(clampPanelWidth(startWidth + direction * (startX - me.clientX)));
       const onUp = () => {
         document.removeEventListener("mousemove", onMove);
         document.removeEventListener("mouseup", onUp);
@@ -111,25 +113,25 @@ export function EditorRightPanel() {
       <button
         type="button"
         onClick={togglePanel}
-        className="flex items-center justify-center w-6 bg-card border-l border-border"
+        className="flex items-center justify-center w-6 bg-card border-s border-border"
         aria-label={t.a11y.expandPanel}
       >
-        <ChevronRight size={14} className="text-muted-foreground rotate-180" />
+        <ChevronRight size={14} className="text-muted-foreground rotate-180 rtl:rotate-0" />
       </button>
     );
   }
 
   return (
     <div
-      className="relative flex flex-col bg-card border-l border-border shrink-0"
+      className="relative flex flex-col bg-card border-s border-border shrink-0"
       style={{ width }}
     >
-      {/* Drag handle on the left edge to resize the panel. Mouse-only, matching
+      {/* Drag handle on the inner edge to resize the panel. Mouse-only, matching
           the editor's other drag handles (rulers, navigator viewport). */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: mouse-only resize handle */}
       <div
         onMouseDown={handleResizeStart}
-        className="absolute -left-0.5 top-0 bottom-0 z-20 w-1 cursor-col-resize hover:bg-primary/40 transition-colors"
+        className="absolute -start-0.5 top-0 bottom-0 z-20 w-1 cursor-col-resize hover:bg-primary/40 transition-colors"
         data-testid="right-panel-resize-handle"
       />
 
@@ -171,7 +173,7 @@ export function EditorRightPanel() {
           className="px-1.5 py-2 text-muted-foreground hover:text-foreground"
           aria-label={t.a11y.collapsePanel}
         >
-          <ChevronRight size={14} />
+          <ChevronRight size={14} className="rtl:rotate-180" />
         </button>
       </div>
 

@@ -26,7 +26,7 @@ export function CollapsibleSection({
         {open ? (
           <ChevronDown className="h-3 w-3 shrink-0" />
         ) : (
-          <ChevronRight className="h-3 w-3 shrink-0" />
+          <ChevronRight className="h-3 w-3 shrink-0 rtl:rotate-180" />
         )}
         <span className="flex-1 text-start">{title}</span>
         {warning && (

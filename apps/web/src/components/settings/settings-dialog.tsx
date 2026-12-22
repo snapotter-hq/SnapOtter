@@ -473,7 +473,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
         className="relative bg-background border border-border rounded-xl shadow-2xl w-full max-w-3xl h-[85dvh] flex overflow-hidden"
       >
         {/* Sidebar nav */}
-        <div className="w-48 border-r border-border bg-muted/30 p-3 space-y-1 shrink-0">
+        <div className="w-48 border-e border-border bg-muted/30 p-3 space-y-1 shrink-0">
           <div className="flex items-center justify-between mb-4 px-2">
             <h2 id="settings-dialog-title" className="text-sm font-semibold text-foreground">
               {t.settings.heading}
@@ -502,7 +502,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           <button
             type="button"
             onClick={requestClose}
-            className="absolute top-3 right-3 p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+            className="absolute top-3 end-3 p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
             aria-label={t.a11y.closeSettings}
           >
             <X className="h-4 w-4" />
@@ -1472,7 +1472,7 @@ export function SecuritySection({ onDirtyChange, saveHandlerRef }: DraftSectionP
               <button
                 type="button"
                 onClick={() => setShowCurrent(!showCurrent)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground"
               >
                 {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -1496,7 +1496,7 @@ export function SecuritySection({ onDirtyChange, saveHandlerRef }: DraftSectionP
               <button
                 type="button"
                 onClick={() => setShowNew(!showNew)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground"
               >
                 {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -2396,7 +2396,7 @@ export function PeopleSection() {
       {/* Search + Add Members */}
       <div className="flex items-center gap-3">
         <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
             value={search}
@@ -2883,7 +2883,7 @@ export function PeopleSection() {
                 {openMenuId === u.id && (
                   <div
                     role="menu"
-                    className="absolute right-0 top-8 z-50 w-44 rounded-lg border border-border bg-background shadow-lg py-1"
+                    className="absolute end-0 top-8 z-50 w-44 rounded-lg border border-border bg-background shadow-lg py-1"
                   >
                     <button
                       type="button"
@@ -3713,7 +3713,7 @@ export function TeamsSection() {
                   {openMenuId === tm.id && (
                     <div
                       role="menu"
-                      className="absolute right-0 top-8 z-50 w-36 rounded-lg border border-border bg-background shadow-lg py-1"
+                      className="absolute end-0 top-8 z-50 w-36 rounded-lg border border-border bg-background shadow-lg py-1"
                     >
                       <button
                         type="button"
@@ -4719,7 +4719,7 @@ export function ToolsSection({ onDirtyChange, saveHandlerRef }: DraftSectionProp
       )}
 
       <div className="relative max-w-xs">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <input
           type="text"
           value={search}

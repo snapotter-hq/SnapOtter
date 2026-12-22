@@ -843,7 +843,11 @@ export function OcrSettings() {
           onClick={() => setLangOpen(!langOpen)}
           className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground w-full pt-1"
         >
-          {langOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+          {langOpen ? (
+            <ChevronDown className="h-3 w-3" />
+          ) : (
+            <ChevronRight className="h-3 w-3 rtl:rotate-180" />
+          )}
           {t.toolSettings.ocr.language}
           <span className="ms-auto text-primary-ink text-[10px] normal-case font-normal">
             {langLabel}
