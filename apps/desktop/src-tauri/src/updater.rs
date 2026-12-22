@@ -410,7 +410,7 @@ fn sizes(latest: &serde_json::Value, url: &str, os: &str, runtime_now: &str) -> 
 
 /// A size inside a card's sentence. In a right-to-left sentence "96 MB" would
 /// read "MB 96" without the Unicode isolate marks around it.
-fn card_size(n: &NativeStrings, bytes: u64) -> String {
+pub(crate) fn card_size(n: &NativeStrings, bytes: u64) -> String {
     let size = n.format_size(bytes);
     if n.dir == "rtl" {
         format!("\u{2068}{size}\u{2069}")
