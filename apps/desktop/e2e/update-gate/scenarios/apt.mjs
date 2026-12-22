@@ -93,7 +93,7 @@ export async function run(ctx) {
 
   await step("the app finds the update and downloads nothing by itself", async () => {
     feed.serve("good");
-    app.launch({ ...ctx.env, SNAPOTTER_TEST_UPDATE_ACCEPT: "1" });
+    app.launch(ctx.env);
     await app.waitForLog(/updates: .* is available/u);
     await app.stop();
     if (feed.packageRequested()) throw new Error("a .deb install downloaded the package itself");
