@@ -16,6 +16,7 @@ import {
   ShapeToolProperties,
   StampToolProperties,
 } from "./properties/draw-tool-properties";
+import { FormToolProperties } from "./properties/form-tool-properties";
 import { MarkupToolProperties } from "./properties/markup-properties";
 import { NoteToolProperties } from "./properties/note-properties";
 import { PROPERTY_SECTIONS, propertySectionKey } from "./properties/registry";
@@ -28,6 +29,7 @@ const DRAW_TOOL_PANELS: Partial<Record<PdfEditorToolId, ComponentType>> = {
   shape: ShapeToolProperties,
   stamp: StampToolProperties,
   measure: MeasureToolProperties,
+  form: FormToolProperties,
 };
 
 /** The right column (or phone sheet): the section registered for the selection. */

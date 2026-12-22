@@ -63,6 +63,8 @@ export const OBJECT_RENDERERS: Partial<Record<EditObjectType, ComponentType<Obje
     stamp: StampObject,
     measure: MeasureObject,
     annotPatch: AppearanceObject,
+    // The form layer draws fields, the file's and new ones alike (form-layer.tsx).
+    formField: () => null,
   };
 
 export function objectRenderer(type: EditObjectType): ComponentType<ObjectRendererProps> {

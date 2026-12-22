@@ -29,6 +29,7 @@ import {
 import { rotatedSize } from "@/lib/pdf-editor/viewport-math";
 import { selectObjectsByPage, usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { CropOverlay } from "./crop-overlay";
+import { FormLayer } from "./form-layer";
 import { imageDropHandlers } from "./image-insert";
 import { ObjectLayer } from "./object-layer";
 import { BlendFrameProvider, MarkupBlendLayer } from "./objects/markup-object";
@@ -309,6 +310,7 @@ export const PageView = memo(function PageView({
           <div ref={canvasHostRef} className="absolute inset-0 z-0" />
           <div ref={textHostRef} data-testid="pe-page-text" />
           <SearchLayer />
+          <FormLayer pageRef={pageRef} />
           <MarkupBlendLayer ref={setBlendFrame} />
           <BlendFrameProvider value={blendFrame}>
             <ObjectLayer />

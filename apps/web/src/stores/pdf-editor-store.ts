@@ -90,12 +90,18 @@ export interface PdfEditorLastSave {
   warnings: ApplyWarning[];
   /** Replace-all matches the server left alone because they cross two spans. */
   replaceSkipped?: number;
+  /** Read-only form fields the save filled anyway (the server sets them; the file is the user's). */
+  readOnlyFilled?: string[];
 }
 
 /** How many notes the last save left: its warnings plus one for skipped replacements. */
 export function saveNoteCount(save: PdfEditorLastSave | null): number {
   if (!save) return 0;
-  return save.warnings.length + ((save.replaceSkipped ?? 0) > 0 ? 1 : 0);
+  return (
+    save.warnings.length +
+    ((save.replaceSkipped ?? 0) > 0 ? 1 : 0) +
+    ((save.readOnlyFilled?.length ?? 0) > 0 ? 1 : 0)
+  );
 }
 
 export interface PdfEditorPanels {
@@ -187,6 +193,11 @@ interface PdfEditorState {
   removePages: (pageIds: readonly string[]) => void;
   updateDocumentOps: (patch: Partial<DocumentOps>) => void;
   updateExport: (patch: Partial<ExportOptions>) => void;
+  /**
+   * Run a command builder from lib/pdf-editor (one that touches objects and
+   * document ops together, say) as one undoable step.
+   */
+  runCommand: (build: (doc: EditDocument) => Command | null, options?: CoalesceOptions) => void;
 
   undo: () => void;
   redo: () => void;
@@ -379,6 +390,7 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
     removePages: (pageIds) => commit((doc) => removePages(doc, pageIds), { pruneSelection: true }),
     updateDocumentOps: (patch) => commit((doc) => updateDocumentOps(doc, patch)),
     updateExport: (patch) => commit((doc) => updateExport(doc, patch)),
+    runCommand: (build, options) => commit(build, { ...options, pruneSelection: true }),
 
     undo: () => {
       if (!history.canUndo) return;

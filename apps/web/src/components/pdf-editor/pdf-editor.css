@@ -157,3 +157,73 @@
   opacity: 0.45;
   pointer-events: none;
 }
+
+/* Form fields drawn over the page (objects/form-widget.tsx). Sizes are in PDF
+ * points inside the page's U-space frame; --pe-hairline is one screen pixel. */
+.pe-form-field {
+  box-sizing: border-box;
+  border: var(--pe-hairline) solid transparent;
+}
+
+.pe-form-field-highlight {
+  background: rgb(59 130 246 / 0.14);
+  border-color: rgb(59 130 246 / 0.45);
+}
+
+.pe-form-field[data-required="true"].pe-form-field-highlight {
+  border-color: rgb(220 38 38 / 0.7);
+}
+
+.pe-form-field-design {
+  border: var(--pe-hairline) dashed rgb(37 99 235);
+  background: rgb(37 99 235 / 0.08);
+}
+
+.pe-form-field-selected {
+  outline: calc(var(--pe-hairline) * 2) solid rgb(37 99 235);
+}
+
+.pe-form-control {
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: inherit;
+  font-family: Helvetica, Arial, sans-serif;
+  line-height: 1.15;
+  outline: none;
+}
+
+.pe-form-control:focus-visible,
+.pe-form-check:focus-visible {
+  outline: calc(var(--pe-hairline) * 2) solid rgb(37 99 235);
+  outline-offset: 0;
+}
+
+.pe-form-control:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.pe-form-check {
+  display: block;
+  margin: 0;
+  accent-color: rgb(30 64 175);
+}
+
+.pe-form-required {
+  color: rgb(220 38 38);
+  font-weight: 700;
+}
+
+.pe-form-name {
+  background: rgb(37 99 235);
+  color: white;
+}
+
+.pe-form-handle {
+  border: var(--pe-hairline) solid rgb(37 99 235);
+  background: white;
+}

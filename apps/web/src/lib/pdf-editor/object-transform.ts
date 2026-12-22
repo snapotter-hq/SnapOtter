@@ -42,6 +42,10 @@ export function objectCaps(object: EditObject): ObjectCaps {
       return object.rect ? BOX : HIDDEN;
     case "annotDelete":
       return HIDDEN;
+    // Fields are picked and moved by the form-fields tool, not the select tool,
+    // which leaves pointer input on a field to the field (form-layer.tsx).
+    case "formField":
+      return HIDDEN;
     default:
       return BOX;
   }

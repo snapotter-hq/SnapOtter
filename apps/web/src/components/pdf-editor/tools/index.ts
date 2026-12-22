@@ -11,5 +11,6 @@ import "./eraser-tool";
 import "./shape-tool";
 import "./stamp-tool";
 import "./measure-tool";
+import "./form-tool";
 
 export * from "./tool-handlers";

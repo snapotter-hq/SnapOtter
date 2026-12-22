@@ -1,7 +1,11 @@
 import { TriangleAlert, X } from "lucide-react";
 import { type RefObject, useEffect } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { replaceSkippedMessage, warningMessage } from "@/lib/pdf-editor/warnings";
+import {
+  readOnlyFilledMessage,
+  replaceSkippedMessage,
+  warningMessage,
+} from "@/lib/pdf-editor/warnings";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import type { ViewportHandle } from "./document-viewport";
 
@@ -19,6 +23,7 @@ export function SaveWarnings({ viewport }: SaveWarningsProps) {
   const open = usePdfEditorStore((s) => s.warningsOpen);
   const warnings = usePdfEditorStore((s) => s.lastSave?.warnings);
   const replaceSkipped = usePdfEditorStore((s) => s.lastSave?.replaceSkipped ?? 0);
+  const readOnlyFilled = usePdfEditorStore((s) => s.lastSave?.readOnlyFilled);
   const objects = usePdfEditorStore((s) => s.doc.objects);
   const pages = usePdfEditorStore((s) => s.doc.pages);
   const setOpen = usePdfEditorStore((s) => s.setWarningsOpen);
@@ -32,7 +37,14 @@ export function SaveWarnings({ viewport }: SaveWarningsProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
 
-  if (!open || !warnings || (warnings.length === 0 && replaceSkipped === 0)) return null;
+  const readOnlyCount = readOnlyFilled?.length ?? 0;
+  if (
+    !open ||
+    !warnings ||
+    (warnings.length === 0 && replaceSkipped === 0 && readOnlyCount === 0)
+  ) {
+    return null;
+  }
 
   const focusObject = (objectId: string) => {
     const object = objects.find((o) => o.id === objectId);
@@ -72,6 +84,15 @@ export function SaveWarnings({ viewport }: SaveWarningsProps) {
             className="flex items-start gap-2 px-3 py-2 text-xs text-foreground"
           >
             <span className="flex-1">{replaceSkippedMessage(t, replaceSkipped)}</span>
+          </li>
+        )}
+        {readOnlyFilled && readOnlyCount > 0 && (
+          <li
+            data-testid="pe-save-warning"
+            data-code="READ_ONLY_FILLED"
+            className="flex items-start gap-2 px-3 py-2 text-xs text-foreground"
+          >
+            <span className="flex-1">{readOnlyFilledMessage(t, readOnlyFilled)}</span>
           </li>
         )}
         {warnings.map((warning, index) => {

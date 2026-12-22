@@ -14,6 +14,10 @@ export function warningMessage(t: TranslationKeys, warning: Pick<ApplyWarning, "
 }
 
 /** Copy for replace-all matches the save skipped because each crossed two differently styled spans. */
+export function readOnlyFilledMessage(t: TranslationKeys, names: readonly string[]): string {
+  return format(t.pdfEditor.warnings.readOnlyFilled, { names: names.join(", ") });
+}
+
 export function replaceSkippedMessage(t: TranslationKeys, count: number): string {
   return format(t.pdfEditor.warnings.replaceSkipped, { count });
 }

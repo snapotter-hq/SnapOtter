@@ -128,6 +128,7 @@ export function usePdfSave() {
       savedFileId: result.savedFileId,
       warnings: result.warnings,
       replaceSkipped: result.replaceSkipped,
+      readOnlyFilled: result.readOnlyFilled,
     };
     {
       const latest = usePdfEditorStore.getState();

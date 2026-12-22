@@ -8,6 +8,8 @@ import { useCommentAuthorSync } from "./comment-thread";
 import { CropPrompt } from "./crop-prompt";
 import { DocumentViewport, type ViewportHandle } from "./document-viewport";
 import { FindReplaceDialog } from "./find-replace-dialog";
+import { FormFieldDialog } from "./form-field-dialog";
+import { FormsBanner } from "./forms-banner";
 import { ImageInsertInput } from "./image-insert-input";
 import { InitialsDialog } from "./initials-dialog";
 import { LeftPanel } from "./left-panel";
@@ -26,6 +28,7 @@ import { SelectionPopover, useMarkupToolSelection } from "./selection-popover";
 import { StatusBar } from "./status-bar";
 import { ToolRail } from "./tool-rail";
 import { useDrawShortcuts } from "./use-draw-shortcuts";
+import { useFormShortcuts } from "./use-form-shortcuts";
 import { useSelectionShortcuts } from "./use-selection-shortcuts";
 import { useTextSearch } from "./use-text-search";
 import "./pdf-editor.css";
@@ -113,6 +116,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
   const [sheet, setSheet] = useState<MobileSheet>(null);
   useHistoryShortcuts();
   useDrawShortcuts();
+  useFormShortcuts();
   useSelectionShortcuts();
   useEditorPaste();
   useTextSearch();
@@ -134,6 +138,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <div data-testid="pe-shell" data-layout="mobile" className="flex min-h-0 flex-1 flex-col">
         <MobileTopBar onClose={onClose} actions={actions} />
         {banner}
+        <FormsBanner />
         <div className="relative min-h-0 flex-1 bg-muted/40">
           <DocumentViewport handleRef={viewportRef} compact />
           <MobilePageIndicator />
@@ -150,6 +155,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <LinkDialog />
         <MeasureScaleDialog />
         <InitialsDialog />
+        <FormFieldDialog />
       </div>
     );
   }
@@ -158,6 +164,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
     <div data-testid="pe-shell" data-layout="desktop" className="flex min-h-0 flex-1 flex-col">
       <PdfEditorTopBar viewport={viewportRef} onClose={onClose} actions={actions} />
       {banner}
+      <FormsBanner />
       <div className="flex min-h-0 flex-1">
         <ToolRail />
         {panels.left && (
@@ -186,6 +193,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <LinkDialog />
       <MeasureScaleDialog />
       <InitialsDialog />
+      <FormFieldDialog />
     </div>
   );
 }
