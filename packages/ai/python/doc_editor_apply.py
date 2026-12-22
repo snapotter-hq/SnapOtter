@@ -250,7 +250,7 @@ def _translate(obj, xref_map, warnings):
         )
         return None
     translated = {**obj, key: mapped}
-    if obj["type"] == "annotPatch" and obj.get("meta"):
+    if obj.get("meta"):
         translated["meta"] = _translate_reply_ids(obj["meta"], xref_map.get(obj["pageId"], {}))
     return translated
 

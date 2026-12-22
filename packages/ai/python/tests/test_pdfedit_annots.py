@@ -981,3 +981,53 @@ def test_existing_replies_are_left_alone_and_new_ones_are_quiet(tmp_path):
         rect_raw, popup, rt, flags, _ = raw(a.xref)
         x0, y0, x1, y1 = rect_raw.strip("[]").split()
         assert (x0, y0) == (x1, y1) and popup == "null" and rt == "/R" and flags == "28"
+
+
+def test_replacing_keeps_the_thread_named_in_meta(tmp_path):
+    doc, page, parent, (reply, status) = _thread_doc(tmp_path)
+    reply_before, status_before = _snapshot(doc, reply), _snapshot(doc, status)
+    keeper = ReplyKeeper(page)
+    warnings = []
+    made = add_annotation(
+        page,
+        {
+            "id": "moved",
+            "type": "note",
+            "point": pt(200, 200),
+            "replacesXref": parent,
+            "meta": _meta("parent", reply),
+        },
+        "admin",
+        "2026-12-30",
+        warnings=warnings,
+    )
+    keeper.track(made["replies"])
+    keeper.settle()
+    assert warnings == [] and made["replies"] == []
+    xrefs = [a.xref for a in page.annots()]
+    assert parent not in xrefs
+    assert _kids(page, made["xref"]) == sorted([reply, status])
+    assert (_snapshot(doc, reply), _snapshot(doc, status)) == (reply_before, status_before)
+    new = annot_of(page, made["xref"])
+    assert new.info["title"] == "alice"
+    assert doc.xref_get_key(made["xref"], "CreationDate") == ("string", "D:20261221000000")
+    assert new.info["content"] == "parent"
+
+
+def test_replacing_drops_replies_left_out_of_meta(tmp_path):
+    doc, page, parent, (reply, status) = _thread_doc(tmp_path)
+    made = add_annotation(
+        page,
+        {
+            "id": "moved",
+            "type": "note",
+            "point": pt(200, 200),
+            "replacesXref": parent,
+            "meta": _meta("parent", None, status="none"),
+        },
+        "admin",
+        "2026-12-30",
+    )
+    xrefs = [a.xref for a in page.annots()]
+    assert reply not in xrefs and status not in xrefs
+    assert _kids(page, made["xref"]) == []

@@ -1053,3 +1053,70 @@ def test_patching_the_parent_keeps_the_replies(tmp_path):
     assert thread["Alice:state"] == expected["Alice:state"]
     assert "Dana" not in thread
     qpdf_check(out)
+
+
+def test_replacing_the_parent_keeps_the_thread(tmp_path):
+    from pdfedit_fixtures import make_thread_pdf
+
+    base = make_thread_pdf(tmp_path)
+    source = fitz.open(base)
+    authors = {}
+    for xref, _, _ in source[1].annot_xrefs():
+        if source.xref_get_key(xref, "Subtype")[1] == "/Text":
+            name = source.xref_get_key(xref, "T")[1]
+            state = source.xref_get_key(xref, "State")[0] != "null"
+            authors[name + (":state" if state else "")] = xref
+    expected, _ = thread_of(source, 1)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    moved = {
+        "id": "n",
+        "pageId": "one",
+        "type": "note",
+        "point": {"x": 200, "y": 300},
+        "color": "#ffd400",
+        "icon": "Note",
+        "replacesXref": authors["Alice"],
+        "meta": {
+            "contents": "Please check",
+            "replies": [
+                {"id": f"x{authors['Bob']}", "contents": "Checked it", "createdAt": "2026-12-02"}
+            ],
+            "status": "accepted",
+        },
+    }
+    ops = ops_doc([base_ref("zero", 0), base_ref("one", 1)], [moved])
+    result = apply({"input": base, "output": out, "ops": ops, "author": "Dana", "date": "2026-12-22"})
+    assert result["warnings"] == []
+    doc = fitz.open(out)
+    thread, _ = thread_of(doc, 1)
+    # The replacement keeps the original author and date; the thread moves to it.
+    assert thread["Alice"][0] == "Please check"
+    assert thread["Alice"][1] == expected["Alice"][1]
+    assert thread["Bob"] == expected["Bob"]
+    assert thread["Carol"] == expected["Carol"]
+    assert thread["Alice:state"] == expected["Alice:state"]
+    assert "Dana" not in thread
+    page = doc[1]
+    parents = [a.rect for a in page.annots() if a.type[1] == "Text" and not a.irt_xref]
+    assert len(parents) == 1
+    assert abs(parents[0].x0 - 200) < 0.5 and abs(parents[0].y0 - 300) < 0.5
+    qpdf_check(out)
+
+
+def test_replacement_reply_ids_follow_the_xref_map():
+    from doc_editor_apply import _translate
+
+    obj = {
+        "id": "h",
+        "pageId": "p",
+        "type": "markup",
+        "replacesXref": 10,
+        "meta": {
+            "contents": "c",
+            "replies": [{"id": "x11", "contents": "kept", "createdAt": "2026-01-01"}],
+            "status": "none",
+        },
+    }
+    translated = _translate(obj, {"p": {10: 4, 11: 6}}, [])
+    assert translated["replacesXref"] == 4
+    assert [r["id"] for r in translated["meta"]["replies"]] == ["x6"]

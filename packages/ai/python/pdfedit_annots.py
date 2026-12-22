@@ -590,11 +590,16 @@ def add_annotation(page, obj, author, date, image_paths=None, warnings=None):
     """Create one markup, note, ink, shape, stamp or measure object.
 
     Returns {"xref": int, "replies": [xref, ...]}. A replacesXref annotation is
-    deleted first; when it is gone already ANNOT_NOT_FOUND is added to
-    `warnings` and the new one is still created."""
+    replaced: its comment thread moves to the new one and is updated from meta
+    as a patch would (see _take_over); when it is gone already ANNOT_NOT_FOUND
+    is added to `warnings` and the new one is still created."""
     _assert_unrotated(page)
     kind = obj["type"]
-    if obj.get("replacesXref") and not delete_annotation(page, int(obj["replacesXref"])):
+    replaces = int(obj["replacesXref"]) if obj.get("replacesXref") else None
+    replaced = _find_annot(page, replaces) if replaces else None
+    # Its thread moves to the new annotation, so it is deleted only after that exists.
+    replaced_info = dict(replaced.info or {}) if replaced else None
+    if replaces and replaced is None and not delete_annotation(page, replaces):
         if warnings is not None:
             warnings.append(
                 warning("ANNOT_NOT_FOUND", obj.get("id"), "the annotation to replace was not found")
@@ -620,8 +625,32 @@ def add_annotation(page, obj, author, date, image_paths=None, warnings=None):
         meta = {**(meta or {}), "contents": f"{label}\n{extra}" if extra else label}
     else:
         raise InputError(f"unsupported annotation type: {kind}", "INVALID_SETTINGS")
+    if replaced_info is not None:
+        replies = _take_over(page, annot, replaces, replaced_info, meta, author, date)
+        return {"xref": annot.xref, "replies": replies}
     replies = apply_meta(page, annot, meta, author, date)
     return {"xref": annot.xref, "replies": replies}
+
+
+def _take_over(page, annot, old_xref, old_info, meta, author, date):
+    """Make `annot` the edited version of annotation `old_xref`: its replies
+    and review states are re-linked to `annot` before the old one is deleted
+    (PyMuPDF deletes /IRT children with their parent), and the thread is then
+    diffed against meta like a patch, so replies keep their authors and dates.
+    The annotation keeps the original author and creation date. Returns the
+    xrefs of replies created."""
+    doc = page.parent
+    new_xref = annot.xref
+    for child in _children(page, old_xref):
+        doc.xref_set_key(child.xref, "IRT", f"{new_xref} 0 R")
+    delete_annotation(page, old_xref)
+    annot = _find_annot(page, new_xref)
+    annot.set_info(
+        title=old_info.get("title") or author,
+        creationDate=old_info.get("creationDate") or pdf_date(date),
+        modDate=pdf_date(date),
+    )
+    return update_meta(page, annot, meta or {}, author, date)
 
 
 # Types whose /Rect PyMuPDF rebuilds from their geometry, so set_rect is ignored:
