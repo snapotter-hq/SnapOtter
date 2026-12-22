@@ -8,6 +8,7 @@ import {
   constrainAngle,
   constrainSquare,
   dashName,
+  decimateByScreenDistance,
   eraseStrokes,
   INK_PRESET_DEFAULTS,
   inkStyle,
@@ -186,6 +187,35 @@ describe("cloud", () => {
   });
 });
 
+describe("server parity", () => {
+  // Measured from PyMuPDF 1.27 renders: an open arrow's wings sit 8.8 x width
+  // back from the tip and 4.5 x width to each side.
+  it.each([1, 2, 4, 8])("arrow head at stroke width %i matches the server", (w) => {
+    const end = lineEndPath("OpenArrow", pt(50, 100), pt(250, 100), w);
+    const nums = [...(end?.d ?? "").matchAll(/-?[\d.]+/g)].map((m) => Number(m[0]));
+    expect(nums[0]).toBeCloseTo(250 - 8.8 * w, 1);
+    expect(nums[1]).toBeCloseTo(100 + 4.5 * w, 1);
+    expect(nums[4]).toBeCloseTo(250 - 8.8 * w, 1);
+    expect(nums[5]).toBeCloseTo(100 - 4.5 * w, 1);
+  });
+
+  // PyMuPDF inflates a 140 pt square cloud's rect by 9.5 (intensity 2) or 5.5
+  // (intensity 1) at width 1: a bump of 9 and 5 beyond the polygon, scallops
+  // 14.1 and 7.5 pt apart.
+  it.each([
+    [2, 14.1, 9],
+    [1, 7.5, 5],
+  ] as const)("cloud intensity %i has %f pt scallops bulging %f pt", (intensity, spacing, bump) => {
+    expect(cloudArcLength(intensity)).toBeCloseTo(spacing, 1);
+    const square = [pt(0, 0), pt(140, 0), pt(140, 140), pt(0, 140)];
+    const arcs = cloudArcs(square, cloudArcLength(intensity));
+    // The first arc runs along the top edge and bulges up: rise is the half-ellipse's depth.
+    expect(arcs[0].rise).toBeGreaterThan(bump - 1);
+    expect(arcs[0].rise).toBeLessThan(bump + 1);
+    expect(arcs[0].radius * 2).toBeCloseTo(arcs[0].to.x, 0);
+  });
+});
+
 describe("line ends", () => {
   const from = pt(0, 0);
   const tip = pt(100, 0);
@@ -231,6 +261,30 @@ describe("line ends", () => {
     expect(nums[0]).toBeCloseTo(100);
     expect(nums[2]).toBeCloseTo(100);
     expect(nums[1]).toBeCloseTo(-nums[3]);
+  });
+});
+
+describe("live point decimation", () => {
+  it("keeps a point only once it is a screen distance from the last kept one", () => {
+    const scale = 2;
+    const points = Array.from({ length: 100 }, (_, i) => pt(i * 0.1, 0));
+    const kept = decimateByScreenDistance(points, scale, 1.5);
+    for (let i = 1; i < kept.length - 1; i++) {
+      expect(
+        Math.hypot(kept[i].x - kept[i - 1].x, kept[i].y - kept[i - 1].y) * scale,
+      ).toBeGreaterThanOrEqual(1.5 - 1e-9);
+    }
+    expect(kept[0]).toEqual(points[0]);
+    expect(kept[kept.length - 1]).toEqual(points[99]);
+    expect(kept.length).toBeLessThan(25);
+  });
+
+  it("never drops the two ends of a short stroke", () => {
+    expect(decimateByScreenDistance([pt(0, 0), pt(0.1, 0)], 1, 1.5)).toEqual([
+      pt(0, 0),
+      pt(0.1, 0),
+    ]);
+    expect(decimateByScreenDistance([pt(3, 3)], 1, 1.5)).toEqual([pt(3, 3)]);
   });
 });
 

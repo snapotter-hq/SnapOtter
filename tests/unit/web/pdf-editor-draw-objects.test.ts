@@ -1,4 +1,4 @@
-import { editObjectSchema } from "@snapotter/shared";
+import { editObjectSchema, formatMeasureLabel } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SHAPE_STYLE, INK_PRESET_DEFAULTS } from "@/lib/pdf-editor/draw";
 import {
@@ -10,7 +10,7 @@ import {
   shapeObject,
   stampObject,
 } from "@/lib/pdf-editor/draw-objects";
-import { scaleFromRatio } from "@/lib/pdf-editor/measure";
+import { measureLabelLayout, scaleFromRatio } from "@/lib/pdf-editor/measure";
 import {
   dateStampText,
   defaultStampSize,
@@ -196,5 +196,45 @@ describe("scaleFromRatio", () => {
     expect(scaleFromRatio(0, "pt", 1, "in")).toBeNull();
     expect(scaleFromRatio(10, "pt", -1, "in")).toBeNull();
     expect(scaleFromRatio(Number.NaN, "pt", 1, "in")).toBeNull();
+  });
+});
+
+describe("measure label layout", () => {
+  // Server: pdfedit_annots._label_spot and the Line caption (/CP /Top).
+  const scale = { pdfPoints: 72, value: 1, unit: "in" as const };
+
+  it("puts a distance caption above its line, reading left to right", () => {
+    const l = measureLabelLayout("distance", [pt(172, 200), pt(100, 200)], 1);
+    expect(l.ordered).toEqual([pt(100, 200), pt(172, 200)]);
+    expect(l.angle).toBeCloseTo(0);
+    expect(l.x).toBeCloseTo(136);
+    expect(l.y).toBeCloseTo(200 - 2.5, 1);
+    expect(l.ticks).toBe(true);
+  });
+
+  it("reads a vertical distance from bottom to top", () => {
+    const l = measureLabelLayout("distance", [pt(100, 100), pt(100, 200)], 1);
+    expect(l.ordered).toEqual([pt(100, 200), pt(100, 100)]);
+    expect(l.angle).toBeCloseTo(-90);
+    expect(l.x).toBeLessThan(100);
+  });
+
+  it("centres an area label on the centroid, lifted by a third of the type size", () => {
+    const l = measureLabelLayout("area", [pt(0, 0), pt(30, 0), pt(30, 30), pt(0, 30)], 1);
+    expect(l.x).toBeCloseTo(15);
+    expect(l.y).toBeCloseTo(15 + 10 / 3);
+    expect(l.angle).toBe(0);
+    expect(l.ticks).toBe(false);
+  });
+
+  it("puts a perimeter label on the last segment and a polyline distance on the longest", () => {
+    const p = [pt(0, 0), pt(100, 0), pt(100, 10)];
+    expect(measureLabelLayout("perimeter", p, 1)).toMatchObject({ x: 100, y: 5 - 3 });
+    expect(measureLabelLayout("distance", p, 1)).toMatchObject({ x: 50, y: -3 });
+    expect(measureLabelLayout("perimeter", p, 1).ticks).toBe(false);
+  });
+
+  it("keeps the label text the server's", () => {
+    expect(formatMeasureLabel("distance", [pt(0, 0), pt(72, 0)], scale)).toBe("1.00 in");
   });
 });

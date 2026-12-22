@@ -5,6 +5,9 @@ import type { EditObject, LINE_ENDS, Point } from "@snapotter/shared";
  * (PDF points). Nothing here reads the store or the DOM.
  */
 
+/** Live points closer than this on screen add nothing to a stroke being drawn. */
+export const INK_LIVE_STEP_PX = 1.5;
+
 /** Ramer-Douglas-Peucker tolerance for a finished stroke, in points. */
 export const INK_SIMPLIFY_TOLERANCE = 0.5;
 /** Pointer distance, in screen pixels, within which the eraser removes a stroke. */
@@ -75,6 +78,27 @@ export function simplifyRdp(points: readonly Point[], epsilon: number): Point[] 
     }
   }
   return points.filter((_, i) => keep[i] === 1);
+}
+
+/**
+ * Thin a live stroke: keep a point only when it is `minPx` screen pixels from
+ * the last kept one, and always keep the first and last. Done before RDP so a
+ * high-rate pointer cannot grow the stroke faster than it can be drawn.
+ */
+export function decimateByScreenDistance(
+  points: readonly Point[],
+  scale: number,
+  minPx: number,
+): Point[] {
+  if (points.length <= 2) return [...points];
+  const min = minPx / scale;
+  const kept = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const last = kept[kept.length - 1];
+    if (Math.hypot(points[i].x - last.x, points[i].y - last.y) >= min) kept.push(points[i]);
+  }
+  kept.push(points[points.length - 1]);
+  return kept;
 }
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
@@ -161,23 +185,26 @@ export function signedArea(points: readonly Point[]): number {
 
 export interface CloudArc {
   to: Point;
+  /** Half the chord: the arc's radius along the edge. */
   radius: number;
+  /** How far the bump rises above the edge. */
+  rise: number;
   /** SVG sweep flag that bulges the arc away from the polygon. */
   sweep: 0 | 1;
 }
 
-/** Scallop width of a revision cloud at the server's /BE intensity 2, in points. */
-export const CLOUD_ARC_LENGTH = 12;
+/** Scallop spacing of a revision cloud at the server's /BE intensity 2, in points. */
+export const CLOUD_ARC_LENGTH = 14.1;
 
 /**
- * Scallop width per /BE intensity. MuPDF draws a 1200 pt outline with 816
- * curve segments at intensity 1 and 429 at 2, so intensity 1 scallops are
- * 429 / 816 as wide.
+ * Scallop spacing per /BE intensity, measured from PyMuPDF renders of 60 to
+ * 300 pt squares: 14.1 pt at intensity 2 and 7.5 pt at 1, with bumps rising
+ * about 0.65 of the spacing beyond the outline (9 pt and 5 pt).
  */
-export const CLOUD_ARC_LENGTHS: Record<1 | 2, number> = {
-  1: Math.round(((CLOUD_ARC_LENGTH * 429) / 816) * 10) / 10,
-  2: CLOUD_ARC_LENGTH,
-};
+export const CLOUD_ARC_LENGTHS: Record<1 | 2, number> = { 1: 7.5, 2: CLOUD_ARC_LENGTH };
+
+/** How far a scallop rises above the edge, as a share of its width. */
+const CLOUD_RISE = 0.65;
 
 /** Scallop width of a cloud of `intensity` (2, the server's default, when unset). */
 export function cloudArcLength(intensity: 1 | 2 | undefined): number {
@@ -186,8 +213,8 @@ export function cloudArcLength(intensity: 1 | 2 | undefined): number {
 
 /**
  * The scallops of a revision cloud around a polygon: each edge is cut into
- * equal arcs of about `arcLength` that bulge outward. The radius is a little
- * over half the chord so each scallop is a shallow bump, as in PDF viewers.
+ * equal arcs of about `arcLength` that bulge outward as half ellipses, as deep
+ * as the server's bumps.
  */
 export function cloudArcs(points: readonly Point[], arcLength = CLOUD_ARC_LENGTH): CloudArc[] {
   if (points.length < 3) return [];
@@ -205,7 +232,8 @@ export function cloudArcs(points: readonly Point[], arcLength = CLOUD_ARC_LENGTH
       const t = k / count;
       arcs.push({
         to: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t },
-        radius: step * 0.6,
+        radius: step / 2,
+        rise: step * CLOUD_RISE,
         sweep,
       });
     }
@@ -220,7 +248,7 @@ export function cloudPath(points: readonly Point[], arcLength = CLOUD_ARC_LENGTH
   const start = points[0];
   let d = `M${round(start.x)} ${round(start.y)}`;
   for (const arc of arcs) {
-    d += `A${round(arc.radius)} ${round(arc.radius)} 0 0 ${arc.sweep} ${round(arc.to.x)} ${round(arc.to.y)}`;
+    d += `A${round(arc.radius)} ${round(arc.rise)} 0 0 ${arc.sweep} ${round(arc.to.x)} ${round(arc.to.y)}`;
   }
   return `${d}Z`;
 }
@@ -341,6 +369,9 @@ export function shapeLineEnds(shape: {
   return shape.shape === "arrow" ? ["None", "OpenArrow"] : ["None", "None"];
 }
 
+const ARROW_HEAD_LENGTH = 8.8;
+const ARROW_HEAD_HALF_WIDTH = 4.5;
+
 const fmt = (p: Point) => `${round(p.x)} ${round(p.y)}`;
 
 /**
@@ -364,17 +395,18 @@ export function lineEndPath(
     x: tip.x + ux * along - uy * across,
     y: tip.y + uy * along + ux * across,
   });
-  const head = Math.max(9, width * 5);
+  // MuPDF's arrowheads: wings 8.8 x width back from the tip and 4.5 x width to each side.
+  const head = width * ARROW_HEAD_LENGTH;
+  const wing = width * ARROW_HEAD_HALF_WIDTH;
   const half = Math.max(3, width * 2.5);
-  const spread = Math.tan(Math.PI / 7);
   switch (kind) {
     case "OpenArrow":
     case "ROpenArrow":
     case "ClosedArrow":
     case "RClosedArrow": {
       const back = kind.startsWith("R") ? head : -head;
-      const a = at(back, head * spread);
-      const b = at(back, -head * spread);
+      const a = at(back, wing);
+      const b = at(back, -wing);
       const closed = kind.endsWith("ClosedArrow");
       return { d: `M${fmt(a)}L${fmt(tip)}L${fmt(b)}${closed ? "Z" : ""}`, closed };
     }
