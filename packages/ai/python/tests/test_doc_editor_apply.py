@@ -941,3 +941,26 @@ def test_an_unmapped_original_font_falls_back(tmp_path):
     result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
     assert [(w["code"], w["objectId"]) for w in result["warnings"]] == [("FONT_FALLBACK", "s1")]
     assert "Serif edited" in fitz.open(out)[0].get_text()
+
+
+def test_patch_reply_ids_follow_the_xref_map():
+    from doc_editor_apply import _translate
+
+    obj = {
+        "id": "ap",
+        "pageId": "p",
+        "type": "annotPatch",
+        "xref": 10,
+        "meta": {
+            "contents": "c",
+            "replies": [
+                {"id": "x11", "contents": "kept", "createdAt": "2026-01-01"},
+                {"id": "x99", "contents": "unmapped", "createdAt": "2026-01-01"},
+                {"id": "fresh", "contents": "new", "createdAt": "2026-01-01"},
+            ],
+            "status": "none",
+        },
+    }
+    translated = _translate(obj, {"p": {10: 4, 11: 6}}, [])
+    assert translated["xref"] == 4
+    assert [r["id"] for r in translated["meta"]["replies"]] == ["x6", "x99", "fresh"]

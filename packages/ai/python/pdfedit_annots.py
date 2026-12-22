@@ -155,19 +155,27 @@ def _unlist_annot(page, xref):
         doc.update_object(holder, text)
 
 
-def _quiet_reply(page, reply):
+def _quiet_reply(page, xref):
     """Make a reply a comment-list entry only: no popup, a zero-size /Rect so it
     draws nothing, and /RT /R. PyMuPDF's default /F 28 (Print, NoZoom,
     NoRotate) is what Acrobat writes for replies and is kept."""
     doc = page.parent
-    popup = reply.popup_xref
-    if popup:
-        _unlist_annot(page, popup)
-        doc.xref_set_key(reply.xref, "Popup", "null")
-    kind, value = doc.xref_get_key(reply.xref, "Rect")
+    kind, value = doc.xref_get_key(xref, "Popup")
+    if kind == "xref":
+        _unlist_annot(page, int(value.split()[0]))
+        doc.xref_set_key(xref, "Popup", "null")
+    kind, value = doc.xref_get_key(xref, "Rect")
     x0, y0 = value.strip("[]").split()[:2]
-    doc.xref_set_key(reply.xref, "Rect", f"[{x0} {y0} {x0} {y0}]")
-    doc.xref_set_key(reply.xref, "RT", "/R")
+    doc.xref_set_key(xref, "Rect", f"[{x0} {y0} {x0} {y0}]")
+    doc.xref_set_key(xref, "RT", "/R")
+
+
+def quiet_replies(page):
+    """_quiet_reply for every reply on the page. PyMuPDF regenerates a Text
+    annotation's /Rect when another annotation is added or updated, so the
+    orchestrator calls this once the page's annotations are final."""
+    for xref in [a.xref for a in page.annots() if a.irt_xref]:
+        _quiet_reply(page, xref)
 
 
 def _add_reply(page, parent, text, author, date_text, state=None, name=None):
@@ -176,13 +184,13 @@ def _add_reply(page, parent, text, author, date_text, state=None, name=None):
     r = parent.rect
     reply = page.add_text_annot(fitz.Point(r.x0, r.y0), text, icon="Comment")
     reply.set_irt_xref(parent.xref)
-    _quiet_reply(page, reply)
     if state:
         doc.xref_set_key(reply.xref, "StateModel", "/Review")
         doc.xref_set_key(reply.xref, "State", f"/{state}")
     if name:
         doc.xref_set_key(reply.xref, "NM", f"({name})")
     reply.set_info(title=author, creationDate=date_text, modDate=date_text)
+    _quiet_reply(page, reply.xref)
     return reply.xref
 
 
@@ -191,7 +199,7 @@ def _delete_children(page, xref):
         page.delete_annot(child)
 
 
-def apply_meta(page, annot, meta, author, date, replace_thread=False):
+def apply_meta(page, annot, meta, author, date):
     """Author, dates and comment metadata of one annotation.
 
     contents go to /Contents (a FreeText keeps its own text there), replies and
@@ -203,8 +211,6 @@ def apply_meta(page, annot, meta, author, date, replace_thread=False):
     if meta and meta.get("contents") and annot.type[0] != load_fitz().PDF_ANNOT_FREE_TEXT:
         contents = meta["contents"]
     _finish(annot, author, date, contents)
-    if replace_thread:
-        _delete_children(page, annot.xref)
     created = []
     if not meta:
         return created
@@ -225,6 +231,79 @@ def apply_meta(page, annot, meta, author, date, replace_thread=False):
             _add_reply(page, annot, "", author, pdf_date(date), state=_STATUS_STATE[status])
         )
     return created
+
+
+def _set_contents(doc, xref, text):
+    """/Contents as given, an empty string included (set_info ignores that)."""
+    doc.xref_set_key(xref, "Contents", load_fitz().get_pdf_str(text))
+
+
+def _state_of(doc, xref):
+    kind, value = doc.xref_get_key(xref, "State")
+    return value.lstrip("/") if kind in ("name", "string") and value else None
+
+
+def _child_facts(page, parent_xref):
+    """(xref, /NM, /Contents, state) of each reply child, as plain values: the
+    annot objects are not safe to use after another annotation is deleted."""
+    doc = page.parent
+    facts = []
+    for child in _children(page, parent_xref):
+        kind, nm = doc.xref_get_key(child.xref, "NM")
+        facts.append(
+            (
+                child.xref,
+                nm if kind == "string" else None,
+                child.info.get("content", ""),
+                _state_of(doc, child.xref),
+            )
+        )
+    return sorted(facts)
+
+
+def update_meta(page, annot, meta, author, date):
+    """Change the comment thread of an EXISTING annotation, touching only what
+    differs. The parent keeps its author and creation date (only /M and
+    /Contents change). A reply whose id is `x<xref>` (or its /NM) of a live
+    child is kept: only its /Contents is updated when it changed, never its
+    author or dates. Children missing from meta are deleted; unknown ids are
+    added with this job's author and date. The review state is written as a new
+    reply only when the status changed; status "none" removes state replies."""
+    doc = page.parent
+    if annot.type[0] != load_fitz().PDF_ANNOT_FREE_TEXT:
+        _set_contents(doc, annot.xref, meta.get("contents", ""))
+    annot.set_info(modDate=pdf_date(date))
+    facts = _child_facts(page, annot.xref)
+    states = [f for f in facts if f[3]]
+    wanted = {r["id"]: r for r in meta.get("replies", [])}
+    live = {}
+    for xref, nm, content, state in facts:
+        if state:
+            continue
+        reply_id = next((i for i in wanted if i in (f"x{xref}", nm)), None)
+        if reply_id is None:
+            delete_annotation(page, xref)
+        else:
+            live[reply_id] = (xref, content)
+    for reply_id, reply in wanted.items():
+        if reply_id not in live:
+            _add_reply(
+                page,
+                annot,
+                reply["contents"],
+                author,
+                _reply_date(reply.get("createdAt"), pdf_date(date)),
+                name=reply_id,
+            )
+        elif live[reply_id][1] != reply["contents"]:
+            _set_contents(doc, live[reply_id][0], reply["contents"])
+    status = meta.get("status", "none")
+    current = states[-1][3] if states else None
+    if status == "none":
+        for xref, *_ in states:
+            delete_annotation(page, xref)
+    elif current != _STATUS_STATE[status]:
+        _add_reply(page, annot, "", author, pdf_date(date), state=_STATUS_STATE[status])
 
 
 def _add_markup(page, obj):
@@ -590,7 +669,7 @@ def patch_annotation(page, obj, author, date):
             annot.set_rect(rect(obj["rect"]))
     meta = obj.get("meta")
     if meta is not None:
-        apply_meta(page, annot, meta, author, date, replace_thread=True)
+        update_meta(page, annot, meta, author, date)
     else:
         annot.set_info(modDate=pdf_date(date))
     return True
@@ -614,4 +693,5 @@ def apply_annotations(page, objects, author, date, image_paths=None, warnings=No
             created[obj["id"]] = add_annotation(page, obj, author, date, image_paths, warnings)[
                 "xref"
             ]
+    quiet_replies(page)
     return created

@@ -29,10 +29,11 @@ originalFont.xref is translated the same way through the font map; an
 unmapped font becomes null and the edit uses a fallback font.
 """
 
+import re
 from datetime import datetime, timezone
 
 from doc_editor_inspect import has_signatures, open_document
-from pdfedit_annots import apply_annotations, apply_meta
+from pdfedit_annots import apply_annotations, apply_meta, quiet_replies
 from pdfedit_carry import (
     carry_attachments,
     carry_catalog_keys,
@@ -248,7 +249,22 @@ def _translate(obj, xref_map, warnings):
             warning("ANNOT_NOT_FOUND", obj["id"], "the object it refers to is not on this page")
         )
         return None
-    return {**obj, key: mapped}
+    translated = {**obj, key: mapped}
+    if obj["type"] == "annotPatch" and obj.get("meta"):
+        translated["meta"] = _translate_reply_ids(obj["meta"], xref_map.get(obj["pageId"], {}))
+    return translated
+
+
+def _translate_reply_ids(meta, page_map):
+    """Existing replies are named `x<sourceXref>` by the web; the patch runs on
+    the built document, so those ids are mapped to the output xrefs (an
+    unmapped one stays and is handled as a new reply)."""
+    replies = []
+    for reply in meta.get("replies", []):
+        match = re.fullmatch(r"x(\d+)", reply["id"])
+        mapped = page_map.get(int(match.group(1))) if match else None
+        replies.append({**reply, "id": f"x{mapped}"} if mapped else reply)
+    return {**meta, "replies": replies}
 
 
 def _translate_font(obj, font_xref_map):
@@ -358,6 +374,7 @@ def _apply_page(ctx, page, objects, search, hit_totals):
     annots = of(*ANNOT_TYPES)
     if annots:
         apply_annotations(page, annots, ctx.author, ctx.date, ctx.images, ctx.warnings)
+    quiet_replies(page)
 
     fields = of("formField")
     if fields:

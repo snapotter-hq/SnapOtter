@@ -16,6 +16,7 @@ from pdfedit_annots import (  # noqa: E402
     apply_annotations,
     apply_meta,
     delete_annotation,
+    quiet_replies,
     measure_area,
     measure_label,
     measure_length,
@@ -793,3 +794,133 @@ def test_patch_rect_resizes_highlight_quads(tmp_path):
     xs = [p[0] for p in moved.vertices]
     # The quads were 50 wide; the padding around them stays fixed.
     assert abs((max(xs) - min(xs)) - (50 + new.width - rect_before.width)) < 0.01
+
+
+def _thread_doc(tmp_path):
+    """A note by alice with a reply by bob and status Accepted, saved and reopened."""
+    doc, page = open_page(tmp_path)
+    meta = {
+        "contents": "parent",
+        "replies": [{"id": "r1", "contents": "bob says", "createdAt": "2026-12-22"}],
+        "status": "accepted",
+    }
+    out = add_annotation(
+        page, {"id": "n", "type": "note", "point": pt(50, 50), "meta": meta}, "alice", "2026-12-21"
+    )
+    doc.xref_set_key(out["replies"][0], "T", "(bob)")
+    quiet_replies(page)
+    saved = fitz.open(stream=doc.tobytes())
+    return saved, saved[0], out["xref"], out["replies"]
+
+
+def _snapshot(doc, xref):
+    return (
+        doc.xref_get_key(xref, "T"),
+        doc.xref_get_key(xref, "CreationDate"),
+        doc.xref_get_key(xref, "M"),
+        doc.xref_get_key(xref, "Contents"),
+    )
+
+
+def _kids(page, parent):
+    return sorted(a.xref for a in page.annots() if a.irt_xref == parent)
+
+
+def _meta(parent_contents, reply_xref, reply_text="bob says", status="accepted"):
+    replies = (
+        []
+        if reply_xref is None
+        else [{"id": f"x{reply_xref}", "contents": reply_text, "createdAt": "2026-12-22"}]
+    )
+    return {"contents": parent_contents, "replies": replies, "status": status}
+
+
+def test_patch_meta_keeps_thread_authorship(tmp_path):
+    doc, page, parent, (reply, status) = _thread_doc(tmp_path)
+    before = (_snapshot(doc, reply), _snapshot(doc, status))
+    parent_before = _snapshot(doc, parent)
+    assert patch_annotation(
+        page, {"xref": parent, "meta": _meta("edited", reply)}, "admin", "2026-12-30"
+    )
+    assert _kids(page, parent) == sorted([reply, status])
+    assert (_snapshot(doc, reply), _snapshot(doc, status)) == before
+    after = _snapshot(doc, parent)
+    assert after[0] == parent_before[0] == ("string", "alice")
+    assert after[1] == parent_before[1]
+    assert after[2] == ("string", "D:20261230000000")
+    assert annot_of(page, parent).info["content"] == "edited"
+
+
+def test_patch_meta_updates_only_changed_reply_contents(tmp_path):
+    doc, page, parent, (reply, status) = _thread_doc(tmp_path)
+    before = _snapshot(doc, reply)
+    patch_annotation(
+        page, {"xref": parent, "meta": _meta("parent", reply, "changed")}, "admin", "2026-12-30"
+    )
+    after = _snapshot(doc, reply)
+    assert annot_of(page, reply).info["content"] == "changed"
+    assert after[:3] == before[:3]
+
+
+def test_patch_status_change_adds_one_state_reply(tmp_path):
+    doc, page, parent, (reply, status) = _thread_doc(tmp_path)
+    patch_annotation(
+        page,
+        {"xref": parent, "meta": _meta("parent", reply, status="completed")},
+        "admin",
+        "2026-12-30",
+    )
+    kids = _kids(page, parent)
+    assert len(kids) == 3 and reply in kids and status in kids
+    new = next(k for k in kids if k not in (reply, status))
+    assert doc.xref_get_key(new, "State") == ("name", "/Completed")
+    assert doc.xref_get_key(new, "T") == ("string", "admin")
+    assert doc.xref_get_key(new, "StateModel") == ("name", "/Review")
+
+
+def test_patch_status_none_removes_state_replies(tmp_path):
+    doc, page, parent, (reply, status) = _thread_doc(tmp_path)
+    patch_annotation(
+        page, {"xref": parent, "meta": _meta("parent", reply, status="none")}, "admin", "2026-12-30"
+    )
+    assert _kids(page, parent) == [reply]
+
+
+def test_patch_deleting_and_adding_replies(tmp_path):
+    doc, page, parent, (reply, status) = _thread_doc(tmp_path)
+    meta = _meta("parent", None)
+    meta["replies"] = [{"id": "fresh", "contents": "new one", "createdAt": "2026-12-31"}]
+    patch_annotation(page, {"xref": parent, "meta": meta}, "admin", "2026-12-30")
+    kids = [a for a in page.annots() if a.irt_xref == parent and a.xref != status]
+    assert reply not in [k.xref for k in kids]
+    assert [(k.info["content"], k.info["title"]) for k in kids] == [("new one", "admin")]
+    meta["replies"] = []
+    patch_annotation(page, {"xref": parent, "meta": meta}, "admin", "2026-12-30")
+    assert _kids(page, parent) == [status]
+
+
+def test_all_replies_have_zero_rect_and_no_popup(tmp_path):
+    doc, page, parent, kids = _thread_doc(tmp_path)
+    for xref in kids:
+        x0, y0, x1, y1 = doc.xref_get_key(xref, "Rect")[1].strip("[]").split()
+        assert (x0, y0) == (x1, y1)
+        assert doc.xref_get_key(xref, "F") == ("int", "28")
+        assert doc.xref_get_key(xref, "Popup")[0] == "null"
+    meta = _meta("parent", kids[0])
+    meta["replies"].append({"id": "new", "contents": "added", "createdAt": "2026-12-31"})
+    apply_annotations(
+        page,
+        [{"id": "p", "type": "annotPatch", "pageId": "pg", "xref": parent, "meta": meta}],
+        "admin",
+        "2026-12-30",
+    )
+    for k in (a for a in page.annots() if a.irt_xref == parent):
+        # annot.rect reports a Text annot at icon size; the raw /Rect is the truth.
+        x0, y0, x1, y1 = doc.xref_get_key(k.xref, "Rect")[1].strip("[]").split()
+        assert (x0, y0) == (x1, y1)
+
+
+def test_blank_contents_clears(tmp_path):
+    doc, page, parent, (reply, status) = _thread_doc(tmp_path)
+    patch_annotation(page, {"xref": parent, "meta": _meta("", reply)}, "admin", "2026-12-30")
+    assert annot_of(page, parent).info["content"] == ""
