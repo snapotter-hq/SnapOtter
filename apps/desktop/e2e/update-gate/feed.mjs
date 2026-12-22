@@ -125,17 +125,13 @@ export async function buildFeed({ repo, candidate, version, oldVersion, format, 
   writeFileSync(trusted, JSON.stringify({ current: current.publicKey, next: next.publicKey }));
 
   await assemble({ dir, version, target: "production" });
-  run(
-    "sh",
-    [posix(path.join(repo, "scripts/desktop/sign-release.sh")), posix(dir), version, "production"],
-    {
-      TAURI_SIGNING_PRIVATE_KEY: posix(current.file),
-      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: "",
-      TAURI_CLI: cli,
-      RELEASE_KEYS: posix(trusted),
-    },
-  );
-  const latest = JSON.parse(readFileSync(path.join(dir, "latest.json"), "utf8"));
+  run("sh", [posix(path.join(repo, "scripts/desktop/sign-release.sh")), posix(dir), version], {
+    TAURI_SIGNING_PRIVATE_KEY: posix(current.file),
+    TAURI_SIGNING_PRIVATE_KEY_PASSWORD: "",
+    TAURI_CLI: cli,
+    RELEASE_KEYS: posix(trusted),
+  });
+  const latest = JSON.parse(readFileSync(path.join(dir, "production/latest.json"), "utf8"));
   const bytes = readFileSync(file);
 
   const extra = path.join(work, "extra");

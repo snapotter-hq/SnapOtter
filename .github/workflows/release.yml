@@ -93,7 +93,8 @@ jobs:
             # semantic-release found no new commits — tag already exists from a
             # previous run. Fall back to the latest git tag so the Docker build
             # jobs still run (useful when re-triggering after a push failure).
-            latest=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//')
+            # Server tags only: desktop releases are tagged desktop-v<version>.
+            latest=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null | sed 's/^v//')
             if [ -n "$latest" ]; then
               version="${latest}"
               echo "Re-using existing tag v${latest} for Docker build."

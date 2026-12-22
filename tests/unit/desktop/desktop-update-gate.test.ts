@@ -19,6 +19,7 @@ interface Job {
   needs?: string | string[];
   if?: string;
   uses?: string;
+  with?: Record<string, unknown>;
   steps?: Step[];
   "continue-on-error"?: unknown;
 }
@@ -42,6 +43,16 @@ describe("the update gate in desktop-release.yml", () => {
       expect(reaches(name), name).toBe(true);
       expect(job.if ?? "", name).not.toMatch(/always|cancelled|failure/u);
     }
+  });
+
+  it("runs again from staging before production is asked for", () => {
+    const staged = release["staged-update-gate"];
+    expect(staged.uses).toBe("./.github/workflows/desktop-update-test.yml");
+    expect(staged.with?.staged).toBe(true);
+    expect([staged.needs].flat()).toContain("publish-staging");
+    expect(staged.if).toBe("inputs.upload != 'none'");
+    expect(release["update-gate"].with?.staged).toBe(false);
+    expect([release["publish-production"].needs].flat()).toContain("staged-update-gate");
   });
 
   it("can't pass by skipping something", () => {

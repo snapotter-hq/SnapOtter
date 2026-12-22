@@ -121,6 +121,49 @@ To abort, **Reject** the deployment instead. The version tag and the GitHub rele
 - [ ] If the release shipped custom notes, translate the new docs changelog section in every locale, as described in [Translate the docs changelog](#translate-the-docs-changelog).
 - [ ] Confirm `dockerhub-description.yml` synced `DOCKERHUB.md` from `refs/tags/vX.Y.Z` once the release went public. `scripts/sync-version.sh` updates the banner and tag table in the release commit before tagging, so no post-release `DOCKERHUB.md` PR is needed; for out-of-band overview edits between releases, run `scripts/update-dockerhub-overview.sh` locally instead of expecting a push to `main` to sync Docker Hub.
 
+## Release the desktop apps
+
+The macOS, Windows and Linux apps have their own version, tag (`desktop-vX.Y.Z`) and workflows. Nothing in `release.yml` publishes them. They're served from the R2 bucket behind `dl.snapotter.com`.
+
+1. **Set the version.** It has to be higher than every desktop version already published. A server release raises it for you; for a desktop-only release, merge a PR with `node scripts/desktop/set-version.mjs X.Y.Z`.
+2. **Publish the engine, if it changed.** `apps/desktop/src-tauri/runtime-target.json` names the one the app installs. If that isn't live yet, run `desktop-runtime.yml` with `publish` on and approve it. The app's release stops before building until it is.
+3. **Dispatch from `main`:**
+   ```bash
+   gh workflow run desktop-release.yml --repo snapotter-hq/SnapOtter \
+     -f version=X.Y.Z -f upload=production
+   ```
+   The run rehearses the publish on a local bucket, then builds and signs every installer. Before it asks for anything, an older version has to update to them ([the update test](#the-update-test)).
+4. **Approve staging** (Review deployments, `publish-images`). The files go to `dl.snapotter.com/staging/`, and the update test runs again on what staging serves. Production isn't offered for approval until that passes.
+5. **Install from staging** on each OS and open a file in each. An installed app checks production for updates, so you can't press the update button against staging yourself. The staging update test does it with a test build.
+6. **Approve production.** It ships the files staging serves, not a rebuild. `latest.json`, which is what offers the update, moves last. The tag is created afterwards.
+
+If a publish job fails partway, use **Re-run failed jobs**. It carries on with the same files. **Re-run all jobs** builds different ones, and production refuses those for a version it has already seen. The files are kept for 14 days, or until you delete them; after that, start again with a higher version. While a run waits for approval, other desktop releases queue behind it.
+
+This repo is public, so anyone signed in to GitHub can download a run's installers while its artifacts exist. A finished upload deletes them. A failed or rejected one keeps them for the re-run, so if you give up on it, delete them yourself:
+
+```bash
+RUN=<run id>
+gh api --paginate "repos/snapotter-hq/SnapOtter/actions/runs/$RUN/artifacts" --jq '.artifacts[].id' |
+  xargs -I{} gh api -X DELETE "repos/snapotter-hq/SnapOtter/actions/artifacts/{}"
+```
+
+A dry run (`upload=none`) keeps its installers for a day so testers can fetch them. The same command removes them sooner.
+
+`desktop-live-check.yml` downloads and verifies everything once a day and opens an issue when something is wrong.
+
+The `publish-images` environment needs these secrets: `DESKTOP_SIGNING_PRIVATE_KEY`, `DESKTOP_SIGNING_PRIVATE_KEY_PASSWORD`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `APT_GPG_PRIVATE_KEY` and `APT_GPG_PASSPHRASE`. Code signing secrets are in `desktop-signing`. Keep an offline copy of both private keys: installed apps and apt clients trust nothing else.
+
+### Pull a bad desktop release
+
+1. Cancel any `desktop-release.yml` run that is waiting for approval, because the pull waits for it.
+2. Stop offering the release:
+   ```bash
+   gh workflow run desktop-pull.yml --repo snapotter-hq/SnapOtter \
+     -f version=X.Y.Z -f target=production
+   ```
+   Approve it. The update feed, the download links and the apt index go back to the release before, or to nothing if there wasn't one. Caches can hold the old answer for up to five minutes.
+3. Release a fix under a higher number. Everyone who already installed the bad version is still on it, since the updater never goes down, and the pulled number can't be used again. For a quick fix, revert the change instead of repairing it.
+
 ## Translate the docs changelog
 
 Required whenever `.release-notes.md` supplied custom notes. `scripts/sync-version.sh` archives those notes and calls `manage-release-notes.mjs sync-docs`, which inserts the new section into `apps/docs/changelog.md` only. Each localized `apps/docs/<locale>/changelog.md` keeps its old `i18n_source_hash`, so `pnpm i18n:check --surface=docs` fails until the section is translated. These days the release run stops at `sync-version.sh` with the same instruction, but an older release may have landed stale, and this is still the step that clears it.

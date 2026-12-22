@@ -14,6 +14,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { compareVersions } from "../../../scripts/desktop/desktop-release.mjs";
+import { setDesktopVersion } from "../../../scripts/desktop/set-version.mjs";
 import {
   DOCKERHUB_BANNER_FILE,
   DOCKERHUB_BANNER_LINE,
@@ -62,6 +64,8 @@ describe("release version domains", () => {
     for (const manifest of workspaceManifests()) {
       const packageJson = JSON.parse(readFileSync(path.resolve(root, manifest), "utf8"));
       expect(packageJson.private, `${manifest} must remain private`).toBe(true);
+      // A desktop-only release may be ahead; the desktop test below covers it.
+      if (manifest === "apps/desktop/package.json") continue;
       expect(packageJson.version, `${manifest} must match the root release`).toBe(
         rootPackage.version,
       );
@@ -176,17 +180,16 @@ describe("release version domains", () => {
     }
   });
 
-  it("keeps the desktop shell manifests on the root release version and synced", () => {
+  it("keeps the desktop shell manifests on one version, never behind the root release", () => {
     const tauriDir = "apps/desktop/src-tauri";
     const read = (file: string) => readFileSync(path.resolve(root, tauriDir, file), "utf8");
     const conf = JSON.parse(read("tauri.conf.json"));
-    expect(conf.version).toBe(rootPackage.version);
+    expect(compareVersions(conf.version, rootPackage.version)).toBeGreaterThanOrEqual(0);
+    expect(JSON.parse(read("../package.json")).version).toBe(conf.version);
     expect(read("Cargo.toml")).toMatch(
-      new RegExp(`\\[package\\][^\\[]*\\nversion = "${rootPackage.version}"`),
+      new RegExp(`\\[package\\][^\\[]*\\nversion = "${conf.version}"`),
     );
-    expect(read("Cargo.lock")).toContain(
-      `name = "snapotter-desktop"\nversion = "${rootPackage.version}"`,
-    );
+    expect(read("Cargo.lock")).toContain(`name = "snapotter-desktop"\nversion = "${conf.version}"`);
 
     const syncScript = readFileSync(path.resolve(root, "scripts/sync-version.sh"), "utf8");
     const releaseConfig = JSON.parse(readFileSync(path.resolve(root, ".releaserc.json"), "utf8"));
@@ -196,6 +199,45 @@ describe("release version domains", () => {
     for (const file of ["tauri.conf.json", "Cargo.toml", "Cargo.lock"]) {
       expect(syncScript, `${file} is missing from sync-version.sh`).toContain(file);
       expect(gitPlugin[1].assets).toContain(`${tauriDir}/${file}`);
+    }
+  });
+
+  it("lets the desktop app get ahead for a fix, and a server release never lowers it", () => {
+    const fixture = mkdtempSync(path.join(tmpdir(), "snapotter-desktop-version-"));
+    try {
+      const files = [
+        "package.json",
+        "src-tauri/tauri.conf.json",
+        "src-tauri/Cargo.toml",
+        "src-tauri/Cargo.lock",
+      ].map((file) => path.join("apps/desktop", file));
+      const before = files.map((file) => readFileSync(path.resolve(root, file), "utf8"));
+      mkdirSync(path.join(fixture, "apps/desktop/src-tauri"), { recursive: true });
+      files.forEach((file, i) => {
+        writeFileSync(path.join(fixture, file), before[i]);
+      });
+      expect(setDesktopVersion(fixture, "90.1.2")).toBe("90.1.2");
+      files.forEach((file, i) => {
+        // One changed line each: no dependency's version moves.
+        const was = before[i].split("\n");
+        const changed = readFileSync(path.join(fixture, file), "utf8")
+          .split("\n")
+          .filter((line, n) => line !== was[n]);
+        expect(changed, file).toEqual([expect.stringMatching(/version.*"90\.1\.2"/)]);
+      });
+      expect(setDesktopVersion(fixture, "90.1.1", { atLeast: true })).toBe("90.1.2");
+      expect(setDesktopVersion(fixture, "90.2.0", { atLeast: true })).toBe("90.2.0");
+    } finally {
+      rmSync(fixture, { recursive: true, force: true });
+    }
+    const syncScript = readFileSync(path.resolve(root, "scripts/sync-version.sh"), "utf8");
+    expect(syncScript).toContain('set-version.mjs" "$VERSION" --at-least');
+  });
+
+  it("ignores desktop tags when a server release falls back to the last tag", () => {
+    const release = readFileSync(path.resolve(root, ".github/workflows/release.yml"), "utf8");
+    for (const call of release.match(/git describe[^\n]*/g) ?? []) {
+      expect(call).toContain("--match 'v[0-9]*'");
     }
   });
 

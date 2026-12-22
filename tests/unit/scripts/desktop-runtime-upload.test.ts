@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { type Bucket, startBuckets } from "../../helpers/desktop-bucket.js";
 
 const root = process.cwd();
 const UPLOAD = path.join(root, "docker/desktop/upload-runtime.py");
@@ -95,86 +96,101 @@ describe.skipIf(!hasPython)("upload-runtime.py --check-only", () => {
   });
 });
 
-// A stand-in aws CLI: logs each call and answers the existence listing.
-function stubAws(keyCount: string) {
-  const base = mkdtempSync(path.join(tmpdir(), "so-desktop-aws-"));
-  made.push(base);
-  const log = path.join(base, "calls.log");
-  const stub = path.join(base, "aws");
-  writeFileSync(
-    stub,
-    `#!/bin/sh
-printf '%s\\n' "$*" >> "${log}"
-printf 'KEY=%s SECRET=%s\\n' "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" >> "${log}.env"
-case "$2" in list-objects-v2) echo ${keyCount} ;; esac
-`,
-  );
-  chmodSync(stub, 0o755);
-  return { stub, log };
-}
+let buckets: Awaited<ReturnType<typeof startBuckets>>;
+beforeAll(async () => {
+  buckets = await startBuckets();
+});
+afterAll(() => buckets.stop());
 
-function publish(dir: string, stub: string, env: Record<string, string> = {}) {
+function publish(dir: string, bucket: Bucket, env: Record<string, string> = {}) {
   return spawnSync("python3", ["-I", UPLOAD, dir], {
     encoding: "utf8",
+    // HOME because a version manager's python3 shim looks itself up there.
     env: {
       PATH: process.env.PATH ?? "",
-      AWS: stub,
-      R2_ACCOUNT_ID: "acct",
-      R2_ACCESS_KEY_ID: "key-id",
-      R2_SECRET_ACCESS_KEY: "secret-value",
-      R2_BUCKET: "bucket",
+      HOME: process.env.HOME ?? "",
+      ...bucket.env,
       ...env,
     },
   });
 }
 
-const calls = (log: string) => readFileSync(log, "utf8").trim().split("\n");
-
 describe.skipIf(!hasPython)("upload-runtime.py to R2", () => {
   it("checks the version is absent, uploads artifacts first and the manifest last, all immutable", async () => {
     const { dir, manifest } = await versionDir();
-    const { stub, log } = stubAws("0");
-    const res = publish(dir, stub);
+    const bucket = buckets.create();
+    const res = publish(dir, bucket);
     expect(res.status, res.stderr).toBe(0);
-    const lines = calls(log);
-    expect(lines[0]).toContain("s3api list-objects-v2");
-    expect(lines[0]).toContain("--endpoint-url https://acct.r2.cloudflarestorage.com");
-    expect(lines[0]).toContain(`--prefix runtime/${RV}/`);
-    const puts = lines.slice(1);
-    expect(puts).toHaveLength(manifest.artifacts.length + 2);
+    const [listing, ...puts] = bucket.calls();
+    expect(listing).toContain("s3api list-objects-v2");
+    expect(listing).toContain("--endpoint-url https://acct123.r2.cloudflarestorage.com");
+    expect(listing).toContain(`--prefix runtime/${RV}/`);
     for (const line of puts) {
-      expect(line).toContain("s3 cp");
       expect(line).toContain("--cache-control public, max-age=31536000, immutable");
     }
-    expect(puts.at(-2)).toContain(`s3://bucket/runtime/${RV}/runtime-manifest.json.sig`);
-    expect(puts.at(-1)).toContain(`s3://bucket/runtime/${RV}/runtime-manifest.json`);
-    expect(puts.at(-1)).not.toContain(".sig");
-    expect(puts[0]).toContain(`s3://bucket/runtime/${RV}/${manifest.artifacts[0].file}`);
+    expect(bucket.puts()).toEqual(
+      [
+        ...manifest.artifacts.map((artifact: { file: string }) => artifact.file),
+        "runtime-manifest.json.sig",
+        "runtime-manifest.json",
+      ].map((name) => `runtime/${RV}/${name}`),
+    );
   });
 
   it("passes the credentials as AWS_* variables, never argv", async () => {
     const { dir } = await versionDir();
-    const { stub, log } = stubAws("0");
-    expect(publish(dir, stub).status).toBe(0);
-    expect(readFileSync(log, "utf8")).not.toContain("secret-value");
-    expect(readFileSync(`${log}.env`, "utf8")).toContain("KEY=key-id SECRET=secret-value");
+    const bucket = buckets.create();
+    expect(publish(dir, bucket).status).toBe(0);
+    expect(bucket.calls().join("\n")).not.toContain("SECRETKEYVALUE");
+    expect(bucket.callEnv()).toContain("AKIDSECRETVALUE SECRETKEYVALUE");
   });
 
-  it("refuses to replace a version that already exists and uploads nothing", async () => {
+  it("refuses to replace a version, and takes the same one again as finished", async () => {
     const { dir } = await versionDir();
-    const { stub, log } = stubAws("1");
-    const res = publish(dir, stub);
+    const bucket = buckets.create();
+    expect(publish(dir, bucket).status).toBe(0);
+    const before = bucket.puts();
+    const again = publish(dir, bucket);
+    expect(again.status, again.stderr).toBe(0);
+    expect(again.stdout).toContain(`${RV} is already uploaded with this manifest`);
+    const other = publish((await versionDir()).dir, bucket);
+    expect(other.status).not.toBe(0);
+    expect(other.stderr).toContain(`${RV} already exists`);
+    expect(bucket.puts()).toEqual(before);
+  });
+
+  it("finishes an upload that stopped before its manifest", async () => {
+    const { dir, manifest } = await versionDir();
+    const bucket = buckets.create();
+    const stored = path.join(bucket.dir, "runtime", RV);
+    mkdirSync(stored, { recursive: true });
+    writeFileSync(path.join(stored, manifest.artifacts[0].file), "half of another build");
+    const res = publish(dir, bucket);
+    expect(res.status, res.stderr).toBe(0);
+    expect(readFileSync(path.join(stored, manifest.artifacts[0].file))).toEqual(
+      readFileSync(path.join(dir, manifest.artifacts[0].file)),
+    );
+  });
+
+  it("never publishes the manifest when an artifact doesn't come back the same", async () => {
+    const { dir } = await versionDir();
+    const bucket = buckets.create();
+    const elsewhere = buckets.create();
+    expect(publish((await versionDir()).dir, elsewhere).status).toBe(0);
+    const res = publish(dir, bucket, {
+      SNAPOTTER_RUNTIME_BASE: elsewhere.env.SNAPOTTER_RUNTIME_BASE,
+    });
     expect(res.status).not.toBe(0);
-    expect(res.stderr).toContain(`${RV} already exists`);
-    expect(calls(log)).toHaveLength(1);
+    expect(res.stderr).toContain("serves other bytes than this build");
+    expect(bucket.puts().join()).not.toContain("runtime-manifest.json");
   });
 
   it("refuses without credentials before calling aws", async () => {
     const { dir } = await versionDir();
-    const { stub, log } = stubAws("0");
-    const res = publish(dir, stub, { R2_SECRET_ACCESS_KEY: "" });
+    const bucket = buckets.create();
+    const res = publish(dir, bucket, { R2_SECRET_ACCESS_KEY: "" });
     expect(res.status).not.toBe(0);
     expect(res.stderr).toContain("R2_SECRET_ACCESS_KEY is not set");
-    expect(() => readFileSync(log)).toThrow();
+    expect(bucket.calls()).toEqual([]);
   });
 });

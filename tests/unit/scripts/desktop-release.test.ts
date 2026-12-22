@@ -182,8 +182,67 @@ describe("desktop-release.mjs", () => {
     ).rejects.toThrow(/SnapOtter-2\.4\.0\.dmg/);
   });
 
+  const claimed = (...versions: string[]) => versions.map((v) => `desktop/${v}/SHA256SUMS`);
+
+  it("never lets production go backwards or take a pulled number again", () => {
+    const refusal = (version: string, live: string | null, keys: string[]) =>
+      lib.publishRefusal({ version, live, keys });
+    expect(refusal("2.4.0", null, [])).toBeNull();
+    // 2.10 is higher than 2.9, and a version that never went live still counts.
+    expect(refusal("2.10.0", "2.8.0", claimed("2.8.0", "2.9.0"))).toBeNull();
+    expect(refusal("2.8.1", "2.8.0", claimed("2.8.0", "2.9.0"))).toContain("2.9.0 is already");
+    expect(refusal("2.7.0", "2.8.0", [])).toContain("2.8.0 is already published");
+    // Finishing a run that stopped after the switch.
+    expect(refusal("2.8.0", "2.8.0", claimed("2.8.0"))).toBeNull();
+    expect(refusal("2.8.0", null, [...claimed("2.8.0"), "desktop/2.8.0/PULLED"])).toContain(
+      "2.8.0 was pulled",
+    );
+  });
+
+  it("goes back only to a release that was live and wasn't pulled", () => {
+    const released = (v: string) => [...claimed(v), `desktop/${v}/latest.json`];
+    const keys = [
+      ...released("2.4.0"),
+      ...released("2.5.0"),
+      "desktop/2.5.0/PULLED",
+      ...claimed("2.6.0"),
+      ...released("2.7.0"),
+      ...released("2.8.0"),
+    ];
+    expect(lib.previousRelease("2.7.0", keys)).toBe("2.4.0");
+    expect(lib.previousRelease("2.4.0", keys)).toBeNull();
+    // latest.json.sig alone means the switch never happened.
+    expect(lib.previousRelease("2.9.0", ["desktop/2.8.0/latest.json.sig"])).toBeNull();
+  });
+
+  it("reads released versions from tags and hashes from SHA256SUMS", async () => {
+    const live = await import(
+      pathToFileURL(path.join(root, "scripts/desktop/live-check.mjs")).href
+    );
+    const tag = (name: string) => `${"0".repeat(40)}\trefs/tags/${name}\n`;
+    expect(
+      live.taggedVersions(
+        ["desktop-v2.10.0", "desktop-v2.9.0", "desktop-v2.9.0^{}", "v3.0.0", "desktop-v2.11.0-rc1"]
+          .map(tag)
+          .join(""),
+      ),
+    ).toEqual(["2.9.0", "2.10.0"]);
+    const hash = "a".repeat(64);
+    expect(live.parseSums(`${hash}  x.dmg\n`)).toEqual({ "x.dmg": hash });
+    expect(() => live.parseSums(`${hash} x.dmg`)).toThrow(/not a SHA256SUMS line/);
+  });
+
   it("runs from the command line", () => {
-    const prune = cli(["prune", "--version", "2.5.0", "--keep", "2"], "2.3.0\n2.4.0\n2.5.0\n");
+    const prune = cli(
+      ["prune", "--version", "2.5.0", "--keep", "2"],
+      [
+        "desktop/2.3.0/SHA256SUMS",
+        "desktop/2.4.0/SHA256SUMS",
+        "desktop/2.4.0/latest.json",
+        "desktop/2.5.0/SHA256SUMS",
+        "desktop/2.2.0/PULLED",
+      ].join("\n"),
+    );
     expect(prune.status).toBe(0);
     expect(prune.stdout).toBe("2.3.0\n");
     const names = cli(["aliases", "--version", "2.5.0"]);
