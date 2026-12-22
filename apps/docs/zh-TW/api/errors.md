@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: 34c3f5e57358
+i18n_output_hash: bdd0a93377b2
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `OCR_QUEUE_FAILED` | 503 | 伺服器無法將 OCR 任務加入佇列，通常是因為無法連線到 Redis 或佇列服務。 | 請稍後再試。若問題持續，請檢查 Redis 是否正在執行且可連線。 |
 | `METADATA_DAMAGED` | 400 | 編輯中繼資料發現圖片現有的 EXIF 資料已損毀，因此無法安全地改寫。 | 請先以移除圖片中繼資料清除中繼資料，然後再編輯。 |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML 或 Markdown 轉 PDF 發現對網路上圖片、樣式表或字型的參照，而伺服器不會擷取這些資源。 | 請將資源嵌入檔案中（例如使用 `data:` URI），然後重試。 |
+
+## PDF 編輯器 {#pdf-editor-codes}
+
+這些代碼來自 `/api/v1/tools/pdf/edit-pdf` 底下的 edit-pdf 路由。
+
+| `code` | 狀態 | 意義 | 處理方式 |
+|--------|------|------|----------|
+| `SESSION_NOT_FOUND` | 404 | 編輯工作階段不存在、已過期，或屬於其他使用者。 | 重新開啟 PDF 以開始新的工作階段。 |
+| `SESSION_LIMIT` | 429 | 您已達到可開啟的編輯器工作階段數量上限。 | 以 `DELETE /session/:id` 關閉一個工作階段，然後重試。 |
+| `NO_SOURCE` | 400 | 沒有工作階段的儲存請求未附帶 PDF 檔案。 | 將 PDF 作為 `file` 部分傳送，或傳入 `sessionId`。 |
+| `INVALID_RANGE` | 400 | 檢視請求的 `from` 與 `to` 頁面範圍無效。`details` 欄位會說明原因。 | 傳送文件範圍內的區間，每次最多 20 頁。 |
+| `INVALID_OPS` | 400 | 編輯文件缺漏，或不符合結構描述。`details` 欄位會指出問題。 | 傳送符合結構描述的編輯文件。 |
+| `OPS_TOO_LARGE` | 413 | 編輯文件超過大小限制（`PDF_EDITOR_MAX_OPS_MB`）。 | 減少編輯項目，或請管理員調高限制。 |
+| `OPS_MISSING` | 400 | 此次儲存所用的編輯文件在工作執行前已被移除。 | 重新進行編輯並儲存。 |
+| `TOO_MANY_OBJECTS` | 400 | 編輯包含的物件數量超過伺服器允許的上限。 | 將工作分成多次儲存，或請管理員調高限制。 |
+| `ASSET_KIND_REQUIRED` | 400 | 資源上傳在 `kind` 欄位之前就傳送了檔案。 | 請在檔案部分之前傳送 `kind`。 |
+| `INVALID_ASSET_KIND` | 400 | `kind` 不是可接受的資源種類之一。 | 請使用 `error` 文字中列出的種類。 |
+| `INVALID_ASSET` | 400 | 上傳的資源是空的、不是有效的 PNG 或 JPEG 圖片，或憑證不是 `.p12` 或 `.pfx` 檔案。 | 請上傳類型正確的有效檔案。 |
+| `ASSET_TOO_LARGE` | 413 | 憑證檔案超過 100 KB。 | 請上傳較小的 `.p12` 或 `.pfx` 檔案。 |
+| `TOO_MANY_ASSETS` | 413 | 工作階段已存放了上限數量的上傳檔案。 | 開始新的工作階段，或移除不再需要的資源。 |
+| `ASSET_MISSING` | 400 | 編輯使用了不在此工作階段中的上傳檔案，或該檔案在工作執行前已被移除。 | 重新上傳檔案，然後儲存。 |
+| `ASSET_NOT_FOUND` | 404 | 您要求檢視的插入 PDF 不在此工作階段中。 | 以 `POST /session/:id/assets` 重新上傳，然後重試。 |
 
 ## 檔案 {#file-codes}
 

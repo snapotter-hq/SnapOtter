@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter が収集する匿名の利用データ、その送信タイミング、デスクトップの初回セットアップでの選択の仕組み、そして管理者がインスタンス全体の製品分析をオフにする方法を説明します。"
-i18n_source_hash: bf287ec336e7
+i18n_source_hash: c38506787192
 i18n_provenance: human
-i18n_output_hash: b10edef473fb
+i18n_output_hash: bc3ee87c8e7f
 i18n_hash_version: 2
 ---
 
@@ -22,7 +22,7 @@ Anonymous Product Analytics は、すべてのインスタンスでデフォル�
 - デスクトップのセットアップ: セットアップまたは起動の試行が始まったとき、準備完了に達したとき、または失敗したときに `desktop_setup_started`、`desktop_setup_completed`、`desktop_setup_failed` を送信します。トリガー（`setup`、`upgrade`、`launch`、`retry`、`wake`）、所要時間、失敗した段階（`failed_stage`: `prereq`、`download`、`verify_sig`、`extract`、`vm_boot`、`health_timeout`、`disk_low`）、snake_case の固定エラーコード、Windows の WSL 状態（`ready`、`unsupported_arm`、`missing_virt`、`missing_wsl`）、ホスト情報（`host_os`、`install_format`、`runtime_backend`）が含まれます。
 - デスクトップの前提条件と更新: 前提条件カードの操作が終わると `desktop_prereq_action` を送信し、前提条件（`apparmor_policy`、`wsl_install`、`wsl_memory`、`wsl_update`、`wsl_reboot`、`blocked`）、結果（`completed`、`reboot_required`、`declined`、`failed`）、失敗時のエラーコードを含めます。更新確認が終わると `desktop_update_checked` を送信し、トリガー（`auto`、`manual`）、結果（`up_to_date`、`available`、`failed`、`unavailable`）、任意の署名済み `target_version`、ホスト情報を含めます。ダウンロード、インストール、拒否が終わると `desktop_update_action` を送信し、操作（`declined`、`download_started`、`download_completed`、`download_failed`、`install_started`、`install_completed`、`install_failed`）、任意の `target_version`、ホスト情報を含めます。デスクトップシェルはランタイムの準備ができるまでこれらのイベントをローカルにキューに入れるため、ランタイム起動前のセットアップ失敗は次回の起動または再試行時に報告されます。含まれるのは固定の列挙値、識別子形式のコード、バージョンだけで、パス、ファイル名、メッセージ、更新プログラムの生のエラーは送信されません。
 - feedback_submitted と onboarding_survey_submitted: 送信されたフィードバックと初回セットアップのアンケート回答。送信元、アンケートID、プロンプトのバリエーションが付きます。連絡先の名前、メールアドレス、会社名は、連絡許可のチェックボックスをオンにした場合にのみ送られます。
-- フロントエンドの使用状況: 開いたツールページ（`tool_opened`）、追加されたファイル（`file_added`、数のみ）、ツールの開始（`tool_started`）、ダウンロード（`result_downloaded`）、保存（`result_saved`）、検索（`search`、結果数のみ）、バッチ処理（`batch_processed`）、AI バンドルの案内とリクエスト（`ai_bundle_prompted`、`ai_bundle_requested`）、エラーバウンダリが捕捉した React のクラッシュ（`tool_client_error`）、エディターの起動、エディターツールの使用、エディター書き出しの状態と失敗理由（`editor_opened`、`editor_tool_used`、`editor_exported`）、パイプラインの起動、ステップ追加、保存、テンプレート選択（`pipeline_opened`、`pipeline_step_added`、`pipeline_saved`、`pipeline_template_selected`）、スタータージョブのクリック（`starter_job_clicked`）とツール候補、ホームページでのファイルドロップ（`home_file_dropped`）とツール候補（`home_tool_suggestion_clicked`）、自動化プロンプトの表示と承認、スポンサーのクリック。
+- フロントエンドの使用状況: 開いたツールページ（`tool_opened`）、追加されたファイル（`file_added`、数のみ）、ツールの開始（`tool_started`）、ダウンロード（`result_downloaded`）、保存（`result_saved`）、検索（`search`、結果数のみ）、バッチ処理（`batch_processed`）、AI バンドルの案内とリクエスト（`ai_bundle_prompted`、`ai_bundle_requested`）、エラーバウンダリが捕捉した React のクラッシュ（`tool_client_error`）、エディターの起動、エディターツールの使用、エディター書き出しの状態と失敗理由（`editor_opened`、`editor_tool_used`、`editor_exported`）、PDF エディターの起動とその入口（`pdf_editor_opened`）、PDF エディターのツール使用（`pdf_editor_tool_used`）、PDF エディターの保存結果と保存先（`pdf_editor_saved`）、パイプラインの起動、ステップ追加、保存、テンプレート選択（`pipeline_opened`、`pipeline_step_added`、`pipeline_saved`、`pipeline_template_selected`）、スタータージョブのクリック（`starter_job_clicked`）とツール候補、ホームページでのファイルドロップ（`home_file_dropped`）とツール候補（`home_tool_suggestion_clicked`）、自動化プロンプトの表示と承認、スポンサーのクリック。
 - フィードバックのプロンプト: プロンプトが表示または閉じられたとき（`feedback_prompt_shown`、`feedback_prompt_dismissed`）、送信元、アンケートID、バリエーション、閉じ方の種類（`close`、`dont_ask_again`、`snooze`）。
 - 低下した実行: アップロード完了後に実行の同期レスポンスが失敗し、ブラウザーが非同期ストリーミングに切り替えたときの `tool_run_degraded`。ツールID、バッチフラグ、きっかけ（`socket`、`timeout`、`http-<status>` 例: `http-502`）、すでに進捗が見えていたかどうかが付きます。
 - ページビュー: ルート変更時の `$pageview`、`$pageleave`、`$web_vitals`。送信前にクエリ文字列、フラグメント、キャンペーンパラメーター、広告クリックIDは取り除かれます。

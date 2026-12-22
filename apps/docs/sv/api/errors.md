@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: deb6d26d4a7f
+i18n_output_hash: c40c2a651b17
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `OCR_QUEUE_FAILED` | 503 | Servern kunde inte lägga OCR-jobbet i kön, oftast för att Redis eller kötjänsten inte går att nå. | Försök igen om en stund. Om det fortsätter, kontrollera att Redis körs och går att nå. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata fann att bildens befintliga EXIF-data är skadade, så den kan inte skriva om dem på ett säkert sätt. | Ta bort metadata med Remove Image Metadata först och redigera sedan. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML eller Markdown till PDF hittade en referens till en bild, formatmall eller typsnitt på nätverket, vilket servern inte hämtar. | Bädda in resursen i filen (till exempel som en `data:`-URI) och försök sedan igen. |
+
+## PDF-redigerare {#pdf-editor-codes}
+
+De här kommer från edit-pdf-rutterna under `/api/v1/tools/pdf/edit-pdf`.
+
+| `code` | Status | Betydelse | Vad du ska göra |
+|--------|--------|---------|------------|
+| `SESSION_NOT_FOUND` | 404 | Redigeringssessionen finns inte, har löpt ut eller tillhör en annan användare. | Öppna PDF-filen igen för att starta en ny session. |
+| `SESSION_LIMIT` | 429 | Du har redan det högsta antalet öppna redigerarsessioner. | Stäng en session med `DELETE /session/:id` och försök sedan igen. |
+| `NO_SOURCE` | 400 | En sparning utan session innehöll ingen PDF-fil. | Skicka PDF-filen som `file`-delen, eller ange en `sessionId`. |
+| `INVALID_RANGE` | 400 | Sidintervallet `from` och `to` i en inspektionsförfrågan är inte giltigt. Fältet `details` anger varför. | Skicka ett intervall inom dokumentet, högst 20 sidor åt gången. |
+| `INVALID_OPS` | 400 | Redigeringsdokumentet saknas eller stämmer inte med schemat. Fältet `details` anger problemet. | Skicka ett redigeringsdokument som följer schemat. |
+| `OPS_TOO_LARGE` | 413 | Redigeringsdokumentet överskrider storleksgränsen (`PDF_EDITOR_MAX_OPS_MB`). | Skicka färre redigeringar, eller be en administratör höja gränsen. |
+| `OPS_MISSING` | 400 | Det lagrade redigeringsdokumentet för den här sparningen togs bort innan jobbet kördes. | Gör redigeringarna igen och spara. |
+| `TOO_MANY_OBJECTS` | 400 | Redigeringen innehåller fler objekt än servern tillåter. | Dela upp arbetet på flera sparningar, eller be en administratör höja gränsen. |
+| `ASSET_KIND_REQUIRED` | 400 | En tillgångsuppladdning skickade sin fil före fältet `kind`. | Skicka `kind` före filen. |
+| `INVALID_ASSET_KIND` | 400 | `kind` är inte en av de godkända tillgångstyperna. | Använd en typ som anges i texten i `error`. |
+| `INVALID_ASSET` | 400 | Den uppladdade tillgången är tom, är inte en giltig PNG- eller JPEG-bild, eller är ett certifikat som inte är en `.p12`- eller `.pfx`-fil. | Ladda upp en giltig fil av rätt typ. |
+| `ASSET_TOO_LARGE` | 413 | En certifikatfil är större än 100 KB. | Ladda upp en mindre `.p12`- eller `.pfx`-fil. |
+| `TOO_MANY_ASSETS` | 413 | Sessionen innehåller redan det högsta antalet uppladdade filer. | Starta en ny session, eller ta bort tillgångar du inte längre behöver. |
+| `ASSET_MISSING` | 400 | Redigeringarna använder en uppladdad fil som inte finns i den här sessionen, eller en som togs bort innan jobbet kördes. | Ladda upp filen igen och spara sedan. |
+| `ASSET_NOT_FOUND` | 404 | Den infogade PDF-fil du bad om att få inspektera finns inte i den här sessionen. | Ladda upp den igen med `POST /session/:id/assets` och försök sedan igen. |
 
 ## Filer {#file-codes}
 

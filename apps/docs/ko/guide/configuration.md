@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: f3ba5485485e
 i18n_provenance: human
-i18n_output_hash: 63879d3d9181
+i18n_output_hash: cc02ec4751fd
 i18n_hash_version: 2
 ---
 
@@ -109,14 +109,14 @@ i18n_hash_version: 2
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | 이미지 OCR이 허용하는 최대 이미지 크기(픽셀)입니다. 더 큰 업로드는 작업이 대기열에 들어가기 전에 `400`을 받으며, 오류에 한도와 이미지 크기가 표시됩니다. OCR 전용 한도를 없애려면 0으로 설정하세요. 그래도 이미지 디코더는 약 268 MP를 넘는 이미지를 거부합니다. |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Object Eraser가 인페인팅에 허용하는 최대 이미지 또는 마스크 크기(픽셀)입니다. 더 큰 업로드는 작업이 대기열에 들어가기 전에 `IMAGE_TOO_LARGE`와 함께 `400`을 받으며, 한도를 넘는 대기 중 작업은 워커가 거부합니다. 인페인팅 전용 한도를 없애려면 0으로 설정하세요. 그래도 이미지 디코더는 약 268 MP를 넘는 이미지를 거부합니다. |
 | `MAX_OCR_PDF_PAGES` | `50` | PDF OCR 요청이 선택할 수 있는 최대 페이지 수입니다. 더 큰 선택은 한도를 명시한 `400`을 받습니다. 페이지 제한을 없애려면 0으로 설정하세요. 출력 바이트 상한과 작업 기한은 계속 적용됩니다. |
-| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
-| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
-| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
-| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
-| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | PDF 편집기가 열거나 저장하는 최대 페이지 수입니다. 더 큰 문서는 `413`을 받습니다. 페이지 제한을 없애려면 0으로 설정하세요. |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | PDF 편집기 저장 한 번에 담을 수 있는 최대 편집 개체 수(텍스트 상자, 주석, 가림 처리 등)입니다. 제한을 없애려면 0으로 설정하세요. |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | PDF 편집기 세션에 추가할 수 있는 파일(이미지, 삽입할 PDF, 첨부 파일)의 최대 크기(MB)입니다. 서명용 인증서는 항상 100 KB로 제한됩니다. 제한을 없애려면 0으로 설정하세요. |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | PDF 편집기 저장 한 번에 보낼 수 있는 편집 문서의 최대 크기(MB)입니다. 더 큰 문서는 `413`을 받습니다. 최소값은 1입니다. |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | 한 사용자가 동시에 열어 둘 수 있는 PDF 편집기 세션의 최대 수입니다. 하나를 닫거나 만료될 때까지 추가로 열면 `429`를 받습니다. 인증을 끄면 이 한도는 모든 사용자에게 합산하여 적용됩니다. 제한을 없애려면 0으로 설정하세요. |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | PDF 편집기 세션 하나가 보관할 수 있는 최대 파일 수(이미지, PDF, 첨부 파일, 인증서)입니다. 제한을 없애려면 0으로 설정하세요. |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | 유휴 상태의 PDF 편집기 세션이 업로드한 사본과 추가한 파일을 유지하는 시간입니다. 편집기에서 동작할 때마다 연장됩니다. |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | PDF 편집기가 Noto 글꼴을 찾는 디렉터리 목록으로, 콜론으로 구분합니다. 설치되지 않은 글꼴은 가장 가까운 표준 글꼴로 대체되며 편집기가 이를 경고합니다. |
 | `MAX_CPU_UPSCALE_MP` | `4` | GPU가 없는 호스트에서 AI 업스케일링이 받아들이는 최대 입력 크기(메가픽셀)입니다. 업스케일된 출력도 이 값의 16배(기본값 64 MP)로 제한되므로, 배율이 높으면 입력 한도가 더 낮아집니다. 더 큰 이미지는 업스케일링 전에 맞게 축소됩니다. 그렇게 해도 결과가 원본보다 커지지 않는다면 요청이 거부됩니다. Lanczos는 입력 한도는 건너뛰지만 출력 상한은 적용됩니다. 0으로 설정하면 제한이 없지만 RAM이 많이 필요합니다. RealESRGAN은 내부적으로 항상 4배 버퍼를 만듭니다. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (무제한) | 워크스페이스의 업로드와 저장된 결과를 합친 크기의 상한(GB)입니다. 이를 넘으면 `FILE_MAX_AGE_HOURS` 후에 파일이 만료될 때까지 업로드와 도구 요청이 503을 받습니다. 0으로 설정하면 무제한이며, 로컬 스토리지는 디스크 여유 공간이 0.5 GB 미만이 되면 여전히 503으로 쓰기를 거부합니다. 배포 이미지는 `0`을 사용하고, 소스 빌드는 10에서 시작합니다. |
 | `MAX_WORKER_THREADS` | `0` (자동) | 이미지 처리에 사용하는 최대 워커 스레드 수입니다. 0으로 설정하면 사용 가능한 CPU 코어 수에 따라 자동으로 정합니다. |

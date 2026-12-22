@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: 7021047fe5fe
+i18n_output_hash: 59786a866a9c
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `OCR_QUEUE_FAILED` | 503 | Sunucu OCR işini kuyruğa ekleyemedi; genellikle Redis'e veya kuyruk hizmetine ulaşılamıyor. | Kısa süre sonra tekrar deneyin. Sorun sürerse Redis'in çalıştığını ve erişilebilir olduğunu kontrol edin. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata, görüntünün mevcut EXIF verisini hasarlı buldu, bu yüzden güvenli şekilde yeniden yazamıyor. | Önce Remove Image Metadata ile meta verileri temizleyin, ardından düzenleyin. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML veya Markdown'dan PDF'ye dönüştürme, ağdaki bir görüntüye, stil sayfasına veya yazı tipine başvuru buldu; sunucu bunları getirmez. | Kaynağı dosyaya gömün (örneğin `data:` URI olarak), ardından yeniden deneyin. |
+
+## PDF Editor {#pdf-editor-codes}
+
+Bu kodlar `/api/v1/tools/pdf/edit-pdf` altındaki edit-pdf rotalarından gelir.
+
+| `code` | Durum | Anlamı | Yapılacak |
+|--------|-------|--------|-----------|
+| `SESSION_NOT_FOUND` | 404 | Düzenleme oturumu yok, süresi dolmuş veya başka bir kullanıcıya ait. | Yeni bir oturum başlatmak için PDF'yi yeniden açın. |
+| `SESSION_LIMIT` | 429 | Açık düzenleyici oturumlarının izin verilen en yüksek sayısına zaten ulaştınız. | Bir oturumu `DELETE /session/:id` ile kapatın, ardından yeniden deneyin. |
+| `NO_SOURCE` | 400 | Oturumsuz bir kayıt isteğinde PDF dosyası yoktu. | PDF'yi `file` parçası olarak gönderin veya bir `sessionId` verin. |
+| `INVALID_RANGE` | 400 | İnceleme isteğindeki `from` ve `to` sayfa aralığı geçerli değil. `details` alanı nedenini söyler. | Belgenin içinde kalan bir aralık gönderin, her seferinde en fazla 20 sayfa. |
+| `INVALID_OPS` | 400 | Düzenleme belgesi eksik veya şemaya uymuyor. `details` alanı sorunu belirtir. | Şemaya uyan bir düzenleme belgesi gönderin. |
+| `OPS_TOO_LARGE` | 413 | Düzenleme belgesi boyut sınırını (`PDF_EDITOR_MAX_OPS_MB`) aşıyor. | Daha az düzenleme gönderin veya bir yöneticiden sınırı yükseltmesini isteyin. |
+| `OPS_MISSING` | 400 | Bu kayıt için saklanan düzenleme belgesi, iş çalışmadan önce kaldırıldı. | Düzenlemeleri yeniden yapıp kaydedin. |
+| `TOO_MANY_OBJECTS` | 400 | Düzenleme, sunucunun izin verdiğinden fazla nesne içeriyor. | İşi birkaç kayda bölün veya bir yöneticiden sınırı yükseltmesini isteyin. |
+| `ASSET_KIND_REQUIRED` | 400 | Bir varlık yüklemesi dosyasını `kind` alanından önce gönderdi. | `kind` alanını dosya parçasından önce gönderin. |
+| `INVALID_ASSET_KIND` | 400 | `kind`, kabul edilen varlık türlerinden biri değil. | `error` metninde adı geçen bir tür kullanın. |
+| `INVALID_ASSET` | 400 | Yüklenen varlık boş, geçerli bir PNG veya JPEG görüntüsü değil ya da `.p12` veya `.pfx` olmayan bir sertifika. | Doğru türde geçerli bir dosya yükleyin. |
+| `ASSET_TOO_LARGE` | 413 | Bir sertifika dosyası 100 KB'tan büyük. | Daha küçük bir `.p12` veya `.pfx` dosyası yükleyin. |
+| `TOO_MANY_ASSETS` | 413 | Oturum, yüklenebilecek en yüksek dosya sayısına zaten ulaştı. | Yeni bir oturum başlatın veya artık gerekmeyen varlıkları kaldırın. |
+| `ASSET_MISSING` | 400 | Düzenlemeler bu oturumda olmayan veya iş çalışmadan önce kaldırılmış bir yüklenen dosyayı kullanıyor. | Dosyayı yeniden yükleyin, ardından kaydedin. |
+| `ASSET_NOT_FOUND` | 404 | İncelenmesini istediğiniz eklenmiş PDF bu oturumda yok. | `POST /session/:id/assets` ile yeniden yükleyin, ardından tekrar deneyin. |
 
 ## Dosyalar {#file-codes}
 

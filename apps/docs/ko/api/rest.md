@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: 7ebac58defc0
+i18n_output_hash: 1133023115cf
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `fill-pdf-form` | PDF 양식 작성 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF 검정 처리 | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | PDF 주석 | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | PDF `file`(암호화된 경우 `password` 포함) 또는 편집기 `sessionId`, 그리고 `ops` 편집 문서 JSON을 사용하는 커스텀 멀티파트 경로 |
 | `sign-pdf` | PDF 서명 | PDF `file`, 서명 파일 `sig0`, `sig1`, `placements` JSON 배열을 사용하는 커스텀 멀티파트 경로 |
 | `pdf-to-text` | PDF를 텍스트로 | - |
 | `pdf-to-excel` | PDF를 Excel로 | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/ko/guide/pdf-editor)는 편집 문서를 기반으로 동작합니다. 편집 문서는 페이지 순서와 모든 변경 사항을 나열한 JSON 객체 하나입니다. 서버가 이를 PDF에 적용하고 결과를 반환합니다. 웹 편집기가 사용하는 것과 같은 경로를 쓸 수 있습니다. 모든 경로는 다른 도구와 같은 인증이 필요하며 `/api/v1/tools/pdf/edit-pdf` 아래에 있습니다.
+
+이미지, 삽입 PDF, 인증서가 없는 일회성 편집이라면 세션을 건너뛰고 `file`과 `ops`를 한 번의 요청으로 `POST /api/v1/tools/pdf/edit-pdf`에 보내세요.
+
+### 세션 흐름 {#pdf-editor-session-flow}
+
+아래 경로는 `/api/v1/tools/pdf/edit-pdf`를 기준으로 한 상대 경로입니다.
+
+| 메서드 | 경로 | 설명 |
+|--------|------|-------------|
+| `POST` | `/session` | 멀티파트 `file`, 선택 사항인 `password`와 `fileId`(라이브러리 파일). 처음 몇 페이지의 페이지, 텍스트 범위, 주석, 양식 필드, 개요를 담은 `{"sessionId", "inspect"}`를 반환합니다. 큰 파일은 `jobId`와 함께 `202`를 반환하며, 작업이 끝나면 `/session/:id/inspect-result/:jobId`에서 같은 본문을 읽습니다. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | 0부터 시작하는 범위의 페이지 상세 정보이며, 호출 한 번에 최대 20페이지입니다. |
+| `POST` | `/session/:id/assets` | 멀티파트로 `kind`를 먼저, 그다음 `file`을 보냅니다. `kind`는 `image`, `pdf`(삽입할 페이지), `cert`(`.p12` 또는 `.pfx`, 최대 100 KB), `attachment` 중 하나입니다. `{"assetId"}`를 반환하며, `pdf`는 `inspect`도 함께 반환합니다. 편집 문서에서 이 id를 참조하세요. |
+| `GET` | `/session/:id/signatures` | 파일에 이미 들어 있는 디지털 서명: 서명자, 시간, `intact`, `modifiedAfter`, `coversWholeDocument`. `trusted`는 항상 `false`이며 온라인으로 확인하지 않습니다. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. OCR을 실행하고, 세션의 PDF를 검색 가능한 결과로 바꾼 뒤 `{"ocr", "inspect"}`를 반환합니다. |
+| `GET` | `/session/:id/source` | 세션의 현재 PDF입니다(비밀번호를 제공했다면 복호화된 상태). |
+| `GET` | `/fonts/:fontId/:style` | 편집기에 포함된 글꼴 파일입니다. |
+| `POST` | `/` | 저장: `sessionId`(또는 `file`과 `password`), `ops`, 선택 사항으로 `clientJobId`, `fileId`, `saveMode`. 일반 도구 페이로드에 `warnings`, `replaceSkipped`, `readOnlyFilled`를 더해 반환합니다. 오래 걸리는 저장은 `202`를 반환하며 같은 필드가 작업의 완료 `result`에 담겨 도착합니다. |
+| `DELETE` | `/session/:id` | 세션을 끝내고 파일을 제거합니다. |
+
+세션은 만든 사용자에게 속하며, `PDF_EDITOR_SESSION_TTL_HOURS` 동안 활동이 없으면 만료됩니다. 세션, 검사, OCR, 서명 호출은 `MAX_AI_JOBS_PER_USER`에 포함되므로 한 번에 하나씩 실행하세요. 문제가 있을 때 경로가 반환하는 내용은 [PDF 편집기 오류 코드](/ko/api/errors#pdf-editor-codes)를 참조하세요.
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### 편집 문서 {#pdf-editor-ops}
+
+서버는 `packages/shared/src/pdf-editor/ops.ts`의 스키마(`editDocumentSchema`)로 `ops`를 검증하며, 오류가 있으면 `400`과 `INVALID_OPS` 코드, 처음 발견한 문제를 알려 주는 `details` 문자열로 응답합니다. 선택 필드는 기본값을 사용합니다.
+
+| 필드 | 내용 |
+|-------|----------|
+| `version` | 항상 `1`입니다. |
+| `pages` | 출력 페이지 목록이며 순서대로 나열합니다. 각 항목은 고유한 `id`와 `0`, `90`, `180`, `270` 중 하나인 `rotate`를 가지며, 다음 중 하나입니다. `{"kind":"source","source":"base","index":N}`(세션 PDF의 N번째 페이지, 0부터 시작. 또는 `source`를 삽입 PDF의 에셋 id로 설정), `{"kind":"blank","width","height"}`(포인트 단위), `{"kind":"image","assetId","width","height"}`. 선택 사항인 `cropBox`로 자르기를 지정합니다. 목록에서 빠진 원본 페이지는 삭제됩니다. |
+| `objects` | 추가하거나 변경한 모든 것입니다. 각 항목은 고유한 `id`, `pages`에 있는 `pageId`, `type`을 가집니다. |
+| `document` | `formValues`(필드 이름별), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark`, `attachments`. |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt`(비밀번호와 권한), `digitalSignature`(`cert` 에셋, 그 비밀번호, 필드, 선택 사항인 사유, 위치, 연락처). |
+
+좌표는 회전하지 않은 페이지 공간에서 PDF 포인트 단위이며 원점은 왼쪽 위입니다. 색상은 `#rrggbb`입니다. `inspect` 응답에서 편집을 구성할 때 쓸 텍스트 범위, 상자, xref를 얻을 수 있습니다.
+
+개체 `type` 값:
+
+| `type` | 용도 |
+|--------|---------|
+| `textEdit` | 기존 텍스트 범위 하나를 교체합니다: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`. |
+| `textBox` | 새 텍스트: `rect`, `text`, `font`, `size`, `color`, 그리고 정렬, 배경, 테두리, 회전, 불투명도. `mode`는 `content` 또는 `annotation`입니다. |
+| `image` | 배치한 이미지: `rect`, `assetId`, 회전, 불투명도, 자르기. |
+| `whiteout` | 채워진 사각형입니다. 내용을 제거하지 않고 가립니다. |
+| `link` | `url`(`http`, `https`, `mailto`) 또는 `page` 대상이 있는 클릭 가능한 `rect`. |
+| `markup` | `quads` 위의 `highlight`, `underline`, `strikeout`, `squiggly`. |
+| `note`, `ink`, `shape`, `stamp`, `measure` | 기본 주석: 스티커 메모, 자유 그리기 획, 도형(사각형, 타원, 선, 화살표, 폴리라인, 다각형, 구름), 스탬프, 측정. 주석은 댓글 텍스트, 답글, 검토 상태를 담는 선택 사항인 `meta`를 가질 수 있습니다. |
+| `redaction` | `rects` 아래의 내용을 영구적으로 제거합니다. `fill`과 선택 사항인 `overlayText`를 가집니다. |
+| `formField` | 새로 만들거나 교체하는 양식 필드: 텍스트, 체크박스, 라디오, 콤보, 목록, 서명, 버튼. |
+| `annotPatch`, `annotDelete`, `widgetDelete` | `xref`로 기존 주석이나 위젯을 변경하거나 삭제합니다. |
+
+글꼴은 `family`로 선택합니다. `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times`, `courier` 같은 카탈로그 id, CJK 또는 문자 체계별 글꼴 계열, 또는 범위의 내장 글꼴이 텍스트를 지원할 때 이를 재사용하는 `original`을 쓸 수 있습니다. 페이지, 개체, 편집 문서 크기, 추가 파일에는 제한이 적용됩니다. [구성](/ko/guide/configuration#processing-limits)의 `PDF_EDITOR_*` 변수를 참조하세요.
+
+이 문서는 1페이지에 텍스트 상자를 추가하고, 한 줄을 강조하고, 사각형을 가리고, 양식 필드를 채웁니다.
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+저장 결과에는 `warnings`가 포함될 수 있습니다. 각 항목은 `code`(예: `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), 해당하는 `objectId`, 메시지를 가진 객체입니다. 경고가 있어도 저장은 실패하지 않습니다. `replaceSkipped`는 서식이 다른 텍스트에 걸쳐 건너뛴 찾아 바꾸기 일치 수를 세고, `readOnlyFilled`는 읽기 전용이지만 그래도 채워진 필드의 이름을 나열합니다.
 
 ## 파일 라이브러리 {#file-library}
 

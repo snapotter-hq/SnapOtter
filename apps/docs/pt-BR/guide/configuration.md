@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: f3ba5485485e
 i18n_provenance: human
-i18n_output_hash: 5ab245b8a226
+i18n_output_hash: 2cbdd32d1e87
 i18n_hash_version: 2
 ---
 
@@ -109,14 +109,14 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Maior imagem, em pixels, que o OCR de imagens aceita. Um envio maior recebe um `400` antes de o trabalho entrar na fila, e o erro informa o limite e as dimensões da imagem. Defina como 0 para remover o limite específico do OCR; o decodificador de imagens ainda recusa qualquer coisa acima de cerca de 268 MP. |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Maior imagem ou máscara, em pixels, que o Object Eraser aceita para inpainting. Um envio maior recebe um `400` com `IMAGE_TOO_LARGE` antes de o trabalho entrar na fila, e um trabalho na fila acima do limite é recusado pelo worker. Defina como 0 para remover o limite específico do inpainting; o decodificador de imagens ainda recusa qualquer coisa acima de cerca de 268 MP. |
 | `MAX_OCR_PDF_PAGES` | `50` | Número máximo de páginas que uma solicitação de OCR de PDF pode selecionar. Uma seleção maior recebe um `400` que nomeia o limite. Defina como 0 para não ter limite de páginas; o teto de bytes de saída e o prazo do trabalho continuam valendo. |
-| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
-| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
-| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
-| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
-| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | Número máximo de páginas que o editor de PDF abre ou salva. Um documento maior recebe um `413`. Defina como 0 para não ter limite de páginas. |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Número máximo de objetos de edição (caixas de texto, anotações, redações e assim por diante) que um salvamento do editor de PDF pode conter. Defina como 0 para não ter limite. |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Maior arquivo, em MB, que você pode adicionar a uma sessão do editor de PDF: uma imagem, um PDF a inserir ou um anexo. Certificados de assinatura são sempre limitados a 100 KB. Defina como 0 para não ter limite. |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | Maior documento de edição, em MB, que um salvamento do editor de PDF pode enviar. Um maior recebe um `413`. No mínimo 1. |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Número máximo de sessões do editor de PDF que um usuário pode manter abertas ao mesmo tempo. Abrir outra recebe um `429` até que uma seja fechada ou expire. Com a autenticação desativada, o limite vale para todos em conjunto. Defina como 0 para não ter limite. |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Número máximo de arquivos (imagens, PDFs, anexos, certificados) que uma sessão do editor de PDF pode guardar. Defina como 0 para não ter limite. |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | Por quanto tempo uma sessão ociosa do editor de PDF mantém a cópia enviada e os arquivos adicionados. Cada ação no editor a prolonga. |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Diretórios, separados por dois-pontos, em que o editor de PDF procura suas fontes Noto. Uma fonte que não está instalada é substituída pela fonte padrão mais próxima, e o editor avisa sobre isso. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Maior entrada, em megapixels, que a ampliação com IA aceita em um host sem GPU. A saída ampliada também é limitada a 16 vezes esse valor (64 MP por padrão), então um fator de escala alto reduz ainda mais o limite de entrada. Uma imagem maior é reduzida para caber antes da ampliação; se isso deixasse o resultado sem ser maior que o original, a requisição é recusada. O Lanczos ignora o limite de entrada, mas não o de saída. Defina como 0 para não ter limite, o que exige muita RAM: o RealESRGAN sempre cria internamente um buffer 4x. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (ilimitado) | Limite em GB do tamanho combinado de uploads e resultados armazenados no workspace. Depois de atingido, uploads e requisições de ferramentas recebem 503 até que os arquivos expirem após `FILE_MAX_AGE_HOURS`. Defina como 0 para ilimitado; o armazenamento local ainda recusa gravações com 503 quando o disco tem menos de 0,5 GB livres. A imagem publicada vem com `0`; uma compilação a partir do código-fonte começa em 10. |
 | `MAX_WORKER_THREADS` | `0` (auto) | Máximo de threads de trabalho para processamento de imagens. Defina como 0 para detectar automaticamente com base nos núcleos de CPU disponíveis. |

@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: 6bb05a4a668a
+i18n_output_hash: 2102f5c2949b
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `OCR_QUEUE_FAILED` | 503 | Server tidak dapat menambahkan tugas OCR ke antreannya, biasanya karena Redis atau layanan antrean tidak dapat dijangkau. | Coba lagi sebentar lagi. Jika tetap terjadi, periksa apakah Redis berjalan dan dapat dijangkau. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata menemukan data EXIF gambar yang ada rusak, sehingga tidak dapat menulis ulang dengan aman. | Hapus metadata dengan Remove Image Metadata terlebih dahulu, lalu edit. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML atau Markdown ke PDF menemukan referensi ke gambar, stylesheet, atau font di jaringan, yang tidak diambil oleh server. | Sematkan sumber daya tersebut di dalam file (misalnya sebagai URI `data:`), lalu coba lagi. |
+
+## PDF Editor {#pdf-editor-codes}
+
+Kode ini berasal dari rute edit-pdf di bawah `/api/v1/tools/pdf/edit-pdf`.
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `SESSION_NOT_FOUND` | 404 | Sesi pengeditan tidak ada, sudah kedaluwarsa, atau milik pengguna lain. | Buka PDF lagi untuk memulai sesi baru. |
+| `SESSION_LIMIT` | 429 | Anda sudah memiliki jumlah maksimum sesi editor yang terbuka. | Tutup sebuah sesi dengan `DELETE /session/:id`, lalu coba lagi. |
+| `NO_SOURCE` | 400 | Penyimpanan tanpa sesi tidak membawa file PDF. | Kirim PDF sebagai bagian `file`, atau sertakan `sessionId`. |
+| `INVALID_RANGE` | 400 | Rentang halaman `from` dan `to` pada permintaan inspect tidak valid. Kolom `details` menjelaskan alasannya. | Kirim rentang di dalam dokumen, paling banyak 20 halaman sekaligus. |
+| `INVALID_OPS` | 400 | Dokumen edit tidak ada atau tidak sesuai dengan skema. Kolom `details` menyebutkan masalahnya. | Kirim dokumen edit yang mengikuti skema. |
+| `OPS_TOO_LARGE` | 413 | Dokumen edit melebihi batas ukuran (`PDF_EDITOR_MAX_OPS_MB`). | Kirim lebih sedikit edit, atau minta administrator menaikkan batasnya. |
+| `OPS_MISSING` | 400 | Dokumen edit yang tersimpan untuk penyimpanan ini dihapus sebelum job berjalan. | Lakukan edit lagi lalu simpan. |
+| `TOO_MANY_OBJECTS` | 400 | Edit memuat lebih banyak objek daripada yang diizinkan server. | Bagi pekerjaan ke beberapa penyimpanan, atau minta administrator menaikkan batasnya. |
+| `ASSET_KIND_REQUIRED` | 400 | Unggahan aset mengirim file-nya sebelum kolom `kind`. | Kirim `kind` sebelum bagian file. |
+| `INVALID_ASSET_KIND` | 400 | `kind` bukan salah satu jenis aset yang diterima. | Gunakan jenis yang disebut dalam teks `error`. |
+| `INVALID_ASSET` | 400 | Aset yang diunggah kosong, bukan gambar PNG atau JPEG yang valid, atau berupa sertifikat yang bukan file `.p12` atau `.pfx`. | Unggah file valid dengan jenis yang tepat. |
+| `ASSET_TOO_LARGE` | 413 | File sertifikat melebihi 100 KB. | Unggah file `.p12` atau `.pfx` yang lebih kecil. |
+| `TOO_MANY_ASSETS` | 413 | Sesi sudah menampung jumlah maksimum file yang diunggah. | Mulai sesi baru, atau hapus aset yang tidak lagi Anda perlukan. |
+| `ASSET_MISSING` | 400 | Edit memakai file yang diunggah tetapi tidak ada di sesi ini, atau yang dihapus sebelum job berjalan. | Unggah file lagi, lalu simpan. |
+| `ASSET_NOT_FOUND` | 404 | PDF sisipan yang ingin Anda inspeksi tidak ada di sesi ini. | Unggah lagi dengan `POST /session/:id/assets`, lalu coba lagi. |
 
 ## File {#file-codes}
 

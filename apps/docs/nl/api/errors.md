@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: a9cbd9e8d9f9
+i18n_output_hash: 15ba803b2033
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `OCR_QUEUE_FAILED` | 503 | De server kon de OCR-taak niet in de wachtrij plaatsen, meestal omdat Redis of de wachtrijdienst onbereikbaar is. | Probeer het zo opnieuw. Blijft het misgaan, controleer dan of Redis draait en bereikbaar is. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata vond de bestaande EXIF-gegevens van de afbeelding beschadigd, dus ze kunnen niet veilig worden herschreven. | Verwijder de metadata eerst met Remove Image Metadata en bewerk daarna. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML of Markdown naar pdf vond een verwijzing naar een afbeelding, stylesheet of lettertype op het netwerk, die de server niet ophaalt. | Sluit de bron in het bestand in (bijvoorbeeld als `data:`-URI) en probeer het opnieuw. |
+
+## PDF-editor {#pdf-editor-codes}
+
+Deze komen van de edit-pdf-routes onder `/api/v1/tools/pdf/edit-pdf`.
+
+| `code` | Status | Betekenis | Wat te doen |
+|--------|--------|-----------|-------------|
+| `SESSION_NOT_FOUND` | 404 | De bewerkingssessie bestaat niet, is verlopen of hoort bij een andere gebruiker. | Open de pdf opnieuw om een nieuwe sessie te starten. |
+| `SESSION_LIMIT` | 429 | U hebt al het maximale aantal open editorsessies. | Sluit een sessie met `DELETE /session/:id` en probeer het opnieuw. |
+| `NO_SOURCE` | 400 | Een opslagverzoek zonder sessie bevatte geen pdf-bestand. | Stuur de pdf als onderdeel `file`, of geef een `sessionId` mee. |
+| `INVALID_RANGE` | 400 | Het paginabereik `from` en `to` van een inspectieverzoek is niet geldig. Het veld `details` geeft de reden. | Stuur een bereik binnen het document, maximaal 20 pagina's per keer. |
+| `INVALID_OPS` | 400 | Het bewerkingsdocument ontbreekt of komt niet overeen met het schema. Het veld `details` noemt het probleem. | Stuur een bewerkingsdocument dat het schema volgt. |
+| `OPS_TOO_LARGE` | 413 | Het bewerkingsdocument is groter dan de limiet (`PDF_EDITOR_MAX_OPS_MB`). | Stuur minder bewerkingen, of vraag een beheerder de limiet te verhogen. |
+| `OPS_MISSING` | 400 | Het opgeslagen bewerkingsdocument voor deze opslagactie is verwijderd voordat de taak draaide. | Maak de bewerkingen opnieuw en sla op. |
+| `TOO_MANY_OBJECTS` | 400 | De bewerking bevat meer objecten dan de server toestaat. | Verdeel het werk over meerdere opslagacties, of vraag een beheerder de limiet te verhogen. |
+| `ASSET_KIND_REQUIRED` | 400 | Een asset-upload stuurde het bestand vóór het veld `kind`. | Stuur `kind` vóór het bestandsonderdeel. |
+| `INVALID_ASSET_KIND` | 400 | `kind` is niet een van de geaccepteerde assettypen. | Gebruik een type dat in de `error`-tekst staat. |
+| `INVALID_ASSET` | 400 | De geüploade asset is leeg, is geen geldige PNG- of JPEG-afbeelding, of is een certificaat dat geen `.p12`- of `.pfx`-bestand is. | Upload een geldig bestand van het juiste type. |
+| `ASSET_TOO_LARGE` | 413 | Een certificaatbestand is groter dan 100 KB. | Upload een kleiner `.p12`- of `.pfx`-bestand. |
+| `TOO_MANY_ASSETS` | 413 | De sessie bevat al het maximale aantal geüploade bestanden. | Start een nieuwe sessie, of verwijder assets die u niet meer nodig hebt. |
+| `ASSET_MISSING` | 400 | De bewerkingen gebruiken een geüpload bestand dat niet in deze sessie staat, of dat is verwijderd voordat de taak draaide. | Upload het bestand opnieuw en sla daarna op. |
+| `ASSET_NOT_FOUND` | 404 | De ingevoegde pdf die u wilde inspecteren staat niet in deze sessie. | Upload hem opnieuw met `POST /session/:id/assets` en probeer het opnieuw. |
 
 ## Bestanden {#file-codes}
 

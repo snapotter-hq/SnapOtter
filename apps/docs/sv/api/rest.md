@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: 848756fe4984
+i18n_output_hash: c3734eecc236
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `fill-pdf-form` | Fyll i PDF-formulär | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redigera bort i PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Kommentera PDF | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | Anpassad multipart-rutt med PDF `file` (och `password` när den är krypterad) eller en redigerar-`sessionId`, plus ett `ops`-redigeringsdokument som JSON |
 | `sign-pdf` | Signera PDF | Anpassad multipart-rutt med PDF `file`, signaturfiler `sig0`, `sig1` och `placements` JSON-array |
 | `pdf-to-text` | PDF till text | - |
 | `pdf-to-excel` | PDF till Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/sv/guide/pdf-editor) arbetar utifrån ett redigeringsdokument: ett enda JSON-objekt som listar sidordningen och varje ändring. Servern tillämpar det på PDF-filen och returnerar resultatet. Du kan använda samma rutter som webbredigeraren. Varje rutt kräver samma autentisering som de andra verktygen och ligger under `/api/v1/tools/pdf/edit-pdf`.
+
+För en enstaka redigering utan bilder, infogade PDF-filer eller certifikat kan du hoppa över sessionen och skicka `file` och `ops` till `POST /api/v1/tools/pdf/edit-pdf` i en enda förfrågan.
+
+### Sessionsflöde {#pdf-editor-session-flow}
+
+Sökvägarna nedan är relativa till `/api/v1/tools/pdf/edit-pdf`.
+
+| Metod | Sökväg | Beskrivning |
+|--------|------|-------------|
+| `POST` | `/session` | Multipart `file`, valfria `password` och `fileId` (en biblioteksfil). Returnerar `{"sessionId", "inspect"}` med dokumentets sidor, textavsnitt, kommentarer, formulärfält och disposition för de första sidorna. En stor fil returnerar `202` med en `jobId`; läs samma svar från `/session/:id/inspect-result/:jobId` när jobbet är klart. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | Sidinformation för ett nollbaserat intervall, högst 20 sidor per anrop. |
+| `POST` | `/session/:id/assets` | Multipart med `kind` först, sedan `file`. `kind` är `image`, `pdf` (sidor att infoga), `cert` (en `.p12` eller `.pfx`, högst 100 KB) eller `attachment`. Returnerar `{"assetId"}`; en `pdf` returnerar även sin `inspect`. Hänvisa till id:t från redigeringsdokumentet. |
+| `GET` | `/session/:id/signatures` | Digitala signaturer som redan finns i filen: undertecknare, tid, `intact`, `modifiedAfter`, `coversWholeDocument`. `trusted` är alltid `false`; inget kontrolleras online. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. Kör OCR, ersätter sessionens PDF med det sökbara resultatet och returnerar `{"ocr", "inspect"}`. |
+| `GET` | `/session/:id/source` | Sessionens aktuella PDF (dekrypterad om du angav lösenordet). |
+| `GET` | `/fonts/:fontId/:style` | En medföljande typsnittsfil för redigeraren. |
+| `POST` | `/` | Spara: `sessionId` (eller `file` och `password`), `ops` och eventuellt `clientJobId`, `fileId` och `saveMode`. Returnerar den vanliga verktygsnyttolasten plus `warnings`, `replaceSkipped` och `readOnlyFilled`; en längre sparning returnerar `202` och samma fält kommer i jobbets slutförandes `result`. |
+| `DELETE` | `/session/:id` | Avsluta sessionen och ta bort dess filer. |
+
+Sessioner tillhör användaren som skapade dem och löper ut efter `PDF_EDITOR_SESSION_TTL_HOURS` av inaktivitet. Anrop för session, inspektion, OCR och signaturer räknas mot `MAX_AI_JOBS_PER_USER`, så kör dem ett i taget. Se [felkoder för PDF-redigeraren](/sv/api/errors#pdf-editor-codes) för vad rutterna returnerar när något går fel.
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### Redigeringsdokumentet {#pdf-editor-ops}
+
+Servern validerar `ops` mot schemat i `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) och svarar `400` med koden `INVALID_OPS` och en `details`-sträng som anger de första problemen. Valfria fält får sina standardvärden.
+
+| Fält | Innehåll |
+|-------|----------|
+| `version` | Alltid `1`. |
+| `pages` | Utdatans sidlista, i ordning. Varje post har ett unikt `id` och en `rotate` på `0`, `90`, `180` eller `270`, och är en av: `{"kind":"source","source":"base","index":N}` (sida N, nollbaserad, i sessionens PDF, eller `source` satt till tillgångs-id:t för en infogad PDF), `{"kind":"blank","width","height"}` (i punkter) eller `{"kind":"image","assetId","width","height"}`. En valfri `cropBox` anger ett beskärningsområde. En källsida som utelämnas ur listan tas bort. |
+| `objects` | Allt som lagts till eller ändrats. Varje har ett unikt `id`, ett `pageId` från `pages` och en `type`. |
+| `document` | `formValues` (efter fältnamn), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark` och `attachments`. |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (lösenord och behörigheter) och `digitalSignature` (en `cert`-tillgång, dess lösenord, ett fält och valfria skäl, plats och kontakt). |
+
+Geometrin anges i PDF-punkter i den oroterade sidans rum, med origo uppe till vänster. Färger anges som `#rrggbb`. Svaret från `inspect` ger dig de textavsnitt, rutor och xref-nummer du kan bygga på.
+
+Värden för objektets `type`:
+
+| `type` | Syfte |
+|--------|---------|
+| `textEdit` | Ersätt ett befintligt textavsnitt: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`. |
+| `textBox` | Ny text: `rect`, `text`, `font`, `size`, `color`, plus justering, bakgrund, kantlinje, rotation och opacitet. `mode` är `content` eller `annotation`. |
+| `image` | En placerad bild: `rect`, `assetId`, rotation, opacitet, beskärning. |
+| `whiteout` | En fylld rektangel. Täcker innehåll utan att ta bort det. |
+| `link` | Ett klickbart `rect` med en `url` (`http`, `https`, `mailto`) eller ett `page`-mål. |
+| `markup` | `highlight`, `underline`, `strikeout` eller `squiggly` över `quads`. |
+| `note`, `ink`, `shape`, `stamp`, `measure` | Inbyggda kommentarer: klisterlapp, frihandsstreck, former (rect, ellipse, line, arrow, polyline, polygon, cloud), stämplar och mått. Kommentarer tar en valfri `meta` med kommentarstext, svar och granskningsstatus. |
+| `redaction` | Permanent borttagning under `rects`, med `fill` och valfri `overlayText`. |
+| `formField` | Ett nytt eller ersatt formulärfält: text, checkbox, radio, combo, list, signature eller button. |
+| `annotPatch`, `annotDelete`, `widgetDelete` | Ändra eller ta bort en befintlig kommentar eller widget via `xref`. |
+
+Typsnitt väljs med `family`: ett katalog-id som `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times` eller `courier`, en CJK- eller skriftfamilj, eller `original` för att återanvända ett avsnitts inbäddade typsnitt när det täcker texten. Gränser gäller för sidor, objekt, redigeringsdokumentets storlek och tillagda filer; se `PDF_EDITOR_*`-variablerna i [Konfiguration](/sv/guide/configuration#processing-limits).
+
+Det här dokumentet lägger till en textruta, markerar en rad, maskerar en rektangel och fyller i ett formulärfält på sida 1:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+Sparresultat kan innehålla `warnings`: objekt med en `code` (till exempel `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), det `objectId` det gäller och ett meddelande. En varning gör inte att sparningen misslyckas. `replaceSkipped` räknar sök-och-ersätt-träffar som korsade text med olika format, och `readOnlyFilled` namnger skrivskyddade fält som fylldes i ändå.
 
 ## Filbibliotek {#file-library}
 

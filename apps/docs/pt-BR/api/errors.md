@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: 0da45a4bed0f
+i18n_output_hash: f9af70559937
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ Ferramentas, execuções em lote e pipelines que precisam de um pacote de IA opc
 | `OCR_QUEUE_FAILED` | 503 | O servidor não conseguiu adicionar a tarefa de OCR à fila, normalmente porque o Redis ou o serviço de filas está inacessível. | Tente novamente em instantes. Se persistir, verifique se o Redis está em execução e acessível. |
 | `METADATA_DAMAGED` | 400 | O Edit Metadata encontrou os dados EXIF existentes da imagem danificados, então não consegue reescrevê-los com segurança. | Remova os metadados primeiro com o Remove Image Metadata e depois edite. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | O HTML ou Markdown para PDF encontrou uma referência a uma imagem, folha de estilo ou fonte na rede, que o servidor não busca. | Incorpore o recurso ao arquivo (por exemplo, como uma URI `data:`) e tente novamente. |
+
+## Editor de PDF {#pdf-editor-codes}
+
+Estes vêm das rotas edit-pdf em `/api/v1/tools/pdf/edit-pdf`.
+
+| `code` | Status | Significado | O que fazer |
+|--------|--------|---------|------------|
+| `SESSION_NOT_FOUND` | 404 | A sessão de edição não existe, expirou ou pertence a outro usuário. | Abra o PDF novamente para iniciar uma nova sessão. |
+| `SESSION_LIMIT` | 429 | Você já tem o número máximo de sessões do editor abertas. | Feche uma sessão com `DELETE /session/:id` e tente novamente. |
+| `NO_SOURCE` | 400 | Um salvamento sem sessão não trouxe nenhum arquivo PDF. | Envie o PDF como a parte `file` ou informe um `sessionId`. |
+| `INVALID_RANGE` | 400 | O intervalo de páginas `from` e `to` de uma requisição de inspeção não é válido. O campo `details` explica o motivo. | Envie um intervalo dentro do documento, com no máximo 20 páginas por vez. |
+| `INVALID_OPS` | 400 | O documento de edição está ausente ou não corresponde ao esquema. O campo `details` nomeia o problema. | Envie um documento de edição que siga o esquema. |
+| `OPS_TOO_LARGE` | 413 | O documento de edição passa do limite de tamanho (`PDF_EDITOR_MAX_OPS_MB`). | Envie menos edições ou peça a um administrador que aumente o limite. |
+| `OPS_MISSING` | 400 | O documento de edição armazenado para este salvamento foi removido antes de o job rodar. | Faça as edições de novo e salve. |
+| `TOO_MANY_OBJECTS` | 400 | A edição contém mais objetos do que o servidor permite. | Divida o trabalho em vários salvamentos ou peça a um administrador que aumente o limite. |
+| `ASSET_KIND_REQUIRED` | 400 | Um envio de recurso mandou o arquivo antes do campo `kind`. | Envie `kind` antes da parte do arquivo. |
+| `INVALID_ASSET_KIND` | 400 | `kind` não é um dos tipos de recurso aceitos. | Use um tipo citado no texto de `error`. |
+| `INVALID_ASSET` | 400 | O recurso enviado está vazio, não é uma imagem PNG ou JPEG válida, ou é um certificado que não é um arquivo `.p12` ou `.pfx`. | Envie um arquivo válido do tipo correto. |
+| `ASSET_TOO_LARGE` | 413 | Um arquivo de certificado passa de 100 KB. | Envie um arquivo `.p12` ou `.pfx` menor. |
+| `TOO_MANY_ASSETS` | 413 | A sessão já guarda o número máximo de arquivos enviados. | Inicie uma nova sessão ou remova os recursos de que não precisa mais. |
+| `ASSET_MISSING` | 400 | As edições usam um arquivo enviado que não está nesta sessão, ou que foi removido antes de o job rodar. | Envie o arquivo de novo e depois salve. |
+| `ASSET_NOT_FOUND` | 404 | O PDF inserido que você pediu para inspecionar não está nesta sessão. | Envie-o de novo com `POST /session/:id/assets` e tente novamente. |
 
 ## Arquivos {#file-codes}
 

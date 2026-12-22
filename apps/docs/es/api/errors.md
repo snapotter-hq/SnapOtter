@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: 3c3f97be695e
+i18n_output_hash: 826725bd0d49
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `OCR_QUEUE_FAILED` | 503 | El servidor no pudo añadir el trabajo de OCR a su cola, normalmente porque Redis o el servicio de colas no es accesible. | Vuelva a intentarlo en breve. Si persiste, compruebe que Redis esté en ejecución y sea accesible. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata encontró dañados los datos EXIF existentes de la imagen, por lo que no puede reescribirlos de forma segura. | Elimine primero los metadatos con Remove Image Metadata y luego edite. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML o Markdown a PDF encontró una referencia a una imagen, hoja de estilos o fuente en la red, que el servidor no descarga. | Incruste el recurso en el archivo (por ejemplo como URI `data:`) y reintente. |
+
+## Editor de PDF {#pdf-editor-codes}
+
+Estos provienen de las rutas edit-pdf bajo `/api/v1/tools/pdf/edit-pdf`.
+
+| `code` | Estado | Significado | Qué hacer |
+|--------|--------|-------------|-----------|
+| `SESSION_NOT_FOUND` | 404 | La sesión de edición no existe, ha caducado o pertenece a otro usuario. | Abra el PDF de nuevo para iniciar una sesión nueva. |
+| `SESSION_LIMIT` | 429 | Ya tiene el número máximo de sesiones del editor abiertas. | Cierre una sesión con `DELETE /session/:id` y reintente. |
+| `NO_SOURCE` | 400 | Un guardado sin sesión no incluía ningún archivo PDF. | Envíe el PDF como la parte `file` o pase un `sessionId`. |
+| `INVALID_RANGE` | 400 | El rango de páginas `from` y `to` de una solicitud de inspección no es válido. El campo `details` explica el motivo. | Envíe un rango dentro del documento, de 20 páginas como máximo por vez. |
+| `INVALID_OPS` | 400 | Falta el documento de edición o no coincide con el esquema. El campo `details` nombra el problema. | Envíe un documento de edición que siga el esquema. |
+| `OPS_TOO_LARGE` | 413 | El documento de edición supera el límite de tamaño (`PDF_EDITOR_MAX_OPS_MB`). | Envíe menos ediciones o pida a un administrador que suba el límite. |
+| `OPS_MISSING` | 400 | El documento de edición almacenado para este guardado se eliminó antes de que se ejecutara el trabajo. | Repita las ediciones y guarde. |
+| `TOO_MANY_OBJECTS` | 400 | La edición contiene más objetos de los que permite el servidor. | Divida el trabajo en varios guardados o pida a un administrador que suba el límite. |
+| `ASSET_KIND_REQUIRED` | 400 | La subida de un recurso envió su archivo antes del campo `kind`. | Envíe `kind` antes de la parte del archivo. |
+| `INVALID_ASSET_KIND` | 400 | `kind` no es uno de los tipos de recurso aceptados. | Use un tipo de los que nombra el texto de `error`. |
+| `INVALID_ASSET` | 400 | El recurso subido está vacío, no es una imagen PNG o JPEG válida o es un certificado que no es un archivo `.p12` ni `.pfx`. | Suba un archivo válido del tipo correcto. |
+| `ASSET_TOO_LARGE` | 413 | Un archivo de certificado supera los 100 KB. | Suba un archivo `.p12` o `.pfx` más pequeño. |
+| `TOO_MANY_ASSETS` | 413 | La sesión ya contiene el número máximo de archivos subidos. | Inicie una sesión nueva o quite los recursos que ya no necesite. |
+| `ASSET_MISSING` | 400 | Las ediciones usan un archivo subido que no está en esta sesión o que se eliminó antes de que se ejecutara el trabajo. | Suba el archivo de nuevo y luego guarde. |
+| `ASSET_NOT_FOUND` | 404 | El PDF insertado que pidió inspeccionar no está en esta sesión. | Súbalo de nuevo con `POST /session/:id/assets` y reintente. |
 
 ## Archivos {#file-codes}
 

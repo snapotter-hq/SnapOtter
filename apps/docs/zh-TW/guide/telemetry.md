@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 收集哪些匿名使用資料、何時傳送、桌面端首次設定的選擇如何運作，以及管理員如何關閉整個執行個體的產品分析。"
-i18n_source_hash: bf287ec336e7
+i18n_source_hash: c38506787192
 i18n_provenance: human
-i18n_output_hash: 49688befea2e
+i18n_output_hash: d9b80e642b2d
 i18n_hash_version: 2
 ---
 
@@ -22,7 +22,7 @@ Anonymous Product Analytics 在每個執行個體上預設開啟。伺服器安�
 - 桌面設定：當設定或啟動嘗試開始、到達就緒狀態或失敗時傳送 `desktop_setup_started`、`desktop_setup_completed` 和 `desktop_setup_failed`。它們附帶觸發方式（`setup`、`upgrade`、`launch`、`retry`、`wake`）、耗時、失敗階段（`failed_stage`：`prereq`、`download`、`verify_sig`、`extract`、`vm_boot`、`health_timeout`、`disk_low`）、固定的 snake_case 錯誤代碼、Windows WSL 狀態（`ready`、`unsupported_arm`、`missing_virt`、`missing_wsl`）以及主機資訊（`host_os`、`install_format`、`runtime_backend`）。
 - 桌面先決條件與更新：先決條件卡片操作結束時傳送 `desktop_prereq_action`，附帶先決條件（`apparmor_policy`、`wsl_install`、`wsl_memory`、`wsl_update`、`wsl_reboot`、`blocked`）、結果（`completed`、`reboot_required`、`declined`、`failed`）以及失敗時的錯誤代碼。更新檢查結束時傳送 `desktop_update_checked`，附帶觸發方式（`auto`、`manual`）、結果（`up_to_date`、`available`、`failed`、`unavailable`）、選用的已簽章 `target_version` 以及主機資訊。下載、安裝或拒絕結束時傳送 `desktop_update_action`，附帶操作（`declined`、`download_started`、`download_completed`、`download_failed`、`install_started`、`install_completed`、`install_failed`）、選用的 `target_version` 以及主機資訊。桌面應用程式外殼會將這些事件在本機排隊直到執行環境就緒，因此執行環境啟動前的設定失敗會在下次啟動或重試時回報。它們只附帶固定的列舉值、識別碼形式的代碼和版本：不包含路徑、檔案名稱、訊息或更新器的原始錯誤。
 - feedback_submitted 和 onboarding_survey_submitted：送出的意見回饋與首次設定調查的回答，附帶來源、調查 ID 與提示變體。只有在您勾選聯絡許可方塊時才會傳送聯絡人姓名、電子郵件與公司。
-- 前端使用情況：開啟了哪些工具頁面（`tool_opened`）、新增的檔案（`file_added`，僅數量）、啟動的工具（`tool_started`）、下載（`result_downloaded`）、儲存（`result_saved`）、搜尋（`search`，僅結果數量）、已處理的批次（`batch_processed`）、AI 套件提示與請求（`ai_bundle_prompted`、`ai_bundle_requested`）、錯誤邊界攔截的 React 當機（`tool_client_error`）、開啟編輯器、使用編輯器工具、編輯器匯出狀態與失敗原因（`editor_opened`、`editor_tool_used`、`editor_exported`）、開啟管線、新增步驟、儲存與選擇範本（`pipeline_opened`、`pipeline_step_added`、`pipeline_saved`、`pipeline_template_selected`）、點擊入門工作（`starter_job_clicked`）與工具建議、在首頁拖放檔案（`home_file_dropped`）與工具建議（`home_tool_suggestion_clicked`）、顯示並接受自動化提示，以及點擊贊助商。
+- 前端使用情況：開啟了哪些工具頁面（`tool_opened`）、新增的檔案（`file_added`，僅數量）、啟動的工具（`tool_started`）、下載（`result_downloaded`）、儲存（`result_saved`）、搜尋（`search`，僅結果數量）、已處理的批次（`batch_processed`）、AI 套件提示與請求（`ai_bundle_prompted`、`ai_bundle_requested`）、錯誤邊界攔截的 React 當機（`tool_client_error`）、開啟編輯器、使用編輯器工具、編輯器匯出狀態與失敗原因（`editor_opened`、`editor_tool_used`、`editor_exported`）、開啟 PDF 編輯器及其入口（`pdf_editor_opened`）、使用 PDF 編輯器工具（`pdf_editor_tool_used`）、PDF 編輯器的儲存結果與目的地（`pdf_editor_saved`）、開啟管線、新增步驟、儲存與選擇範本（`pipeline_opened`、`pipeline_step_added`、`pipeline_saved`、`pipeline_template_selected`）、點擊入門工作（`starter_job_clicked`）與工具建議、在首頁拖放檔案（`home_file_dropped`）與工具建議（`home_tool_suggestion_clicked`）、顯示並接受自動化提示，以及點擊贊助商。
 - 意見回饋提示：提示顯示或關閉時（`feedback_prompt_shown`、`feedback_prompt_dismissed`），附帶來源、調查 ID、變體與關閉方式（`close`、`dont_ask_again` 或 `snooze`）。
 - 降級執行：當一次執行的同步回應在上傳完成後失敗、瀏覽器改走非同步串流時傳送 `tool_run_degraded`，包含工具 ID、批次旗標、觸發原因（`socket`、`timeout` 或 `http-<status>`，例如 `http-502`）以及是否已看到進度。
 - 頁面瀏覽：路由變更時的 `$pageview`、`$pageleave` 與 `$web_vitals`。傳送前會移除查詢字串、片段、行銷活動參數與廣告點擊 ID。

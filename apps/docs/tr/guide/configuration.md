@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: f3ba5485485e
 i18n_provenance: human
-i18n_output_hash: a771b21a6145
+i18n_output_hash: 34289fcb0fde
 i18n_hash_version: 2
 ---
 
@@ -109,14 +109,14 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Görsel OCR'ın kabul ettiği en büyük görsel, piksel cinsinden. Daha büyük bir yükleme, iş kuyruğa alınmadan önce `400` alır ve hata, sınırı ve görsel boyutlarını belirtir. OCR'ya özgü sınırı kaldırmak için 0 yapın; görsel kod çözücü yine de yaklaşık 268 MP üzerindeki her şeyi reddeder. |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Object Eraser'ın inpainting için kabul ettiği en büyük görsel veya maske, piksel cinsinden. Daha büyük bir yükleme, iş kuyruğa alınmadan önce `IMAGE_TOO_LARGE` ile `400` alır ve sınırı aşan kuyruktaki iş worker tarafından reddedilir. Inpainting'e özgü sınırı kaldırmak için 0 yapın; görsel kod çözücü yine de yaklaşık 268 MP üzerindeki her şeyi reddeder. |
 | `MAX_OCR_PDF_PAGES` | `50` | PDF OCR isteğinin seçebileceği en fazla sayfa sayısı. Daha büyük bir seçim, sınırı belirten bir `400` alır. Sayfa sınırı olmaması için 0 olarak ayarlayın; çıktı bayt üst sınırı ve iş son tarihi yine de geçerlidir. |
-| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
-| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
-| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
-| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
-| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | PDF düzenleyicinin açtığı veya kaydettiği en fazla sayfa sayısı. Daha büyük bir belge `413` alır. Sayfa sınırı olmaması için 0 yapın. |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Bir PDF düzenleyici kaydının taşıyabileceği en fazla düzenleme nesnesi (metin kutuları, ek açıklamalar, karartmalar vb.). Sınır olmaması için 0 yapın. |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Bir PDF düzenleyici oturumuna ekleyebileceğiniz en büyük dosya, MB cinsinden: bir görüntü, eklenecek bir PDF veya bir ek. İmzalama sertifikaları her zaman 100 KB ile sınırlıdır. Sınır olmaması için 0 yapın. |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | Bir PDF düzenleyici kaydının gönderebileceği en büyük düzenleme belgesi, MB cinsinden. Daha büyüğü `413` alır. En az 1. |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Bir kullanıcının aynı anda açık tutabileceği en fazla PDF düzenleyici oturumu. Bir tane daha açmak, biri kapatılana veya süresi dolana kadar `429` alır. Kimlik doğrulama kapalıyken sınır herkes için toplam olarak geçerlidir. Sınır olmaması için 0 yapın. |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Bir PDF düzenleyici oturumunun tutabileceği en fazla dosya (görüntüler, PDF'ler, ekler, sertifikalar). Sınır olmaması için 0 yapın. |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | Boştaki bir PDF düzenleyici oturumunun yüklenen kopyasını ve eklenen dosyalarını ne kadar süre tuttuğu. Düzenleyicideki her işlem bu süreyi uzatır. |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | PDF düzenleyicinin Noto yazı tiplerini aradığı, iki nokta üst üste ile ayrılmış dizinler. Kurulu olmayan bir yazı tipi en yakın standart yazı tipine geçer ve düzenleyici bunu uyarıyla bildirir. |
 | `MAX_CPU_UPSCALE_MP` | `4` | GPU'su olmayan bir ana makinede yapay zekâ ile büyütmenin kabul ettiği en büyük girdi, megapiksel cinsinden. Büyütülmüş çıktı da bu değerin 16 katıyla sınırlanır (varsayılan olarak 64 MP); bu yüzden yüksek bir ölçek çarpanı girdi sınırını daha da düşürür. Daha büyük bir görsel, büyütmeden önce sığacak şekilde küçültülür; bu işlem sonucu özgün görselden büyük yapmayacaksa istek bunun yerine reddedilir. Lanczos girdi sınırını atlar ama çıktı sınırını atlamaz. Sınırsız için 0 yapın; bu çok fazla RAM gerektirir: RealESRGAN içeride her zaman 4x bir tampon oluşturur. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (sınırsız) | Çalışma alanındaki yüklemelerin ve saklanan sonuçların toplam boyutu için sınır, GB cinsinden. Sınır aşıldığında, dosyalar `FILE_MAX_AGE_HOURS` sonunda silinene kadar yüklemeler ve araç istekleri 503 alır. Sınırsız için 0 yapın; yerel depolama, diskte 0,5 GB'tan az boş alan kaldığında yine de yazmaları 503 ile reddeder. Yayımlanan imaj `0` ile gelir; kaynaktan derlemede değer 10 ile başlar. |
 | `MAX_WORKER_THREADS` | `0` (otomatik) | Görsel işleme için en fazla worker thread sayısı. Kullanılabilir CPU çekirdeklerine göre otomatik algılamak için 0 yapın. |

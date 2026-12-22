@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: c43275fa9b31
+i18n_output_hash: 16ed0d33609e
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 | `OCR_QUEUE_FAILED` | 503 | Le serveur n'a pas pu ajouter la tâche OCR à sa file d'attente, généralement parce que Redis ou le service de file d'attente est inaccessible. | Réessayez sous peu. Si le problème persiste, vérifiez que Redis est en cours d'exécution et accessible. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata a constaté que les données EXIF existantes de l'image sont endommagées, donc il ne peut pas les réécrire en toute sécurité. | Supprimez d'abord les métadonnées avec Remove Image Metadata, puis modifiez. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML ou Markdown vers PDF a trouvé une référence à une image, une feuille de style ou une police sur le réseau, que le serveur ne récupère pas. | Intégrez la ressource dans le fichier (par exemple sous forme d'URI `data:`), puis réessayez. |
+
+## Éditeur de PDF {#pdf-editor-codes}
+
+Ces codes proviennent des routes edit-pdf sous `/api/v1/tools/pdf/edit-pdf`.
+
+| `code` | Statut | Signification | Que faire |
+|--------|--------|---------------|-----------|
+| `SESSION_NOT_FOUND` | 404 | La session d'édition n'existe pas, a expiré ou appartient à un autre utilisateur. | Rouvrez le PDF pour démarrer une nouvelle session. |
+| `SESSION_LIMIT` | 429 | Vous avez déjà le nombre maximal de sessions d'éditeur ouvertes. | Fermez une session avec `DELETE /session/:id`, puis réessayez. |
+| `NO_SOURCE` | 400 | Un enregistrement sans session ne contenait aucun fichier PDF. | Envoyez le PDF dans la partie `file`, ou passez un `sessionId`. |
+| `INVALID_RANGE` | 400 | La plage de pages `from` et `to` d'une requête d'inspection n'est pas valide. Le champ `details` en donne la raison. | Envoyez une plage située dans le document, de 20 pages au plus à la fois. |
+| `INVALID_OPS` | 400 | Le document d'édition est absent ou ne respecte pas le schéma. Le champ `details` nomme le problème. | Envoyez un document d'édition conforme au schéma. |
+| `OPS_TOO_LARGE` | 413 | Le document d'édition dépasse la limite de taille (`PDF_EDITOR_MAX_OPS_MB`). | Envoyez moins de modifications, ou demandez à un administrateur de relever la limite. |
+| `OPS_MISSING` | 400 | Le document d'édition stocké pour cet enregistrement a été supprimé avant l'exécution de la tâche. | Refaites les modifications et enregistrez à nouveau. |
+| `TOO_MANY_OBJECTS` | 400 | La modification contient plus d'objets que le serveur n'en autorise. | Répartissez le travail sur plusieurs enregistrements, ou demandez à un administrateur de relever la limite. |
+| `ASSET_KIND_REQUIRED` | 400 | Un téléversement de ressource a envoyé son fichier avant le champ `kind`. | Envoyez `kind` avant la partie fichier. |
+| `INVALID_ASSET_KIND` | 400 | `kind` ne fait pas partie des types de ressource acceptés. | Utilisez un type nommé dans le texte de `error`. |
+| `INVALID_ASSET` | 400 | La ressource téléversée est vide, n'est pas une image PNG ou JPEG valide, ou est un certificat qui n'est pas un fichier `.p12` ou `.pfx`. | Téléversez un fichier valide du bon type. |
+| `ASSET_TOO_LARGE` | 413 | Un fichier de certificat dépasse 100 Ko. | Téléversez un fichier `.p12` ou `.pfx` plus petit. |
+| `TOO_MANY_ASSETS` | 413 | La session contient déjà le nombre maximal de fichiers téléversés. | Démarrez une nouvelle session, ou supprimez les ressources dont vous n'avez plus besoin. |
+| `ASSET_MISSING` | 400 | Les modifications utilisent un fichier téléversé qui n'est pas dans cette session, ou qui a été supprimé avant l'exécution de la tâche. | Téléversez à nouveau le fichier, puis enregistrez. |
+| `ASSET_NOT_FOUND` | 404 | Le PDF inséré que vous voulez inspecter n'est pas dans cette session. | Téléversez-le à nouveau avec `POST /session/:id/assets`, puis réessayez. |
 
 ## Fichiers {#file-codes}
 

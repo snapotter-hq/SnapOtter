@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: f3ba5485485e
 i18n_provenance: human
-i18n_output_hash: 8766619e517a
+i18n_output_hash: 00a7fcc94f04
 i18n_hash_version: 2
 ---
 
@@ -109,14 +109,14 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Största bild, i pixlar, som bild-OCR accepterar. En större uppladdning får en `400` innan jobbet köas, och felet anger gränsen och bildens mått. Ange 0 för att ta bort OCR-specifika gränsen; bildavkodaren nekar ändå allt över cirka 268 MP. |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Största bild eller mask, i pixlar, som Object Eraser accepterar för inpainting. En större uppladdning får en `400` med `IMAGE_TOO_LARGE` innan jobbet köas, och ett köat jobb över gränsen nekas av workern. Ange 0 för att ta bort inpainting-specifika gränsen; bildavkodaren nekar ändå allt över cirka 268 MP. |
 | `MAX_OCR_PDF_PAGES` | `50` | Högsta antal sidor som en PDF-OCR-förfrågan får välja. Ett större urval får en `400` som anger gränsen. Ange 0 för ingen sidgräns; taket för utdatabyte och jobbets tidsgräns gäller fortfarande. |
-| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
-| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
-| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
-| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
-| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | Högsta antal sidor som PDF-redigeraren öppnar eller sparar. Ett större dokument får en `413`. Ange 0 för ingen sidgräns. |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Högsta antal redigeringsobjekt (textrutor, kommentarer, maskeringar och så vidare) som en sparning i PDF-redigeraren får innehålla. Ange 0 för ingen gräns. |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Största fil, i MB, som du kan lägga till i en PDF-redigerarsession: en bild, en PDF att infoga eller en bilaga. Certifikat för signering är alltid begränsade till 100 KB. Ange 0 för ingen gräns. |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | Största redigeringsdokument, i MB, som en sparning i PDF-redigeraren får skicka. Ett större får en `413`. Minst 1. |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Högsta antal PDF-redigerarsessioner som en användare kan ha öppna samtidigt. Att öppna ytterligare en ger en `429` tills en stängs eller löper ut. Med autentisering avstängd gäller taket alla tillsammans. Ange 0 för ingen gräns. |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Högsta antal filer (bilder, PDF:er, bilagor, certifikat) som en PDF-redigerarsession kan hålla. Ange 0 för ingen gräns. |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | Hur länge en overksam PDF-redigerarsession behåller sin uppladdade kopia och tillagda filer. Varje åtgärd i redigeraren förlänger tiden. |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Kolonseparerade kataloger där PDF-redigeraren söker efter sina Noto-typsnitt. Ett typsnitt som inte är installerat ersätts av det närmaste standardtypsnittet och redigeraren varnar för det. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Största indata, i megapixlar, som AI-uppskalning tar emot på en värd utan GPU. Den uppskalade utdatan begränsas också till 16 gånger detta värde (64 MP som standard), så en hög skalfaktor sänker indatagränsen ytterligare. En större bild förminskas för att passa före uppskalning; om resultatet då inte skulle bli större än originalet nekas förfrågan i stället. Lanczos hoppar över indatagränsen men inte utdatataket. Ange 0 för ingen gräns, vilket kräver mycket RAM: RealESRGAN bygger alltid en 4x-buffert internt. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (obegränsat) | Tak i GB för den sammanlagda storleken på uppladdningar och lagrade resultat i arbetsytan. När det passerats får uppladdningar och verktygsförfrågningar 503 tills filerna löper ut efter `FILE_MAX_AGE_HOURS`. Ange 0 för obegränsat; lokal lagring nekar fortfarande skrivningar med 503 när disken har mindre än 0,5 GB ledigt. Den publicerade avbilden levereras med `0`; ett källbygge startar på 10. |
 | `MAX_WORKER_THREADS` | `0` (auto) | Högsta antal arbetstrådar för bildbearbetning. Ange 0 för att automatiskt detektera utifrån tillgängliga CPU-kärnor. |

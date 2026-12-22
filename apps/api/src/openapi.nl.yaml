@@ -18868,6 +18868,118 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/edit-pdf:
+    post:
+      operationId: editPdfTool
+      tags:
+        - PDF
+      summary: PDF Editor
+      description: 'Pas een bewerkingsdocument toe op een pdf: tekstbewerkingen, tekstvakken, afbeeldingen, annotaties, formulierwaarden en -velden, redacties, paginavolgorde, documentopties, versleuteling en een certificaathandtekening. Stuur een `file` voor een eenmalige bewerking, of de `sessionId` van een editorsessie. Open een sessie met `POST /api/v1/tools/pdf/edit-pdf/session`, upload afbeeldingen, in te voegen pdf''s en certificaten naar `/session/{id}/assets` en sluit de sessie met `DELETE /session/{id}`. De sessieroutes en het schema van het bewerkingsdocument staan in de REST API-referentie.'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - ops
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Te bewerken pdf. Weglaten wanneer sessionId wordt verstuurd.
+                password:
+                  type: string
+                  description: Openwachtwoord van een versleuteld bestand
+                sessionId:
+                  type: string
+                  description: Editorsessie om op te slaan, in plaats van een bestand
+                ops:
+                  type: string
+                  description: 'Bewerkingsdocument als JSON (versie 1): pagina''s, objecten, documentopties en exportopties. Kan ook als bestandsonderdeel worden verstuurd wanneer het groter is dan 1 MB.'
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Door de client opgegeven taak-ID voor voortgangsvolging via SSE
+                fileId:
+                  type: string
+                  description: Optionele bestandsbibliotheek-ID om het bewerkte resultaat in op te slaan
+                saveMode:
+                  type: string
+                  enum:
+                    - new
+                    - overwrite
+                  description: Hoe in de bibliotheek wordt opgeslagen wanneer fileId is ingesteld
+            example:
+              file: document.pdf
+              ops: '{"version":1,"pages":[{"id":"p1","kind":"source","source":"base","index":0,"rotate":0}],"objects":[],"document":{},"export":{}}'
+      responses:
+        '200':
+          description: Bewerkte pdf. De body bevat ook `warnings`, `replaceSkipped` en `readOnlyFilled`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '202':
+          description: Geaccepteerd voor asynchrone verwerking. Volg de voortgang via SSE op /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: Status-URL voor de taak (dezelfde waarde als statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Ongeldige invoer of ongeldig bewerkingsdocument
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authenticatie vereist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Verwerking mislukt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/pdf-to-text:
     post:
       operationId: pdfToText
@@ -37574,6 +37686,14 @@ x-i18n:
       sourceHash: ced5a31f1cf1
       provenance: machine
       outputHash: fdf04786385f
+    paths./api/v1/tools/pdf/edit-pdf.post.summary:
+      sourceHash: 7c056e7d7362
+      provenance: machine
+      outputHash: 7c056e7d7362
+    paths./api/v1/tools/pdf/edit-pdf.post.description:
+      sourceHash: 1e1c3d514c14
+      provenance: machine
+      outputHash: 2db952018d9b
     paths./api/v1/tools/pdf/pdf-to-text.post.summary:
       sourceHash: f1a719f99a31
       provenance: machine
@@ -45666,6 +45786,58 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 1f8ca1b3be80
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 5eec528b6e72
+      provenance: machine
+      outputHash: 7c040ed2c73c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/password/description:
+      sourceHash: 99eaf1ec1ad9
+      provenance: machine
+      outputHash: e7f8e876583f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/sessionId/description:
+      sourceHash: df6fe10ff47f
+      provenance: machine
+      outputHash: 4402b4446cfb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/ops/description:
+      sourceHash: 883b6b20ffe1
+      provenance: machine
+      outputHash: d25d58e3ddd8
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 649fa4b0423b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/fileId/description:
+      sourceHash: dfdfe48837ac
+      provenance: machine
+      outputHash: 16dad19d6a10
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/saveMode/description:
+      sourceHash: 88fa3ead0a24
+      provenance: machine
+      outputHash: 4485d69d2e26
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/200/description:
+      sourceHash: bd5fe8d87f93
+      provenance: machine
+      outputHash: bd1cb85d2ffa
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: e4622f290bcb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: e8d028ef5415
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/400/description:
+      sourceHash: 1feb5bda9781
+      provenance: machine
+      outputHash: 098ed05787bc
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f8ca1b3be80
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: a11644519e75
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: b1a16c108fff
       provenance: machine

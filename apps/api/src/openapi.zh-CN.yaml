@@ -18863,6 +18863,118 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/edit-pdf:
+    post:
+      operationId: editPdfTool
+      tags:
+        - PDF
+      summary: PDF Editor
+      description: 将编辑文档应用到 PDF：文字编辑、文本框、图片、批注、表单值和字段、涂黑、页面顺序、文档选项、加密和证书签名。一次性编辑请发送 `file`，或发送编辑器会话的 `sessionId`。用 `POST /api/v1/tools/pdf/edit-pdf/session` 打开会话，向 `/session/{id}/assets` 上传图片、要插入的 PDF 和证书，并用 `DELETE /session/{id}` 关闭会话。会话路由和编辑文档 schema 见 REST API 参考。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - ops
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要编辑的 PDF。发送 sessionId 时请省略。
+                password:
+                  type: string
+                  description: 加密文件的打开密码
+                sessionId:
+                  type: string
+                  description: 要保存的编辑器会话，用于替代 file
+                ops:
+                  type: string
+                  description: JSON 格式的编辑文档（版本 1）：页面、对象、文档选项和导出选项。超过 1 MB 时也可作为文件部分发送。
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 客户端提供的作业 ID，用于 SSE 进度跟踪
+                fileId:
+                  type: string
+                  description: 可选的文件库 ID，用于保存编辑后的结果
+                saveMode:
+                  type: string
+                  enum:
+                    - new
+                    - overwrite
+                  description: 设置 fileId 时保存到文件库的方式
+            example:
+              file: document.pdf
+              ops: '{"version":1,"pages":[{"id":"p1","kind":"source","source":"base","index":0,"rotate":0}],"objects":[],"document":{},"export":{}}'
+      responses:
+        '200':
+          description: 编辑后的 PDF。响应体还包含 `warnings`、`replaceSkipped` 和 `readOnlyFilled`。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '202':
+          description: 已接受，进行异步处理。可通过 /api/v1/jobs/{jobId}/progress 的 SSE 跟踪进度。
+          headers:
+            Location:
+              description: 作业的状态 URL（与 statusUrl 值相同）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 输入或编辑文档无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 处理失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/pdf-to-text:
     post:
       operationId: pdfToText
@@ -37567,6 +37679,14 @@ x-i18n:
       sourceHash: ced5a31f1cf1
       provenance: machine
       outputHash: db738dbdc519
+    paths./api/v1/tools/pdf/edit-pdf.post.summary:
+      sourceHash: 7c056e7d7362
+      provenance: machine
+      outputHash: 7c056e7d7362
+    paths./api/v1/tools/pdf/edit-pdf.post.description:
+      sourceHash: 1e1c3d514c14
+      provenance: machine
+      outputHash: 5148a28b4a1b
     paths./api/v1/tools/pdf/pdf-to-text.post.summary:
       sourceHash: f1a719f99a31
       provenance: machine
@@ -45659,6 +45779,58 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 5eec528b6e72
+      provenance: machine
+      outputHash: 185fbf4d06fa
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/password/description:
+      sourceHash: 99eaf1ec1ad9
+      provenance: machine
+      outputHash: aa544cb45f76
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/sessionId/description:
+      sourceHash: df6fe10ff47f
+      provenance: machine
+      outputHash: 668669bcb9ad
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/ops/description:
+      sourceHash: 883b6b20ffe1
+      provenance: machine
+      outputHash: bda550bf72eb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: d2d1cf50b4d8
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/fileId/description:
+      sourceHash: dfdfe48837ac
+      provenance: machine
+      outputHash: a46a41f04f12
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/saveMode/description:
+      sourceHash: 88fa3ead0a24
+      provenance: machine
+      outputHash: efb045d62a91
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/200/description:
+      sourceHash: bd5fe8d87f93
+      provenance: machine
+      outputHash: 019cfb06648a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 2a6512457448
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: cb3a3fc2e86f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/400/description:
+      sourceHash: 1feb5bda9781
+      provenance: machine
+      outputHash: 811c45e048d5
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: cc614c925442
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ae173945fb80
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: b1a16c108fff
       provenance: machine

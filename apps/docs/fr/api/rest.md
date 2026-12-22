@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: b6cfdae1f038
+i18n_output_hash: ab61e042eaaf
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `fill-pdf-form` | Remplir un formulaire PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Caviarder un PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Annoter un PDF | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | Route multipart personnalisée avec le PDF `file` (et `password` s'il est chiffré) ou un `sessionId` d'éditeur, plus un document d'édition JSON `ops` |
 | `sign-pdf` | Signer un PDF | Route multipart personnalisée avec le PDF `file`, les fichiers de signature `sig0`, `sig1`, et le tableau JSON `placements` |
 | `pdf-to-text` | PDF vers texte | - |
 | `pdf-to-excel` | PDF vers Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+L'[éditeur de PDF](/fr/guide/pdf-editor) travaille à partir d'un document d'édition : un seul objet JSON qui liste l'ordre des pages et chaque modification. Le serveur l'applique au PDF et renvoie le résultat. Vous pouvez utiliser les mêmes routes que l'éditeur web. Chaque route exige la même authentification que les autres outils et se trouve sous `/api/v1/tools/pdf/edit-pdf`.
+
+Pour une modification ponctuelle sans images, PDF insérés ni certificats, vous pouvez vous passer de session et envoyer `file` et `ops` à `POST /api/v1/tools/pdf/edit-pdf` en une seule requête.
+
+### Déroulement d'une session {#pdf-editor-session-flow}
+
+Les chemins ci-dessous sont relatifs à `/api/v1/tools/pdf/edit-pdf`.
+
+| Méthode | Chemin | Description |
+|---------|--------|-------------|
+| `POST` | `/session` | Multipart avec `file`, et en option `password` et `fileId` (un fichier de la bibliothèque). Renvoie `{"sessionId", "inspect"}` avec les pages du document, les segments de texte, les annotations, les champs de formulaire et le plan des premières pages. Un gros fichier renvoie `202` avec un `jobId` ; lisez le même corps à `/session/:id/inspect-result/:jobId` quand la tâche se termine. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | Détails des pages pour une plage commençant à zéro, 20 pages au plus par appel. |
+| `POST` | `/session/:id/assets` | Multipart avec `kind` en premier, puis `file`. `kind` vaut `image`, `pdf` (pages à insérer), `cert` (un `.p12` ou `.pfx`, 100 Ko au plus) ou `attachment`. Renvoie `{"assetId"}` ; un `pdf` renvoie aussi son `inspect`. Référencez l'identifiant dans le document d'édition. |
+| `GET` | `/session/:id/signatures` | Signatures numériques déjà présentes dans le fichier : signataire, date, `intact`, `modifiedAfter`, `coversWholeDocument`. `trusted` vaut toujours `false` ; rien n'est vérifié en ligne. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. Lance l'OCR, remplace le PDF de la session par le résultat interrogeable et renvoie `{"ocr", "inspect"}`. |
+| `GET` | `/session/:id/source` | Le PDF actuel de la session (déchiffré si vous avez fourni le mot de passe). |
+| `GET` | `/fonts/:fontId/:style` | Un fichier de police fourni avec l'éditeur. |
+| `POST` | `/` | Enregistrement : `sessionId` (ou `file` et `password`), `ops`, et en option `clientJobId`, `fileId` et `saveMode`. Renvoie la charge utile habituelle de l'outil, plus `warnings`, `replaceSkipped` et `readOnlyFilled` ; un enregistrement plus long renvoie `202` et les mêmes champs arrivent dans le `result` de fin de la tâche. |
+| `DELETE` | `/session/:id` | Termine la session et supprime ses fichiers. |
+
+Les sessions appartiennent à l'utilisateur qui les a créées et expirent après `PDF_EDITOR_SESSION_TTL_HOURS` d'inactivité. Les appels de session, d'inspection, d'OCR et de signatures comptent dans `MAX_AI_JOBS_PER_USER` : exécutez-les donc un à la fois. Consultez les [codes d'erreur de l'éditeur de PDF](/fr/api/errors#pdf-editor-codes) pour savoir ce que renvoient les routes en cas de problème.
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### Le document d'édition {#pdf-editor-ops}
+
+Le serveur valide `ops` selon le schéma de `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) et répond `400` avec le code `INVALID_OPS` et une chaîne `details` qui nomme les premiers problèmes. Les champs facultatifs prennent leurs valeurs par défaut.
+
+| Champ | Contenu |
+|-------|---------|
+| `version` | Toujours `1`. |
+| `pages` | La liste des pages de sortie, dans l'ordre. Chaque entrée a un `id` unique et un `rotate` de `0`, `90`, `180` ou `270`, et correspond à l'un des cas suivants : `{"kind":"source","source":"base","index":N}` (la page N, en partant de zéro, du PDF de la session, ou `source` défini sur l'identifiant de ressource d'un PDF inséré), `{"kind":"blank","width","height"}` (en points) ou `{"kind":"image","assetId","width","height"}`. Un `cropBox` facultatif définit un recadrage. Une page source absente de la liste est supprimée. |
+| `objects` | Tout ce qui est ajouté ou modifié. Chacun a un `id` unique, un `pageId` issu de `pages` et un `type`. |
+| `document` | `formValues` (par nom de champ), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark` et `attachments`. |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (mots de passe et autorisations) et `digitalSignature` (une ressource `cert`, son mot de passe, un champ, et en option un motif, un lieu et un contact). |
+
+La géométrie est exprimée en points PDF dans l'espace de page non pivoté, avec l'origine en haut à gauche. Les couleurs sont au format `#rrggbb`. La réponse `inspect` vous donne les segments, les cadres et les xrefs à partir desquels construire.
+
+Valeurs de `type` des objets :
+
+| `type` | Rôle |
+|--------|------|
+| `textEdit` | Remplace un segment de texte existant : `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`. |
+| `textBox` | Nouveau texte : `rect`, `text`, `font`, `size`, `color`, plus alignement, arrière-plan, bordure, rotation et opacité. `mode` vaut `content` ou `annotation`. |
+| `image` | Une image placée : `rect`, `assetId`, rotation, opacité, recadrage. |
+| `whiteout` | Un rectangle rempli. Recouvre le contenu sans le supprimer. |
+| `link` | Un `rect` cliquable avec une `url` (`http`, `https`, `mailto`) ou une cible `page`. |
+| `markup` | `highlight`, `underline`, `strikeout` ou `squiggly` sur des `quads`. |
+| `note`, `ink`, `shape`, `stamp`, `measure` | Annotations natives : note adhésive, tracés à main levée, formes (rect, ellipse, line, arrow, polyline, polygon, cloud), tampons et mesures. Les annotations acceptent un `meta` facultatif avec le texte du commentaire, les réponses et l'état de la relecture. |
+| `redaction` | Suppression définitive sous `rects`, avec `fill` et un `overlayText` facultatif. |
+| `formField` | Un champ de formulaire nouveau ou remplacé : texte, case à cocher, radio, liste déroulante, liste, signature ou bouton. |
+| `annotPatch`, `annotDelete`, `widgetDelete` | Modifie ou supprime une annotation ou un widget existant par `xref`. |
+
+Les polices se choisissent par `family` : un identifiant du catalogue comme `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times` ou `courier`, une famille CJK ou d'écriture, ou `original` pour réutiliser la police intégrée d'un segment quand elle couvre le texte. Des limites s'appliquent aux pages, aux objets, à la taille du document d'édition et aux fichiers ajoutés ; consultez les variables `PDF_EDITOR_*` dans [Configuration](/fr/guide/configuration#processing-limits).
+
+Ce document ajoute une zone de texte, surligne une ligne, caviarde un rectangle et remplit un champ de formulaire sur la page 1 :
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+Les résultats d'enregistrement peuvent inclure des `warnings` : des objets avec un `code` (par exemple `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), l'`objectId` concerné et un message. Un avertissement ne fait pas échouer l'enregistrement. `replaceSkipped` compte les correspondances de recherche et remplacement qui traversaient du texte de styles différents, et `readOnlyFilled` nomme les champs en lecture seule qui ont été remplis malgré tout.
 
 ## Bibliothèque de fichiers {#file-library}
 

@@ -1,8 +1,8 @@
 ---
 description: "ตัวแปรสภาพแวดล้อมทั้งหมดของ SnapOtter พร้อมค่าเริ่มต้น กำหนดค่าการยืนยันตัวตน พื้นที่จัดเก็บ โมเดล AI การวิเคราะห์ข้อมูล และอื่น ๆ"
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: f3ba5485485e
 i18n_provenance: human
-i18n_output_hash: 4d214355f867
+i18n_output_hash: 79adf217f638
 i18n_hash_version: 2
 ---
 
@@ -109,14 +109,14 @@ i18n_hash_version: 2
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | ขนาดภาพสูงสุดเป็นพิกเซลที่ OCR รูปภาพยอมรับ ไฟล์ที่ใหญ่กว่านี้จะได้รับ `400` ก่อนที่งานจะเข้าคิว และข้อความผิดพลาดจะระบุขีดจำกัดและขนาดของภาพ ตั้งเป็น 0 เพื่อเอาขีดจำกัดเฉพาะ OCR ออก ตัวถอดรหัสภาพยังคงปฏิเสธภาพที่เกินราว 268 MP |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | ขนาดภาพหรือมาสก์สูงสุดเป็นพิกเซลที่ Object Eraser ยอมรับสำหรับการ inpaint ไฟล์ที่ใหญ่กว่านี้จะได้รับ `400` พร้อม `IMAGE_TOO_LARGE` ก่อนที่งานจะเข้าคิว และงานในคิวที่เกินขีดจำกัดจะถูกปฏิเสธโดย worker ตั้งเป็น 0 เพื่อเอาขีดจำกัดเฉพาะการ inpaint ออก ตัวถอดรหัสภาพยังคงปฏิเสธภาพที่เกินราว 268 MP |
 | `MAX_OCR_PDF_PAGES` | `50` | จำนวนหน้าสูงสุดที่คำขอ PDF OCR สามารถเลือกได้ การเลือกเกินกว่านี้จะได้รับ `400` ที่ระบุขีดจำกัด ตั้งค่าเป็น 0 เพื่อไม่มีขีดจำกัดจำนวนหน้า ขีดจำกัดไบต์เอาต์พุตและกำหนดเวลางานยังคงมีผล |
-| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
-| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
-| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
-| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
-| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | จำนวนหน้าสูงสุดที่ PDF editor เปิดหรือบันทึก เอกสารที่ใหญ่กว่านี้จะได้รับ `413` ตั้งเป็น 0 เพื่อไม่จำกัดจำนวนหน้า |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | จำนวนออบเจ็กต์การแก้ไขสูงสุด (กล่องข้อความ คำอธิบายประกอบ การปกปิดข้อมูล และอื่น ๆ) ที่การบันทึกของ PDF editor หนึ่งครั้งมีได้ ตั้งเป็น 0 เพื่อไม่จำกัด |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | ไฟล์ที่ใหญ่ที่สุดเป็น MB ที่คุณเพิ่มลงในเซสชัน PDF editor ได้: ภาพ PDF ที่จะแทรก หรือไฟล์แนบ ใบรับรองสำหรับลงนามจำกัดที่ 100 KB เสมอ ตั้งเป็น 0 เพื่อไม่จำกัด |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | เอกสารการแก้ไขที่ใหญ่ที่สุดเป็น MB ที่การบันทึกของ PDF editor หนึ่งครั้งส่งได้ ไฟล์ที่ใหญ่กว่านี้จะได้รับ `413` อย่างน้อย 1 |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | จำนวนเซสชัน PDF editor สูงสุดที่ผู้ใช้หนึ่งคนเปิดค้างไว้พร้อมกันได้ การเปิดเซสชันเพิ่มจะได้รับ `429` จนกว่าจะปิดหรือมีเซสชันหมดอายุ เมื่อปิดการยืนยันตัวตน ขีดจำกัดนี้ใช้กับทุกคนรวมกัน ตั้งเป็น 0 เพื่อไม่จำกัด |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | จำนวนไฟล์สูงสุด (ภาพ PDF ไฟล์แนบ ใบรับรอง) ที่เซสชัน PDF editor หนึ่งเซสชันเก็บได้ ตั้งเป็น 0 เพื่อไม่จำกัด |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | ระยะเวลาที่เซสชัน PDF editor ที่ไม่มีการใช้งานเก็บสำเนาที่อัปโหลดและไฟล์ที่เพิ่มไว้ ทุกการกระทำในตัวแก้ไขจะต่ออายุออกไป |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | ไดเรกทอรีที่คั่นด้วยเครื่องหมายทวิภาคซึ่ง PDF editor ใช้ค้นหาฟอนต์ Noto ฟอนต์ที่ไม่ได้ติดตั้งจะถอยไปใช้ฟอนต์มาตรฐานที่ใกล้เคียงที่สุด และตัวแก้ไขจะแจ้งเตือน |
 | `MAX_CPU_UPSCALE_MP` | `4` | อินพุตที่ใหญ่ที่สุดเป็นเมกะพิกเซลที่การขยายภาพด้วย AI รับได้บนโฮสต์ที่ไม่มี GPU ผลลัพธ์ที่ขยายแล้วก็ถูกจำกัดที่ 16 เท่าของค่านี้ด้วย (ค่าเริ่มต้น 64 MP) ดังนั้นตัวคูณการขยายที่สูงจะลดขีดจำกัดอินพุตลงอีก ภาพที่ใหญ่กว่าจะถูกลดขนาดให้พอดีก่อนขยาย หากการทำเช่นนั้นทำให้ผลลัพธ์ไม่ใหญ่กว่าต้นฉบับ คำขอจะถูกปฏิเสธแทน Lanczos ข้ามขีดจำกัดอินพุตแต่ไม่ข้ามเพดานเอาต์พุต ตั้งเป็น 0 เพื่อไม่จำกัด ซึ่งต้องใช้ RAM มาก: RealESRGAN สร้างบัฟเฟอร์ 4x ภายในเสมอ |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (ไม่จำกัด) | เพดานเป็น GB ของขนาดรวมของไฟล์ที่อัปโหลดและผลลัพธ์ที่จัดเก็บในเวิร์กสเปซ เมื่อเกินแล้ว การอัปโหลดและคำขอเครื่องมือจะได้รับ 503 จนกว่าไฟล์จะหมดอายุตาม `FILE_MAX_AGE_HOURS` ตั้งเป็น 0 เพื่อไม่จำกัด การจัดเก็บในเครื่องยังคงปฏิเสธการเขียนด้วย 503 เมื่อดิสก์เหลือพื้นที่ว่างน้อยกว่า 0.5 GB อิมเมจที่เผยแพร่ตั้งค่า `0` ส่วนการสร้างจากซอร์สเริ่มที่ 10 |
 | `MAX_WORKER_THREADS` | `0` (อัตโนมัติ) | จำนวนเวิร์กเกอร์เธรดสูงสุดสำหรับการประมวลผลภาพ ตั้งเป็น 0 เพื่อตรวจหาอัตโนมัติตามจำนวนคอร์ CPU ที่มี |

@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: 65cea7e05f36
+i18n_output_hash: fc3580e60d11
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `fill-pdf-form` | Điền biểu mẫu PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Che thông tin PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Chú thích PDF | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | Route multipart tùy chỉnh với PDF `file` (và `password` khi đã mã hóa) hoặc `sessionId` của trình chỉnh sửa, cùng JSON tài liệu chỉnh sửa `ops` |
 | `sign-pdf` | Ký PDF | Route multipart tùy chỉnh với PDF `file`, tệp chữ ký `sig0`, `sig1`, và mảng JSON `placements` |
 | `pdf-to-text` | PDF sang Text | - |
 | `pdf-to-excel` | PDF sang Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/vi/guide/pdf-editor) hoạt động từ một tài liệu chỉnh sửa: một đối tượng JSON liệt kê thứ tự trang và mọi thay đổi. Máy chủ áp dụng nó lên tệp PDF và trả về kết quả. Bạn có thể dùng chính các route mà trình chỉnh sửa web dùng. Mọi route đều cần cùng cách xác thực như các công cụ khác và nằm dưới `/api/v1/tools/pdf/edit-pdf`.
+
+Với một lần chỉnh sửa một lần không có hình ảnh, PDF được chèn hay chứng chỉ, hãy bỏ qua phiên và gửi `file` cùng `ops` tới `POST /api/v1/tools/pdf/edit-pdf` trong một yêu cầu.
+
+### Luồng phiên {#pdf-editor-session-flow}
+
+Các đường dẫn bên dưới tính tương đối so với `/api/v1/tools/pdf/edit-pdf`.
+
+| Phương thức | Đường dẫn | Mô tả |
+|--------|------|-------------|
+| `POST` | `/session` | Multipart `file`, tùy chọn `password` và `fileId` (một tệp trong thư viện). Trả về `{"sessionId", "inspect"}` cùng các trang, đoạn văn bản, chú thích, trường biểu mẫu và mục lục của tài liệu cho những trang đầu. Một tệp lớn trả về `202` kèm `jobId`; đọc cùng phần thân đó từ `/session/:id/inspect-result/:jobId` khi công việc kết thúc. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | Chi tiết trang cho một phạm vi bắt đầu từ 0, tối đa 20 trang mỗi lần gọi. |
+| `POST` | `/session/:id/assets` | Multipart với `kind` trước, rồi đến `file`. `kind` là `image`, `pdf` (các trang cần chèn), `cert` (một tệp `.p12` hoặc `.pfx`, tối đa 100 KB) hoặc `attachment`. Trả về `{"assetId"}`; một `pdf` cũng trả về `inspect` của nó. Tham chiếu id này từ tài liệu chỉnh sửa. |
+| `GET` | `/session/:id/signatures` | Các chữ ký số đã có trong tệp: người ký, thời điểm, `intact`, `modifiedAfter`, `coversWholeDocument`. `trusted` luôn là `false`; không có gì được kiểm tra trực tuyến. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. Chạy OCR, thay PDF của phiên bằng kết quả có thể tìm kiếm và trả về `{"ocr", "inspect"}`. |
+| `GET` | `/session/:id/source` | PDF hiện tại của phiên (đã giải mã nếu bạn cung cấp mật khẩu). |
+| `GET` | `/fonts/:fontId/:style` | Một tệp phông chữ của trình chỉnh sửa đi kèm. |
+| `POST` | `/` | Lưu: `sessionId` (hoặc `file` và `password`), `ops`, và tùy chọn `clientJobId`, `fileId` và `saveMode`. Trả về payload công cụ thông thường kèm `warnings`, `replaceSkipped` và `readOnlyFilled`; một lần lưu lâu hơn trả về `202` và các trường tương tự đến trong `result` hoàn tất của công việc. |
+| `DELETE` | `/session/:id` | Kết thúc phiên và xóa các tệp của nó. |
+
+Phiên thuộc về người dùng đã tạo ra chúng và hết hạn sau `PDF_EDITOR_SESSION_TTL_HOURS` không hoạt động. Các lệnh gọi session, inspect, OCR và signature được tính vào `MAX_AI_JOBS_PER_USER`, nên hãy chạy từng cái một. Xem [mã lỗi của PDF Editor](/vi/api/errors#pdf-editor-codes) để biết các route trả về gì khi có sự cố.
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### Tài liệu chỉnh sửa {#pdf-editor-ops}
+
+Máy chủ xác thực `ops` theo lược đồ trong `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) và trả lời `400` với mã `INVALID_OPS` cùng chuỗi `details` nêu các vấn đề đầu tiên. Các trường tùy chọn nhận giá trị mặc định.
+
+| Trường | Nội dung |
+|-------|----------|
+| `version` | Luôn là `1`. |
+| `pages` | Danh sách trang đầu ra, theo thứ tự. Mỗi mục có một `id` duy nhất và `rotate` là `0`, `90`, `180` hoặc `270`, và là một trong: `{"kind":"source","source":"base","index":N}` (trang N, bắt đầu từ 0, của PDF trong phiên, hoặc `source` đặt thành id asset của một PDF được chèn), `{"kind":"blank","width","height"}` (tính bằng point) hoặc `{"kind":"image","assetId","width","height"}`. `cropBox` tùy chọn đặt vùng cắt. Một trang nguồn bị bỏ khỏi danh sách sẽ bị xóa. |
+| `objects` | Mọi thứ được thêm hoặc thay đổi. Mỗi đối tượng có một `id` duy nhất, một `pageId` lấy từ `pages` và một `type`. |
+| `document` | `formValues` (theo tên trường), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark` và `attachments`. |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (mật khẩu và quyền) và `digitalSignature` (một asset `cert`, mật khẩu của nó, một trường, và lý do, địa điểm, liên hệ tùy chọn). |
+
+Hình học tính bằng point PDF trong không gian trang chưa xoay, gốc ở góc trên bên trái. Màu là `#rrggbb`. Phản hồi `inspect` cung cấp cho bạn các span, hộp và xref để dựng từ đó.
+
+Các giá trị `type` của đối tượng:
+
+| `type` | Mục đích |
+|--------|---------|
+| `textEdit` | Thay một span văn bản có sẵn: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`. |
+| `textBox` | Văn bản mới: `rect`, `text`, `font`, `size`, `color`, cùng căn lề, nền, viền, xoay và độ mờ. `mode` là `content` hoặc `annotation`. |
+| `image` | Một hình ảnh được đặt: `rect`, `assetId`, xoay, độ mờ, cắt. |
+| `whiteout` | Một hình chữ nhật được tô. Che nội dung mà không xóa nó. |
+| `link` | Một `rect` nhấp được với `url` (`http`, `https`, `mailto`) hoặc đích `page`. |
+| `markup` | `highlight`, `underline`, `strikeout` hoặc `squiggly` trên `quads`. |
+| `note`, `ink`, `shape`, `stamp`, `measure` | Chú thích gốc: ghi chú dán, nét vẽ tay, hình (rect, ellipse, line, arrow, polyline, polygon, cloud), tem và phép đo. Chú thích nhận `meta` tùy chọn gồm nội dung bình luận, phản hồi và trạng thái duyệt. |
+| `redaction` | Xóa vĩnh viễn bên dưới `rects`, với `fill` và `overlayText` tùy chọn. |
+| `formField` | Một trường biểu mẫu mới hoặc được thay: text, checkbox, radio, combo, list, signature hoặc button. |
+| `annotPatch`, `annotDelete`, `widgetDelete` | Thay đổi hoặc xóa một chú thích hoặc widget có sẵn theo `xref`. |
+
+Phông chữ được chọn theo `family`: một id trong danh mục như `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times` hoặc `courier`, một họ CJK hoặc chữ viết khác, hoặc `original` để dùng lại phông nhúng của một span khi nó bao phủ văn bản. Giới hạn áp dụng cho số trang, đối tượng, kích thước tài liệu chỉnh sửa và tệp được thêm; xem các biến `PDF_EDITOR_*` trong [Cấu hình](/vi/guide/configuration#processing-limits).
+
+Tài liệu này thêm một hộp văn bản, tô sáng một dòng, biên tập một hình chữ nhật và điền một trường biểu mẫu trên trang 1:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+Kết quả lưu có thể gồm `warnings`: các đối tượng có `code` (ví dụ `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), `objectId` mà nó liên quan và một thông điệp. Một cảnh báo không làm lần lưu thất bại. `replaceSkipped` đếm số kết quả tìm và thay thế đi qua văn bản có kiểu khác nhau, và `readOnlyFilled` nêu các trường chỉ đọc vẫn được điền.
 
 ## Thư viện tệp {#file-library}
 

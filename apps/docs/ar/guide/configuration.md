@@ -1,8 +1,8 @@
 ---
 description: "جميع متغيرات البيئة في SnapOtter مع قيمها الافتراضية. اضبط المصادقة والتخزين ونماذج الذكاء الاصطناعي والتحليلات وغيرها."
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: f3ba5485485e
 i18n_provenance: human
-i18n_output_hash: 7745e6659fb7
+i18n_output_hash: 3ae105a1c77f
 i18n_hash_version: 2
 ---
 
@@ -109,14 +109,14 @@ i18n_hash_version: 2
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | أكبر صورة، بالبكسل، يقبلها OCR للصور. يحصل الملف الأكبر على `400` قبل إدراج المهمة في قائمة الانتظار، ويذكر الخطأ الحد وأبعاد الصورة. اضبطه على 0 لإزالة الحد الخاص بـ OCR؛ ما يزال فك ترميز الصور يرفض أي صورة تتجاوز نحو 268 ميغابكسل. |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | أكبر صورة أو قناع، بالبكسل، يقبله Object Eraser لإعادة الرسم. يحصل الملف الأكبر على `400` مع `IMAGE_TOO_LARGE` قبل إدراج المهمة في قائمة الانتظار، ويرفض العامل المهمة التي تتجاوز الحد. اضبطه على 0 لإزالة الحد الخاص بإعادة الرسم؛ ما يزال فك ترميز الصور يرفض أي صورة تتجاوز نحو 268 ميغابكسل. |
 | `MAX_OCR_PDF_PAGES` | `50` | أقصى عدد صفحات يمكن لطلب OCR لملف PDF اختياره. الاختيار الأكبر يحصل على `400` يذكر الحد. اضبطه على 0 لعدم وجود حد للصفحات؛ لا يزال حد بايتات الإخراج الإجمالي وموعد المهمة ساريين. |
-| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
-| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
-| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
-| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
-| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | أقصى عدد صفحات يفتحها محرر PDF أو يحفظها. المستند الأكبر يحصل على `413`. اضبطه على 0 لعدم وجود حد للصفحات. |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | أقصى عدد من عناصر التحرير (مربعات النص والتعليقات التوضيحية وعمليات التنقيح وغيرها) يمكن أن يحمله حفظ واحد في محرر PDF. اضبطه على 0 لعدم وجود حد. |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | أكبر ملف، بالميغابايت، يمكنك إضافته إلى جلسة في محرر PDF: صورة أو ملف PDF للإدراج أو مرفق. تظل شهادات التوقيع محدودة دائمًا بـ 100 كيلوبايت. اضبطه على 0 لعدم وجود حد. |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | أكبر مستند تحرير، بالميغابايت، يمكن أن يرسله حفظ واحد في محرر PDF. المستند الأكبر يحصل على `413`. لا يقل عن 1. |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | أقصى عدد من جلسات محرر PDF يمكن لمستخدم واحد إبقاؤها مفتوحة في وقت واحد. فتح جلسة أخرى يحصل على `429` إلى أن تُغلَق إحداها أو تنتهي صلاحيتها. مع إيقاف المصادقة، ينطبق الحد على الجميع معًا. اضبطه على 0 لعدم وجود حد. |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | أقصى عدد من الملفات (الصور وملفات PDF والمرفقات والشهادات) يمكن أن تحتفظ بها جلسة واحدة في محرر PDF. اضبطه على 0 لعدم وجود حد. |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | المدة التي تحتفظ فيها جلسة محرر PDF الخاملة بنسختها المرفوعة والملفات المضافة. كل إجراء في المحرر يمدّدها. |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | أدلة مفصولة بنقطتين رأسيتين يبحث فيها محرر PDF عن خطوط Noto. الخط غير المثبّت يعود إلى أقرب خط قياسي، ويحذّر المحرر من ذلك. |
 | `MAX_CPU_UPSCALE_MP` | `4` | أكبر مدخل بالميغابكسل يقبله التكبير بالذكاء الاصطناعي على مضيف بلا GPU. ويُحدّ ناتج التكبير أيضًا بما يعادل 16 ضعف هذه القيمة (64 ميغابكسل افتراضيًا)، فيخفض معامل التكبير العالي حد المدخل أكثر. تُصغَّر الصورة الأكبر لتناسب الحد قبل التكبير؛ وإذا كان ذلك سيجعل النتيجة لا تزيد عن الأصل، يُرفض الطلب بدلًا من ذلك. يتخطى Lanczos حد المدخل لكنه لا يتخطى حد الناتج. اضبطه على 0 لإلغاء الحد، وهذا يحتاج إلى قدر كبير من الذاكرة: يبني RealESRGAN دائمًا مخزنًا مؤقتًا بحجم 4x داخليًا. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (بلا حد) | الحد الأقصى بالغيغابايت للحجم الإجمالي للملفات المرفوعة والنتائج المخزنة في مساحة العمل. بعد تجاوزه، تحصل عمليات الرفع وطلبات الأدوات على 503 حتى تنتهي صلاحية الملفات بعد `FILE_MAX_AGE_HOURS`. اضبطه على 0 لإلغاء الحد؛ ويظل التخزين المحلي يرفض الكتابة بالرمز 503 عندما يقل المتاح على القرص عن 0.5 غيغابايت. تشحن الصورة المنشورة القيمة `0`؛ ويبدأ البناء من المصدر عند 10. |
 | `MAX_WORKER_THREADS` | `0` (تلقائي) | الحد الأقصى لخيوط العمل في معالجة الصور. اضبطه على 0 للكشف التلقائي بحسب أنوية المعالج المتاحة. |

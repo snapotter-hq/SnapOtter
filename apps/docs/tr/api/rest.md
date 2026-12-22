@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: befc205bbdd7
+i18n_output_hash: cee4b42660b8
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `fill-pdf-form` | PDF Formu Doldur | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF'yi Redakte Et | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | PDF Notları | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | PDF `file` (şifreliyse `password`) veya bir düzenleyici `sessionId` ile bir `ops` düzenleme belgesi JSON'u içeren özel multipart yol |
 | `sign-pdf` | PDF İmzala | PDF `file`, imza dosyaları `sig0`, `sig1` ve `placements` JSON dizisi içeren özel multipart yol |
 | `pdf-to-text` | PDF'den Metne | - |
 | `pdf-to-excel` | PDF'den Excel'e | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/tr/guide/pdf-editor), sayfa sırasını ve her değişikliği listeleyen tek bir JSON nesnesi olan bir düzenleme belgesiyle çalışır. Sunucu bunu PDF'ye uygular ve sonucu döndürür. Web düzenleyicinin kullandığı rotaların aynısını kullanabilirsiniz. Her rota diğer araçlarla aynı kimlik doğrulamayı ister ve `/api/v1/tools/pdf/edit-pdf` altında yer alır.
+
+Görüntü, eklenecek PDF veya sertifika içermeyen tek seferlik bir düzenleme için oturumu atlayın ve `file` ile `ops` değerlerini tek istekte `POST /api/v1/tools/pdf/edit-pdf` adresine gönderin.
+
+### Oturum akışı {#pdf-editor-session-flow}
+
+Aşağıdaki yollar `/api/v1/tools/pdf/edit-pdf` yoluna görelidir.
+
+| Yöntem | Yol | Açıklama |
+|--------|-----|----------|
+| `POST` | `/session` | Multipart `file`, isteğe bağlı `password` ve `fileId` (bir kitaplık dosyası). Belgenin ilk sayfalarına ait sayfaları, metin aralıklarını, ek açıklamaları, form alanlarını ve ana hattı içeren `{"sessionId", "inspect"}` döndürür. Büyük bir dosya `jobId` ile `202` döndürür; iş bittiğinde aynı gövdeyi `/session/:id/inspect-result/:jobId` adresinden okuyun. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | Sıfır tabanlı bir aralık için sayfa ayrıntıları, çağrı başına en fazla 20 sayfa. |
+| `POST` | `/session/:id/assets` | Önce `kind`, sonra `file` içeren multipart. `kind` şunlardan biridir: `image`, `pdf` (eklenecek sayfalar), `cert` (bir `.p12` veya `.pfx`, en fazla 100 KB) ya da `attachment`. `{"assetId"}` döndürür; bir `pdf` ayrıca kendi `inspect` verisini döndürür. Kimliğe düzenleme belgesinden başvurun. |
+| `GET` | `/session/:id/signatures` | Dosyada zaten bulunan dijital imzalar: imzalayan, zaman, `intact`, `modifiedAfter`, `coversWholeDocument`. `trusted` her zaman `false` olur; çevrimiçi hiçbir şey denetlenmez. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. OCR çalıştırır, oturumun PDF'sini aranabilir sonuçla değiştirir ve `{"ocr", "inspect"}` döndürür. |
+| `GET` | `/session/:id/source` | Oturumun geçerli PDF'si (parolayı verdiyseniz şifresi çözülmüş). |
+| `GET` | `/fonts/:fontId/:style` | Pakete dahil bir düzenleyici yazı tipi dosyası. |
+| `POST` | `/` | Kaydet: `sessionId` (veya `file` ve `password`), `ops` ve isteğe bağlı olarak `clientJobId`, `fileId` ve `saveMode`. Olağan araç yanıtını, ayrıca `warnings`, `replaceSkipped` ve `readOnlyFilled` alanlarını döndürür; daha uzun bir kayıt `202` döndürür ve aynı alanlar işin tamamlanma `result` değerinde gelir. |
+| `DELETE` | `/session/:id` | Oturumu sonlandırır ve dosyalarını kaldırır. |
+
+Oturumlar onları oluşturan kullanıcıya aittir ve `PDF_EDITOR_SESSION_TTL_HOURS` süresince işlem yapılmazsa sona erer. Oturum, inceleme, OCR ve imza çağrıları `MAX_AI_JOBS_PER_USER` sınırına sayılır, bu yüzden bunları tek tek çalıştırın. Bir şeyler ters gittiğinde rotaların ne döndürdüğü için [PDF Editor hata kodları](/tr/api/errors#pdf-editor-codes) bölümüne bakın.
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### Düzenleme belgesi {#pdf-editor-ops}
+
+Sunucu, `ops` değerini `packages/shared/src/pdf-editor/ops.ts` içindeki şemaya (`editDocumentSchema`) göre doğrular ve ilk sorunları adlandıran bir `details` dizesiyle birlikte `INVALID_OPS` koduyla `400` yanıtı verir. İsteğe bağlı alanlar varsayılan değerlerini alır.
+
+| Alan | İçerik |
+|------|--------|
+| `version` | Her zaman `1`. |
+| `pages` | Çıktı sayfa listesi, sırasıyla. Her girdinin benzersiz bir `id` değeri ve `0`, `90`, `180` ya da `270` olan bir `rotate` değeri vardır ve şunlardan biridir: `{"kind":"source","source":"base","index":N}` (oturumun PDF'sinin sıfır tabanlı N. sayfası veya `source` değeri eklenmiş bir PDF'nin varlık kimliği olarak ayarlanmış), `{"kind":"blank","width","height"}` (punto cinsinden) ya da `{"kind":"image","assetId","width","height"}`. İsteğe bağlı bir `cropBox` kırpmayı belirler. Listeden çıkarılan bir kaynak sayfa silinir. |
+| `objects` | Eklenen veya değiştirilen her şey. Her birinin benzersiz bir `id` değeri, `pages` içinden bir `pageId` değeri ve bir `type` değeri vardır. |
+| `document` | `formValues` (alan adına göre), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark` ve `attachments`. |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (parolalar ve izinler) ve `digitalSignature` (bir `cert` varlığı, parolası, bir alan ve isteğe bağlı neden, konum ve iletişim bilgisi). |
+
+Geometri, dönmemiş sayfa uzayında PDF puntosu cinsindendir ve başlangıç noktası sol üsttür. Renkler `#rrggbb` biçimindedir. `inspect` yanıtı, üzerine inşa edeceğiniz aralıkları, kutuları ve xref değerlerini verir.
+
+Nesne `type` değerleri:
+
+| `type` | Amaç |
+|--------|------|
+| `textEdit` | Mevcut tek bir metin aralığını değiştirir: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`. |
+| `textBox` | Yeni metin: `rect`, `text`, `font`, `size`, `color`, ayrıca hizalama, arka plan, kenarlık, döndürme ve opaklık. `mode` değeri `content` veya `annotation` olur. |
+| `image` | Yerleştirilmiş bir görüntü: `rect`, `assetId`, döndürme, opaklık, kırpma. |
+| `whiteout` | Dolgulu bir dikdörtgen. İçeriği kaldırmadan örter. |
+| `link` | Bir `url` (`http`, `https`, `mailto`) veya bir `page` hedefi olan tıklanabilir bir `rect`. |
+| `markup` | `quads` üzerinde `highlight`, `underline`, `strikeout` veya `squiggly`. |
+| `note`, `ink`, `shape`, `stamp`, `measure` | Yerel ek açıklamalar: yapışkan not, serbest çizgiler, şekiller (rect, ellipse, line, arrow, polyline, polygon, cloud), damgalar ve ölçümler. Ek açıklamalar; yorum metni, yanıtlar ve inceleme durumu içeren isteğe bağlı bir `meta` alır. |
+| `redaction` | `rects` altındaki içeriğin kalıcı olarak kaldırılması, `fill` ve isteğe bağlı `overlayText` ile. |
+| `formField` | Yeni veya değiştirilmiş bir form alanı: metin, onay kutusu, radyo, combo, liste, imza veya düğme. |
+| `annotPatch`, `annotDelete`, `widgetDelete` | Mevcut bir ek açıklamayı veya pencere öğesini `xref` ile değiştirir ya da siler. |
+
+Yazı tipleri `family` ile seçilir: `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times` veya `courier` gibi bir katalog kimliği, bir CJK veya yazı sistemi ailesi ya da bir aralığın gömülü yazı tipi metni kapsıyorsa onu yeniden kullanmak için `original`. Sayfalar, nesneler, düzenleme belgesi boyutu ve eklenen dosyalar için sınırlar geçerlidir; [Yapılandırma](/tr/guide/configuration#processing-limits) sayfasındaki `PDF_EDITOR_*` değişkenlerine bakın.
+
+Bu belge, 1. sayfaya bir metin kutusu ekler, bir satırı vurgular, bir dikdörtgeni karartır ve bir form alanını doldurur:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+Kayıt sonuçları `warnings` içerebilir: bir `code` (örneğin `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), ilgili `objectId` ve bir ileti içeren nesneler. Bir uyarı kaydı başarısız kılmaz. `replaceSkipped`, farklı biçimli metne denk gelen bul-ve-değiştir eşleşmelerini sayar; `readOnlyFilled` ise yine de doldurulan salt okunur alanları adlandırır.
 
 ## Dosya Kitaplığı {#file-library}
 

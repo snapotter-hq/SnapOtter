@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: e831acc50451
+i18n_output_hash: ed2899560763
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `fill-pdf-form` | Заповнити PDF-форму | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Редагування PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Анотації PDF | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | Власний multipart-маршрут з PDF `file` (і `password`, якщо файл зашифровано) або `sessionId` редактора, а також JSON документа редагування `ops` |
 | `sign-pdf` | Підпис PDF | Власний multipart-маршрут з PDF `file`, файлами підписів `sig0`, `sig1` і JSON-масивом `placements` |
 | `pdf-to-text` | PDF у текст | - |
 | `pdf-to-excel` | PDF в Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/uk/guide/pdf-editor) працює з документом редагування: одним JSON-об'єктом, який перелічує порядок сторінок і кожну зміну. Сервер застосовує його до PDF і повертає результат. Ви можете користуватися тими самими маршрутами, що й вебредактор. Кожен маршрут вимагає такої самої автентифікації, як і інші інструменти, і розташований за адресою `/api/v1/tools/pdf/edit-pdf`.
+
+Для разової правки без зображень, вставлених PDF чи сертифікатів пропустіть сеанс і надішліть `file` та `ops` на `POST /api/v1/tools/pdf/edit-pdf` одним запитом.
+
+### Послідовність роботи із сеансом {#pdf-editor-session-flow}
+
+Наведені нижче шляхи відраховуються від `/api/v1/tools/pdf/edit-pdf`.
+
+| Метод | Шлях | Опис |
+|--------|------|-------------|
+| `POST` | `/session` | Multipart з `file`, необов'язково `password` і `fileId` (файл бібліотеки). Повертає `{"sessionId", "inspect"}` зі сторінками документа, текстовими фрагментами, анотаціями, полями форм і змістом для перших сторінок. Великий файл повертає `202` з `jobId`; коли завдання завершиться, прочитайте те саме тіло з `/session/:id/inspect-result/:jobId`. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | Відомості про сторінки для діапазону з нуля, не більше 20 сторінок за виклик. |
+| `POST` | `/session/:id/assets` | Multipart, спершу `kind`, потім `file`. `kind` може бути `image`, `pdf` (сторінки для вставки), `cert` (`.p12` або `.pfx`, не більше 100 КБ) або `attachment`. Повертає `{"assetId"}`; для `pdf` також повертає його `inspect`. Посилайтеся на цей ідентифікатор у документі редагування. |
+| `GET` | `/session/:id/signatures` | Цифрові підписи, які вже є у файлі: підписувач, час, `intact`, `modifiedAfter`, `coversWholeDocument`. `trusted` завжди `false`; нічого не перевіряється онлайн. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. Запускає OCR, замінює PDF сеансу результатом із текстовим шаром і повертає `{"ocr", "inspect"}`. |
+| `GET` | `/session/:id/source` | Поточний PDF сеансу (розшифрований, якщо ви вказали пароль). |
+| `GET` | `/fonts/:fontId/:style` | Вбудований файл шрифту редактора. |
+| `POST` | `/` | Збереження: `sessionId` (або `file` і `password`), `ops` і за потреби `clientJobId`, `fileId` та `saveMode`. Повертає звичайне корисне навантаження інструмента плюс `warnings`, `replaceSkipped` і `readOnlyFilled`; довше збереження повертає `202`, а ті самі поля надходять у `result` завершення завдання. |
+| `DELETE` | `/session/:id` | Завершити сеанс і видалити його файли. |
+
+Сеанси належать користувачеві, який їх створив, і спливають після `PDF_EDITOR_SESSION_TTL_HOURS` бездіяльності. Виклики сеансу, inspect, OCR і підписів зараховуються до `MAX_AI_JOBS_PER_USER`, тож виконуйте їх по одному. Що повертають маршрути в разі помилки, дивіться в розділі [Коди помилок PDF Editor](/uk/api/errors#pdf-editor-codes).
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### Документ редагування {#pdf-editor-ops}
+
+Сервер перевіряє `ops` за схемою в `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) і відповідає `400` з кодом `INVALID_OPS` і рядком `details`, що називає перші проблеми. Необов'язкові поля отримують значення за замовчуванням.
+
+| Поле | Вміст |
+|-------|----------|
+| `version` | Завжди `1`. |
+| `pages` | Вихідний список сторінок за порядком. Кожен запис має унікальний `id` і `rotate` зі значенням `0`, `90`, `180` або `270` та є одним із: `{"kind":"source","source":"base","index":N}` (сторінка N, з нуля, PDF сеансу, або `source` зі значенням ідентифікатора ресурсу вставленого PDF), `{"kind":"blank","width","height"}` (у пунктах) або `{"kind":"image","assetId","width","height"}`. Необов'язковий `cropBox` задає обрізання. Вихідна сторінка, відсутня у списку, видаляється. |
+| `objects` | Усе, що додано або змінено. Кожен має унікальний `id`, `pageId` зі списку `pages` і `type`. |
+| `document` | `formValues` (за назвою поля), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark` і `attachments`. |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (паролі та дозволи) і `digitalSignature` (ресурс `cert`, його пароль, поле та необов'язково причина, місце й контакт). |
+
+Геометрія задається в пунктах PDF у неповерненому просторі сторінки з початком координат у лівому верхньому куті. Кольори мають вигляд `#rrggbb`. Відповідь `inspect` дає фрагменти, рамки й xref, на яких можна будувати правки.
+
+Значення `type` об'єктів:
+
+| `type` | Призначення |
+|--------|---------|
+| `textEdit` | Заміна одного наявного текстового фрагмента: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`. |
+| `textBox` | Новий текст: `rect`, `text`, `font`, `size`, `color`, а також вирівнювання, тло, рамка, поворот і непрозорість. `mode` має значення `content` або `annotation`. |
+| `image` | Розміщене зображення: `rect`, `assetId`, поворот, непрозорість, обрізання. |
+| `whiteout` | Залитий прямокутник. Закриває вміст, але не видаляє його. |
+| `link` | Клікабельний `rect` з `url` (`http`, `https`, `mailto`) або цільовою `page`. |
+| `markup` | `highlight`, `underline`, `strikeout` або `squiggly` над `quads`. |
+| `note`, `ink`, `shape`, `stamp`, `measure` | Рідні анотації: стікер-нотатка, штрихи від руки, фігури (rect, ellipse, line, arrow, polyline, polygon, cloud), штампи та вимірювання. Анотації мають необов'язковий `meta` з текстом коментаря, відповідями й статусом перегляду. |
+| `redaction` | Остаточне видалення під `rects`, з `fill` і необов'язковим `overlayText`. |
+| `formField` | Нове або замінене поле форми: текст, прапорець, перемикач, combo, список, підпис або кнопка. |
+| `annotPatch`, `annotDelete`, `widgetDelete` | Зміна або видалення наявної анотації чи віджета за `xref`. |
+
+Шрифти вибираються за `family`: ідентифікатор каталогу, як-от `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times` або `courier`, родина CJK чи іншого письма, або `original`, щоб повторно використати вбудований шрифт фрагмента, коли він покриває текст. Діють обмеження на сторінки, об'єкти, розмір документа редагування та додані файли; див. змінні `PDF_EDITOR_*` у розділі [Конфігурація](/uk/guide/configuration#processing-limits).
+
+Цей документ додає текстовий блок, виділяє рядок, затемнює прямокутник і заповнює поле форми на сторінці 1:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+Результати збереження можуть містити `warnings`: об'єкти з `code` (наприклад `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), `objectId`, якого вони стосуються, і повідомленням. Попередження не призводить до збою збереження. `replaceSkipped` рахує збіги пошуку й заміни, які перетинали текст із різним оформленням, а `readOnlyFilled` називає поля лише для читання, які було заповнено попри це.
 
 ## Бібліотека файлів {#file-library}
 

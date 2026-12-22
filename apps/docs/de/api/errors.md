@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: 34af9c6b9246
+i18n_output_hash: 11d338bd3a5a
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `OCR_QUEUE_FAILED` | 503 | Der Server konnte den OCR-Auftrag nicht in die Warteschlange stellen, meist weil Redis oder der Queuedienst nicht erreichbar ist. | Versuchen Sie es in Kürze erneut. Bleibt es dabei, prüfen Sie, ob Redis läuft und erreichbar ist. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata hat die vorhandenen EXIF-Daten des Bildes als beschädigt erkannt, daher kann es sie nicht sicher neu schreiben. | Entfernen Sie die Metadaten zuerst mit Remove Image Metadata und bearbeiten Sie sie dann. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML oder Markdown zu PDF hat einen Verweis auf ein Bild, ein Stylesheet oder eine Schriftart im Netzwerk gefunden, die der Server nicht abruft. | Betten Sie die Ressource in die Datei ein (zum Beispiel als `data:`-URI) und versuchen Sie es dann erneut. |
+
+## PDF-Editor {#pdf-editor-codes}
+
+Diese Codes stammen von den edit-pdf-Routen unter `/api/v1/tools/pdf/edit-pdf`.
+
+| `code` | Status | Bedeutung | Was zu tun ist |
+|--------|--------|---------|------------|
+| `SESSION_NOT_FOUND` | 404 | Die Bearbeitungssitzung existiert nicht, ist abgelaufen oder gehört einem anderen Benutzer. | Öffnen Sie die PDF erneut, um eine neue Sitzung zu starten. |
+| `SESSION_LIMIT` | 429 | Sie haben bereits die maximale Anzahl offener Editor-Sitzungen. | Schließen Sie eine Sitzung mit `DELETE /session/:id` und versuchen Sie es dann erneut. |
+| `NO_SOURCE` | 400 | Ein Speichervorgang ohne Sitzung enthielt keine PDF-Datei. | Senden Sie die PDF als `file`-Teil oder geben Sie eine `sessionId` an. |
+| `INVALID_RANGE` | 400 | Der Seitenbereich `from` und `to` einer Inspect-Anfrage ist ungültig. Das Feld `details` nennt den Grund. | Senden Sie einen Bereich innerhalb des Dokuments, höchstens 20 Seiten auf einmal. |
+| `INVALID_OPS` | 400 | Das Bearbeitungsdokument fehlt oder entspricht nicht dem Schema. Das Feld `details` nennt das Problem. | Senden Sie ein Bearbeitungsdokument, das dem Schema folgt. |
+| `OPS_TOO_LARGE` | 413 | Das Bearbeitungsdokument überschreitet das Größenlimit (`PDF_EDITOR_MAX_OPS_MB`). | Senden Sie weniger Änderungen oder bitten Sie einen Administrator, das Limit zu erhöhen. |
+| `OPS_MISSING` | 400 | Das gespeicherte Bearbeitungsdokument für diesen Speichervorgang wurde entfernt, bevor der Job lief. | Nehmen Sie die Änderungen erneut vor und speichern Sie. |
+| `TOO_MANY_OBJECTS` | 400 | Die Bearbeitung enthält mehr Objekte, als der Server erlaubt. | Verteilen Sie die Arbeit auf mehrere Speichervorgänge oder bitten Sie einen Administrator, das Limit zu erhöhen. |
+| `ASSET_KIND_REQUIRED` | 400 | Ein Asset-Upload hat seine Datei vor dem Feld `kind` gesendet. | Senden Sie `kind` vor dem Datei-Teil. |
+| `INVALID_ASSET_KIND` | 400 | `kind` ist keine der akzeptierten Asset-Arten. | Verwenden Sie eine Art, die im `error`-Text genannt wird. |
+| `INVALID_ASSET` | 400 | Das hochgeladene Asset ist leer, kein gültiges PNG- oder JPEG-Bild oder ein Zertifikat, das keine `.p12`- oder `.pfx`-Datei ist. | Laden Sie eine gültige Datei des richtigen Typs hoch. |
+| `ASSET_TOO_LARGE` | 413 | Eine Zertifikatsdatei ist größer als 100 KB. | Laden Sie eine kleinere `.p12`- oder `.pfx`-Datei hoch. |
+| `TOO_MANY_ASSETS` | 413 | Die Sitzung enthält bereits die maximale Anzahl hochgeladener Dateien. | Starten Sie eine neue Sitzung oder entfernen Sie Assets, die Sie nicht mehr brauchen. |
+| `ASSET_MISSING` | 400 | Die Bearbeitung verwendet eine hochgeladene Datei, die nicht in dieser Sitzung liegt oder die entfernt wurde, bevor der Job lief. | Laden Sie die Datei erneut hoch und speichern Sie dann. |
+| `ASSET_NOT_FOUND` | 404 | Die eingefügte PDF, die Sie prüfen wollten, liegt nicht in dieser Sitzung. | Laden Sie sie erneut mit `POST /session/:id/assets` hoch und versuchen Sie es dann erneut. |
 
 ## Dateien {#file-codes}
 

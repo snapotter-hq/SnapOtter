@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: 95a87d051945
+i18n_output_hash: 0f5275363b67
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `fill-pdf-form` | تعبئة نموذج PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | تنقيح PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | التعليق على PDF | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | مسار multipart مخصص مع PDF `file` (و`password` عند التشفير) أو `sessionId` لمحرر، إضافة إلى JSON لمستند التحرير `ops` |
 | `sign-pdf` | توقيع PDF | مسار multipart مخصص مع PDF `file`، وملفات التوقيع `sig0`، و`sig1`، ومصفوفة JSON `placements` |
 | `pdf-to-text` | PDF إلى نص | - |
 | `pdf-to-excel` | PDF إلى Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+يعمل [PDF Editor](/ar/guide/pdf-editor) انطلاقًا من مستند تحرير: كائن JSON واحد يسرد ترتيب الصفحات وكل تغيير. يطبّقه الخادم على ملف PDF ويعيد النتيجة. يمكنك استخدام المسارات نفسها التي يستخدمها محرر الويب. يحتاج كل مسار إلى المصادقة نفسها المطلوبة للأدوات الأخرى، ويقع تحت `/api/v1/tools/pdf/edit-pdf`.
+
+لتعديل لمرة واحدة بلا صور أو ملفات PDF مُدرَجة أو شهادات، تجاوز الجلسة وأرسل `file` و`ops` إلى `POST /api/v1/tools/pdf/edit-pdf` في طلب واحد.
+
+### تدفق الجلسة {#pdf-editor-session-flow}
+
+المسارات أدناه نسبية إلى `/api/v1/tools/pdf/edit-pdf`.
+
+| الطريقة | المسار | الوصف |
+|--------|------|-------------|
+| `POST` | `/session` | multipart مع `file`، و`password` و`fileId` (ملف من المكتبة) اختياريان. يعيد `{"sessionId", "inspect"}` مع صفحات المستند ومقاطع النص والتعليقات التوضيحية وحقول النماذج والمخطط التفصيلي لأول الصفحات. الملف الكبير يعيد `202` مع `jobId`؛ اقرأ المحتوى نفسه من `/session/:id/inspect-result/:jobId` عند انتهاء المهمة. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | تفاصيل الصفحات لنطاق يبدأ من الصفر، بحد أقصى 20 صفحة في الاستدعاء. |
+| `POST` | `/session/:id/assets` | multipart مع `kind` أولًا ثم `file`. قيمة `kind` هي `image` أو `pdf` (صفحات للإدراج) أو `cert` (ملف `.p12` أو `.pfx` بحد أقصى 100 كيلوبايت) أو `attachment`. يعيد `{"assetId"}`؛ وملف `pdf` يعيد أيضًا `inspect` الخاص به. أشر إلى المعرّف من مستند التحرير. |
+| `GET` | `/session/:id/signatures` | التوقيعات الرقمية الموجودة بالفعل في الملف: الموقِّع والوقت و`intact` و`modifiedAfter` و`coversWholeDocument`. القيمة `trusted` تكون `false` دائمًا؛ لا يُتحقَّق من شيء عبر الإنترنت. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. يشغّل OCR، ويستبدل ملف PDF الخاص بالجلسة بالنتيجة القابلة للبحث، ويعيد `{"ocr", "inspect"}`. |
+| `GET` | `/session/:id/source` | ملف PDF الحالي للجلسة (مفكوك التشفير إذا قدّمت كلمة المرور). |
+| `GET` | `/fonts/:fontId/:style` | ملف خط مضمَّن في المحرر. |
+| `POST` | `/` | حفظ: `sessionId` (أو `file` و`password`)، و`ops`، واختياريًا `clientJobId` و`fileId` و`saveMode`. يعيد حمولة الأداة المعتادة مع `warnings` و`replaceSkipped` و`readOnlyFilled`؛ والحفظ الأطول يعيد `202` وتصل الحقول نفسها في `result` الخاص بإكمال المهمة. |
+| `DELETE` | `/session/:id` | إنهاء الجلسة وإزالة ملفاتها. |
+
+تعود الجلسات إلى المستخدم الذي أنشأها وتنتهي صلاحيتها بعد `PDF_EDITOR_SESSION_TTL_HOURS` من الخمول. تُحتسب استدعاءات الجلسة والفحص وOCR والتوقيعات ضمن `MAX_AI_JOBS_PER_USER`، لذا شغّلها واحدًا تلو الآخر. راجع [رموز أخطاء محرر PDF](/ar/api/errors#pdf-editor-codes) لمعرفة ما تعيده المسارات عند حدوث خطأ.
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### مستند التحرير {#pdf-editor-ops}
+
+يتحقق الخادم من `ops` وفق المخطط في `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) ويرد بـ `400` مع الرمز `INVALID_OPS` ونص `details` يسمّي أولى المشكلات. الحقول الاختيارية تأخذ قيمها الافتراضية.
+
+| الحقل | المحتوى |
+|-------|----------|
+| `version` | دائمًا `1`. |
+| `pages` | قائمة صفحات الإخراج بالترتيب. لكل عنصر `id` فريد و`rotate` بقيمة `0` أو `90` أو `180` أو `270`، وهو أحد: `{"kind":"source","source":"base","index":N}` (الصفحة N، من الصفر، من ملف PDF الخاص بالجلسة، أو `source` مضبوطًا على معرّف ملف PDF مُدرَج)، أو `{"kind":"blank","width","height"}` (بالنقاط)، أو `{"kind":"image","assetId","width","height"}`. يحدد `cropBox` الاختياري القص. صفحة المصدر المتروكة خارج القائمة تُحذف. |
+| `objects` | كل ما أُضيف أو تغيّر. لكل منها `id` فريد و`pageId` من `pages` و`type`. |
+| `document` | `formValues` (حسب اسم الحقل) و`deleteFields` و`redactSearch` و`replaceAll` و`bookmarks` و`metadata` و`pageLabels` و`headerFooter` و`bates` و`watermark` و`attachments`. |
+| `export` | `flatten` و`scrubMetadata` و`linearize` و`encrypt` (كلمات المرور والأذونات) و`digitalSignature` (ملف `cert` وكلمة مروره وحقل، وسبب وموقع وجهة اتصال اختيارية). |
+
+الهندسة بنقاط PDF في فضاء الصفحة غير المدوَّرة، والأصل في أعلى اليسار. الألوان بصيغة `#rrggbb`. تعطيك استجابة `inspect` المقاطع والصناديق وقيم xref التي تبني عليها.
+
+قيم `type` للعناصر:
+
+| `type` | الغرض |
+|--------|-------|
+| `textEdit` | استبدال مقطع نص موجود واحد: `bbox` و`origin` و`dir` و`originalText` و`text` و`font` و`originalFont` و`size` و`color`. |
+| `textBox` | نص جديد: `rect` و`text` و`font` و`size` و`color`، إضافة إلى المحاذاة والخلفية والحد والتدوير والشفافية. `mode` هو `content` أو `annotation`. |
+| `image` | صورة موضوعة: `rect` و`assetId` والتدوير والشفافية والقص. |
+| `whiteout` | مستطيل معبّأ. يغطي المحتوى دون إزالته. |
+| `link` | `rect` قابل للنقر مع `url` (`http` أو `https` أو `mailto`) أو هدف `page`. |
+| `markup` | `highlight` أو `underline` أو `strikeout` أو `squiggly` فوق `quads`. |
+| `note` و`ink` و`shape` و`stamp` و`measure` | تعليقات توضيحية أصلية: ملاحظة لاصقة وخطوط حرة وأشكال (rect وellipse وline وarrow وpolyline وpolygon وcloud) وأختام وقياسات. تأخذ التعليقات التوضيحية `meta` اختياريًا مع نص التعليق والردود وحالة المراجعة. |
+| `redaction` | إزالة دائمة تحت `rects`، مع `fill` و`overlayText` اختياري. |
+| `formField` | حقل نموذج جديد أو بديل: text أو checkbox أو radio أو combo أو list أو signature أو button. |
+| `annotPatch` و`annotDelete` و`widgetDelete` | تغيير تعليق توضيحي أو عنصر واجهة موجود أو حذفه حسب `xref`. |
+
+تُختار الخطوط حسب `family`: معرّف من الكتالوج مثل `noto-sans` أو `noto-serif` أو `noto-sans-mono` أو `helvetica` أو `times` أو `courier`، أو عائلة CJK أو عائلة لغة، أو `original` لإعادة استخدام الخط المضمَّن في المقطع عندما يغطي النص. تنطبق حدود على الصفحات والعناصر وحجم مستند التحرير والملفات المضافة؛ راجع متغيرات `PDF_EDITOR_*` في [الإعدادات](/ar/guide/configuration#processing-limits).
+
+يضيف هذا المستند مربع نص، ويبرز سطرًا، وينقّح مستطيلًا، ويملأ حقل نموذج في الصفحة 1:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+يمكن أن تتضمن نتائج الحفظ `warnings`: كائنات تحمل `code` (مثل `FONT_FALLBACK` و`TEXT_OVERFLOW` و`SIGNATURE_INVALIDATED` و`REDACT_NO_MATCH`) و`objectId` الذي تخصه ورسالة. التحذير لا يُفشل الحفظ. يحصي `replaceSkipped` مطابقات البحث والاستبدال التي عبرت نصًا بأنماط مختلفة، ويسمّي `readOnlyFilled` الحقول للقراءة فقط التي مُلئت مع ذلك.
 
 ## مكتبة الملفات {#file-library}
 

@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: 0950a5e52ff9
+i18n_output_hash: 32e3ee3a8b9f
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `fill-pdf-form` | กรอกแบบฟอร์ม PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | ปกปิดข้อมูล PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | ใส่คำอธิบายประกอบ PDF | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | เส้นทาง multipart กำหนดเองพร้อม PDF `file` (และ `password` เมื่อไฟล์เข้ารหัส) หรือ `sessionId` ของตัวแก้ไข พร้อม JSON เอกสารการแก้ไข `ops` |
 | `sign-pdf` | ลงนาม PDF | เส้นทาง multipart กำหนดเองพร้อม PDF `file`, ไฟล์ลายเซ็น `sig0`, `sig1` และอาร์เรย์ JSON `placements` |
 | `pdf-to-text` | PDF เป็นข้อความ | - |
 | `pdf-to-excel` | PDF เป็น Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/th/guide/pdf-editor) ทำงานจากเอกสารการแก้ไข ซึ่งเป็นออบเจ็กต์ JSON เดียวที่ระบุลำดับหน้าและทุกการเปลี่ยนแปลง เซิร์ฟเวอร์นำไปใช้กับ PDF แล้วส่งผลลัพธ์กลับมา คุณใช้เส้นทางเดียวกับตัวแก้ไขบนเว็บได้ ทุกเส้นทางต้องใช้การยืนยันตัวตนแบบเดียวกับเครื่องมืออื่น และอยู่ใต้ `/api/v1/tools/pdf/edit-pdf`
+
+สำหรับการแก้ไขครั้งเดียวที่ไม่มีรูปภาพ PDF ที่แทรก หรือใบรับรอง ให้ข้ามเซสชันและส่ง `file` กับ `ops` ไปที่ `POST /api/v1/tools/pdf/edit-pdf` ในคำขอเดียว
+
+### ขั้นตอนของเซสชัน {#pdf-editor-session-flow}
+
+เส้นทางด้านล่างเป็นเส้นทางสัมพัทธ์กับ `/api/v1/tools/pdf/edit-pdf`
+
+| Method | Path | คำอธิบาย |
+|--------|------|-------------|
+| `POST` | `/session` | Multipart `file` พร้อม `password` และ `fileId` (ไฟล์ในคลัง) ซึ่งเป็นตัวเลือก ส่งคืน `{"sessionId", "inspect"}` พร้อมหน้า ช่วงข้อความ คำอธิบายประกอบ ฟิลด์ฟอร์ม และโครงร่างของเอกสารสำหรับหน้าแรก ๆ ไฟล์ขนาดใหญ่จะส่งคืน `202` พร้อม `jobId` ให้อ่านเนื้อหาเดียวกันจาก `/session/:id/inspect-result/:jobId` เมื่องานเสร็จ |
+| `GET` | `/session/:id/inspect?from=0&to=19` | รายละเอียดหน้าสำหรับช่วงที่นับจากศูนย์ ไม่เกิน 20 หน้าต่อการเรียกหนึ่งครั้ง |
+| `POST` | `/session/:id/assets` | Multipart โดยมี `kind` มาก่อน แล้วจึงตามด้วย `file` `kind` เป็น `image`, `pdf` (หน้าที่จะแทรก), `cert` (ไฟล์ `.p12` หรือ `.pfx` ไม่เกิน 100 KB) หรือ `attachment` ส่งคืน `{"assetId"}` ส่วน `pdf` จะส่งคืน `inspect` ของตัวเองด้วย อ้างอิง id จากเอกสารการแก้ไข |
+| `GET` | `/session/:id/signatures` | ลายเซ็นดิจิทัลที่มีอยู่แล้วในไฟล์: ผู้ลงนาม เวลา `intact`, `modifiedAfter`, `coversWholeDocument` `trusted` เป็น `false` เสมอ เพราะไม่มีการตรวจสอบทางออนไลน์ |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}` รัน OCR แทนที่ PDF ของเซสชันด้วยผลลัพธ์ที่ค้นหาได้ และส่งคืน `{"ocr", "inspect"}` |
+| `GET` | `/session/:id/source` | PDF ปัจจุบันของเซสชัน (ถอดรหัสแล้วหากคุณระบุรหัสผ่าน) |
+| `GET` | `/fonts/:fontId/:style` | ไฟล์ฟอนต์ของตัวแก้ไขที่มาพร้อมระบบ |
+| `POST` | `/` | บันทึก: `sessionId` (หรือ `file` และ `password`), `ops` และ `clientJobId`, `fileId` และ `saveMode` ซึ่งเป็นตัวเลือก ส่งคืนเพย์โหลดของเครื่องมือตามปกติพร้อม `warnings`, `replaceSkipped` และ `readOnlyFilled` การบันทึกที่ใช้เวลานานกว่าจะส่งคืน `202` และฟิลด์เดียวกันจะมาในผลลัพธ์ `result` ตอนงานเสร็จ |
+| `DELETE` | `/session/:id` | จบเซสชันและลบไฟล์ของเซสชัน |
+
+เซสชันเป็นของผู้ใช้ที่สร้าง และหมดอายุหลังไม่มีการใช้งานนาน `PDF_EDITOR_SESSION_TTL_HOURS` ชั่วโมง การเรียกเซสชัน inspect OCR และลายเซ็นนับรวมใน `MAX_AI_JOBS_PER_USER` จึงควรเรียกทีละครั้ง ดู [รหัสข้อผิดพลาดของตัวแก้ไข PDF](/th/api/errors#pdf-editor-codes) สำหรับสิ่งที่เส้นทางเหล่านี้ส่งคืนเมื่อเกิดปัญหา
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### เอกสารการแก้ไข {#pdf-editor-ops}
+
+เซิร์ฟเวอร์ตรวจสอบ `ops` กับสคีมาใน `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) และตอบ `400` พร้อมรหัส `INVALID_OPS` และสตริง `details` ที่ระบุปัญหาแรก ๆ ฟิลด์ตัวเลือกจะใช้ค่าเริ่มต้น
+
+| ฟิลด์ | เนื้อหา |
+|-------|----------|
+| `version` | เป็น `1` เสมอ |
+| `pages` | รายการหน้าเอาต์พุตตามลำดับ แต่ละรายการมี `id` ที่ไม่ซ้ำและ `rotate` เป็น `0`, `90`, `180` หรือ `270` และเป็นหนึ่งใน: `{"kind":"source","source":"base","index":N}` (หน้า N นับจากศูนย์ของ PDF ในเซสชัน หรือตั้ง `source` เป็น id แอสเซ็ตของ PDF ที่แทรก), `{"kind":"blank","width","height"}` (หน่วยจุด) หรือ `{"kind":"image","assetId","width","height"}` `cropBox` ที่เป็นตัวเลือกใช้กำหนดการครอป หน้าต้นฉบับที่ไม่อยู่ในรายการจะถูกลบ |
+| `objects` | ทุกสิ่งที่เพิ่มหรือเปลี่ยน แต่ละรายการมี `id` ที่ไม่ซ้ำ `pageId` จาก `pages` และ `type` |
+| `document` | `formValues` (ตามชื่อฟิลด์), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark` และ `attachments` |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (รหัสผ่านและสิทธิ์) และ `digitalSignature` (แอสเซ็ต `cert` รหัสผ่านของมัน ฟิลด์ และเหตุผล สถานที่ และข้อมูลติดต่อซึ่งเป็นตัวเลือก) |
+
+เรขาคณิตใช้หน่วยจุด PDF ในพื้นที่หน้าที่ไม่หมุน โดยจุดกำเนิดอยู่ที่มุมซ้ายบน สีเป็น `#rrggbb` การตอบกลับ `inspect` ให้ช่วงข้อความ กรอบ และ xref สำหรับใช้สร้างการแก้ไข
+
+ค่า `type` ของออบเจ็กต์:
+
+| `type` | วัตถุประสงค์ |
+|--------|---------|
+| `textEdit` | แทนที่ช่วงข้อความเดิมหนึ่งช่วง: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color` |
+| `textBox` | ข้อความใหม่: `rect`, `text`, `font`, `size`, `color` พร้อมการจัดแนว พื้นหลัง เส้นขอบ การหมุน และความโปร่งใส `mode` เป็น `content` หรือ `annotation` |
+| `image` | ภาพที่วางไว้: `rect`, `assetId`, การหมุน ความโปร่งใส การครอป |
+| `whiteout` | สี่เหลี่ยมที่ถมสี ปิดเนื้อหาโดยไม่ลบออก |
+| `link` | `rect` ที่คลิกได้พร้อม `url` (`http`, `https`, `mailto`) หรือเป้าหมาย `page` |
+| `markup` | `highlight`, `underline`, `strikeout` หรือ `squiggly` บน `quads` |
+| `note`, `ink`, `shape`, `stamp`, `measure` | คำอธิบายประกอบแบบเนทีฟ: โน้ตติดหน้า เส้นลายมือ รูปร่าง (rect, ellipse, line, arrow, polyline, polygon, cloud) ตราประทับ และการวัด คำอธิบายประกอบมี `meta` เป็นตัวเลือกสำหรับข้อความความคิดเห็น การตอบกลับ และสถานะการตรวจทาน |
+| `redaction` | การลบถาวรใต้ `rects` พร้อม `fill` และ `overlayText` ที่เป็นตัวเลือก |
+| `formField` | ฟิลด์ฟอร์มใหม่หรือที่แทนที่: text, checkbox, radio, combo, list, signature หรือ button |
+| `annotPatch`, `annotDelete`, `widgetDelete` | เปลี่ยนหรือลบคำอธิบายประกอบหรือวิดเจ็ตที่มีอยู่ตาม `xref` |
+
+ฟอนต์เลือกด้วย `family`: id ในแค็ตตาล็อก เช่น `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times` หรือ `courier` ตระกูล CJK หรือสคริปต์ หรือ `original` เพื่อใช้ฟอนต์ที่ฝังในช่วงข้อความซ้ำเมื่อครอบคลุมข้อความนั้น มีขีดจำกัดสำหรับหน้า ออบเจ็กต์ ขนาดเอกสารการแก้ไข และไฟล์ที่เพิ่ม ดูตัวแปร `PDF_EDITOR_*` ใน [การกำหนดค่า](/th/guide/configuration#processing-limits)
+
+เอกสารนี้เพิ่มกล่องข้อความ ไฮไลต์หนึ่งบรรทัด ปกปิดหนึ่งสี่เหลี่ยม และกรอกฟิลด์ฟอร์มในหน้า 1:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+ผลการบันทึกอาจมี `warnings`: ออบเจ็กต์ที่มี `code` (เช่น `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`) `objectId` ที่เกี่ยวข้อง และข้อความ คำเตือนไม่ทำให้การบันทึกล้มเหลว `replaceSkipped` นับรายการที่ค้นหาและแทนที่ได้ซึ่งคร่อมข้อความที่มีสไตล์ต่างกัน และ `readOnlyFilled` ระบุฟิลด์แบบอ่านอย่างเดียวที่ถูกกรอกไปแล้ว
 
 ## คลังไฟล์ {#file-library}
 
