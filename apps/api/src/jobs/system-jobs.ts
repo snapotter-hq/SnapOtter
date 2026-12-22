@@ -48,6 +48,7 @@ export const SYSTEM_JOBS = {
   gdprExport: "system:gdpr-export",
   alertEvaluator: "system:alert-evaluator",
   scheduledPipeline: "system:scheduled-pipeline",
+  pdfEditorSessionSweep: "system:pdf-editor-session-sweep",
 } as const;
 
 // -- Scheduling ---------------------------------------------------------------
@@ -141,6 +142,9 @@ export async function scheduleSystemJobs(): Promise<void> {
   // schedule, so it survives the process that lost the write and fires again
   // as soon as Postgres answers.
   await q.upsertJobScheduler(SYSTEM_JOBS.jobReconciliation, { every: 5 * 60_000 });
+  // PDF editor sessions expire on their own TTL in Redis; storageTtl skips pe-
+  // dirs, so this sweep is what frees their files.
+  await q.upsertJobScheduler(SYSTEM_JOBS.pdfEditorSessionSweep, { every: 15 * 60_000 });
 }
 
 /** Enqueue a one-shot system job (e.g. startup cleanup trigger). */
@@ -203,6 +207,11 @@ const MONITOR_CONFIG: Record<string, MonitorConfig> = {
     schedule: { type: "crontab", value: "0 4 * * *" },
     checkinMargin: 30,
     maxRuntime: 60,
+  },
+  [SYSTEM_JOBS.pdfEditorSessionSweep]: {
+    schedule: { type: "interval", value: 15, unit: "minute" },
+    checkinMargin: 10,
+    maxRuntime: 10,
   },
 };
 
@@ -267,6 +276,10 @@ async function dispatchSystemJob(job: Job): Promise<unknown> {
     case SYSTEM_JOBS.libraryOrphanSweep: {
       const { libraryOrphanSweepJob } = await import("./library-orphan-sweep.js");
       return libraryOrphanSweepJob();
+    }
+    case SYSTEM_JOBS.pdfEditorSessionSweep: {
+      const { pdfEditorSessionSweepJob } = await import("./pdf-editor-session-sweep.js");
+      return pdfEditorSessionSweepJob();
     }
     case SYSTEM_JOBS.jobReconciliation: {
       const { reconcileStrandedJobs } = await import("./job-reconciliation.js");
@@ -477,6 +490,10 @@ export function owningJobIds(dirJobId: string): string[] {
     dirJobId.replace(/-f\d+(?:-s\d+)?$/, ""),
   ]);
   return [...ids];
+}
+
+function isPdfEditorSessionDir(dir: ObjectInfo): boolean {
+  return dir.key.split("/")[1]?.startsWith("pe-") === true;
 }
 
 const FINISHED_STATUSES = ["completed", "failed", "canceled"] as const;
@@ -752,7 +769,12 @@ async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
     }
   }
 
-  const expiredDirs = allDirs.filter((dir) => decideExpiry(dir, cutoffMs, rowsById) === "expired");
+  // PDF editor sessions outlive FILE_MAX_AGE_HOURS when the TTL is longer, and
+  // a local dir's mtime stops moving once its files are written, so age here
+  // would delete a live session. pdfEditorSessionSweep owns these dirs.
+  const expiredDirs = allDirs.filter(
+    (dir) => !isPdfEditorSessionDir(dir) && decideExpiry(dir, cutoffMs, rowsById) === "expired",
+  );
 
   // Age alone would delete the input of a job still waiting behind a backed-up
   // queue, so an expired dir survives while any job that owns it is in flight

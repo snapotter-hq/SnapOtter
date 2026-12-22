@@ -14,7 +14,7 @@ describe("toolSection", () => {
     expect(toolSection({ modality: "document", acceptedInputs: [".docx", ".odt"] })).toBe("files");
   });
 
-  it("partitions the catalog into exactly 41 PDF and 35 Files tools", () => {
+  it("partitions the catalog into exactly 42 PDF and 35 Files tools", () => {
     const bySection = (s: Section) =>
       TOOLS.filter((t) => toolSection(t) === s)
         .map((t) => t.id)
@@ -22,9 +22,10 @@ describe("toolSection", () => {
     expect(TOOLS.filter((t) => toolSection(t) === "image")).toHaveLength(123);
     expect(TOOLS.filter((t) => toolSection(t) === "video")).toHaveLength(65);
     expect(TOOLS.filter((t) => toolSection(t) === "audio")).toHaveLength(59);
-    expect(bySection("pdf")).toHaveLength(41);
+    expect(bySection("pdf")).toHaveLength(42);
     expect(bySection("files")).toHaveLength(35);
     expect(bySection("pdf")).toContain("sign-pdf");
+    expect(bySection("pdf")).toContain("edit-pdf");
     expect(bySection("pdf")).toContain("merge-pdf");
     expect(bySection("pdf")).toContain("ocr-pdf");
     expect(bySection("files")).toContain("word-to-pdf");

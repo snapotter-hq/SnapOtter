@@ -1,7 +1,7 @@
-import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { setEncoderInventoryForTests } from "../../../packages/media-engine/src/encoders.js";
+import { toolRouteFiles } from "../../helpers/tool-route-files.js";
 
 /**
  * #1270: encoders are resolved when a job builds its command line, never when
@@ -14,9 +14,7 @@ import { setEncoderInventoryForTests } from "../../../packages/media-engine/src/
  * builds encoder args proves none of them resolves at load.
  */
 const API_SRC = join(import.meta.dirname, "../../../apps/api/src");
-const TOOL_ROUTES = readdirSync(join(API_SRC, "routes/tools"))
-  .filter((f) => f.endsWith(".ts"))
-  .map((f) => `routes/tools/${f}`);
+const TOOL_ROUTES = toolRouteFiles(join(API_SRC, "routes/tools")).map((f) => `routes/tools/${f}`);
 const MODULES = [...TOOL_ROUTES, "routes/file-preview.ts", "lib/media-tool.ts"];
 
 afterAll(() => setEncoderInventoryForTests(undefined));

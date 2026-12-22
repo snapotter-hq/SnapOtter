@@ -20,17 +20,18 @@
  * that today; if one appears, extend the predicate along with it.
  */
 
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { toolRouteFiles } from "../../helpers/tool-route-files.js";
 
 const thisDir = dirname(fileURLToPath(import.meta.url));
 const TOOLS_DIR = join(thisDir, "../../../apps/api/src/routes/tools");
 
 function toolRouteSources(): Array<{ file: string; source: string }> {
-  return readdirSync(TOOLS_DIR)
-    .filter((f) => f.endsWith(".ts") && f !== "index.ts")
+  return toolRouteFiles(TOOLS_DIR)
+    .filter((f) => f !== "index.ts")
     .map((file) => ({ file, source: readFileSync(join(TOOLS_DIR, file), "utf8") }));
 }
 

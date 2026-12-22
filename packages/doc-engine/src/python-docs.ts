@@ -1,7 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { runDocsScript, runDocsScriptWithWarnings } from "@snapotter/ai";
 import {
+  type ApplyWarning,
   type FontFormat,
+  type InspectResult,
   isSafeMessageError,
   SafeError,
   type SignPlacement,
@@ -883,4 +885,186 @@ export async function pdfAnnotatePy(
     throw new Error(`doc_annotate failed: ${stdout.slice(0, 200)}`);
   }
   return { placed: parsed.placed };
+}
+
+const PDF_EDITOR_INSPECT_TIMEOUT_MS = 120_000;
+const PDF_EDITOR_LONG_TIMEOUT_MS = 600_000;
+
+/**
+ * Run one doc_editor_* script and return its parsed result. The scripts exit 0
+ * with `{error, code}` for caller-fixable problems (wrong password, bad cert,
+ * missing field), which become a coded ToolInputError; a nonzero exit loses
+ * the code in the bridge, so it is kept for crashes. A reply without `ok`
+ * is a script failure, never a success.
+ */
+async function runPdfEditorScript<T extends object>(
+  script: string,
+  args: Record<string, unknown>,
+  runOpts: DocsScriptOptions | undefined,
+): Promise<T> {
+  const stdout = await runDocsScript(script, args, ...(runOpts ? [runOpts] : [])).catch(
+    withDamageClassification,
+  );
+  const parsed = parseDocsJson<T & { ok?: boolean; error?: string; code?: unknown }>(
+    script,
+    stdout,
+  );
+  if ("error" in parsed) {
+    const detail = formatDocsError(parsed.error, stdout);
+    if (typeof parsed.code === "string" && parsed.code) {
+      throw new ToolInputError(detail, { code: parsed.code });
+    }
+    throw new Error(`${script} failed: ${detail}`);
+  }
+  if (parsed.ok !== true) {
+    throw new Error(`${script} failed: ${stdout.slice(0, 200)}`);
+  }
+  return parsed;
+}
+
+/** Read spans, widgets, annotations and document facts for the PDF editor. */
+export async function pdfEditorInspectPy(
+  args: {
+    input: string;
+    password?: string | null;
+    /** Inclusive 0-based [from, to]; an empty array reads no pages. */
+    pages?: [number, number] | [] | null;
+    includeDocument?: boolean;
+  },
+  opts?: DocsScriptOptions,
+): Promise<InspectResult> {
+  const result = await runPdfEditorScript<InspectResult>(
+    "doc_editor_inspect",
+    { password: null, pages: null, includeDocument: false, ...args },
+    buildDocsRunOpts(opts, PDF_EDITOR_INSPECT_TIMEOUT_MS),
+  );
+  return { document: result.document ?? null, pages: result.pages ?? [] };
+}
+
+export interface PdfEditorApplyArgs {
+  input: string;
+  output: string;
+  password?: string | null;
+  /** assetId -> local PDF path, for inserted pages. */
+  sources?: Record<string, string>;
+  /** assetId -> local image path. */
+  images?: Record<string, string>;
+  /** assetId -> local file path, for attachments. */
+  attachments?: Record<string, string>;
+  /** "<fontId>:<styleKey>" -> font file path, null when not installed. */
+  fonts?: Record<string, string | null>;
+  /** Already validated against editDocumentSchema by the caller. */
+  ops: unknown;
+  author: string;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
+}
+
+export interface PdfEditorApplyResult {
+  pages: number;
+  warnings: ApplyWarning[];
+  replaceSkipped: number;
+  readOnlyFilled: string[];
+}
+
+/** Apply an edit document to a PDF (PyMuPDF). Export encryption and signing run afterwards. */
+export async function pdfEditorApplyPy(
+  args: PdfEditorApplyArgs,
+  opts?: DocsScriptOptions,
+): Promise<PdfEditorApplyResult> {
+  const result = await runPdfEditorScript<Partial<PdfEditorApplyResult>>(
+    "doc_editor_apply",
+    { password: null, sources: {}, images: {}, attachments: {}, fonts: {}, ...args },
+    buildDocsRunOpts(opts, PDF_EDITOR_LONG_TIMEOUT_MS),
+  );
+  if (typeof result.pages !== "number") {
+    throw new Error("doc_editor_apply failed: missing page count");
+  }
+  return {
+    pages: result.pages,
+    warnings: result.warnings ?? [],
+    replaceSkipped: result.replaceSkipped ?? 0,
+    readOnlyFilled: result.readOnlyFilled ?? [],
+  };
+}
+
+export type PdfEditorSignField =
+  | { kind: "existing"; name: string }
+  | { kind: "new"; pageIndex: number; rect: { x0: number; y0: number; x1: number; y1: number } }
+  | { kind: "invisible" };
+
+/** Add a certificate signature (pyHanko) as an incremental update. */
+export async function pdfEditorSignPy(
+  args: {
+    input: string;
+    output: string;
+    /** Encryption password of the input, or null. */
+    password?: string | null;
+    cert: string;
+    certPassword: string;
+    field: PdfEditorSignField;
+    pageTransform?: number[] | null;
+    reason?: string;
+    location?: string;
+    contactInfo?: string;
+  },
+  opts?: DocsScriptOptions,
+): Promise<{ field: string }> {
+  const result = await runPdfEditorScript<{ field?: string }>(
+    "doc_editor_sign",
+    { password: null, ...args },
+    buildDocsRunOpts(opts, PDF_EDITOR_LONG_TIMEOUT_MS),
+  );
+  if (typeof result.field !== "string") {
+    throw new Error("doc_editor_sign failed: missing field name");
+  }
+  return { field: result.field };
+}
+
+export interface PdfEditorSignatureInfo {
+  field: string;
+  signer: string | null;
+  signedAt: string | null;
+  intact: boolean;
+  coversWholeDocument: boolean;
+  modifiedAfter: boolean;
+  modificationLevel: string | null;
+  trusted: false;
+}
+
+/** List and validate existing signatures. Never touches the network. */
+export async function pdfEditorSigsPy(
+  args: { input: string; password?: string | null },
+  opts?: DocsScriptOptions,
+): Promise<{ signatures: PdfEditorSignatureInfo[] }> {
+  const result = await runPdfEditorScript<{ signatures?: PdfEditorSignatureInfo[] }>(
+    "doc_editor_sigs",
+    { password: null, ...args },
+    buildDocsRunOpts(opts, PDF_EDITOR_INSPECT_TIMEOUT_MS),
+  );
+  return { signatures: result.signatures ?? [] };
+}
+
+/** Write an invisible OCR text layer onto pages that have no text. */
+export async function pdfEditorOcrPy(
+  args: {
+    input: string;
+    output: string;
+    password?: string | null;
+    language?: string;
+    dpi?: number;
+    /** Inclusive 0-based [from, to]; null means every page. */
+    pages?: [number, number] | null;
+  },
+  opts?: DocsScriptOptions,
+): Promise<{ pagesProcessed: number; wordCount: number }> {
+  const result = await runPdfEditorScript<{ pagesProcessed?: number; wordCount?: number }>(
+    "doc_editor_ocr",
+    { password: null, language: "eng", pages: null, ...args },
+    buildDocsRunOpts(opts, PDF_EDITOR_LONG_TIMEOUT_MS),
+  );
+  if (typeof result.pagesProcessed !== "number") {
+    throw new Error("doc_editor_ocr failed: missing page count");
+  }
+  return { pagesProcessed: result.pagesProcessed, wordCount: result.wordCount ?? 0 };
 }

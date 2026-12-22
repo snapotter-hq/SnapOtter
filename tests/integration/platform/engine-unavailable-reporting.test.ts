@@ -300,6 +300,32 @@ describe("engine-unavailable 503s are reported, not just returned (#1403)", () =
     expect(helperSawEngineDown("ocr-pdf")).toBe(true);
   });
 
+  it("edit-pdf session open and save answer a broken qpdf with its 503 and report it", async () => {
+    mocks.pdfPassesLeft = 0;
+    const open = await post("/api/v1/tools/pdf/edit-pdf/session", [pdfPart("in.pdf")]);
+    expect(open.statusCode).toBe(503);
+    expect(open.json()).toMatchObject({
+      code: "ENGINE_UNAVAILABLE",
+      details: expect.stringContaining("QPDF_PATH"),
+    });
+    const save = await post("/api/v1/tools/pdf/edit-pdf", [
+      pdfPart("in.pdf"),
+      {
+        name: "ops",
+        content: JSON.stringify({
+          version: 1,
+          pages: [{ id: "p1", kind: "source", source: "base", index: 0, rotate: 0 }],
+          objects: [],
+          document: {},
+          export: {},
+        }),
+      },
+    ]);
+    expect(save.statusCode).toBe(503);
+    expect(save.json()).toMatchObject({ code: "ENGINE_UNAVAILABLE" });
+    expect(helperSawEngineDown("edit-pdf")).toBe(true);
+  });
+
   it("sign-pdf answers a broken qpdf with its 503 instead of Invalid PDF", async () => {
     const docSpy = vi
       .spyOn(DocumentInputHandler.prototype, "prepare")

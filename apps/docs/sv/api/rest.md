@@ -373,6 +373,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `fill-pdf-form` | Fyll i PDF-formulär | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redigera bort i PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Kommentera PDF | `items` (`{page,x,y,w,h}`) |
+| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
 | `sign-pdf` | Signera PDF | Anpassad multipart-rutt med PDF `file`, signaturfiler `sig0`, `sig1` och `placements` JSON-array |
 | `pdf-to-text` | PDF till text | - |
 | `pdf-to-excel` | PDF till Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

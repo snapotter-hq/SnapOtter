@@ -18996,6 +18996,119 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
 
+  /api/v1/tools/pdf/edit-pdf:
+    post:
+      operationId: editPdfTool
+      tags:
+        - PDF
+      summary: PDF Editor
+      description: 'Apply an edit document to a PDF: text edits, text boxes, images, annotations, form values and fields, redactions, page order, document options, encryption and a certificate signature. Send a `file` for a one-off edit, or the `sessionId` of an editor session.'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - ops
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF to edit. Omit when sending sessionId.
+                password:
+                  type: string
+                  description: Open password of an encrypted file
+                sessionId:
+                  type: string
+                  description: Editor session to save, instead of a file
+                ops:
+                  type: string
+                  description: 'Edit document as JSON (version 1): pages, objects, document options and export options. May also be sent as a file part when it is over 1 MB.'
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Client-provided job ID for SSE progress tracking
+                fileId:
+                  type: string
+                  description: Optional file library ID to save the edited result to
+                saveMode:
+                  type: string
+                  enum:
+                    - new
+                    - overwrite
+                  description: How to save to the library when fileId is set
+            example:
+              file: document.pdf
+              ops: '{"version":1,"pages":[{"id":"p1","kind":"source","source":"base","index":0,"rotate":0}],"objects":[],"document":{},"export":{}}'
+      responses:
+        '200':
+          description: Edited PDF. The body also carries `warnings`, `replaceSkipped` and `readOnlyFilled`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '202':
+          description: Accepted for async processing. Track progress via SSE at /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: Status URL for the job (same value as statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Invalid input or edit document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Processing failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
   /api/v1/tools/pdf/pdf-to-text:
     post:
       operationId: pdfToText

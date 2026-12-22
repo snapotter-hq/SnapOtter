@@ -373,6 +373,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `fill-pdf-form` | PDF-Formular ausfüllen | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF schwärzen (Redact) | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | PDF kommentieren | `items` (`{page,x,y,w,h}`) |
+| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
 | `sign-pdf` | PDF signieren | Benutzerdefinierte multipart-Route mit PDF `file`, Signaturdateien `sig0`, `sig1` und `placements` JSON-Array |
 | `pdf-to-text` | PDF zu Text | - |
 | `pdf-to-excel` | PDF zu Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

@@ -433,7 +433,16 @@ describe("tool-audit helpers (#3973)", () => {
     it("skips non-200 responses, unauthorized contexts, markToolRequestEnqueued, and non-inline sub-routes", async () => {
       state.auditEnabled = true;
 
-      for (const subRoute of ["inspect", "info", "preview", "analyze", "effects", "batch"]) {
+      for (const subRoute of [
+        "inspect",
+        "info",
+        "preview",
+        "analyze",
+        "effects",
+        "batch",
+        "session",
+        "fonts",
+      ]) {
         const req = makeRequest();
         enterToolRequestAuditContext(req as never, {
           userId: "user-1",

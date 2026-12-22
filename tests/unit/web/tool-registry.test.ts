@@ -359,6 +359,7 @@ describe("toolRegistry", () => {
       "custom-results",
       "media-player",
       "document",
+      "standalone-editor",
     ];
     for (const [toolId, entry] of toolRegistry) {
       expect(validModes, `invalid displayMode for ${toolId}`).toContain(entry.displayMode);

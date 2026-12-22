@@ -452,6 +452,9 @@ RUN for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $(
     qpdf \
     libpango-1.0-0 libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 \
     fonts-dejavu-core \
+    # PDF editor fonts (SIL OFL 1.1): Latin/Greek/Cyrillic, RTL and Indic
+    # scripts in fonts-noto-core, CJK collections in fonts-noto-cjk.
+    fonts-noto-core fonts-noto-cjk \
     # Metric clones of Calibri and Cambria (both SIL OFL 1.1). Without them
     # Office's default fonts fall back to DejaVu, which is wider, so converted
     # text reflows and slides overflow their bottom edge (#4834).
@@ -467,6 +470,8 @@ RUN for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $(
     && fc-match Cambria | grep -q Caladea \
     && fc-match Aptos | grep -q Carlito \
     && fc-match "Aptos Display" | grep -q Carlito \
+    && test -f /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf \
+    && test -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc \
     && install-image-codecs.sh all \
     && if ! dpkg -s libcublas-12-8 >/dev/null 2>&1 \
           && apt-cache show libcublas-12-8 >/dev/null 2>&1; then \
@@ -615,6 +620,8 @@ RUN --mount=type=cache,target=/root/.cache/pip \
         "huggingface-hub[hf_xet,hf_transfer]==0.36.2" \
         pikepdf==10.8.0 \
         PyMuPDF==1.27.2.3 \
+        pyHanko==0.38.2 \
+        pyhanko-certvalidator==0.33.1 \
         weasyprint==70.0 \
         pdf2docx==0.5.13 \
         markdown==3.10.2 \

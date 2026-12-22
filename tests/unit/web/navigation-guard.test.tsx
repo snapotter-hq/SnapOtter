@@ -19,6 +19,7 @@ import { NavigationGuard } from "@/components/common/navigation-guard";
 import { track } from "@/lib/analytics";
 import { useEditorStore } from "@/stores/editor-store";
 import { useFileStore } from "@/stores/file-store";
+import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { useSplitStore } from "@/stores/split-store";
 import { MockURL, stubNavigationGlobals } from "../../helpers/jsdom-globals.js";
 
@@ -167,6 +168,7 @@ beforeEach(() => {
   });
   useFileStore.getState().reset();
   useEditorStore.setState({ isDirty: false });
+  usePdfEditorStore.getState().closeSession();
   useSplitStore.getState().reset();
   addSpy = vi.spyOn(window, "addEventListener");
   removeSpy = vi.spyOn(window, "removeEventListener");
@@ -211,6 +213,15 @@ describe("NavigationGuard beforeunload listener", () => {
     useEditorStore.setState({ isDirty: true });
 
     renderGuard("/editor");
+
+    expect(calls(addSpy)).toHaveLength(1);
+    expect(dispatchUnload().preventDefaultCalled).toBe(true);
+  });
+
+  it("registers a listener for unsaved PDF editor changes", () => {
+    usePdfEditorStore.setState({ dirty: true });
+
+    renderGuard("/pdf-editor");
 
     expect(calls(addSpy)).toHaveLength(1);
     expect(dispatchUnload().preventDefaultCalled).toBe(true);
@@ -487,6 +498,16 @@ describe("NavigationGuard dialog copy", () => {
 
     expect(screen.getByText(en.navigationGuard.editorTitle)).toBeDefined();
     expect(screen.getByText(en.navigationGuard.editorBody)).toBeDefined();
+  });
+
+  it("names the edits when the PDF editor has unsaved changes", async () => {
+    usePdfEditorStore.setState({ dirty: true });
+    const { router } = renderGuard("/pdf-editor");
+
+    await navigateTo(router, "/files");
+
+    expect(screen.getByText(en.navigationGuard.editorTitle)).toBeDefined();
+    expect(router.state.location.pathname).toBe("/pdf-editor");
   });
 });
 

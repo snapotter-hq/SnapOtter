@@ -104,6 +104,12 @@ const GATED: Array<[string, string, typeof IMG]> = [
   ["ai route: erase-object", "/api/v1/tools/image/erase-object", IMG],
   ["ai route: remove-background", "/api/v1/tools/image/remove-background", IMG],
   ["sign-pdf", "/api/v1/tools/pdf/sign-pdf", DOC],
+  ["edit-pdf save", "/api/v1/tools/pdf/edit-pdf", DOC],
+  [
+    "edit-pdf session sub-route",
+    "/api/v1/tools/pdf/edit-pdf/session/00000000-0000-4000-8000-000000000000/assets",
+    DOC,
+  ],
 ];
 
 describe("tool access gate (issue #645)", () => {

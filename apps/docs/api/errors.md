@@ -216,6 +216,27 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `METADATA_DAMAGED` | 400 | Edit Metadata found the image's existing EXIF data damaged, so it can't rewrite it safely. | Strip the metadata with Remove Image Metadata first, then edit. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML or Markdown to PDF found a reference to an image, stylesheet, or font on the network, which the server doesn't fetch. | Embed the resource in the file (for example as a `data:` URI), then retry. |
 
+## PDF editor {#pdf-editor-codes}
+
+These come from the edit-pdf routes under `/api/v1/tools/pdf/edit-pdf`.
+
+| `code` | Status | Meaning | What to do |
+|--------|--------|---------|------------|
+| `SESSION_NOT_FOUND` | 404 | The editing session doesn't exist, has expired, or belongs to another user. | Open the PDF again to start a new session. |
+| `SESSION_LIMIT` | 429 | You already have the maximum number of open editor sessions. | Close a session with `DELETE /session/:id`, then retry. |
+| `NO_SOURCE` | 400 | A save without a session carried no PDF file. | Send the PDF as the `file` part, or pass a `sessionId`. |
+| `INVALID_RANGE` | 400 | The `from` and `to` page range on an inspect request isn't valid. The `details` field says why. | Send a range inside the document, at most 20 pages at a time. |
+| `INVALID_OPS` | 400 | The edit document is missing or doesn't match the schema. The `details` field names the problem. | Send an edit document that follows the schema. |
+| `OPS_TOO_LARGE` | 413 | The edit document is over the size limit (`PDF_EDITOR_MAX_OPS_MB`). | Send fewer edits, or ask an administrator to raise the limit. |
+| `OPS_MISSING` | 400 | The stored edit document for this save was removed before the job ran. | Make the edits again and save. |
+| `TOO_MANY_OBJECTS` | 400 | The edit holds more objects than the server allows. | Split the work across several saves, or ask an administrator to raise the limit. |
+| `ASSET_KIND_REQUIRED` | 400 | An asset upload sent its file before the `kind` field. | Send `kind` before the file part. |
+| `INVALID_ASSET_KIND` | 400 | `kind` isn't one of the accepted asset kinds. | Use a kind named in the `error` text. |
+| `INVALID_ASSET` | 400 | The uploaded asset is empty, isn't a valid PNG or JPEG image, or a certificate that isn't a `.p12` or `.pfx` file. | Upload a valid file of the right type. |
+| `ASSET_TOO_LARGE` | 413 | A certificate file is over 100 KB. | Upload a smaller `.p12` or `.pfx` file. |
+| `TOO_MANY_ASSETS` | 413 | The session already holds the maximum number of uploaded files. | Start a new session, or remove assets you no longer need. |
+| `ASSET_MISSING` | 400 | The edits use an uploaded file that isn't in this session, or one that was removed before the job ran. | Upload the file again, then save. |
+
 ## Files {#file-codes}
 
 | `code` | Status | Meaning | What to do |

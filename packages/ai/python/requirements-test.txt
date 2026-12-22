@@ -7,3 +7,6 @@ coverage==7.10.7
 # The accurate OCR text-layer writer (#5891) is tested against the same
 # PyMuPDF the OCR runtime bundle pins.
 PyMuPDF==1.27.2.3
+# The certificate signing scripts (doc_editor_sign, doc_editor_sigs).
+pyHanko==0.38.2
+pyhanko-certvalidator==0.33.1

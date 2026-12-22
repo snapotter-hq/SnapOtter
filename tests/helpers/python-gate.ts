@@ -99,6 +99,7 @@ const GENERATED_TOOL_MODULES: Readonly<
   "extract-pdf-images": ["fitz"],
   "fill-pdf-form": ["fitz"],
   "flatten-pdf": ["fitz"],
+  "edit-pdf": ["fitz"],
   "html-to-pdf": ["weasyprint"],
   "markdown-to-pdf": ["weasyprint", "markdown"],
   "pdf-metadata": ["pikepdf"],

@@ -52,6 +52,7 @@ const ALIAS_ROUTES = [
   "blur-background",
   "blur-faces",
   "colorize",
+  "edit-pdf",
   "enhance-faces",
   "erase-object",
   "noise-removal",

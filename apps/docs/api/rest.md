@@ -369,6 +369,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `fill-pdf-form` | Fill PDF Form | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redact PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Annotate PDF | `items` (text, rect and line objects with `{page,x,y,w,h}` placement) |
+| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
 | `sign-pdf` | Sign PDF | Custom multipart route with PDF `file`, signature files `sig0`, `sig1`, and `placements` JSON array |
 | `pdf-to-text` | PDF to Text | - |
 | `pdf-to-excel` | PDF to Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

@@ -61,3 +61,35 @@ export function addSignature(dataUrl: string): SavedSignature {
 export function deleteSignature(id: string): void {
   write(read().filter((s) => s.id !== id));
 }
+
+/*
+ * Saved initials, kept apart from full signatures so the editor's Initials
+ * stamp can place them without asking each time.
+ */
+const INITIALS_KEY = "snapotter.initials.v1";
+
+function readInitials(): SavedSignature[] {
+  try {
+    const raw = localStorage.getItem(INITIALS_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.every(isSavedSignature) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The newest saved initials, or null when none were saved. */
+export function latestInitials(): SavedSignature | null {
+  return readInitials().sort((a, b) => b.createdAt - a.createdAt)[0] ?? null;
+}
+
+export function saveInitials(dataUrl: string): SavedSignature {
+  const initials: SavedSignature = { id: safeRandomUUID(), dataUrl, createdAt: Date.now() };
+  try {
+    localStorage.setItem(INITIALS_KEY, JSON.stringify([...readInitials(), initials].slice(-3)));
+  } catch {
+    // Storage full or blocked: the initials still go on the page this once.
+  }
+  return initials;
+}

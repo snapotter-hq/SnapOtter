@@ -24,6 +24,7 @@ const PDF = readFixture(fixtures.document.pdf2);
 const RESIZE = apiToolPath("resize");
 const CREATE_ZIP = apiToolPath("create-zip");
 const SIGN_PDF = apiToolPath("sign-pdf");
+const EDIT_PDF = apiToolPath("edit-pdf");
 
 let testApp: TestApp;
 let app: TestApp["app"];
@@ -184,6 +185,59 @@ describe("custom tool route (sign-pdf) discards the upload of a rejected request
     const res = await app.inject({
       method: "POST",
       url: SIGN_PDF,
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body: truncated,
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect([...uploadDirs()].filter((dir) => !before.has(dir))).toEqual([]);
+  });
+});
+
+describe("the PDF editor discards the session dir of a rejected request", () => {
+  const ops = {
+    name: "ops",
+    content: JSON.stringify({
+      version: 1,
+      pages: [{ id: "p1", kind: "source", source: "base", index: 0, rotate: 0 }],
+      objects: [],
+      document: {},
+      export: {},
+    }),
+  };
+  const notAPdf = { ...pdfFile, content: Buffer.from("not a pdf") };
+
+  it.each([
+    ["an invalid saveMode", EDIT_PDF, [pdfFile, ops, { name: "saveMode", content: "bogus" }]],
+    ["an invalid clientJobId", EDIT_PDF, [pdfFile, ops, { name: "clientJobId", content: "a b" }]],
+    ["missing ops", EDIT_PDF, [pdfFile]],
+    ["ops that aren't JSON", EDIT_PDF, [pdfFile, { name: "ops", content: "{bad" }]],
+    ["ops that fail the schema", EDIT_PDF, [pdfFile, { name: "ops", content: "{}" }]],
+    ["a corrupt PDF on save", EDIT_PDF, [notAPdf, ops]],
+    ["a corrupt PDF on session open", `${EDIT_PDF}/session`, [notAPdf]],
+  ] as const)("leaves no uploads dir behind for %s", async (_label, url, parts) => {
+    const before = uploadDirs();
+
+    const res = await post([...parts], url);
+
+    expect(res.statusCode, res.body).toBe(400);
+    await vi.waitFor(
+      () => expect([...uploadDirs()].filter((dir) => !before.has(dir))).toEqual([]),
+      { timeout: 5_000 },
+    );
+  });
+
+  it.each([
+    ["save", EDIT_PDF],
+    ["session open", `${EDIT_PDF}/session`],
+  ])("leaves no uploads dir behind when the %s upload fails mid-stream", async (_label, url) => {
+    const before = uploadDirs();
+    const { body, contentType } = createMultipartPayload([pdfFile]);
+    const truncated = body.subarray(0, body.length - 12);
+
+    const res = await app.inject({
+      method: "POST",
+      url,
       headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
       body: truncated,
     });

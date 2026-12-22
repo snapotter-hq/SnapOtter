@@ -201,6 +201,20 @@ export async function qpdfRequiresPassword(
   filePath: string,
   opts: QpdfOptions = {},
 ): Promise<boolean> {
+  return qpdfExitProbe(["--requires-password", filePath], opts);
+}
+
+/**
+ * True when the PDF is encrypted at all, including an owner-password-only
+ * file that opens without a password. qpdf --is-encrypted exits 0 when it is
+ * and 2 when it is not.
+ */
+export async function qpdfIsEncrypted(filePath: string, opts: QpdfOptions = {}): Promise<boolean> {
+  return qpdfExitProbe(["--is-encrypted", filePath], opts);
+}
+
+/** A qpdf call that answers with its exit code: 0 is yes, 2 or 3 is no. */
+async function qpdfExitProbe(args: string[], opts: QpdfOptions): Promise<boolean> {
   if (opts.signal?.aborted) {
     throw new Error("Canceled");
   }
@@ -208,7 +222,7 @@ export async function qpdfRequiresPassword(
   if (!bin) throw new Error("qpdf binary not found (set QPDF_PATH or install qpdf)");
   const timeoutMs = opts.timeoutMs ?? 30_000;
   return new Promise<boolean>((resolvePromise, reject) => {
-    const [limBin, limArgs] = wrapWithMemoryLimit(bin, ["--requires-password", filePath]);
+    const [limBin, limArgs] = wrapWithMemoryLimit(bin, args);
     const child = spawn(limBin, limArgs, {
       stdio: ["ignore", "ignore", "pipe"],
     });

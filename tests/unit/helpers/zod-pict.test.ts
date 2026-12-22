@@ -29,6 +29,7 @@ import {
 const stubApp = {
   post: () => undefined,
   get: () => undefined,
+  delete: () => undefined,
   decorate: () => undefined,
   log: { info: () => undefined, warn: () => undefined, error: () => undefined },
 } as unknown as Parameters<typeof registerCrop>[0];

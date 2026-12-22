@@ -8,6 +8,7 @@ import { useFileStore } from "@/stores/file-store";
 import { useHtmlToImageStore } from "@/stores/html-to-image-store";
 import { useMemeStore } from "@/stores/meme-store";
 import { usePassportPhotoStore } from "@/stores/passport-photo-store";
+import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { usePdfToImageStore } from "@/stores/pdf-to-image-store";
 import { useSplitStore } from "@/stores/split-store";
 import {
@@ -170,6 +171,7 @@ export function useWorkInFlight(): WorkReason | null {
   const batchZipFilename = useFileStore((s) => s.batchZipFilename);
   const batchZipClaimed = useFileStore((s) => s.batchZipClaimed);
   const editorDirty = useEditorStore((s) => s.isDirty);
+  const pdfEditorDirty = usePdfEditorStore((s) => s.dirty);
   const claimed = useToolResultClaims((s) => s.claimed);
 
   // The stores behind OWN_STORE_TOOL_IDS. Subscribed unconditionally, as the
@@ -291,6 +293,7 @@ export function useWorkInFlight(): WorkReason | null {
   }
 
   if (path === "/editor" && editorDirty) return { kind: "editor-dirty" };
+  if (path === "/pdf-editor" && pdfEditorDirty) return { kind: "editor-dirty" };
 
   return null;
 }

@@ -54,7 +54,9 @@ export function useFocusTrap(containerRef: React.RefObject<HTMLElement | null>, 
     activeTraps.add(container);
 
     const focusFirst = () => {
-      if (!isTopmost(container)) return;
+      // A dialog that focused its own field on mount (or a user already typing
+      // in it) keeps that focus; stealing it a frame later misroutes keys.
+      if (!isTopmost(container) || container.contains(document.activeElement)) return;
       const elements = getTabbableElements(container);
       if (elements.length > 0) {
         elements[0].focus();

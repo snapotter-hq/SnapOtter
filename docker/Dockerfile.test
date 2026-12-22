@@ -93,6 +93,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     # docker/Dockerfile.
     libpango-1.0-0 libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 \
     fonts-dejavu-core \
+    fonts-noto-core fonts-noto-cjk \
     curl ca-certificates \
     && install-image-codecs.sh all \
     # epub-convert runs every non-PDF format through pandoc, and its PDF case
@@ -164,11 +165,13 @@ RUN python3 -m venv /app/.venv && \
         opencv-python-headless==4.10.0.84 \
         pikepdf==10.8.0 \
         PyMuPDF==1.27.2.3 \
+        pyHanko==0.38.2 \
+        pyhanko-certvalidator==0.33.1 \
         weasyprint==70.0 \
         pdf2docx==0.5.13 \
         markdown==3.10.2 \
         msoffcrypto-tool==6.1.0 && \
-    /app/.venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown, msoffcrypto"
+    /app/.venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown, msoffcrypto, pyhanko"
 
 WORKDIR /app
 

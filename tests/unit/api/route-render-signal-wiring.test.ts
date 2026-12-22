@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { toolRouteFiles } from "../../helpers/tool-route-files.js";
 
 const routesDir = join(__dirname, "../../../apps/api/src/routes/tools");
 
@@ -26,9 +27,10 @@ function callArguments(source: string, fn: string): string[] {
 // leaves (#5343). Each call has to carry a signal; a new route that forgets
 // one fails here instead of rendering to the deadline after a disconnect.
 describe("single-tool routes pass an abort signal to the SVG render", () => {
-  const sources = readdirSync(routesDir)
-    .filter((name) => name.endsWith(".ts"))
-    .map((name) => ({ name, source: readFileSync(join(routesDir, name), "utf8") }));
+  const sources = toolRouteFiles(routesDir).map((name) => ({
+    name,
+    source: readFileSync(join(routesDir, name), "utf8"),
+  }));
 
   for (const fn of ["prepareRouteImage", "renderSvgToPng"]) {
     it(`${fn} is never called without a signal`, () => {

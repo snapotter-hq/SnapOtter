@@ -13,6 +13,7 @@ export const CUSTOM_ROUTE_TOOLS = new Set([
   "barcode-generate",
   "base64",
   "convert-case",
+  "edit-pdf",
   "html-to-image",
   "passport-photo",
   "proportion-calculator",

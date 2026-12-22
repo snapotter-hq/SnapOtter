@@ -6288,6 +6288,15 @@
     "isAI": false
   },
   {
+    "id": "edit-pdf",
+    "name": "PDF Editor",
+    "modality": "document",
+    "route": "/pdf/edit-pdf",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "long",
+    "isAI": false
+  },
+  {
     "id": "sign-pdf",
     "name": "Sign PDF",
     "modality": "document",

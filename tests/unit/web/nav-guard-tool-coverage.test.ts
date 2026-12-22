@@ -51,6 +51,8 @@ const EXEMPT: Record<string, string> = {
     "hand-rolls its fetch but puts the result in the file store (setProcessedUrl), which the guard already reads",
   "erase-object":
     "writes its result back onto the file-store entry (updateEntry), which the guard already reads",
+  "edit-pdf":
+    "produces no file here: it links to the full-screen editor, which keeps its own unsaved-work guard",
   "sign-pdf":
     "writes its result back onto the file-store entry (updateEntry), which the guard already reads",
   "barcode-read":

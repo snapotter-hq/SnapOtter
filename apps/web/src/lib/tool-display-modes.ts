@@ -16,6 +16,7 @@ export type DisplayMode =
   | "interactive-crop"
   | "interactive-eraser"
   | "interactive-sign"
+  | "standalone-editor"
   | "interactive-text"
   | "interactive-split"
   | "interactive-annotate"
@@ -210,6 +211,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "fill-pdf-form": "document",
   "redact-pdf": "document",
   "annotate-pdf": "document",
+  "edit-pdf": "standalone-editor",
   "sign-pdf": "interactive-sign",
   "pdf-to-excel": "no-comparison",
   "pdf-to-text": "no-comparison",

@@ -373,6 +373,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `fill-pdf-form` | Điền biểu mẫu PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Che thông tin PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Chú thích PDF | `items` (`{page,x,y,w,h}`) |
+| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
 | `sign-pdf` | Ký PDF | Route multipart tùy chỉnh với PDF `file`, tệp chữ ký `sig0`, `sig1`, và mảng JSON `placements` |
 | `pdf-to-text` | PDF sang Text | - |
 | `pdf-to-excel` | PDF sang Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

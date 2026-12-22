@@ -84,6 +84,14 @@ describe("MobileBottomNav", () => {
     expect(hrefs).not.toContain("/editor");
   });
 
+  it("links to the PDF editor, which has its own mobile layout", () => {
+    renderNav(() => {});
+
+    const hrefs = Array.from(document.querySelectorAll("a")).map((a) => a.getAttribute("href"));
+    expect(hrefs).toContain("/pdf-editor");
+    expect(screen.getByText("PDF")).toBeDefined();
+  });
+
   it("settings button calls onSettingsClick when clicked", () => {
     const onClick = vi.fn();
     renderNav(onClick);
@@ -102,9 +110,9 @@ describe("MobileBottomNav", () => {
 
   it("renders an svg icon for each navigation item", () => {
     renderNav(() => {});
-    // All four items (Tools, Automate, Files, Settings) render inline SVG icons.
+    // All five items (Tools, Automate, PDF, Files, Settings) render inline SVG icons.
     const svgs = document.querySelectorAll("nav svg");
-    expect(svgs.length).toBe(4);
+    expect(svgs.length).toBe(5);
   });
 
   it("hides Files and Settings on a restricted no-login role (#778)", () => {

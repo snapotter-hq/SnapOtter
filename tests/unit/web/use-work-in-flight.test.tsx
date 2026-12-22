@@ -31,6 +31,7 @@ import { useFileStore } from "@/stores/file-store";
 import { useHtmlToImageStore } from "@/stores/html-to-image-store";
 import { useMemeStore } from "@/stores/meme-store";
 import { usePassportPhotoStore } from "@/stores/passport-photo-store";
+import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { usePdfToImageStore } from "@/stores/pdf-to-image-store";
 import { useSplitStore } from "@/stores/split-store";
 import {
@@ -351,6 +352,7 @@ beforeEach(() => {
   );
   useFileStore.getState().reset();
   useEditorStore.setState({ isDirty: false });
+  usePdfEditorStore.getState().closeSession();
   useToolResultClaims.getState().reset();
   for (const store of OWN_STORES) store.getState().reset();
 });
@@ -686,6 +688,26 @@ describe("the editor", () => {
   it("does not leak a dirty canvas onto a tool route", () => {
     useEditorStore.setState({ isDirty: true });
 
+    expect(workAt(TOOL_ROUTE)).toBeNull();
+  });
+});
+
+describe("the PDF editor", () => {
+  it("reports unsaved edits on the PDF editor route", () => {
+    usePdfEditorStore.setState({ dirty: true });
+
+    expect(workAt("/pdf-editor")).toEqual({ kind: "editor-dirty" });
+    expect(workAt("/PDF-Editor/")).toEqual({ kind: "editor-dirty" });
+  });
+
+  it("reports nothing for a clean document", () => {
+    expect(workAt("/pdf-editor")).toBeNull();
+  });
+
+  it("does not leak unsaved PDF edits onto the image editor or a tool route", () => {
+    usePdfEditorStore.setState({ dirty: true });
+
+    expect(workAt("/editor")).toBeNull();
     expect(workAt(TOOL_ROUTE)).toBeNull();
   });
 });

@@ -24,6 +24,29 @@ afterEach(() => {
 });
 
 describe("useFocusTrap with one container", () => {
+  it("focuses the first control on open, but not over a control already focused", async () => {
+    const { unmount } = render(
+      <Trap>
+        <button type="button">first</button>
+        <input aria-label="typed" />
+      </Trap>,
+    );
+    await flushFocus();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "first" }));
+    unmount();
+
+    render(
+      <Trap>
+        <button type="button">first</button>
+        <input aria-label="typed" />
+      </Trap>,
+    );
+    const typed = screen.getByRole("textbox", { name: "typed" });
+    typed.focus();
+    await flushFocus();
+    expect(document.activeElement).toBe(typed);
+  });
+
   it("wraps Shift+Tab from the first control to the last", () => {
     render(
       <Trap>

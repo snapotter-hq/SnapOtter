@@ -9571,6 +9571,39 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "edit-pdf": {
+    searchTitle: "Free Online PDF Editor: Edit Text, Annotate, Fill Forms and Sign",
+    longDescription:
+      "Open a PDF in a full editor that runs on your own server. Change existing text, add text boxes and images, highlight and comment, fill and create form fields, draw or certify signatures, redact content for good, and reorder, rotate or delete pages. The file never leaves your network, and the saved PDF is built on the server from your edits.",
+    useCases: [
+      "Fixing a typo or an outdated date in a contract without recreating the document",
+      "Filling out and signing a form, then sending it back the same day",
+      "Highlighting and commenting on a report before circulating it to a team",
+      "Blacking out names and numbers before sharing a document outside your company",
+    ],
+    features: [
+      "Edit existing text in place, with font matching and a warning when a font is substituted",
+      "Add text boxes, images, shapes, ink, stamps, links and comments",
+      "Fill form fields, add new ones, and sign visually or with a PKCS#12 certificate",
+      "True redaction that removes the underlying content, not just a black box",
+      "Reorder, rotate, delete, insert and crop pages, plus bookmarks, metadata and watermarks",
+      "Save with optional password protection and web optimization",
+    ],
+    faqs: [
+      {
+        q: "Is my PDF uploaded to a third party?",
+        a: "No. The editor talks only to your own SnapOtter server. The PDF, your edits and any certificate you use for signing stay on your infrastructure.",
+      },
+      {
+        q: "Can I edit text in a scanned PDF?",
+        a: "A scan has no text to edit until it is recognized. The editor can run OCR on scanned pages to add an invisible text layer, after which you can select and search the text.",
+      },
+      {
+        q: "Will the original file be changed?",
+        a: "No. Your edits are applied to a new copy when you save, and the original stays untouched until you replace it yourself.",
+      },
+    ],
+  },
   "sign-pdf": {
     searchTitle: "Sign a PDF Online Free",
     longDescription:

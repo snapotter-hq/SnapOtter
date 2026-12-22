@@ -19,6 +19,8 @@ interface AuthState {
   isAnonymous: boolean;
   mustChangePassword: boolean;
   username: string | null;
+  /** The signed-in account's id; null when auth is off or nobody is signed in. */
+  userId: string | null;
   role: string | null;
   permissions: string[];
   /** False on a no-login instance whose anonymous role has no shared library. */
@@ -157,6 +159,7 @@ export function useAuth() {
     isAnonymous: false,
     mustChangePassword: false,
     username: null,
+    userId: null,
     role: null,
     permissions: [],
     libraryEnabled: true,
@@ -204,6 +207,7 @@ export function useAuth() {
               isAnonymous: true,
               mustChangePassword: false,
               username: null,
+              userId: null,
               // The server sends the configured anonymous role and its real
               // permissions. Older responses without them keep the historical
               // admin behavior instead of leaving the UI with no permissions.
@@ -250,6 +254,7 @@ export function useAuth() {
               isAnonymous: session.user?.id === "anonymous",
               mustChangePassword: mustChange,
               username: session.user?.username ?? null,
+              userId: session.user?.id ?? null,
               role: session.user?.role ?? null,
               permissions: session.user?.permissions ?? [],
               libraryEnabled: config.libraryEnabled !== false,
@@ -295,6 +300,7 @@ export function useAuth() {
               isAnonymous: anonymous,
               mustChangePassword: false,
               username: anonymous ? "anonymous" : null,
+              userId: null,
               role: anonymous ? (config.anonymousRole ?? "admin") : null,
               permissions: anonymous
                 ? (config.anonymousPermissions ?? [...ANON_ADMIN_PERMISSIONS])

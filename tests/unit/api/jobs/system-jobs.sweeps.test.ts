@@ -299,6 +299,9 @@ describe("scheduleSystemJobs (interval > 0)", () => {
     expect(queue.upsertJobScheduler).toHaveBeenCalledWith(SYSTEM_JOBS.alertEvaluator, {
       every: 60_000,
     });
+    expect(queue.upsertJobScheduler).toHaveBeenCalledWith(SYSTEM_JOBS.pdfEditorSessionSweep, {
+      every: 15 * 60_000,
+    });
   });
 });
 
@@ -951,6 +954,34 @@ describe("storageTtlSweep", () => {
     expect(deletePrefixMock).not.toHaveBeenCalledWith("uploads/fresh");
     expect(logCalls).toContain("Storage TTL: removed 1 expired job dirs");
     logSpy.mockRestore();
+  });
+
+  it("never expires pdf editor session dirs, local or S3 (the session sweep owns them)", async () => {
+    delete process.env.SENTRY_CRON_MONITORS;
+    const { SYSTEM_JOBS, runSystemJob } = await loadSystemJobs();
+
+    queueSelect("users", []);
+    queueSelect("teams", []);
+    queueSelect("jobs", []);
+    queueSelect("jobs", [{ id: "stale", createdAt: new Date(0), completedAt: new Date(0) }]);
+    getMaxAgeMsMock.mockResolvedValue(3_600_000);
+
+    const now = Date.now();
+    listJobDirsMock.mockImplementation(async (prefix: "uploads" | "outputs") =>
+      prefix === "uploads"
+        ? [
+            { key: "uploads/pe-aaa", size: 0, mtimeMs: now - 48 * 3_600_000 },
+            { key: "uploads/pe-bbb", size: 0, mtimeMs: 0 },
+            { key: "uploads/stale", size: 0, mtimeMs: now - 7_200_000 },
+          ]
+        : [],
+    );
+
+    const result = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as never);
+
+    expect(result).toEqual({ removed: 1, failed: 0 });
+    expect(deletePrefixMock).toHaveBeenCalledTimes(1);
+    expect(deletePrefixMock).toHaveBeenCalledWith("uploads/stale");
   });
 
   it("records failures and logs them when a global-sweep deletePrefix throws", async () => {

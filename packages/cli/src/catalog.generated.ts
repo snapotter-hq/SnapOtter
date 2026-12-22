@@ -1117,6 +1117,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "fast",
   },
   {
+    id: "edit-pdf",
+    name: "PDF Editor",
+    section: "pdf",
+    modality: "document",
+    executionHint: "long",
+  },
+  {
     id: "sign-pdf",
     name: "Sign PDF",
     section: "pdf",

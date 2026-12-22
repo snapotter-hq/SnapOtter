@@ -23,6 +23,7 @@ export const REGISTRY_EXEMPT = new Set([
   "compare",
   "compose",
   "convert-case",
+  "edit-pdf",
   "erase-object",
   "favicon",
   "find-duplicates",

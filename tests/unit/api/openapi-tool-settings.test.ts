@@ -29,6 +29,8 @@ interface DocumentedExample {
 const METHODS = ["get", "post", "put", "patch", "delete", "head", "options"];
 const app = {
   post: () => undefined,
+  get: () => undefined,
+  delete: () => undefined,
   log: { info: () => undefined },
 } as unknown as FastifyInstance;
 registerToolSet(app, new Set());

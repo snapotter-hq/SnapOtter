@@ -83,7 +83,8 @@ export function AuthImage({
 interface FileLibraryModalProps {
   open: boolean;
   onClose: () => void;
-  onImport: (files: File[]) => boolean | undefined;
+  /** `fileIds[i]` is the library id of `files[i]`, for callers that save back as a new version. */
+  onImport: (files: File[], fileIds?: string[]) => boolean | undefined;
 }
 
 function RouterUploadFilesButton({ onClose, label }: { onClose: () => void; label: string }) {
@@ -241,12 +242,14 @@ export function FileLibraryModal({ open, onClose, onImport }: FileLibraryModalPr
       );
       if (!isLatestImport()) return;
       const valid: File[] = [];
+      const validIds: string[] = [];
       const failedIds = new Set<string>();
       for (let i = 0; i < outcomes.length; i++) {
         const outcome = outcomes[i];
         const source = toDownload[i];
         if (outcome.status === "fulfilled") {
           valid.push(outcome.value);
+          validIds.push(source.id);
         } else {
           console.error(
             `[file-library-modal] failed to download file ${source.id}`,
@@ -255,7 +258,7 @@ export function FileLibraryModal({ open, onClose, onImport }: FileLibraryModalPr
           failedIds.add(source.id);
         }
       }
-      const accepted = valid.length > 0 && onImportRef.current(valid) !== false;
+      const accepted = valid.length > 0 && onImportRef.current(valid, validIds) !== false;
       if (failedIds.size === 0) {
         if (accepted) {
           onCloseRef.current();

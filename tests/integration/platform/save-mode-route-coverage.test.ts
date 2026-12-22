@@ -27,6 +27,7 @@ const SAVE_MODE_ROUTES = [
   "blur-background",
   "blur-faces",
   "colorize",
+  "edit-pdf",
   "enhance-faces",
   "erase-object",
   "noise-removal",
@@ -278,6 +279,41 @@ describe("sign-pdf saveMode pass-through", () => {
     expect(mocks.enqueueToolJob.mock.calls[0][0]).toMatchObject({
       toolId: "sign-pdf",
       fileId: "lib-contract",
+      saveMode: "overwrite",
+    });
+  });
+});
+
+describe("edit-pdf saveMode pass-through", () => {
+  it("forwards fileId and saveMode into the enqueued save", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "contract.pdf", contentType: "application/pdf", content: PDF },
+      {
+        name: "ops",
+        content: JSON.stringify({
+          version: 1,
+          pages: [{ id: "p1", kind: "source", source: "base", index: 0, rotate: 0 }],
+          objects: [],
+          document: {},
+          export: {},
+        }),
+      },
+      { name: "fileId", content: "lib-edit" },
+      { name: "saveMode", content: "overwrite" },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: apiToolPath("edit-pdf"),
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+
+    expect(res.statusCode, res.body).toBe(202);
+    expect(mocks.enqueueToolJob).toHaveBeenCalledTimes(1);
+    expect(mocks.enqueueToolJob.mock.calls[0][0]).toMatchObject({
+      toolId: "edit-pdf",
+      fileId: "lib-edit",
       saveMode: "overwrite",
     });
   });

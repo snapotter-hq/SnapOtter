@@ -5,7 +5,7 @@
  * reported 500. They map it the way the wrappers do: a 400 with the
  * pixel-limit message.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import multipart from "@fastify/multipart";
 import { apiToolPath } from "@snapotter/shared";
@@ -32,6 +32,7 @@ import { PIXEL_LIMIT_RESULT_MESSAGE } from "../../../apps/api/src/lib/image-erro
 import { registerErrorHandler } from "../../../apps/api/src/plugins/error-handler.js";
 import { registerCollage } from "../../../apps/api/src/routes/tools/collage.js";
 import { registerStitch } from "../../../apps/api/src/routes/tools/stitch.js";
+import { toolRouteFiles } from "../../helpers/tool-route-files.js";
 
 async function buildApp(register: (app: FastifyInstance) => void) {
   const app = Fastify();
@@ -167,8 +168,7 @@ describe("every sharp tool route maps libvips size caps (#4699)", () => {
     "upscale.ts",
   ]);
 
-  const sources = readdirSync(toolsDir)
-    .filter((f) => f.endsWith(".ts"))
+  const sources = toolRouteFiles(toolsDir)
     .map((f) => ({ file: f, src: readFileSync(join(toolsDir, f), "utf8") }))
     .filter(({ src }) => /from "sharp";/.test(src));
 

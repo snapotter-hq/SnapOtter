@@ -19,6 +19,7 @@ const UNLINKED_TOOL_IDS = new Set<string>([
   "remove-gif-background",
   "rounded-crop",
   "multi-photo-extract",
+  "edit-pdf",
 ]);
 
 /**

@@ -75,9 +75,12 @@ function optionalImports(source: string): string[] {
 // has to bring its dependency into the job rather than skip everywhere.
 const PROVIDER: Record<string, string> = {
   PIL: "Pillow",
+  "PIL.Image": "Pillow",
   cv2: "opencv-python-headless",
   "huggingface_hub.utils.tqdm": "huggingface-hub",
+  fitz: "PyMuPDF",
   numpy: "numpy",
+  pyhanko: "pyHanko",
   pymupdf: "PyMuPDF",
 };
 

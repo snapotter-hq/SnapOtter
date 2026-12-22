@@ -307,6 +307,28 @@ describe("job enqueue helpers", () => {
     );
   });
 
+  it("caps BullMQ attempts when the job asks for it, and leaves the pool default otherwise", async () => {
+    const { mod } = await loadEnqueueModule();
+
+    await mod.enqueueToolJob({
+      jobId: "job-3",
+      userId: null,
+      toolId: "edit-pdf",
+      pool: "docs",
+      kind: "ai-tool",
+      inputRefs: [],
+      filename: "doc.pdf",
+      settings: {},
+      maxAttempts: 1,
+    } as never);
+
+    expect(queueAdd).toHaveBeenCalledWith("edit-pdf", expect.anything(), {
+      jobId: "job-3",
+      attempts: 1,
+    });
+    expect(queueAdd.mock.calls[0][1]).not.toHaveProperty("maxAttempts");
+  });
+
   it("waitForJob returns null when the job is missing or the sync window times out", async () => {
     const { mod } = await loadEnqueueModule();
 

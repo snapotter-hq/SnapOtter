@@ -108,6 +108,101 @@ export async function qpdfEncrypt(
   }
 }
 
+export interface QpdfPermissions {
+  print: boolean;
+  copy: boolean;
+  modify: boolean;
+  annotate: boolean;
+  fillForms: boolean;
+}
+
+/**
+ * AES-256 encryption with an owner password, permission flags, and an
+ * optional user (open) password: an empty one means anyone can open the file
+ * and only the restrictions apply. Same job-JSON route as qpdfEncrypt, so the
+ * passwords never reach argv. `linearize` folds that pass into the same write.
+ */
+export async function qpdfEncryptWithPermissions(
+  inputPath: string,
+  outPath: string,
+  args: {
+    userPassword: string;
+    ownerPassword: string;
+    permissions: QpdfPermissions;
+    linearize?: boolean;
+  },
+  opts?: QpdfOptions,
+): Promise<void> {
+  if (args.userPassword.length > 256) throw new Error("Password must be 0-256 characters");
+  assertPassword(args.ownerPassword);
+  if (opts?.signal?.aborted) {
+    throw new Error("Canceled");
+  }
+  const yn = (allowed: boolean) => (allowed ? "y" : "n");
+  const p = args.permissions;
+  const jobPath = join(tmpdir(), `snapotter-qpdf-job-${randomUUID()}.json`);
+  try {
+    await writeFile(
+      jobPath,
+      JSON.stringify({
+        inputFile: inputPath,
+        outputFile: outPath,
+        ...(args.linearize ? { linearize: "" } : {}),
+        encrypt: {
+          userPassword: args.userPassword,
+          ownerPassword: args.ownerPassword,
+          "256bit": {
+            print: p.print ? "full" : "none",
+            extract: yn(p.copy),
+            assemble: yn(p.modify),
+            modifyOther: yn(p.modify),
+            annotate: yn(p.annotate),
+            form: yn(p.fillForms),
+          },
+        },
+      }),
+      { mode: 0o600 },
+    );
+    await runQpdf([`--job-json-file=${jobPath}`], 60_000, opts);
+  } finally {
+    await rm(jobPath, { force: true });
+  }
+}
+
+/**
+ * Remove encryption, with the open password when the file needs one, or none
+ * for an owner-password-only file. The password goes through a 0600 job-JSON
+ * file rather than argv, so it never shows in the process list. A wrong
+ * password fails as qpdfInputFault "invalid-password".
+ */
+export async function qpdfDecryptPrivate(
+  inputPath: string,
+  outPath: string,
+  password: string | null,
+  opts?: QpdfOptions,
+): Promise<void> {
+  if (password !== null) assertPassword(password);
+  if (opts?.signal?.aborted) {
+    throw new Error("Canceled");
+  }
+  const jobPath = join(tmpdir(), `snapotter-qpdf-job-${randomUUID()}.json`);
+  try {
+    await writeFile(
+      jobPath,
+      JSON.stringify({
+        inputFile: inputPath,
+        outputFile: outPath,
+        ...(password !== null ? { password } : {}),
+        decrypt: "",
+      }),
+      { mode: 0o600 },
+    );
+    await runQpdf([`--job-json-file=${jobPath}`], 60_000, opts);
+  } finally {
+    await rm(jobPath, { force: true });
+  }
+}
+
 /** Decrypt with a known password; qpdf rejects wrong passwords with exit 2. */
 export async function qpdfDecrypt(
   inputPath: string,
