@@ -8920,8 +8920,9 @@ export const pl: TranslationKeys = {
       overlayHint: "Drukowany na polu w zapisanym pliku. Zostaw puste, aby uzyskać zwykłe pole.",
       preview: "Podgląd redakcji",
       explainer:
-        "Redakcja jest stosowana na stałe przy zapisie. Tekst, obrazy i adnotacje pod każdym oznaczeniem są usuwane z zapisanego pliku i nie można ich z niego odzyskać.",
-      markNote: "Oznaczone, jeszcze niezastosowane. Zapis usuwa wszystko pod tym oznaczeniem.",
+        "Redakcja jest stosowana na stałe przy zapisie. Usuwa tekst, obrazy i rysunki liniowe pod każdym oznaczeniem oraz kasuje adnotacje, pola formularza i linki dotykające oznaczenia. Redakcja z wyszukiwania usuwa też każde wystąpienie swojego terminu z komentarzy, adresów linków, wartości formularza, zakładek, załączników i właściwości dokumentu.",
+      markNote:
+        "Oznaczone, jeszcze niezastosowane. Zapis usuwa tekst, obrazy i rysunki liniowe pod tym oznaczeniem oraz kasuje adnotacje, pola formularza i linki, które je dotykają.",
       scrubMetadata: "Usuń także metadane dokumentu",
       scrubHint: "Czyści tytuł, autora, temat i słowa kluczowe zapisanego pliku.",
       empty:
@@ -8936,6 +8937,8 @@ export const pl: TranslationKeys = {
       searchItem: "„{query}”",
       searchCount: "Znalezione wyniki: {count}",
       searchCounting: "Liczenie wyników",
+      searchEstimate:
+        "Liczby wyników to szacunki z wyszukiwarki edytora. Przy zapisie plik jest przeszukiwany ponownie, więc wyników może być więcej lub mniej.",
       removeSearch: "Anuluj tę redakcję z wyszukiwania",
       redactAll: "Zredaguj wszystkie wyniki",
       redactAllAdded: "Każdy wynik dla „{query}” zostanie zredagowany przy zapisie.",
@@ -8943,7 +8946,7 @@ export const pl: TranslationKeys = {
       redactHit: "Zredaguj ten wynik",
       confirmTitle: "Zapisać z redakcjami?",
       confirmBody:
-        "Redakcje trwale usuwają zawartość zapisanego pliku. Oznaczone obszary: {marks}. Redakcje z wyszukiwania: {searches}. Tekst, obrazy i adnotacje pod nimi zostaną usunięte.",
+        "Oznaczone obszary: {marks}. Redakcje z wyszukiwania: {searches}. Zapis trwale usuwa tekst, obrazy i rysunki liniowe pod każdym oznaczeniem oraz kasuje adnotacje, pola formularza i linki dotykające oznaczenia. Redakcje z wyszukiwania usuwają też każde wystąpienie swoich terminów z komentarzy, adresów linków, wartości formularza, zakładek, załączników i właściwości dokumentu.",
       confirmAction: "Zapisz i zredaguj",
     },
   },

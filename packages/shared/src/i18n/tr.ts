@@ -8844,9 +8844,9 @@ export const tr: TranslationKeys = {
       overlayHint: "Kaydedilen dosyada kutunun üzerine basılır. Düz kutu için boş bırakın.",
       preview: "Karartmaları önizle",
       explainer:
-        "Karartma, kaydettiğinizde kalıcı olarak uygulanır. Her işaretin altındaki metin, görsel ve notlar kaydedilen dosyadan kaldırılır ve o dosyadan geri alınamaz.",
+        "Karartma, kaydettiğinizde kalıcı olarak uygulanır. Her işaretin altındaki metni, görselleri ve çizgi çizimlerini kaldırır, bir işarete değen notları, form alanlarını ve bağlantıları siler. Arama karartması ayrıca teriminin her geçtiği yeri yorumlardan, bağlantı adreslerinden, form değerlerinden, yer işaretlerinden, eklerden ve belge özelliklerinden kaldırır.",
       markNote:
-        "İşaretlendi, henüz uygulanmadı. Kaydetmek bu işaretin altındaki her şeyi kaldırır.",
+        "İşaretlendi, henüz uygulanmadı. Kaydetmek bu işaretin altındaki metni, görselleri ve çizgi çizimlerini kaldırır, işarete değen notları, form alanlarını ve bağlantıları siler.",
       scrubMetadata: "Belge üst verisini de kaldır",
       scrubHint: "Kaydedilen dosyanın başlık, yazar, konu ve anahtar sözcük bilgilerini temizler.",
       empty:
@@ -8861,6 +8861,8 @@ export const tr: TranslationKeys = {
       searchItem: '"{query}"',
       searchCount: "Bulunan eşleşme: {count}",
       searchCounting: "Eşleşmeler sayılıyor",
+      searchEstimate:
+        "Eşleşme sayıları düzenleyicinin aramasından alınan tahminlerdir. Kaydederken dosya yeniden aranır ve daha fazla ya da daha az eşleşme bulunabilir.",
       removeSearch: "Bu arama karartmasını iptal et",
       redactAll: "Tüm eşleşmeleri karart",
       redactAllAdded: '"{query}" için her eşleşme kaydettiğinizde karartılacak.',
@@ -8868,7 +8870,7 @@ export const tr: TranslationKeys = {
       redactHit: "Bu eşleşmeyi karart",
       confirmTitle: "Karartmalarla kaydedilsin mi?",
       confirmBody:
-        "Karartmalar, kaydedilen dosyadaki içeriği kalıcı olarak kaldırır. İşaretlenen alanlar: {marks}. Arama karartmaları: {searches}. Altlarındaki metin, görsel ve notlar kaldırılır.",
+        "İşaretlenen alanlar: {marks}. Arama karartmaları: {searches}. Kaydetmek her işaretin altındaki metni, görselleri ve çizgi çizimlerini kalıcı olarak kaldırır, bir işarete değen notları, form alanlarını ve bağlantıları siler. Arama karartmaları ayrıca terimlerinin her geçtiği yeri yorumlardan, bağlantı adreslerinden, form değerlerinden, yer işaretlerinden, eklerden ve belge özelliklerinden kaldırır.",
       confirmAction: "Kaydet ve karart",
     },
   },

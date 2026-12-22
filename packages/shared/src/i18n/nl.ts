@@ -8910,9 +8910,9 @@ export const nl: TranslationKeys = {
         "Wordt in het opgeslagen bestand op het vak gedrukt. Laat leeg voor een effen vak.",
       preview: "Redacties bekijken",
       explainer:
-        "Redactie wordt permanent toegepast wanneer je opslaat. De tekst, afbeeldingen en annotaties onder elke markering worden uit het opgeslagen bestand verwijderd en zijn daaruit niet te herstellen.",
+        "Redactie wordt permanent toegepast wanneer je opslaat. Het verwijdert de tekst, afbeeldingen en lijntekeningen onder elke markering, en wist de annotaties, formuliervelden en links die een markering raken. Een zoekredactie verwijdert ook elk voorkomen van de zoekterm uit opmerkingen, linkadressen, formulierwaarden, bladwijzers, bijlagen en documenteigenschappen.",
       markNote:
-        "Gemarkeerd, nog niet toegepast. Bij opslaan wordt alles onder deze markering verwijderd.",
+        "Gemarkeerd, nog niet toegepast. Bij opslaan worden de tekst, afbeeldingen en lijntekeningen onder deze markering verwijderd en de annotaties, formuliervelden en links die de markering raken gewist.",
       scrubMetadata: "Ook documentmetadata verwijderen",
       scrubHint:
         "Wist de titel, auteur, het onderwerp en de trefwoorden van het opgeslagen bestand.",
@@ -8928,6 +8928,8 @@ export const nl: TranslationKeys = {
       searchItem: "'{query}'",
       searchCount: "Gevonden treffers: {count}",
       searchCounting: "Treffers tellen",
+      searchEstimate:
+        "De aantallen treffers zijn schattingen op basis van de zoekfunctie van de editor. Bij opslaan wordt het bestand opnieuw doorzocht, wat meer of minder treffers kan opleveren.",
       removeSearch: "Deze zoekredactie annuleren",
       redactAll: "Alle treffers redigeren",
       redactAllAdded: "Elke treffer voor '{query}' wordt geredigeerd bij het opslaan.",
@@ -8935,7 +8937,7 @@ export const nl: TranslationKeys = {
       redactHit: "Deze treffer redigeren",
       confirmTitle: "Opslaan met redacties?",
       confirmBody:
-        "Redacties verwijderen inhoud permanent uit het opgeslagen bestand. Gemarkeerde gebieden: {marks}. Zoekredacties: {searches}. De tekst, afbeeldingen en annotaties eronder worden verwijderd.",
+        "Gemarkeerde gebieden: {marks}. Zoekredacties: {searches}. Bij opslaan worden de tekst, afbeeldingen en lijntekeningen onder elke markering permanent verwijderd en de annotaties, formuliervelden en links die een markering raken gewist. Zoekredacties verwijderen ook elk voorkomen van hun zoektermen uit opmerkingen, linkadressen, formulierwaarden, bladwijzers, bijlagen en documenteigenschappen.",
       confirmAction: "Opslaan en redigeren",
     },
   },

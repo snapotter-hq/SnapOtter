@@ -8885,8 +8885,9 @@ export const ptBR: TranslationKeys = {
       overlayHint: "Impresso na caixa no arquivo salvo. Deixe vazio para uma caixa lisa.",
       preview: "Pré-visualizar redações",
       explainer:
-        "A redação é aplicada de forma permanente quando você salva. O texto, as imagens e as anotações sob cada marca são removidos do arquivo salvo e não podem ser recuperados a partir dele.",
-      markNote: "Marcado, ainda não aplicado. Salvar remove tudo o que está sob esta marca.",
+        "A redação é aplicada de forma permanente quando você salva. Ela remove o texto, as imagens e os desenhos de linha sob cada marca, e exclui as anotações, os campos de formulário e os links que tocam uma marca. Uma redação por busca também remove todas as ocorrências do seu termo de comentários, endereços de links, valores de formulário, marcadores, anexos e propriedades do documento.",
+      markNote:
+        "Marcado, ainda não aplicado. Salvar remove o texto, as imagens e os desenhos de linha sob esta marca, e exclui as anotações, os campos de formulário e os links que a tocam.",
       scrubMetadata: "Remover também os metadados do documento",
       scrubHint: "Limpa o título, o autor, o assunto e as palavras-chave do arquivo salvo.",
       empty:
@@ -8901,6 +8902,8 @@ export const ptBR: TranslationKeys = {
       searchItem: '"{query}"',
       searchCount: "Correspondências encontradas: {count}",
       searchCounting: "Contando correspondências",
+      searchEstimate:
+        "As contagens de correspondências são estimativas da busca do editor. Ao salvar, o arquivo é pesquisado de novo e pode ter mais ou menos correspondências.",
       removeSearch: "Cancelar esta redação por busca",
       redactAll: "Redigir todas as correspondências",
       redactAllAdded: 'Todas as correspondências de "{query}" serão redigidas ao salvar.',
@@ -8908,7 +8911,7 @@ export const ptBR: TranslationKeys = {
       redactHit: "Redigir esta correspondência",
       confirmTitle: "Salvar com redações?",
       confirmBody:
-        "As redações removem o conteúdo de forma permanente no arquivo salvo. Áreas marcadas: {marks}. Redações por busca: {searches}. O texto, as imagens e as anotações sob elas são removidos.",
+        "Áreas marcadas: {marks}. Redações por busca: {searches}. Salvar remove permanentemente o texto, as imagens e os desenhos de linha sob cada marca, e exclui as anotações, os campos de formulário e os links que tocam uma marca. As redações por busca também removem todas as ocorrências dos seus termos de comentários, endereços de links, valores de formulário, marcadores, anexos e propriedades do documento.",
       confirmAction: "Salvar e redigir",
     },
   },

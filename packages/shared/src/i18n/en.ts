@@ -8699,8 +8699,9 @@ export const en = {
       overlayHint: "Printed on the box in the saved file. Leave it empty for a plain box.",
       preview: "Preview redactions",
       explainer:
-        "Redaction is applied permanently when you save. The text, images and annotations under each mark are removed from the saved file and can't be recovered from it.",
-      markNote: "Marked, not yet applied. Saving removes everything under this mark.",
+        "Redaction is applied permanently when you save. It removes the text, images and line art under each mark, and deletes the annotations, form fields and links touching a mark. A search redaction also removes every occurrence of its term from comments, link addresses, form values, bookmarks, attachments and document properties.",
+      markNote:
+        "Marked, not yet applied. Saving removes the text, images and line art under this mark, and deletes the annotations, form fields and links touching it.",
       scrubMetadata: "Also remove document metadata",
       scrubHint: "Clears the title, author, subject and keywords of the saved file.",
       empty: "Nothing is marked yet. Use the Redact tool, or Redact all matches in Search.",
@@ -8714,6 +8715,8 @@ export const en = {
       searchItem: '"{query}"',
       searchCount: "Matches found: {count}",
       searchCounting: "Counting matches",
+      searchEstimate:
+        "Match counts are estimates from the editor's search. The save searches the file again and may find more or fewer.",
       removeSearch: "Cancel this search redaction",
       redactAll: "Redact all matches",
       redactAllAdded: 'Every match of "{query}" will be redacted when you save.',
@@ -8721,7 +8724,7 @@ export const en = {
       redactHit: "Redact this match",
       confirmTitle: "Save with redactions?",
       confirmBody:
-        "Redactions permanently remove content in the saved file. Marked areas: {marks}. Search redactions: {searches}. The text, images and annotations under them are removed.",
+        "Marked areas: {marks}. Search redactions: {searches}. Saving permanently removes the text, images and line art under each mark, and deletes the annotations, form fields and links touching a mark. Search redactions also remove every occurrence of their terms from comments, link addresses, form values, bookmarks, attachments and document properties.",
       confirmAction: "Save and redact",
     },
   },

@@ -8938,9 +8938,9 @@ export const fr: TranslationKeys = {
         "Imprimé sur le cadre dans le fichier enregistré. Laissez vide pour un cadre uni.",
       preview: "Aperçu des biffures",
       explainer:
-        "La biffure est appliquée définitivement à l'enregistrement. Le texte, les images et les annotations sous chaque marque sont supprimés du fichier enregistré et ne peuvent pas en être récupérés.",
+        "La biffure est appliquée définitivement à l'enregistrement. Elle supprime le texte, les images et les dessins au trait sous chaque marque, et supprime les annotations, champs de formulaire et liens qui touchent une marque. Une biffure par recherche supprime aussi toutes les occurrences de son terme dans les commentaires, adresses de liens, valeurs de formulaire, signets, pièces jointes et propriétés du document.",
       markNote:
-        "Marqué, pas encore appliqué. L'enregistrement supprime tout ce qui se trouve sous cette marque.",
+        "Marqué, pas encore appliqué. L'enregistrement supprime le texte, les images et les dessins au trait sous cette marque, et supprime les annotations, champs de formulaire et liens qui la touchent.",
       scrubMetadata: "Supprimer aussi les métadonnées du document",
       scrubHint: "Efface le titre, l'auteur, le sujet et les mots-clés du fichier enregistré.",
       empty:
@@ -8955,6 +8955,8 @@ export const fr: TranslationKeys = {
       searchItem: "« {query} »",
       searchCount: "Occurrences trouvées : {count}",
       searchCounting: "Comptage des occurrences",
+      searchEstimate:
+        "Les nombres d'occurrences sont des estimations issues de la recherche de l'éditeur. L'enregistrement relance la recherche dans le fichier et peut en trouver plus ou moins.",
       removeSearch: "Annuler cette biffure par recherche",
       redactAll: "Biffer toutes les occurrences",
       redactAllAdded: "Chaque occurrence de « {query} » sera biffée à l'enregistrement.",
@@ -8962,7 +8964,7 @@ export const fr: TranslationKeys = {
       redactHit: "Biffer cette occurrence",
       confirmTitle: "Enregistrer avec les biffures ?",
       confirmBody:
-        "Les biffures suppriment définitivement du contenu dans le fichier enregistré. Zones marquées : {marks}. Biffures par recherche : {searches}. Le texte, les images et les annotations qui s'y trouvent sont supprimés.",
+        "Zones marquées : {marks}. Biffures par recherche : {searches}. L'enregistrement supprime définitivement le texte, les images et les dessins au trait sous chaque marque, et supprime les annotations, champs de formulaire et liens qui touchent une marque. Les biffures par recherche suppriment aussi toutes les occurrences de leurs termes dans les commentaires, adresses de liens, valeurs de formulaire, signets, pièces jointes et propriétés du document.",
       confirmAction: "Enregistrer et biffer",
     },
   },

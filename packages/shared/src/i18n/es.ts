@@ -8892,8 +8892,9 @@ export const es: TranslationKeys = {
         "Se imprime sobre el recuadro en el archivo guardado. Déjalo vacío para un recuadro liso.",
       preview: "Previsualizar censuras",
       explainer:
-        "La censura se aplica de forma permanente al guardar. El texto, las imágenes y las anotaciones bajo cada marca se eliminan del archivo guardado y no se pueden recuperar a partir de él.",
-      markNote: "Marcado, aún no aplicado. Al guardar se elimina todo lo que hay bajo esta marca.",
+        "La censura se aplica de forma permanente al guardar. Elimina el texto, las imágenes y el dibujo lineal bajo cada marca, y borra las anotaciones, los campos de formulario y los enlaces que tocan una marca. Una censura por búsqueda también elimina todas las apariciones de su término en comentarios, direcciones de enlaces, valores de formulario, marcadores, adjuntos y propiedades del documento.",
+      markNote:
+        "Marcado, aún no aplicado. Al guardar se elimina el texto, las imágenes y el dibujo lineal bajo esta marca, y se borran las anotaciones, los campos de formulario y los enlaces que la tocan.",
       scrubMetadata: "Eliminar también los metadatos del documento",
       scrubHint: "Borra el título, el autor, el asunto y las palabras clave del archivo guardado.",
       empty:
@@ -8908,6 +8909,8 @@ export const es: TranslationKeys = {
       searchItem: "«{query}»",
       searchCount: "Coincidencias encontradas: {count}",
       searchCounting: "Contando coincidencias",
+      searchEstimate:
+        "Los recuentos de coincidencias son estimaciones de la búsqueda del editor. Al guardar se vuelve a buscar en el archivo y puede encontrarse un número mayor o menor.",
       removeSearch: "Cancelar esta censura por búsqueda",
       redactAll: "Censurar todas las coincidencias",
       redactAllAdded: "Todas las coincidencias de «{query}» se censurarán al guardar.",
@@ -8915,7 +8918,7 @@ export const es: TranslationKeys = {
       redactHit: "Censurar esta coincidencia",
       confirmTitle: "¿Guardar con censuras?",
       confirmBody:
-        "Las censuras eliminan contenido de forma permanente en el archivo guardado. Áreas marcadas: {marks}. Censuras por búsqueda: {searches}. Se elimina el texto, las imágenes y las anotaciones que haya bajo ellas.",
+        "Áreas marcadas: {marks}. Censuras por búsqueda: {searches}. Al guardar se elimina de forma permanente el texto, las imágenes y el dibujo lineal bajo cada marca, y se borran las anotaciones, los campos de formulario y los enlaces que tocan una marca. Las censuras por búsqueda también eliminan todas las apariciones de sus términos en comentarios, direcciones de enlaces, valores de formulario, marcadores, adjuntos y propiedades del documento.",
       confirmAction: "Guardar y censurar",
     },
   },

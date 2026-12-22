@@ -8837,9 +8837,9 @@ export const id: TranslationKeys = {
       overlayHint: "Dicetak pada kotak di berkas yang disimpan. Biarkan kosong untuk kotak polos.",
       preview: "Pratinjau redaksi",
       explainer:
-        "Redaksi diterapkan secara permanen saat Anda menyimpan. Teks, gambar, dan anotasi di bawah setiap tanda dihapus dari berkas yang disimpan dan tidak dapat dipulihkan darinya.",
+        "Redaksi diterapkan secara permanen saat Anda menyimpan. Redaksi menghapus teks, gambar, dan gambar garis di bawah setiap tanda, serta menghapus anotasi, kolom formulir, dan tautan yang menyentuh sebuah tanda. Redaksi pencarian juga menghapus setiap kemunculan istilahnya dari komentar, alamat tautan, nilai formulir, penanda, lampiran, dan properti dokumen.",
       markNote:
-        "Sudah ditandai, belum diterapkan. Menyimpan akan menghapus semua yang ada di bawah tanda ini.",
+        "Sudah ditandai, belum diterapkan. Menyimpan akan menghapus teks, gambar, dan gambar garis di bawah tanda ini, serta menghapus anotasi, kolom formulir, dan tautan yang menyentuhnya.",
       scrubMetadata: "Hapus juga metadata dokumen",
       scrubHint: "Menghapus judul, penulis, subjek, dan kata kunci pada berkas yang disimpan.",
       empty: "Belum ada yang ditandai. Gunakan alat Redaksi, atau Redaksi semua kecocokan di Cari.",
@@ -8853,6 +8853,8 @@ export const id: TranslationKeys = {
       searchItem: '"{query}"',
       searchCount: "Kecocokan ditemukan: {count}",
       searchCounting: "Menghitung kecocokan",
+      searchEstimate:
+        "Jumlah kecocokan adalah perkiraan dari pencarian editor. Saat menyimpan, berkas dicari ulang dan hasilnya bisa lebih banyak atau lebih sedikit.",
       removeSearch: "Batalkan redaksi pencarian ini",
       redactAll: "Redaksi semua kecocokan",
       redactAllAdded: 'Setiap kecocokan "{query}" akan diredaksi saat Anda menyimpan.',
@@ -8860,7 +8862,7 @@ export const id: TranslationKeys = {
       redactHit: "Redaksi kecocokan ini",
       confirmTitle: "Simpan dengan redaksi?",
       confirmBody:
-        "Redaksi menghapus konten secara permanen pada berkas yang disimpan. Area yang ditandai: {marks}. Redaksi pencarian: {searches}. Teks, gambar, dan anotasi di bawahnya dihapus.",
+        "Area yang ditandai: {marks}. Redaksi pencarian: {searches}. Menyimpan akan menghapus secara permanen teks, gambar, dan gambar garis di bawah setiap tanda, serta menghapus anotasi, kolom formulir, dan tautan yang menyentuh sebuah tanda. Redaksi pencarian juga menghapus setiap kemunculan istilahnya dari komentar, alamat tautan, nilai formulir, penanda, lampiran, dan properti dokumen.",
       confirmAction: "Simpan dan redaksi",
     },
   },

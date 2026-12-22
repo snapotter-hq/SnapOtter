@@ -8784,8 +8784,9 @@ export const vi: TranslationKeys = {
       overlayHint: "In lên hộp trong tệp đã lưu. Để trống nếu muốn hộp trơn.",
       preview: "Xem trước nội dung che giấu",
       explainer:
-        "Việc che giấu được áp dụng vĩnh viễn khi bạn lưu. Văn bản, hình ảnh và chú thích bên dưới mỗi dấu sẽ bị xóa khỏi tệp đã lưu và không thể khôi phục từ tệp đó.",
-      markNote: "Đã đánh dấu, chưa áp dụng. Khi lưu, mọi thứ bên dưới dấu này sẽ bị xóa.",
+        "Việc che giấu được áp dụng vĩnh viễn khi bạn lưu. Thao tác này xóa văn bản, hình ảnh và hình vẽ nét bên dưới mỗi dấu, đồng thời xóa chú thích, trường biểu mẫu và liên kết chạm vào một dấu. Che giấu theo tìm kiếm còn xóa mọi lần xuất hiện của cụm từ đó khỏi bình luận, địa chỉ liên kết, giá trị biểu mẫu, dấu trang, tệp đính kèm và thuộc tính tài liệu.",
+      markNote:
+        "Đã đánh dấu, chưa áp dụng. Khi lưu, văn bản, hình ảnh và hình vẽ nét bên dưới dấu này sẽ bị xóa, đồng thời chú thích, trường biểu mẫu và liên kết chạm vào dấu cũng bị xóa.",
       scrubMetadata: "Xóa cả siêu dữ liệu tài liệu",
       scrubHint: "Xóa tiêu đề, tác giả, chủ đề và từ khóa của tệp đã lưu.",
       empty:
@@ -8800,6 +8801,8 @@ export const vi: TranslationKeys = {
       searchItem: '"{query}"',
       searchCount: "Kết quả khớp đã tìm thấy: {count}",
       searchCounting: "Đang đếm kết quả khớp",
+      searchEstimate:
+        "Số kết quả khớp chỉ là ước tính từ tìm kiếm của trình chỉnh sửa. Khi lưu, tệp được tìm lại và có thể ra nhiều hơn hoặc ít hơn.",
       removeSearch: "Hủy việc che giấu theo tìm kiếm này",
       redactAll: "Che giấu mọi kết quả khớp",
       redactAllAdded: 'Mọi kết quả khớp với "{query}" sẽ bị che giấu khi bạn lưu.',
@@ -8807,7 +8810,7 @@ export const vi: TranslationKeys = {
       redactHit: "Che giấu kết quả khớp này",
       confirmTitle: "Lưu cùng nội dung che giấu?",
       confirmBody:
-        "Việc che giấu xóa vĩnh viễn nội dung trong tệp đã lưu. Vùng đã đánh dấu: {marks}. Che giấu theo tìm kiếm: {searches}. Văn bản, hình ảnh và chú thích bên dưới sẽ bị xóa.",
+        "Vùng đã đánh dấu: {marks}. Che giấu theo tìm kiếm: {searches}. Khi lưu, văn bản, hình ảnh và hình vẽ nét bên dưới mỗi dấu sẽ bị xóa vĩnh viễn, đồng thời chú thích, trường biểu mẫu và liên kết chạm vào một dấu cũng bị xóa. Che giấu theo tìm kiếm còn xóa mọi lần xuất hiện của các cụm từ đó khỏi bình luận, địa chỉ liên kết, giá trị biểu mẫu, dấu trang, tệp đính kèm và thuộc tính tài liệu.",
       confirmAction: "Lưu và che giấu",
     },
   },

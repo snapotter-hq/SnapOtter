@@ -8835,8 +8835,9 @@ export const sv: TranslationKeys = {
       overlayHint: "Skrivs ut på rutan i den sparade filen. Lämna tomt för en enkel ruta.",
       preview: "Förhandsgranska maskeringar",
       explainer:
-        "Maskeringen tillämpas permanent när du sparar. Text, bilder och kommentarer under varje markering tas bort från den sparade filen och går inte att återställa från den.",
-      markNote: "Markerad, inte tillämpad ännu. Vid sparande tas allt under markeringen bort.",
+        "Maskeringen tillämpas permanent när du sparar. Den tar bort text, bilder och linjegrafik under varje markering och raderar de kommentarer, formulärfält och länkar som berör en markering. En sökmaskering tar dessutom bort varje förekomst av sin term från kommentarer, länkadresser, formulärvärden, bokmärken, bilagor och dokumentegenskaper.",
+      markNote:
+        "Markerad, inte tillämpad ännu. Vid sparande tas text, bilder och linjegrafik under markeringen bort, och de kommentarer, formulärfält och länkar som berör den raderas.",
       scrubMetadata: "Ta även bort dokumentets metadata",
       scrubHint: "Rensar titel, författare, ämne och nyckelord i den sparade filen.",
       empty:
@@ -8851,6 +8852,8 @@ export const sv: TranslationKeys = {
       searchItem: "”{query}”",
       searchCount: "Träffar hittade: {count}",
       searchCounting: "Räknar träffar",
+      searchEstimate:
+        "Antalet träffar är uppskattningar från redigerarens sökning. Vid sparande söks filen igenom på nytt, och det kan ge fler eller färre träffar.",
       removeSearch: "Avbryt den här sökmaskeringen",
       redactAll: "Maskera alla träffar",
       redactAllAdded: "Varje träff på ”{query}” maskeras när du sparar.",
@@ -8858,7 +8861,7 @@ export const sv: TranslationKeys = {
       redactHit: "Maskera den här träffen",
       confirmTitle: "Spara med maskeringar?",
       confirmBody:
-        "Maskeringar tar bort innehåll permanent i den sparade filen. Markerade områden: {marks}. Sökmaskeringar: {searches}. Text, bilder och kommentarer under dem tas bort.",
+        "Markerade områden: {marks}. Sökmaskeringar: {searches}. Vid sparande tas text, bilder och linjegrafik under varje markering bort permanent, och de kommentarer, formulärfält och länkar som berör en markering raderas. Sökmaskeringar tar dessutom bort varje förekomst av sina termer från kommentarer, länkadresser, formulärvärden, bokmärken, bilagor och dokumentegenskaper.",
       confirmAction: "Spara och maskera",
     },
   },

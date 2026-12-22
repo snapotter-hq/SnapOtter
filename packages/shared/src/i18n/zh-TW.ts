@@ -8287,8 +8287,9 @@ export const zhTW: TranslationKeys = {
       overlayHint: "會印在已儲存檔案中的方框上。留空則為純色方框。",
       preview: "預覽塗黑",
       explainer:
-        "塗黑會在儲存時永久生效。每個標記下方的文字、圖片和註解都會從已儲存的檔案中刪除，且無法從該檔案中復原。",
-      markNote: "已標記，尚未套用。儲存時會刪除此標記下方的所有內容。",
+        "塗黑會在儲存時永久生效。它會刪除每個標記下方的文字、圖片和線條圖，並刪除接觸標記的註解、表單欄位和連結。搜尋塗黑還會從留言、連結位址、表單值、書籤、附件和文件屬性中刪除其搜尋詞的每一處出現。",
+      markNote:
+        "已標記，尚未套用。儲存時會刪除此標記下方的文字、圖片和線條圖，並刪除接觸該標記的註解、表單欄位和連結。",
       scrubMetadata: "同時刪除文件中繼資料",
       scrubHint: "清除已儲存檔案的標題、作者、主旨和關鍵字。",
       empty: "尚未標記任何內容。請使用塗黑工具，或在搜尋中使用「塗黑所有符合項目」。",
@@ -8302,6 +8303,8 @@ export const zhTW: TranslationKeys = {
       searchItem: "「{query}」",
       searchCount: "找到的符合項目：{count}",
       searchCounting: "正在計算符合項目",
+      searchEstimate:
+        "符合項目數量是編輯器搜尋得出的估計值。儲存時會重新搜尋檔案，找到的結果可能更多或更少。",
       removeSearch: "取消此搜尋塗黑",
       redactAll: "塗黑所有符合項目",
       redactAllAdded: "儲存時，「{query}」的每個符合項目都會被塗黑。",
@@ -8309,7 +8312,7 @@ export const zhTW: TranslationKeys = {
       redactHit: "塗黑此符合項目",
       confirmTitle: "儲存並套用塗黑嗎？",
       confirmBody:
-        "塗黑會永久刪除已儲存檔案中的內容。已標記區域：{marks}。搜尋塗黑：{searches}。其下方的文字、圖片和註解都會被刪除。",
+        "已標記區域：{marks}。搜尋塗黑：{searches}。儲存時會永久刪除每個標記下方的文字、圖片和線條圖，並刪除接觸標記的註解、表單欄位和連結。搜尋塗黑還會從留言、連結位址、表單值、書籤、附件和文件屬性中刪除其搜尋詞的每一處出現。",
       confirmAction: "儲存並塗黑",
     },
   },

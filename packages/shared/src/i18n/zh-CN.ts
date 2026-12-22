@@ -8277,8 +8277,9 @@ export const zhCN: TranslationKeys = {
       overlayHint: "会印在已保存文件中的方框上。留空则为纯色方框。",
       preview: "预览涂黑",
       explainer:
-        "涂黑会在保存时永久生效。每个标记下方的文字、图片和批注都会从已保存的文件中删除，且无法从该文件中恢复。",
-      markNote: "已标记，尚未应用。保存时会删除此标记下方的所有内容。",
+        "涂黑会在保存时永久生效。它会删除每个标记下方的文字、图片和线条图，并删除接触标记的批注、表单字段和链接。搜索涂黑还会从评论、链接地址、表单值、书签、附件和文档属性中删除其搜索词的每一处出现。",
+      markNote:
+        "已标记，尚未应用。保存时会删除此标记下方的文字、图片和线条图，并删除接触该标记的批注、表单字段和链接。",
       scrubMetadata: "同时删除文档元数据",
       scrubHint: "清除已保存文件的标题、作者、主题和关键词。",
       empty: "尚未标记任何内容。请使用涂黑工具，或在搜索中使用“涂黑所有匹配项”。",
@@ -8292,6 +8293,8 @@ export const zhCN: TranslationKeys = {
       searchItem: "“{query}”",
       searchCount: "找到的匹配项：{count}",
       searchCounting: "正在统计匹配项",
+      searchEstimate:
+        "匹配数量是编辑器搜索得出的估计值。保存时会重新搜索文件，找到的结果可能更多或更少。",
       removeSearch: "取消此搜索涂黑",
       redactAll: "涂黑所有匹配项",
       redactAllAdded: "保存时，“{query}”的每个匹配项都会被涂黑。",
@@ -8299,7 +8302,7 @@ export const zhCN: TranslationKeys = {
       redactHit: "涂黑此匹配项",
       confirmTitle: "保存并应用涂黑吗？",
       confirmBody:
-        "涂黑会永久删除已保存文件中的内容。已标记区域：{marks}。搜索涂黑：{searches}。其下方的文字、图片和批注都会被删除。",
+        "已标记区域：{marks}。搜索涂黑：{searches}。保存时会永久删除每个标记下方的文字、图片和线条图，并删除接触标记的批注、表单字段和链接。搜索涂黑还会从评论、链接地址、表单值、书签、附件和文档属性中删除其搜索词的每一处出现。",
       confirmAction: "保存并涂黑",
     },
   },

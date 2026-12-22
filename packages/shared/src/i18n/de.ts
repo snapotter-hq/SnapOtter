@@ -8970,9 +8970,9 @@ export const de: TranslationKeys = {
         "Wird in der gespeicherten Datei auf das Feld gedruckt. Leer lassen für ein einfaches Feld.",
       preview: "Schwärzungen in der Vorschau anzeigen",
       explainer:
-        "Die Schwärzung wird beim Speichern dauerhaft angewendet. Text, Bilder und Anmerkungen unter jeder Markierung werden aus der gespeicherten Datei entfernt und lassen sich daraus nicht wiederherstellen.",
+        "Die Schwärzung wird beim Speichern dauerhaft angewendet. Sie entfernt Text, Bilder und Strichzeichnungen unter jeder Markierung und löscht die Anmerkungen, Formularfelder und Links, die eine Markierung berühren. Eine Such-Schwärzung entfernt außerdem jedes Vorkommen ihres Suchbegriffs aus Kommentaren, Link-Adressen, Formularwerten, Lesezeichen, Anhängen und Dokumenteigenschaften.",
       markNote:
-        "Markiert, noch nicht angewendet. Beim Speichern wird alles unter dieser Markierung entfernt.",
+        "Markiert, noch nicht angewendet. Beim Speichern werden Text, Bilder und Strichzeichnungen unter dieser Markierung entfernt und die Anmerkungen, Formularfelder und Links, die sie berühren, gelöscht.",
       scrubMetadata: "Auch Dokument-Metadaten entfernen",
       scrubHint: "Löscht Titel, Autor, Betreff und Schlüsselwörter der gespeicherten Datei.",
       empty:
@@ -8987,6 +8987,8 @@ export const de: TranslationKeys = {
       searchItem: "„{query}“",
       searchCount: "Gefundene Treffer: {count}",
       searchCounting: "Treffer werden gezählt",
+      searchEstimate:
+        "Die Trefferzahlen sind Schätzwerte aus der Suche des Editors. Beim Speichern wird die Datei erneut durchsucht, dabei können mehr oder weniger Treffer gefunden werden.",
       removeSearch: "Diese Such-Schwärzung abbrechen",
       redactAll: "Alle Treffer schwärzen",
       redactAllAdded: "Jeder Treffer für „{query}“ wird beim Speichern geschwärzt.",
@@ -8994,7 +8996,7 @@ export const de: TranslationKeys = {
       redactHit: "Diesen Treffer schwärzen",
       confirmTitle: "Mit Schwärzungen speichern?",
       confirmBody:
-        "Schwärzungen entfernen Inhalte in der gespeicherten Datei dauerhaft. Markierte Bereiche: {marks}. Such-Schwärzungen: {searches}. Text, Bilder und Anmerkungen darunter werden entfernt.",
+        "Markierte Bereiche: {marks}. Such-Schwärzungen: {searches}. Beim Speichern werden Text, Bilder und Strichzeichnungen unter jeder Markierung dauerhaft entfernt und die Anmerkungen, Formularfelder und Links, die eine Markierung berühren, gelöscht. Such-Schwärzungen entfernen außerdem jedes Vorkommen ihrer Suchbegriffe aus Kommentaren, Link-Adressen, Formularwerten, Lesezeichen, Anhängen und Dokumenteigenschaften.",
       confirmAction: "Speichern und schwärzen",
     },
   },

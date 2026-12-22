@@ -8893,9 +8893,9 @@ export const it: TranslationKeys = {
         "Viene stampato sul riquadro nel file salvato. Lascia vuoto per un riquadro semplice.",
       preview: "Anteprima degli oscuramenti",
       explainer:
-        "L'oscuramento viene applicato in modo permanente al salvataggio. Testo, immagini e annotazioni sotto ogni segno vengono rimossi dal file salvato e non sono recuperabili da esso.",
+        "L'oscuramento viene applicato in modo permanente al salvataggio. Rimuove testo, immagini e disegni al tratto sotto ogni segno, ed elimina le annotazioni, i campi modulo e i link che toccano un segno. Un oscuramento da ricerca rimuove anche ogni occorrenza del suo termine da commenti, indirizzi dei link, valori dei moduli, segnalibri, allegati e proprietà del documento.",
       markNote:
-        "Segnato, non ancora applicato. Il salvataggio rimuove tutto ciò che si trova sotto questo segno.",
+        "Segnato, non ancora applicato. Il salvataggio rimuove testo, immagini e disegni al tratto sotto questo segno, ed elimina le annotazioni, i campi modulo e i link che lo toccano.",
       scrubMetadata: "Rimuovi anche i metadati del documento",
       scrubHint: "Cancella titolo, autore, oggetto e parole chiave del file salvato.",
       empty:
@@ -8910,6 +8910,8 @@ export const it: TranslationKeys = {
       searchItem: "«{query}»",
       searchCount: "Corrispondenze trovate: {count}",
       searchCounting: "Conteggio delle corrispondenze",
+      searchEstimate:
+        "I conteggi delle corrispondenze sono stime basate sulla ricerca dell'editor. Il salvataggio cerca di nuovo nel file e può trovarne di più o di meno.",
       removeSearch: "Annulla questo oscuramento da ricerca",
       redactAll: "Oscura tutte le corrispondenze",
       redactAllAdded: "Ogni corrispondenza di «{query}» verrà oscurata al salvataggio.",
@@ -8917,7 +8919,7 @@ export const it: TranslationKeys = {
       redactHit: "Oscura questa corrispondenza",
       confirmTitle: "Salvare con gli oscuramenti?",
       confirmBody:
-        "Gli oscuramenti rimuovono in modo permanente il contenuto nel file salvato. Aree segnate: {marks}. Oscuramenti da ricerca: {searches}. Testo, immagini e annotazioni sotto di essi vengono rimossi.",
+        "Aree segnate: {marks}. Oscuramenti da ricerca: {searches}. Il salvataggio rimuove in modo permanente testo, immagini e disegni al tratto sotto ogni segno, ed elimina le annotazioni, i campi modulo e i link che toccano un segno. Gli oscuramenti da ricerca rimuovono anche ogni occorrenza dei loro termini da commenti, indirizzi dei link, valori dei moduli, segnalibri, allegati e proprietà del documento.",
       confirmAction: "Salva e oscura",
     },
   },
