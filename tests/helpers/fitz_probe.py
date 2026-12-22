@@ -25,8 +25,16 @@
           "arrow", "cloud", "text" (freetext), "stamp" (preset index), "color" [r,g,b],
           "width", "contents", "author", "replies": [{"contents", "author"}]}], placed
           before rotation.
+          Build pages may also carry "widgets": [{"type": "text"|"checkbox"|"combo"|"list",
+          "name", "rect", "value", "options", "flags", "export" (checkbox on-state)}] and "radioGroups": [{"name",
+          "buttons": [{"rect", "export"}], "selected"}] (one parent field whose kids have
+          their export value as on-state, as Acrobat writes them). A top-level "xfa": true
+          adds an /XFA entry to the AcroForm.
+          pdf widgets also report type, options, onState, flags, tooltip, maxLength, rect,
+          xref, caption and action (the /A /S name, with "uri" for URI actions).
 """
 import json
+import re
 import sys
 
 import fitz
@@ -49,12 +57,107 @@ def build(op):
             page.insert_link({"kind": fitz.LINK_URI, "from": fitz.Rect(*link["rect"]), "uri": link["uri"]})
         for a in spec.get("annots", []):
             add_annot(page, a)
+        for w in spec.get("widgets", []):
+            add_widget(page, w)
+        for group in spec.get("radioGroups", []):
+            add_radio_group(doc, page, group)
         if spec.get("cropbox"):
             page.set_cropbox(fitz.Rect(*spec["cropbox"]))
         if spec.get("rotation"):
             page.set_rotation(spec["rotation"])
+    if op.get("xfa"):
+        cat = doc.pdf_catalog()
+        stream = doc.get_new_xref()
+        doc.update_object(stream, "<<>>")
+        doc.update_stream(stream, b"<xdp:xdp xmlns:xdp='http://ns.adobe.com/xdp/'/>")
+        doc.xref_set_key(cat, "AcroForm/XFA", f"[(xdp:xdp) {stream} 0 R]")
     doc.save(op["out"])
     return {"ok": True}
+
+
+WIDGET_KINDS = {
+    "text": "PDF_WIDGET_TYPE_TEXT",
+    "checkbox": "PDF_WIDGET_TYPE_CHECKBOX",
+    "combo": "PDF_WIDGET_TYPE_COMBOBOX",
+    "list": "PDF_WIDGET_TYPE_LISTBOX",
+}
+
+
+def add_widget(page, spec):
+    w = fitz.Widget()
+    w.field_type = getattr(fitz, WIDGET_KINDS[spec["type"]])
+    w.field_name = spec["name"]
+    w.rect = fitz.Rect(*spec["rect"])
+    if spec.get("options"):
+        w.choice_values = spec["options"]
+    if spec.get("flags"):
+        w.field_flags = spec["flags"]
+    if spec["type"] == "checkbox":
+        w.field_value = False
+    elif spec.get("value") is not None:
+        w.field_value = spec["value"]
+    w.text_fontsize = spec.get("fontSize", 0)
+    xref = page.add_widget(w).xref
+    export = spec.get("export")
+    if spec["type"] == "checkbox" and export and export != "Yes":
+        doc = page.parent
+        off = doc.xref_get_key(xref, "AP/N/Off")[1]
+        on = doc.xref_get_key(xref, "AP/N/Yes")[1]
+        doc.xref_set_key(xref, "AP/N", f"<</Off {off} /{export} {on}>>")
+
+
+def add_radio_group(doc, page, group):
+    """One parent field with bare widget kids, each kid's on-state its export value."""
+    kids = []
+    for i, button in enumerate(group["buttons"]):
+        w = fitz.Widget()
+        w.field_type = fitz.PDF_WIDGET_TYPE_RADIOBUTTON
+        w.field_name = f"{group['name']}-tmp{i}"
+        w.rect = fitz.Rect(*button["rect"])
+        w.field_value = False
+        xref = page.add_widget(w).xref
+        off = doc.xref_get_key(xref, "AP/N/Off")[1]
+        on = doc.xref_get_key(xref, "AP/N/Yes")[1]
+        doc.xref_set_key(xref, "AP/N", f"<</Off {off} /{button['export']} {on}>>")
+        kids.append((xref, button["export"]))
+    cat = doc.pdf_catalog()
+    parent = doc.get_new_xref()
+    refs = " ".join(f"{x} 0 R" for x, _e in kids)
+    selected = group.get("selected")
+    value = f"/{selected}" if selected else "/Off"
+    doc.update_object(parent, f"<</FT/Btn/Ff 49152/T({group['name']})/V{value}/Kids[{refs}]>>")
+    kid_xrefs = {x for x, _e in kids}
+    kind, fields = doc.xref_get_key(cat, "AcroForm/Fields")
+    listed = [int(n) for n in re.findall(r"(\d+) 0 R", fields)] if kind == "array" else []
+    keep = [x for x in listed if x not in kid_xrefs]
+    for xref, export in kids:
+        obj = fitz.mupdf.pdf_load_object(fitz._as_pdf_document(doc), xref)
+        for key in ("T", "FT", "Ff", "V"):
+            fitz.mupdf.pdf_dict_dels(obj, key)
+        doc.xref_set_key(xref, "Parent", f"{parent} 0 R")
+        doc.xref_set_key(xref, "AS", f"/{export}" if export == selected else "/Off")
+    doc.xref_set_key(cat, "AcroForm/Fields", "[" + " ".join(f"{x} 0 R" for x in [*keep, parent]) + "]")
+
+
+def widget_info(doc, w):
+    kind, action = doc.xref_get_key(w.xref, "A/S")
+    uri = doc.xref_get_key(w.xref, "A/URI")
+    on_state = w.on_state() if w.field_type_string in ("CheckBox", "RadioButton") else None
+    return {
+        "name": w.field_name,
+        "value": w.field_value,
+        "type": w.field_type_string,
+        "options": w.choice_values or [],
+        "onState": on_state if isinstance(on_state, str) else None,
+        "flags": w.field_flags or 0,
+        "tooltip": w.field_label or "",
+        "maxLength": w.text_maxlen or 0,
+        "rect": list(w.rect),
+        "xref": w.xref,
+        "caption": w.button_caption or "",
+        "action": action.lstrip("/") if kind == "name" else None,
+        "uri": uri[1].strip("()") if uri[0] == "string" else None,
+    }
 
 
 MARKUP_ADD = {
@@ -209,7 +312,7 @@ def pdf(op):
             {
                 "text": page.get_text(),
                 "annots": [a.type[1] for a in page.annots()],
-                "widgets": [{"name": w.field_name, "value": w.field_value} for w in page.widgets()],
+                "widgets": [widget_info(doc, w) for w in page.widgets()],
                 "images": len(page.get_images()),
                 "rotation": page.rotation,
                 "cropbox": list(page.cropbox),

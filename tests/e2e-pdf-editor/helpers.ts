@@ -87,12 +87,30 @@ export async function selectTool(page: Page, id: string): Promise<void> {
   await expect(button).toHaveAttribute("data-active", "true");
 }
 
+export interface ProbedWidget {
+  name: string;
+  value: unknown;
+  /** PyMuPDF field_type_string: Text, CheckBox, RadioButton, ComboBox, ListBox, Signature, Button. */
+  type: string;
+  options: string[];
+  onState: string | null;
+  flags: number;
+  tooltip: string;
+  maxLength: number;
+  rect: [number, number, number, number];
+  xref: number;
+  caption: string;
+  /** The /A /S action name (URI, ResetForm), or null. */
+  action: string | null;
+  uri: string | null;
+}
+
 export interface ProbedPdf {
   needsPass: boolean;
   pages: Array<{
     text: string;
     annots: string[];
-    widgets: Array<{ name: string; value: unknown }>;
+    widgets: ProbedWidget[];
     images: number;
     rotation: number;
     /** The unrotated crop box and media box, y down; `rect` is the displayed page. */
@@ -161,15 +179,37 @@ export interface FixturePage {
     author?: string;
     replies?: Array<{ contents: string; author?: string }>;
   }>;
+  /** Form fields placed in unrotated page space. */
+  widgets?: Array<{
+    type: "text" | "checkbox" | "combo" | "list";
+    name: string;
+    rect: [number, number, number, number];
+    value?: string;
+    options?: string[];
+    flags?: number;
+    fontSize?: number;
+    /** A checkbox's on-state, when not "Yes". */
+    export?: string;
+  }>;
+  /** Real radio groups: one parent field, each button's on-state its export value. */
+  radioGroups?: Array<{
+    name: string;
+    buttons: Array<{ rect: [number, number, number, number]; export: string }>;
+    selected?: string;
+  }>;
 }
 
 /**
  * Build a PDF with PyMuPDF: words placed in unrotated page space, then the
  * crop box and /Rotate applied, the way a scanner or producer writes them.
  */
-export function buildFixturePdf(outPath: string, pages: FixturePage[]): string {
+export function buildFixturePdf(
+  outPath: string,
+  pages: FixturePage[],
+  options: { xfa?: boolean } = {},
+): string {
   mkdirSync(path.dirname(outPath), { recursive: true });
-  const op = JSON.stringify({ op: "build", out: outPath, pages });
+  const op = JSON.stringify({ op: "build", out: outPath, pages, xfa: options.xfa ?? false });
   const res = spawnSync(probePython(), [PROBE_SCRIPT, op], { encoding: "utf8" });
   if (res.status !== 0) throw new Error(`fitz build failed: ${res.stderr}`);
   return outPath;
