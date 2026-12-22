@@ -64,7 +64,7 @@ test.describe("Before the desktop release", () => {
   test("offers Docker, says the apps are coming and links no installer", async ({ page }) => {
     const desktopRequests: string[] = [];
     page.on("request", (req) => {
-      if (req.url().startsWith(ORIGIN)) desktopRequests.push(req.url());
+      if (new URL(req.url()).origin === ORIGIN) desktopRequests.push(req.url());
     });
     await page.goto("/download/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Get SnapOtter with Docker");
