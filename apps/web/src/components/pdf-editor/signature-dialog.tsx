@@ -45,21 +45,23 @@ function SignatureDialogBody({
   const [saved, setSaved] = useState<SavedSignature[]>(() => savedFor(role));
   const [creating, setCreating] = useState(() => saved.length === 0);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const createRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const choosing = !creating;
   useFocusTrap(dialogRef, choosing);
+  useFocusTrap(createRef, creating);
 
   useEffect(() => {
-    if (!choosing) return;
     const handler = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      close();
+      if (creating && saved.length > 0) setCreating(false);
+      else close();
     };
     window.addEventListener("keydown", handler, true);
     return () => window.removeEventListener("keydown", handler, true);
-  }, [choosing, close]);
+  }, [creating, saved.length, close]);
 
   const use = (dataUrl: string) => {
     useSignUi.getState().choose(role, dataUrl);
@@ -77,7 +79,7 @@ function SignatureDialogBody({
 
   if (creating) {
     return (
-      <div className="fixed inset-0 z-[70]" data-testid="pe-signature-create">
+      <div ref={createRef} className="fixed inset-0 z-[70]" data-testid="pe-signature-create">
         <SignaturePad
           title={role === "signature" ? labels.padTitle : labels.initialsPadTitle}
           onCancel={() => (saved.length > 0 ? setCreating(false) : close())}
