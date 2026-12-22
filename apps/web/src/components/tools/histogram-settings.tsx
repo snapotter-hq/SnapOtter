@@ -150,7 +150,7 @@ export function HistogramSettings() {
                     : "text-muted-foreground"
                 }`}
               >
-                Lin
+                {t.toolSettings.histogram.scaleLinear}
               </button>
               <button
                 type="button"
@@ -162,7 +162,7 @@ export function HistogramSettings() {
                     : "text-muted-foreground"
                 }`}
               >
-                Log
+                {t.toolSettings.histogram.scaleLog}
               </button>
             </div>
           </div>
@@ -204,7 +204,7 @@ export function HistogramSettings() {
                 </div>
               ))}
               <p className="col-span-2 text-[9px] text-muted-foreground mt-0.5">
-                mean / median / stdev
+                {t.toolSettings.histogram.statsLegend}
               </p>
             </div>
           )}

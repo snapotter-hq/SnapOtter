@@ -954,7 +954,7 @@ export function BeautifyControls({
                     >
                       {bt.angle}
                     </label>
-                    <span className="text-xs font-mono text-foreground">{gradientAngle}deg</span>
+                    <span className="text-xs font-mono text-foreground">{gradientAngle}°</span>
                   </div>
                   <input
                     id="beautify-gradient-angle"

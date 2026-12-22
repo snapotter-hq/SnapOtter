@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { appUrl } from "@/lib/app-url";
+import { memeBoxText, memeCategoryLabel, memeLayoutHint, memeLayoutLabel } from "@/lib/meme-labels";
 import { cn } from "@/lib/utils";
 import {
   CATEGORIES,
@@ -50,13 +51,14 @@ function TextPreviewOverlay({
   allCaps: boolean;
   containerWidth: number;
 }) {
+  const { t } = useTranslation();
   const cssFontFamily = FONT_FAMILY_MAP[fontFamily] ?? FONT_FAMILY_MAP.anton;
 
   return (
     <>
       {boxes.map((box) => {
         const value = textValues.find((v) => v.id === box.id);
-        const text = value?.text || box.defaultText || "";
+        const text = value?.text || (box.defaultText ? memeBoxText(t, box) : "");
         const displayText = allCaps ? text.toUpperCase() : text;
         const boxPxW = (box.width / 100) * containerWidth;
         const boxPxH = (box.height / 100) * containerWidth;
@@ -187,7 +189,7 @@ function TemplateGallery() {
                   : "bg-muted text-muted-foreground hover:text-foreground",
               )}
             >
-              {cat.label}
+              {memeCategoryLabel(t, cat.id)}
               <span className="ms-1 opacity-70">({categoryCounts[cat.id] ?? 0})</span>
             </button>
           ))}
@@ -316,8 +318,10 @@ function LayoutPicker() {
                   />
                 ))}
               </div>
-              <span className="text-xs font-medium text-foreground">{layout.label}</span>
-              <span className="block text-[10px] text-muted-foreground">{layout.description}</span>
+              <span className="text-xs font-medium text-foreground">{memeLayoutLabel(t, key)}</span>
+              <span className="block text-[10px] text-muted-foreground">
+                {memeLayoutHint(t, key)}
+              </span>
             </button>
           ))}
         </div>

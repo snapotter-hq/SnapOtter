@@ -10,6 +10,7 @@ import {
 import { useCallback, useMemo } from "react";
 import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
+import { memeBoxText } from "@/lib/meme-labels";
 import { cn } from "@/lib/utils";
 import {
   FONT_OPTIONS,
@@ -132,7 +133,7 @@ function EditorSettings() {
               htmlFor={`text-${box.id}`}
               className="text-xs text-muted-foreground capitalize block mb-0.5"
             >
-              {box.defaultText || box.id}
+              {memeBoxText(t, box)}
             </label>
             <input
               id={`text-${box.id}`}
@@ -140,7 +141,7 @@ function EditorSettings() {
               type="text"
               value={val?.text ?? ""}
               onChange={(e) => updateTextValue(box.id, e.target.value)}
-              placeholder={box.defaultText || box.id}
+              placeholder={memeBoxText(t, box)}
               className={INPUT_CLASS}
             />
           </div>

@@ -337,7 +337,7 @@ export function VectorizeSettings() {
             <label htmlFor="vectorize-corner" className="text-xs text-muted-foreground">
               {t.toolSettings.vectorize.cornerThreshold}
             </label>
-            <span className="text-xs font-mono text-foreground">{cornerThreshold}deg</span>
+            <span className="text-xs font-mono text-foreground">{cornerThreshold}°</span>
           </div>
           <input
             id="vectorize-corner"

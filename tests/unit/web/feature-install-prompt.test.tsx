@@ -318,7 +318,7 @@ describe("FeatureInstallPrompt download ETA (#1050)", () => {
     expect(screen.queryByText(de.features.lessThanMinute)).toBeNull();
   });
 
-  it("shows the stage text and no estimate once the download ends", () => {
+  it("shows a translated stage and no estimate once the download ends", async () => {
     useFeaturesStore.setState({
       installing: {
         [BUNDLE_ID]: { percent: 88, stage: "Extracting packages and models..." },
@@ -331,7 +331,8 @@ describe("FeatureInstallPrompt download ETA (#1050)", () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText("Extracting packages and models...")).toBeTruthy();
+    expect(await screen.findByText(de.tools.processing.stageProcessing)).toBeTruthy();
+    expect(screen.queryByText("Extracting packages and models...")).toBeNull();
     expect(screen.queryByText(/verbleibend/)).toBeNull();
   });
 

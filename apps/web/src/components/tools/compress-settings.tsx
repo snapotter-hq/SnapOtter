@@ -135,7 +135,9 @@ export function CompressControls({
               value={targetSizeValue}
               onChange={(e) => setTargetSizeValue(e.target.value)}
               min={1}
-              placeholder={sizeUnit === "KB" ? "e.g. 200" : "e.g. 2"}
+              placeholder={format(t.common.examplePlaceholder, {
+                value: sizeUnit === "KB" ? "200" : "2",
+              })}
               className="flex-1 min-w-0 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             <select
@@ -159,7 +161,7 @@ export function CompressControls({
             value={minSizeValue}
             onChange={(e) => setMinSizeValue(e.target.value)}
             min={1}
-            placeholder="e.g. 20"
+            placeholder={format(t.common.examplePlaceholder, { value: "20" })}
             className="mt-0.5 w-full px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>

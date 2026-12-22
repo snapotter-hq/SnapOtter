@@ -9,7 +9,7 @@ import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { failedAnswerMessage, formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { format } from "@/lib/format";
-import { countDisplayableMetadata, EXIF_LABELS, exifStr } from "@/lib/metadata-utils";
+import { countDisplayableMetadata, exifStr } from "@/lib/metadata-utils";
 import { useFileStore } from "@/stores/file-store";
 
 interface InspectResult {
@@ -563,7 +563,7 @@ export function EditMetadataSettings() {
               label={t.toolSettings["edit-metadata"].software}
               value={form.software}
               onChange={(v) => setField("software", v)}
-              placeholder="e.g. Lightroom, Photoshop"
+              placeholder={t.toolSettings["edit-metadata"].softwarePlaceholder}
             />
             <div className="border-t border-border pt-2 mt-2">
               <p className="text-[10px] font-medium text-muted-foreground mb-2">IPTC</p>
@@ -638,7 +638,9 @@ export function EditMetadataSettings() {
                   value={form.dateTime}
                   onChange={(v) => setField("dateTime", v)}
                   placeholder="YYYY:MM:DD HH:MM:SS"
-                  hint="EXIF format: 2026:04:11 12:00:00"
+                  hint={format(t.toolSettings["edit-metadata"].exifFormatHint, {
+                    example: "2026:04:11 12:00:00",
+                  })}
                 />
                 <LabeledInput
                   id="em-datetime-original"
@@ -678,7 +680,7 @@ export function EditMetadataSettings() {
                       value={form.dateShiftValue}
                       onChange={(v) => setField("dateShiftValue", v)}
                       placeholder="1:30"
-                      hint="e.g. 1:30 for 1 hour 30 minutes"
+                      hint={t.toolSettings["edit-metadata"].dateShiftHint}
                     />
                   </div>
                 </div>
@@ -720,9 +722,9 @@ export function EditMetadataSettings() {
               type="number"
               value={form.gpsLatitude}
               onChange={(v) => setField("gpsLatitude", v)}
-              placeholder="-90 to 90 (e.g. 51.5074)"
+              placeholder={t.toolSettings["edit-metadata"].latitudePlaceholder}
               disabled={form.clearGps}
-              hint="Decimal degrees. Negative = South"
+              hint={t.toolSettings["edit-metadata"].latitudeHint}
             />
             <LabeledInput
               id="em-gps-lon"
@@ -730,9 +732,9 @@ export function EditMetadataSettings() {
               type="number"
               value={form.gpsLongitude}
               onChange={(v) => setField("gpsLongitude", v)}
-              placeholder="-180 to 180 (e.g. -0.1278)"
+              placeholder={t.toolSettings["edit-metadata"].longitudePlaceholder}
               disabled={form.clearGps}
-              hint="Decimal degrees. Negative = West"
+              hint={t.toolSettings["edit-metadata"].longitudeHint}
             />
             <LabeledInput
               id="em-gps-alt"
@@ -837,7 +839,6 @@ export function EditMetadataSettings() {
               <CollapsibleSection title="EXIF" badge={`${exifCount}`}>
                 <MetadataGrid
                   data={inspectData.exif}
-                  labelMap={EXIF_LABELS}
                   onRemove={toggleRemoveField}
                   removedKeys={fieldsToRemove}
                 />
@@ -847,7 +848,6 @@ export function EditMetadataSettings() {
               <CollapsibleSection title="IPTC" badge={`${iptcCount}`}>
                 <MetadataGrid
                   data={inspectData.iptc}
-                  labelMap={EXIF_LABELS}
                   onRemove={toggleRemoveField}
                   removedKeys={fieldsToRemove}
                 />
@@ -857,7 +857,6 @@ export function EditMetadataSettings() {
               <CollapsibleSection title="XMP" badge={`${xmpCount}`}>
                 <MetadataGrid
                   data={inspectData.xmp}
-                  labelMap={EXIF_LABELS}
                   onRemove={toggleRemoveField}
                   removedKeys={fieldsToRemove}
                 />
@@ -865,7 +864,7 @@ export function EditMetadataSettings() {
             )}
             {inspectData.gps && gpsCount > 0 && (
               <CollapsibleSection title="GPS" badge={`${gpsCount}`}>
-                <MetadataGrid data={inspectData.gps} labelMap={EXIF_LABELS} />
+                <MetadataGrid data={inspectData.gps} />
               </CollapsibleSection>
             )}
           </div>

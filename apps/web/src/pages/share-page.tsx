@@ -4,7 +4,7 @@ import { useParams } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { appUrl, serverUrl } from "@/lib/app-url";
 import { formatFileSize } from "@/lib/download";
-import { format } from "@/lib/format";
+import { format, formatDateTime } from "@/lib/format";
 
 interface ShareInfo {
   requiresPassword: false;
@@ -34,7 +34,7 @@ type ShareState =
  * Nothing about the job, owner, or other results is exposed here.
  */
 export function SharePage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { token = "" } = useParams<{ token: string }>();
   const [state, setState] = useState<ShareState>({ status: "loading" });
   const [password, setPassword] = useState("");
@@ -195,7 +195,7 @@ export function SharePage() {
 
             <p className="text-xs text-muted-foreground">
               {format(t.resultShare.expiresAt, {
-                date: new Date(state.info.expiresAt).toLocaleString(),
+                date: formatDateTime(state.info.expiresAt, locale),
               })}
             </p>
 

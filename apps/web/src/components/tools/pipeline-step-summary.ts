@@ -1,18 +1,34 @@
-export function getSettingsSummary(toolId: string, settings: Record<string, unknown>): string {
+import type { TranslationKeys } from "@snapotter/shared";
+import { currentLocale, currentTranslations } from "@/lib/current-translations";
+import { format, plural } from "@/lib/format";
+
+/** Words for a stored option id; an id this build doesn't know shows as stored. */
+function optionLabel(labels: Record<string, string>, id: unknown): string {
+  return labels[String(id)] ?? String(id);
+}
+
+export function getSettingsSummary(
+  toolId: string,
+  settings: Record<string, unknown>,
+  t: TranslationKeys = currentTranslations(),
+  locale: string = currentLocale(),
+): string {
+  const text = t.automate.stepSummary;
   switch (toolId) {
     case "resize": {
       if (settings.percentage) return `${settings.percentage}%`;
       if (settings.width && settings.height) return `${settings.width} x ${settings.height}`;
-      if (settings.width) return `${settings.width}px wide`;
-      if (settings.height) return `${settings.height}px tall`;
+      if (settings.width) return format(text.width, { count: String(settings.width) });
+      if (settings.height) return format(text.height, { count: String(settings.height) });
       return "";
     }
     case "compress": {
       if (settings.mode === "targetSize" && settings.targetSizeKb)
-        return `Target ${settings.targetSizeKb} KB`;
+        return format(text.targetKb, { count: String(settings.targetSizeKb) });
       if (settings.mode === "minSize" && settings.minSizeKb)
-        return `Minimum ${settings.minSizeKb} KB`;
-      if (settings.quality != null) return `Quality ${settings.quality}`;
+        return format(text.minimumKb, { count: String(settings.minSizeKb) });
+      if (settings.quality != null)
+        return format(text.quality, { value: String(settings.quality) });
       return "";
     }
     case "convert": {
@@ -42,15 +58,15 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return "";
     }
     case "border": {
-      if (settings.width) return `${settings.width}px border`;
+      if (settings.width) return format(text.border, { count: String(settings.width) });
       return "";
     }
     case "blur-faces":
-      return "Blur faces";
+      return text.blurFaces;
     case "remove-background":
-      return "Remove BG";
+      return text.removeBackground;
     case "strip-metadata":
-      return "Strip EXIF";
+      return text.stripExif;
     case "image-dpi": {
       if (settings.dpi) return `${settings.dpi} DPI`;
       return "";
@@ -61,12 +77,12 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
     }
     case "colorize": {
       const pct = settings.intensity != null ? Math.round(Number(settings.intensity) * 100) : 100;
-      return `${pct}% intensity`;
+      return format(text.intensity, { percent: pct });
     }
     case "convert-audio": {
       if (settings.mode === "targetSize" && settings.targetSizeKb) {
-        const format = settings.format ? `${String(settings.format).toUpperCase()} · ` : "";
-        return `${format}Target ${settings.targetSizeKb} KB`;
+        const prefix = settings.format ? `${String(settings.format).toUpperCase()} · ` : "";
+        return `${prefix}${format(text.targetKb, { count: String(settings.targetSizeKb) })}`;
       }
       if (settings.format) return String(settings.format).toUpperCase();
       return "";
@@ -79,7 +95,7 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       if (settings.mode === "targetSize" && settings.targetSizeKb) {
         return `${settings.targetSizeKb} KB`;
       }
-      if (settings.quality) return String(settings.quality);
+      if (settings.quality) return optionLabel(t.toolSettings["compress-video"], settings.quality);
       return "";
     }
     case "trim-video":
@@ -96,8 +112,8 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
     case "resize-video": {
       if (settings.preset && settings.preset !== "custom") return String(settings.preset);
       if (settings.width && settings.height) return `${settings.width}x${settings.height}`;
-      if (settings.width) return `${settings.width}px wide`;
-      if (settings.height) return `${settings.height}px tall`;
+      if (settings.width) return format(text.width, { count: String(settings.width) });
+      if (settings.height) return format(text.height, { count: String(settings.height) });
       return "";
     }
     case "crop-video": {
@@ -105,7 +121,8 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return "";
     }
     case "rotate-video": {
-      if (settings.transform) return String(settings.transform);
+      if (settings.transform)
+        return optionLabel(t.toolSettings["rotate-video"], settings.transform);
       return "";
     }
     case "change-fps": {
@@ -121,7 +138,7 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return settings.scale ? `${settings.scale}x` : "";
     }
     case "video-color": {
-      return "Adjusted";
+      return text.adjusted;
     }
     case "video-speed": {
       if (settings.factor) return `${settings.factor}x`;
@@ -133,7 +150,16 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
           ? `${settings.ratioW}:${settings.ratioH}`
           : settings.target;
       if (!target) return "";
-      const fill = settings.fill && settings.fill !== "pad" ? String(settings.fill) : "";
+      const fill =
+        settings.fill && settings.fill !== "pad"
+          ? optionLabel(
+              {
+                blur: t.toolSettings["aspect-pad"].fillBlur,
+                crop: t.toolSettings["aspect-pad"].fillCrop,
+              },
+              settings.fill,
+            )
+          : "";
       return fill ? `${target} (${fill})` : String(target);
     }
     case "blur-pad": {
@@ -162,7 +188,7 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return "";
     }
     case "audio-channels": {
-      if (settings.mode) return String(settings.mode);
+      if (settings.mode) return optionLabel(t.toolSettings["audio-channels"], settings.mode);
       return "";
     }
     case "ringtone-maker": {
@@ -170,7 +196,7 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return "";
     }
     case "audio-metadata": {
-      if (settings.strip) return "Strip";
+      if (settings.strip) return text.strip;
       return "";
     }
     case "rotate-pdf": {
@@ -199,7 +225,8 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return settings.pageSize ? String(settings.pageSize) : "";
     }
     case "nup-pdf": {
-      if (settings.perSheet != null) return `${settings.perSheet}-up`;
+      if (settings.perSheet != null)
+        return format(text.pagesPerSheet, { count: String(settings.perSheet) });
       return "";
     }
     case "watermark-pdf": {
@@ -211,23 +238,31 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
     }
     case "redact-pdf": {
       const terms = settings.terms as string[] | undefined;
-      if (terms && terms.length > 0) return `${terms.length} terms`;
+      if (terms && terms.length > 0)
+        return format(plural(terms.length, text.terms, locale), { count: terms.length });
       return "";
     }
     case "pdf-metadata": {
-      if (settings.stripAll) return "Remove metadata";
+      if (settings.stripAll) return text.removeMetadata;
       if (settings.title || settings.author || settings.subject || settings.keywords)
-        return "Metadata";
+        return text.metadata;
       return "";
     }
     case "compress-pdf": {
       if (settings.mode === "targetSize" && settings.targetSizeKb)
-        return `Target ${settings.targetSizeKb} KB`;
-      if (settings.quality != null) return `Quality ${settings.quality}`;
+        return format(text.targetKb, { count: String(settings.targetSizeKb) });
+      if (settings.quality != null)
+        return format(text.quality, { value: String(settings.quality) });
       return "";
     }
     case "chart-maker": {
-      if (settings.kind) return String(settings.kind);
+      if (settings.kind) {
+        const labels = t.toolSettings["chart-maker"];
+        return optionLabel(
+          { bar: labels.kindBar, line: labels.kindLine, pie: labels.kindPie },
+          settings.kind,
+        );
+      }
       return "";
     }
     default:

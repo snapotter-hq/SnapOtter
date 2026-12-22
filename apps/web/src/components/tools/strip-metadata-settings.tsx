@@ -10,7 +10,7 @@ import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { failedAnswerMessage, formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { format, plural } from "@/lib/format";
-import { countDisplayableMetadata, EXIF_LABELS } from "@/lib/metadata-utils";
+import { countDisplayableMetadata } from "@/lib/metadata-utils";
 import { useFileStore } from "@/stores/file-store";
 
 interface MetadataResult {
@@ -394,15 +394,23 @@ export function StripMetadataSettings() {
               )}
 
               {hasExif && metadata.exif && (
-                <CollapsibleSection title="EXIF" badge={`${exifCount} fields`} defaultOpen>
-                  <MetadataGrid data={metadata.exif} labelMap={EXIF_LABELS} />
+                <CollapsibleSection
+                  title="EXIF"
+                  badge={format(t.toolSettings["strip-metadata"].fieldsCount, { count: exifCount })}
+                  defaultOpen
+                >
+                  <MetadataGrid data={metadata.exif} />
                 </CollapsibleSection>
               )}
 
               {exifError && <p className="text-[11px] text-muted-foreground">EXIF: {exifError}</p>}
 
               {gpsCount > 0 && metadata.gps && (
-                <CollapsibleSection title="GPS" warning badge={`${gpsCount} fields`}>
+                <CollapsibleSection
+                  title="GPS"
+                  warning
+                  badge={format(t.toolSettings["strip-metadata"].fieldsCount, { count: gpsCount })}
+                >
                   <MetadataGrid data={metadata.gps} />
                 </CollapsibleSection>
               )}
@@ -410,14 +418,17 @@ export function StripMetadataSettings() {
               {hasIcc && metadata.icc && (
                 <CollapsibleSection
                   title={t.toolSettings["strip-metadata"].iccProfile}
-                  badge={`${iccCount} fields`}
+                  badge={format(t.toolSettings["strip-metadata"].fieldsCount, { count: iccCount })}
                 >
                   <MetadataGrid data={metadata.icc} />
                 </CollapsibleSection>
               )}
 
               {hasXmp && metadata.xmp && (
-                <CollapsibleSection title="XMP" badge={`${xmpCount} fields`}>
+                <CollapsibleSection
+                  title="XMP"
+                  badge={format(t.toolSettings["strip-metadata"].fieldsCount, { count: xmpCount })}
+                >
                   <MetadataGrid data={metadata.xmp} />
                 </CollapsibleSection>
               )}

@@ -17,6 +17,7 @@ import {
 import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
+import { serverStageText } from "@/lib/server-stage";
 import { useFeaturesStore } from "@/stores/features-store";
 
 export { formatTimeRemaining } from "@/lib/feature-eta";
@@ -196,7 +197,7 @@ export function FeatureInstallPrompt({
   const progressLine =
     progress?.bytes !== undefined
       ? t.features.progressMessages[messageIndex]
-      : progress?.stage || t.features.progressMessages[messageIndex];
+      : serverStageText(t, locale, progress?.stage) || t.features.progressMessages[messageIndex];
 
   function handleInstall() {
     if (pendingPublication || remoteOcrReason || remoteGateMessage) return;
