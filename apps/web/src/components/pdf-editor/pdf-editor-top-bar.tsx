@@ -7,6 +7,7 @@ import { normalizeRotation } from "@/lib/pdf-editor/viewport-math";
 import { cn } from "@/lib/utils";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import type { ViewportHandle } from "./document-viewport";
+import { PageMarksMenu } from "./page-marks-menu";
 import { ZoomControls } from "./zoom-controls";
 
 interface BarButtonProps {
@@ -141,6 +142,7 @@ export function PdfEditorTopBar({ viewport, onClose, actions }: PdfEditorTopBarP
         <RotateCw size={16} />
       </BarButton>
       <div className="flex-1" />
+      <PageMarksMenu />
       {actions}
       <BarButton
         testId="pe-topbar-properties-toggle"

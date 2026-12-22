@@ -35,6 +35,7 @@ import { ObjectLayer } from "./object-layer";
 import { BlendFrameProvider, MarkupBlendLayer } from "./objects/markup-object";
 import { CANVAS_RENDERED_EVENT } from "./objects/text-edit-object";
 import { type PageGeometry, PageGeometryProvider } from "./page-geometry-context";
+import { PageMarksLayer } from "./page-marks-layer";
 import type { LoadedPdf } from "./pdf-documents-context";
 import { RedactSearchLayer } from "./redact-search-layer";
 import { SearchLayer } from "./search-layer";
@@ -310,6 +311,7 @@ export const PageView = memo(function PageView({
         >
           <div ref={canvasHostRef} className="absolute inset-0 z-0" />
           <div ref={textHostRef} data-testid="pe-page-text" />
+          <PageMarksLayer pageRotate={pageRef.rotate} />
           <SearchLayer />
           <RedactSearchLayer />
           <FormLayer pageRef={pageRef} />
