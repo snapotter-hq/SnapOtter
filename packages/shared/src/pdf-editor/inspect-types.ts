@@ -56,6 +56,10 @@ export interface InspectWidget {
   fontSize: number;
   textColor: string;
   tooltip: string;
+  /** List box that allows several picks (Ff bit 22). Absent from older inspect results. */
+  multiSelect?: boolean;
+  /** Combo box that also takes typed text (Ff bit 19). Absent from older inspect results. */
+  editable?: boolean;
 }
 
 export interface InspectAnnot {

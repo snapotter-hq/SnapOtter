@@ -119,6 +119,32 @@ def test_form_widgets(tmp_path):
     assert widgets[1]["onState"] == "Yes"
     assert widgets[4]["options"] == ["France", "Spain", "Italy"]
     assert widgets[0]["onState"] is None
+    assert [w["multiSelect"] for w in widgets] == [False] * 6
+    assert [w["editable"] for w in widgets] == [False] * 6
+
+
+def test_choice_widget_flags(tmp_path):
+    doc = fitz.open()
+    page = doc.new_page()
+    for name, kind, flags, y in (
+        ("pick", fitz.PDF_WIDGET_TYPE_LISTBOX, 1 << 21, 100),
+        ("say", fitz.PDF_WIDGET_TYPE_COMBOBOX, 1 << 18, 160),
+    ):
+        w = fitz.Widget()
+        w.field_type = kind
+        w.field_name = name
+        w.rect = fitz.Rect(72, y, 272, y + 40)
+        w.choice_values = ["a", "b"]
+        w.field_flags = flags
+        page.add_widget(w)
+    path = os.path.join(str(tmp_path), "choices.pdf")
+    doc.save(path)
+    doc.close()
+    widgets = ok({"input": path})["pages"][0]["widgets"]
+    assert [(w["name"], w["multiSelect"], w["editable"]) for w in widgets] == [
+        ("pick", True, False),
+        ("say", False, True),
+    ]
 
 
 def test_annots_have_appearance_only_for_freetext_and_stamp(tmp_path):

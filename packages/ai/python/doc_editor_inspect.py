@@ -70,6 +70,8 @@ FLAG_REQUIRED = 2
 FLAG_MULTILINE = 4096
 FLAG_PASSWORD = 8192
 FLAG_COMB = 16777216
+FLAG_EDIT = 1 << 18
+FLAG_MULTISELECT = 1 << 21
 RENDER_INVISIBLE = 3
 RENDER_VISIBLE = (0, 1, 2)
 
@@ -266,6 +268,8 @@ def inspect_widgets(page):
                 "fontSize": float(widget.text_fontsize or 0),
                 "textColor": rgb_to_hex(widget.text_color) or "#000000",
                 "tooltip": widget.field_label or "",
+                "multiSelect": kind == "list" and bool(flags & FLAG_MULTISELECT),
+                "editable": kind == "combo" and bool(flags & FLAG_EDIT),
             }
         )
     return result
