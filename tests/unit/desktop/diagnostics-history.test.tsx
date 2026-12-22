@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   emit: null as ((s: ShellState) => void) | null,
   openApp: vi.fn(),
   retry: vi.fn(),
+  startSetup: vi.fn(),
 }));
 
 vi.mock("../../../apps/desktop/ui/src/tauri.js", () => ({
@@ -24,6 +25,7 @@ vi.mock("../../../apps/desktop/ui/src/tauri.js", () => ({
     diagnostics: () => Promise.resolve(""),
     openApp: mocks.openApp,
     retry: mocks.retry,
+    startSetup: mocks.startSetup,
     repair: vi.fn(),
     quit: vi.fn(),
   },
@@ -81,5 +83,54 @@ describe("the Diagnostics overlay and the history", () => {
     fireEvent.click(await screen.findByTestId("paused-resume"));
     expect(mocks.retry).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("heading").textContent).toBe("SnapOtter is paused");
+  });
+});
+
+// The menu item works in every phase, so the page it opens can cover a card
+// the user still needs.
+describe("leaving Diagnostics while the app isn't running", () => {
+  const setup: ShellState = {
+    phase: "needs_setup",
+    download_bytes: 3_000_000_000,
+    disk_bytes: 12_000_000_000,
+    ram_short: false,
+    is_upgrade: false,
+    notes: [],
+    analytics_saved: null,
+  };
+  const show = async (state: ShellState) => {
+    render(<App />);
+    await screen.findByTestId("app-back");
+    act(() => mocks.emit?.(state));
+  };
+
+  it.each<[string, ShellState, string]>([
+    ["setup", setup, "setup-start"],
+    ["paused", { phase: "paused" }, "paused-resume"],
+    [
+      "failed",
+      { phase: "failed", stage: "download", code: "network", log_tail: [], relaunch: false },
+      "retry",
+    ],
+  ])("goes back to the %s card", async (_name, state, control) => {
+    await show(state);
+    await screen.findByTestId(control);
+    openFromMenu();
+    fireEvent.click(await screen.findByTestId("diagnostics-back"));
+    expect(await screen.findByTestId(control)).toBeTruthy();
+    expect(window.location.hash).toBe("");
+    // There is no app page to open yet.
+    expect(mocks.openApp).not.toHaveBeenCalled();
+  });
+
+  it("keeps the analytics opt-out across the trip", async () => {
+    await show(setup);
+    fireEvent.click(await screen.findByTestId("setup-analytics-checkbox"));
+    openFromMenu();
+    fireEvent.click(await screen.findByTestId("diagnostics-back"));
+    const box = await screen.findByTestId<HTMLInputElement>("setup-analytics-checkbox");
+    expect(box.checked).toBe(false);
+    fireEvent.click(screen.getByTestId("setup-start"));
+    expect(mocks.startSetup).toHaveBeenCalledWith(false);
   });
 });
