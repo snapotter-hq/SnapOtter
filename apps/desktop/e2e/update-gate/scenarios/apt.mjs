@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { MINUTE, must, sh } from "../app.mjs";
 import { tamper } from "../feed.mjs";
 import { assertStillThere, connect, makeSomething } from "../library.mjs";
@@ -36,20 +37,19 @@ function publish({ repo, work, name, deb, version, key }) {
   const bucket = path.join(dir, "bucket");
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(input, { recursive: true });
+  mkdirSync(bucket);
   copyFileSync(deb, path.join(input, `snapotter_${version}_amd64.deb`));
-  must(
-    "bash",
-    [path.join(repo, "scripts/desktop/apt-repo.sh"), input, version, "production", "1"],
-    {
-      env: {
-        ...process.env,
-        ...Object.fromEntries(BUCKET_SETTINGS.map((setting) => [setting, randomUUID()])),
-        AWS: path.join(repo, "apps/desktop/e2e/update-gate/folder-bucket.sh"),
-        BUCKET_DIR: bucket,
-        APT_GPG_PRIVATE_KEY: key.armored,
-      },
+  must("bash", [path.join(repo, "scripts/desktop/apt-repo.sh"), input, version, "production"], {
+    env: {
+      ...process.env,
+      ...Object.fromEntries(BUCKET_SETTINGS.map((setting) => [setting, randomUUID()])),
+      AWS: path.join(repo, "apps/desktop/e2e/update-gate/folder-bucket.sh"),
+      BUCKET_DIR: bucket,
+      // It reads back what it uploaded from the public address.
+      SNAPOTTER_DL_BASE: pathToFileURL(bucket).href,
+      APT_GPG_PRIVATE_KEY: key.armored,
     },
-  );
+  });
   return path.join(bucket, "apt");
 }
 

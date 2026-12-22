@@ -25,7 +25,11 @@ place() {
   esac
 }
 case $call in
-  "s3api list-objects-v2") if [ -e "$BUCKET_DIR/$prefix" ]; then echo 1; else echo 0; fi ;;
+  "s3api list-objects-v2")
+    # One key per line, and None for no match, like --output text.
+    keys=$(find "$BUCKET_DIR" -type f | cut -c "$((${#BUCKET_DIR} + 2))-" | awk -v p="$prefix" 'index($0, p) == 1')
+    echo "${keys:-None}"
+    ;;
   "s3 cp") mkdir -p "$(dirname "$(place "$to")")" && cp "$(place "$from")" "$(place "$to")" ;;
   "s3 rm") rm -f "$(place "$from")" ;;
   *) echo "folder-bucket: unknown call: $call" >&2; exit 1 ;;
