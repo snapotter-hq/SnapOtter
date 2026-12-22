@@ -623,6 +623,7 @@ fn upload_client(timeout: Duration) -> Result<reqwest::blocking::Client, reqwest
         .connect_timeout(Duration::from_secs(5))
         .timeout(timeout)
         .no_proxy()
+        .tls_built_in_root_certs(false)
         .build()
 }
 
