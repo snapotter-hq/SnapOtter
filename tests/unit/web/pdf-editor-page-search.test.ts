@@ -5,8 +5,10 @@ import {
   pendingReplacements,
   searchPage,
 } from "@/lib/pdf-editor/page-search";
-import { itemQuad, quadCenter } from "@/lib/pdf-editor/page-text";
+import { itemQuad, lineQuad, quadCenter } from "@/lib/pdf-editor/page-text";
 import { newSpanEdit } from "@/lib/pdf-editor/text-edit";
+
+const FONT = { fontFamily: "serif", fontWeight: "normal", fontStyle: "normal" } as const;
 
 // A Letter page: PDF user space has y up from the bottom, U-space y down from the top.
 const PAGE: Matrix = [1, 0, 0, -1, 0, 792];
@@ -95,5 +97,40 @@ describe("itemQuad", () => {
     // The run goes up the page from (100, 500): in U-space that is up from y = 292.
     expect(center.y).toBeCloseTo(292 - 12, 0);
     expect(center.x).toBeLessThan(100);
+  });
+});
+
+describe("match geometry from glyph widths", () => {
+  // A proportional face: "i" and "l" are narrow, "W" and "M" wide, the rest average.
+  const widths: Record<string, number> = { i: 0.25, l: 0.25, W: 1, M: 1 };
+  const stub = (text: string) => [...text].reduce((sum, c) => sum + (widths[c] ?? 0.5), 0);
+  const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
+
+  it("places a match in a run by the widths of the text before it", () => {
+    // "illWM" measures 2.75 em; "ill" 0.75 and "illW" 1.75 of it, of a run 27.5 wide.
+    const run = { str: "illWM", transform: [10, 0, 0, 10, 0, 0] as Matrix, width: 27.5 };
+    const quad = itemQuad(run, 3, 4, IDENTITY, stub);
+    expect(quad[0].x).toBeCloseTo(7.5);
+    expect(quad[1].x).toBeCloseTo(17.5);
+  });
+
+  it("scales the measured widths to the run's advance from pdf.js", () => {
+    const run = { str: "illWM", transform: [10, 0, 0, 10, 0, 0] as Matrix, width: 55 };
+    const quad = itemQuad(run, 3, 4, IDENTITY, stub);
+    expect(quad[0].x).toBeCloseTo(15);
+    expect(quad[1].x).toBeCloseTo(35);
+  });
+
+  it("falls back to equal widths when nothing can be measured", () => {
+    const run = { str: "illWM", transform: [10, 0, 0, 10, 0, 0] as Matrix, width: 25 };
+    const quad = itemQuad(run, 3, 4, IDENTITY, () => null);
+    expect(quad[0].x).toBeCloseTo(15);
+    expect(quad[1].x).toBeCloseTo(20);
+  });
+
+  it("places a match in an edit's new text at the size it is drawn", () => {
+    const quad = lineQuad({ x: 100, y: 50 }, [1, 0], 12, "WiW", 1, 2, FONT, stub);
+    expect(quad[0].x).toBeCloseTo(112);
+    expect(quad[1].x).toBeCloseTo(115);
   });
 });

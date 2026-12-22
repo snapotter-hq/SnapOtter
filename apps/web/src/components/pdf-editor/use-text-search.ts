@@ -1,5 +1,6 @@
 import type { EditObject, Matrix } from "@snapotter/shared";
 import { useEffect } from "react";
+import { previewFonts } from "@/lib/pdf-editor/fonts";
 import { fallbackPageTransform } from "@/lib/pdf-editor/page-geometry";
 import {
   type PageSearchInput,
@@ -9,7 +10,7 @@ import {
   searchPage,
 } from "@/lib/pdf-editor/page-search";
 import { pageTextItems } from "@/lib/pdf-editor/page-text";
-import type { TextEdit } from "@/lib/pdf-editor/text-edit";
+import { originalFontCss, type TextEdit } from "@/lib/pdf-editor/text-edit";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { usePdfDocuments } from "./pdf-documents-context";
 import { useSearchStore } from "./search-store";
@@ -21,6 +22,13 @@ export const MAX_SEARCH_HITS = 5000;
 
 function isTextEdit(object: EditObject): object is TextEdit {
   return object.type === "textEdit";
+}
+
+/** The font an edit's text is drawn in on the page, so its matches are measured in it. */
+function editFont(edit: TextEdit) {
+  return edit.font.family === "original"
+    ? originalFontCss(edit.originalFont.flags, edit.font)
+    : previewFonts.css(edit.font);
 }
 
 /**
@@ -74,6 +82,7 @@ export function useTextSearch(): void {
               pageTransform,
               edits: pageEdits,
               replaceSpecs,
+              editFont,
             };
           }
         }
@@ -84,6 +93,7 @@ export function useTextSearch(): void {
           pageTransform: [1, 0, 0, 1, 0, 0],
           edits: pageEdits,
           replaceSpecs,
+          editFont,
         };
         if (searching && hits.length < MAX_SEARCH_HITS) {
           hits.push(...searchPage(input, query, { caseSensitive, wholeWord }));

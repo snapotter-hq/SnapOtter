@@ -1,13 +1,15 @@
 import { applyMatrix, type DocumentOps, type Matrix, type Point } from "@snapotter/shared";
+import type { PreviewFontCss } from "./fonts";
 import {
   itemFontSize,
   itemQuad,
   lineQuad,
+  type MeasureText,
   type PageTextItem,
   quadCenter,
   rectContains,
 } from "./page-text";
-import { lineExtent, type TextEdit } from "./text-edit";
+import { lineExtent, originalFontCss, type TextEdit } from "./text-edit";
 import { type MatchOptions, matchRanges, replaceMatches } from "./text-search";
 
 /*
@@ -58,6 +60,14 @@ export interface PageSearchInput {
   pageTransform: Matrix;
   edits: readonly TextEdit[];
   replaceSpecs: readonly ReplaceSpec[];
+  /** The CSS an edit previews with (catalog fonts need the loaded faces); flags-based by default. */
+  editFont?: (edit: TextEdit) => PreviewFontCss;
+  /** Text widths; canvas metrics by default. */
+  measure?: MeasureText;
+}
+
+function defaultEditFont(edit: TextEdit): PreviewFontCss {
+  return originalFontCss(edit.originalFont.flags, edit.font);
 }
 
 const SNIPPET = 32;
@@ -97,7 +107,7 @@ export function searchPage(
       matchRanges(item.str, spec.find, specOptions(spec)),
     );
     for (const [start, end] of ranges) {
-      const quad = itemQuad(item, start, end, input.pageTransform);
+      const quad = itemQuad(item, start, end, input.pageTransform, input.measure);
       if (insideEdit(input.edits, quad)) continue;
       if (pending.some(([s, e]) => s < end && start < e)) continue;
       hits.push({
@@ -119,11 +129,13 @@ export function searchPage(
         quad: lineQuad(
           edit.origin,
           edit.dir,
-          lineExtent(edit),
           edit.size,
-          edit.text.length,
+          edit.text,
           start,
           end,
+          (input.editFont ?? defaultEditFont)(edit),
+          input.measure,
+          lineExtent(edit),
         ),
         ...snippet(edit.text, start, end),
         target: { kind: "edit", objectId: edit.id, start, end },
@@ -148,7 +160,7 @@ export function pendingReplacements(input: PageSearchInput): PendingReplacement[
       }
     }
     if (!changed) return;
-    const quad = itemQuad(item, 0, item.str.length, input.pageTransform);
+    const quad = itemQuad(item, 0, item.str.length, input.pageTransform, input.measure);
     if (insideEdit(input.edits, quad)) return;
     const [a, b, , , e, f] = item.transform;
     const po = applyMatrix(input.pageTransform, { x: e, y: f });
