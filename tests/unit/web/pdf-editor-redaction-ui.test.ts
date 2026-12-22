@@ -112,6 +112,21 @@ describe("save confirmation", () => {
     await expect(confirmSaveWithRedactions()).resolves.toBe(true);
     expect(useRedactionUi.getState().confirmSave).toBeNull();
 
+    // A mark added after the answer asks again; removing one does not.
+    const [extra] = markQuads([{ pageId: "p2", quads: [quad(10, 10, 50, 24)] }]);
+    const again = confirmSaveWithRedactions();
+    expect(useRedactionUi.getState().confirmSave).not.toBeNull();
+    useRedactionUi.getState().confirmSave?.(true);
+    await expect(again).resolves.toBe(true);
+    usePdfEditorStore.getState().removeObjects([extra.id]);
+    await expect(confirmSaveWithRedactions()).resolves.toBe(true);
+    expect(useRedactionUi.getState().confirmSave).toBeNull();
+    useSearchStore.getState().setQuery("secret");
+    redactAllMatches();
+    void confirmSaveWithRedactions();
+    expect(useRedactionUi.getState().confirmSave).not.toBeNull();
+    useRedactionUi.getState().confirmSave?.(false);
+
     open("s2");
     markQuads([{ pageId: "p1", quads: [quad(10, 10, 50, 24)] }]);
     void confirmSaveWithRedactions();

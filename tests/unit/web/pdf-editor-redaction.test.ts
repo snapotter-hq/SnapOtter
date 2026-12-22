@@ -2,11 +2,13 @@ import { emptyEditDocument, type PageRef, type Quad } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 import {
   areaRedaction,
+  hasNewRedactions,
   hasRedactions,
   marksByPage,
   overlayFontSize,
   overlayTextColor,
   quadRedactions,
+  redactionKeys,
   redactionStyle,
   redactionSummary,
   redactMode,
@@ -189,5 +191,52 @@ describe("overlay look", () => {
     expect(overlayFontSize({ x0: 0, y0: 0, x1: 100, y1: 2 })).toBe(4);
     expect(overlayFontSize({ x0: 0, y0: 0, x1: 100, y1: 10 })).toBe(8);
     expect(overlayFontSize({ x0: 0, y0: 0, x1: 100, y1: 100 })).toBe(11);
+  });
+});
+
+describe("what a save confirmation covered", () => {
+  const style = { fill: "#000000", overlayText: "" };
+  const box = { x0: 0, y0: 0, x1: 10, y1: 10 };
+  const spec = {
+    query: "secret",
+    caseSensitive: false,
+    wholeWord: false,
+    pageIds: "all" as const,
+    fill: "#000000",
+  };
+
+  it("keys every mark and every search entry", () => {
+    const doc = emptyEditDocument([page("p1")]);
+    doc.objects = [areaRedaction("p1", box, style, "a")];
+    doc.document.redactSearch = [spec];
+    expect(redactionKeys(doc)).toEqual(["mark:a", 'search:["secret",false,false,"all"]']);
+  });
+
+  it("asks again only for redactions the confirmation did not cover", () => {
+    const doc = emptyEditDocument([page("p1")]);
+    doc.objects = [areaRedaction("p1", box, style, "a")];
+    const seen = new Set(redactionKeys(doc));
+    expect(hasNewRedactions(doc, seen)).toBe(false);
+    // Removing a mark needs no new answer.
+    expect(hasNewRedactions({ ...doc, objects: [] }, seen)).toBe(false);
+    // A new mark, or a search entry, does.
+    expect(
+      hasNewRedactions(
+        { ...doc, objects: [...doc.objects, areaRedaction("p1", box, style, "b")] },
+        seen,
+      ),
+    ).toBe(true);
+    expect(
+      hasNewRedactions({ ...doc, document: { ...doc.document, redactSearch: [spec] } }, seen),
+    ).toBe(true);
+    expect(
+      hasNewRedactions(
+        { ...doc, document: { ...doc.document, redactSearch: [{ ...spec, wholeWord: true }] } },
+        new Set([
+          ...seen,
+          ...redactionKeys({ ...doc, document: { ...doc.document, redactSearch: [spec] } }),
+        ]),
+      ),
+    ).toBe(true);
   });
 });

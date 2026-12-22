@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { format } from "@/lib/format";
@@ -25,6 +25,8 @@ export type ConfirmDialogProps = {
   confirmDisabled?: boolean;
   /** Holds the two ways out back as well, so a running save owns the answer. */
   cancelDisabled?: boolean;
+  /** Extra controls under the body (an option that goes with the answer). */
+  children?: ReactNode;
 };
 
 /**
@@ -47,6 +49,7 @@ export function ConfirmDialog({
   confirmTone = "destructive",
   confirmDisabled = false,
   cancelDisabled = false,
+  children,
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -110,6 +113,7 @@ export function ConfirmDialog({
           <p id={bodyId} className="mt-2 text-sm text-muted-foreground">
             {body}
           </p>
+          {children && <div className="mt-3">{children}</div>}
 
           <div className="mt-5 flex flex-col gap-2">
             <div className="order-2 flex flex-col gap-2">

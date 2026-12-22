@@ -64,9 +64,10 @@ export function RedactionsPanel({ onSelectPage }: LeftPanelTabProps) {
             type="checkbox"
             data-testid="pe-redactions-scrub"
             checked={scrub}
-            onChange={(event) =>
-              usePdfEditorStore.getState().updateExport({ scrubMetadata: event.target.checked })
-            }
+            onChange={(event) => {
+              useRedactionUi.getState().setScrubChosen();
+              usePdfEditorStore.getState().updateExport({ scrubMetadata: event.target.checked });
+            }}
             className="mt-0.5 h-4 w-4 accent-primary"
           />
           <span className="flex flex-col gap-0.5">
@@ -87,6 +88,9 @@ export function RedactionsPanel({ onSelectPage }: LeftPanelTabProps) {
             className="flex flex-col gap-1 border-b border-border p-3"
           >
             <h3 className="text-xs font-medium text-muted-foreground">{labels.searchTitle}</h3>
+            <p data-testid="pe-redact-search-estimate" className="text-xs text-muted-foreground">
+              {labels.searchEstimate}
+            </p>
             <ul className="flex flex-col gap-1">
               {searches.map((spec, index) => {
                 const count = redactSearchCount(searchPreview, searches, index);

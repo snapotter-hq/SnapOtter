@@ -176,3 +176,24 @@ export function overlayTextColor(fill: string): string {
 export function overlayFontSize(rect: Rect): number {
   return Math.max(4, Math.min(11, (rect.y1 - rect.y0) * 0.8));
 }
+
+/**
+ * One key per mark (on a page still in the document) and per search entry, so
+ * a save confirmation can tell what it already covered.
+ */
+export function redactionKeys(doc: Pick<EditDocument, "pages" | "objects" | "document">): string[] {
+  const marks = marksByPage(doc).flatMap((page) => page.marks.map((mark) => `mark:${mark.id}`));
+  const searches = doc.document.redactSearch.map(
+    (spec) =>
+      `search:${JSON.stringify([spec.query, spec.caseSensitive, spec.wholeWord, spec.pageIds])}`,
+  );
+  return [...marks, ...searches];
+}
+
+/** True when the document has a mark or search entry outside `covered`. */
+export function hasNewRedactions(
+  doc: Pick<EditDocument, "pages" | "objects" | "document">,
+  covered: ReadonlySet<string>,
+): boolean {
+  return redactionKeys(doc).some((key) => !covered.has(key));
+}
