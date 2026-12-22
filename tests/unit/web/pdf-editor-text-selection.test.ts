@@ -95,6 +95,45 @@ describe("selectionQuads", () => {
     ]);
   });
 
+  it.each([10, 40])("keeps two columns %ipt apart as separate quads on each line", (gutter) => {
+    const { frame } = page(0);
+    const left = { from: 72, to: 297 };
+    const right = { from: 297 + gutter, to: 297 + gutter + 225 };
+    // Each column line is its own text run; a selection runs down both columns.
+    const fragments: SelectionFragment[] = [0, 1].flatMap((line) => {
+      const top = 100 + line * 14;
+      return [
+        {
+          pageId: "a",
+          rect: { left: left.from, top, right: left.to, bottom: top + 12 },
+          angle: 0,
+          run: `l${line}`,
+        },
+        {
+          pageId: "a",
+          rect: { left: right.from, top, right: right.to, bottom: top + 12 },
+          angle: 0,
+          run: `r${line}`,
+        },
+      ];
+    });
+    const [result] = selectionQuads(fragments, pages({ a: frame }));
+    expect(result.quads).toHaveLength(4);
+    for (const q of result.quads) expect(q[1].x - q[0].x).toBeCloseTo(225, 1);
+  });
+
+  it("joins word runs a space apart, and pieces of one run across a wider gap", () => {
+    const { frame } = page(0);
+    const fragments: SelectionFragment[] = [
+      { pageId: "a", rect: { left: 10, top: 100, right: 60, bottom: 112 }, angle: 0, run: 1 },
+      { pageId: "a", rect: { left: 63, top: 100, right: 120, bottom: 112 }, angle: 0, run: 2 },
+      { pageId: "a", rect: { left: 128, top: 100, right: 160, bottom: 112 }, angle: 0, run: 2 },
+    ];
+    const [result] = selectionQuads(fragments, pages({ a: frame }));
+    expect(result.quads).toHaveLength(1);
+    expect(result.quads[0][1].x).toBeCloseTo(160);
+  });
+
   it("drops zero-area rects", () => {
     const { frame } = page(0);
     const fragments: SelectionFragment[] = [

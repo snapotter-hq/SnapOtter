@@ -30,6 +30,8 @@ export interface SelectionFragment {
    * an oblique angle, whose client rect is the bounding box of a turned box.
    */
   thickness?: number;
+  /** Identity of the text run (span) the rect belongs to; pieces of one run always join. */
+  run?: string | number;
 }
 
 export interface SelectionPage {
@@ -50,6 +52,7 @@ interface FrameBox {
   v0: number;
   u1: number;
   v1: number;
+  run?: string | number;
 }
 
 const MIN_SIDE_PX = 0.01;
@@ -57,8 +60,14 @@ const MIN_SIDE_PX = 0.01;
 const RIGHT_ANGLE_SLACK = 0.5;
 /** Boxes on one line share at least this share of the shorter one's height. */
 const SAME_LINE_OVERLAP = 0.5;
-/** Words closer than this many line heights join into one quad. */
-const JOIN_GAP_LINES = 1;
+/**
+ * Separate runs closer than this many line heights join into one quad: a word
+ * space is about a quarter of the line, a column gutter is wider, so two
+ * columns selected together keep a quad per column.
+ */
+const JOIN_GAP_RUNS = 0.35;
+/** Pieces of one run (text the PDF drew in one go) join across wider gaps. */
+const JOIN_GAP_SAME_RUN = 1;
 
 function normalizeAngle(degrees: number): number {
   const a = degrees % 360;
@@ -137,12 +146,15 @@ function mergeLines(boxes: FrameBox[]): FrameBox[] {
     let current = { ...line[0] };
     for (const box of line.slice(1)) {
       const height = Math.max(current.v1 - current.v0, box.v1 - box.v0);
-      if (box.u0 - current.u1 <= JOIN_GAP_LINES * height) {
+      const sameRun = box.run !== undefined && box.run === current.run;
+      const limit = (sameRun ? JOIN_GAP_SAME_RUN : JOIN_GAP_RUNS) * height;
+      if (box.u0 - current.u1 <= limit) {
         current = {
           u0: Math.min(current.u0, box.u0),
           v0: Math.min(current.v0, box.v0),
           u1: Math.max(current.u1, box.u1),
           v1: Math.max(current.v1, box.v1),
+          run: box.run,
         };
       } else {
         out.push(current);
@@ -186,7 +198,7 @@ export function selectionQuads(
     if (!page) continue;
     if (rect.right - rect.left < MIN_SIDE_PX || rect.bottom - rect.top < MIN_SIDE_PX) continue;
     const angle = Math.round(normalizeAngle(fragment.angle) * 2) / 2;
-    const box = frameBox(rect, page, angle, fragment.thickness);
+    const box: FrameBox = { ...frameBox(rect, page, angle, fragment.thickness), run: fragment.run };
     if (box.u1 - box.u0 < MIN_SIDE_PX || box.v1 - box.v0 < MIN_SIDE_PX) continue;
     let angles = byPage.get(fragment.pageId);
     if (!angles) {

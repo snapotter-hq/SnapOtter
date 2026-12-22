@@ -36,10 +36,12 @@ export interface TextSelectionRead {
 interface RunFrame {
   angle: number;
   thickness: number;
+  /** Index of the run in this read, so pieces of one run join. */
+  run: number;
 }
 
 /** The screen direction and line thickness of a text run, from its CSS transforms. */
-function runFrame(span: HTMLElement, page: HTMLElement): RunFrame {
+function runFrame(span: HTMLElement, page: HTMLElement, run: number): RunFrame {
   let m = new DOMMatrix();
   for (let el: HTMLElement | null = span; el && el !== page; el = el.parentElement) {
     const transform = getComputedStyle(el).transform;
@@ -48,6 +50,7 @@ function runFrame(span: HTMLElement, page: HTMLElement): RunFrame {
   return {
     angle: (Math.atan2(m.b, m.a) * 180) / Math.PI,
     thickness: span.offsetHeight * Math.hypot(m.c, m.d),
+    run,
   };
 }
 
@@ -115,7 +118,7 @@ export function readTextSelection(selection: Selection | null): TextSelectionRea
       }
       let frame = frames.get(span);
       if (!frame) {
-        frame = runFrame(span, pageEl);
+        frame = runFrame(span, pageEl, frames.size);
         frames.set(span, frame);
       }
       const piece = document.createRange();
@@ -128,6 +131,7 @@ export function readTextSelection(selection: Selection | null): TextSelectionRea
           rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
           angle: frame.angle,
           thickness: frame.thickness,
+          run: frame.run,
         });
         bounds.left = Math.min(bounds.left, rect.left);
         bounds.top = Math.min(bounds.top, rect.top);
