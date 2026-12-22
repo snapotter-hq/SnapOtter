@@ -78,6 +78,21 @@ describe("setup page text helpers", () => {
     expect(en.desktop.failure[copy.body]).toBe(en.desktop.failure.shellTooOldBody);
   });
 
+  it("asks for a newer app when this one can't open the data at all", () => {
+    for (const code of ["engine_older_than_data", "pg_major_unsupported"]) {
+      expect(failureCopy("download", code)).toEqual({
+        title: "shellTooOldTitle",
+        body: "shellTooOldBody",
+      });
+    }
+  });
+
+  it("says the data copy is safe when going back to the last engine failed", () => {
+    const copy = failureCopy("vm_boot", "rollback_failed");
+    expect(copy).toEqual({ title: "title", body: "rollbackBody" });
+    expect(en.desktop.failure[copy.body]).toContain("safe on this computer");
+  });
+
   it("uses generic stop copy for non-reset runtime stop failures", () => {
     const stop = failureCopy("vm_boot", "runtime_stop_failed");
     expect(stop).toEqual({ title: "stopTitle", body: "stopBody" });

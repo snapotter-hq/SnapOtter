@@ -7670,6 +7670,7 @@ export const ko: TranslationKeys = {
       starting: "SnapOtter 시작 중",
       firstStart: "처음 시작할 때는 시간이 조금 더 걸립니다.",
       stopping: "SnapOtter 중지 중",
+      updating: "업데이트 마무리 중",
     },
     features: {
       privateTitle: "파일은 이 컴퓨터에 그대로 있습니다",
@@ -7782,6 +7783,8 @@ export const ko: TranslationKeys = {
       stopTitle: "SnapOtter를 중지하지 못했습니다",
       stopBody:
         "런타임이 아직 실행 중이라 아무것도 변경되거나 삭제되지 않았습니다. 다시 시도하거나 SnapOtter를 종료한 뒤 다시 여세요.",
+      rollbackBody:
+        "업데이트에 실패했고 SnapOtter가 아직 이전 버전으로 되돌리지 못했습니다. 데이터 사본은 이 컴퓨터에 안전하게 있습니다. 디스크 공간을 확보한 후 다시 시도하세요.",
       shellTooOldTitle: "계속하려면 SnapOtter를 업데이트하세요",
       shellTooOldBody:
         "이 SnapOtter 버전은 런타임에 비해 너무 오래되었습니다. 최신 SnapOtter를 설치한 다음 다시 여세요. 파일과 설정은 그대로 유지됩니다.",
@@ -7861,6 +7864,12 @@ export const ko: TranslationKeys = {
       downloadFailedBody:
         "업데이트를 다운로드하거나 확인하지 못했습니다. 변경된 내용은 없습니다. 나중에 다시 시도하세요.",
       installFailedBody: "SnapOtter가 현재 버전으로 다시 시작됩니다.",
+      engineReadyTitle: "다시 시작하여 업데이트 완료",
+      engineReadyBody:
+        "나머지 업데이트가 준비되었습니다. 다시 시작하는 데 1~2분 정도 걸리며 파일과 설정은 그대로 유지됩니다.",
+      engineNoSpaceTitle: "업데이트를 완료할 공간이 부족합니다",
+      engineFailedTitle: "업데이트에 실패했습니다",
+      engineFailedBody: "SnapOtter가 이전 버전으로 돌아갔습니다. 파일과 설정은 바뀌지 않았습니다.",
       busyTitle: "SnapOtter가 아직 작업 중입니다",
       busyBody:
         "작업, 업로드, 다운로드 등이 아직 진행 중입니다. 지금 다시 시작하면 중단됩니다. 그래도 다시 시작할까요?",

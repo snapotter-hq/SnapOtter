@@ -3,7 +3,7 @@
 //! filesystem even when data/ is a link to another disk.
 //!
 //! The Windows launcher does the same inside its distro
-//! (wsl-launcher/rootfs/opt/launcher/backup-lib.sh); keep the two in step.
+//! (wsl-launcher/rootfs/opt/launcher/data.sh); keep the two in step.
 
 use std::fs;
 use std::io;

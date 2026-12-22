@@ -7876,6 +7876,7 @@ export const fr: TranslationKeys = {
       starting: "Démarrage de SnapOtter",
       firstStart: "Le premier démarrage prend un peu plus de temps.",
       stopping: "Arrêt de SnapOtter",
+      updating: "Fin de la mise à jour",
     },
     features: {
       privateTitle: "Vos fichiers restent ici",
@@ -7993,6 +7994,8 @@ export const fr: TranslationKeys = {
       stopTitle: "Impossible d'arrêter SnapOtter",
       stopBody:
         "L'environnement d'exécution tourne encore, donc rien n'a été modifié ni supprimé. Réessayez, ou quittez SnapOtter et rouvrez-le.",
+      rollbackBody:
+        "La mise à jour n'a pas fonctionné et SnapOtter n'a pas encore pu rétablir la version précédente. Une copie de ses données est en sécurité sur cet ordinateur. Libérez de l'espace disque, puis réessayez.",
       shellTooOldTitle: "Mettez à jour SnapOtter pour continuer",
       shellTooOldBody:
         "Cette version de SnapOtter est trop ancienne pour son environnement d'exécution. Installez la dernière version de SnapOtter, puis rouvrez-le. Vos fichiers et vos paramètres sont conservés.",
@@ -8074,6 +8077,13 @@ export const fr: TranslationKeys = {
       downloadFailedBody:
         "La mise à jour n'a pas pu être téléchargée ou vérifiée. Rien n'a été modifié. Réessayez plus tard.",
       installFailedBody: "SnapOtter va redémarrer avec la version que vous avez actuellement.",
+      engineReadyTitle: "Redémarrez pour terminer la mise à jour",
+      engineReadyBody:
+        "Le reste de la mise à jour est prêt. Le redémarrage prend une à deux minutes, et vos fichiers et vos paramètres sont conservés.",
+      engineNoSpaceTitle: "Espace insuffisant pour terminer la mise à jour",
+      engineFailedTitle: "La mise à jour n'a pas fonctionné",
+      engineFailedBody:
+        "SnapOtter est revenu à la version précédente. Vos fichiers et vos paramètres n'ont pas changé.",
       busyTitle: "SnapOtter est encore occupé",
       busyBody:
         "Une opération est encore en cours, par exemple une tâche, un envoi ou un téléchargement. Redémarrer maintenant l'interrompt. Redémarrer quand même ?",

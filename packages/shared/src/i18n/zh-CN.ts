@@ -7286,6 +7286,7 @@ export const zhCN: TranslationKeys = {
       starting: "正在启动 SnapOtter",
       firstStart: "首次启动需要稍长一点的时间。",
       stopping: "正在停止 SnapOtter",
+      updating: "正在完成更新",
     },
     features: {
       privateTitle: "你的文件留在这里",
@@ -7391,6 +7392,8 @@ export const zhCN: TranslationKeys = {
       crashedTitle: "SnapOtter 意外停止运行",
       stopTitle: "无法停止 SnapOtter",
       stopBody: "运行时仍在运行，因此没有更改或删除任何内容。请重试，或退出 SnapOtter 后重新打开。",
+      rollbackBody:
+        "更新未成功，SnapOtter 暂时未能恢复之前的版本。其数据的副本安全保存在这台电脑上。请释放一些磁盘空间后重试。",
       shellTooOldTitle: "请更新 SnapOtter 以继续",
       shellTooOldBody:
         "此版本的 SnapOtter 太旧，无法使用它的运行时。请安装最新版本的 SnapOtter，然后重新打开。你的文件和设置会保留。",
@@ -7465,6 +7468,11 @@ export const zhCN: TranslationKeys = {
       failedTitle: "更新未安装",
       downloadFailedBody: "无法下载或验证更新。没有做任何更改。请稍后再试。",
       installFailedBody: "SnapOtter 将以你当前的版本重新启动。",
+      engineReadyTitle: "重新启动以完成更新",
+      engineReadyBody: "更新的其余部分已准备就绪。重新启动需要一两分钟，你的文件和设置会保留。",
+      engineNoSpaceTitle: "空间不足，无法完成更新",
+      engineFailedTitle: "更新未成功",
+      engineFailedBody: "SnapOtter 已恢复到之前的版本。你的文件和设置没有变化。",
       busyTitle: "SnapOtter 仍在工作",
       busyBody:
         "仍有任务正在进行，例如处理任务、上传或下载。现在重新启动会中断它。仍要重新启动吗？",

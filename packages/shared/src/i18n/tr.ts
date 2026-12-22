@@ -7803,6 +7803,7 @@ export const tr: TranslationKeys = {
       starting: "SnapOtter başlatılıyor",
       firstStart: "İlk başlatma biraz daha uzun sürer.",
       stopping: "SnapOtter durduruluyor",
+      updating: "Güncelleme tamamlanıyor",
     },
     features: {
       privateTitle: "Dosyalarınız burada kalır",
@@ -7917,6 +7918,8 @@ export const tr: TranslationKeys = {
       stopTitle: "SnapOtter durdurulamadı",
       stopBody:
         "Çalışma ortamı hâlâ çalışıyor, bu yüzden hiçbir şey değiştirilmedi veya kaldırılmadı. Yeniden deneyin veya SnapOtter'dan çıkıp yeniden açın.",
+      rollbackBody:
+        "Güncelleme başarısız oldu ve SnapOtter önceki sürümü henüz geri getiremedi. Verilerinin bir kopyası bu bilgisayarda güvende. Diskte biraz yer açıp tekrar deneyin.",
       shellTooOldTitle: "Devam etmek için SnapOtter'ı güncelleyin",
       shellTooOldBody:
         "SnapOtter'ın bu sürümü çalışma ortamı için çok eski. SnapOtter'ın en son sürümünü yükleyin, ardından yeniden açın. Dosyalarınız ve ayarlarınız korunur.",
@@ -7996,6 +7999,12 @@ export const tr: TranslationKeys = {
       downloadFailedBody:
         "Güncelleme indirilemedi veya doğrulanamadı. Hiçbir şey değiştirilmedi. Daha sonra tekrar deneyin.",
       installFailedBody: "SnapOtter şu anki sürümünüzle yeniden başlayacak.",
+      engineReadyTitle: "Güncellemeyi bitirmek için yeniden başlatın",
+      engineReadyBody:
+        "Güncellemenin geri kalanı hazır. Yeniden başlatma bir iki dakika sürer, dosyalarınız ve ayarlarınız korunur.",
+      engineNoSpaceTitle: "Güncellemeyi bitirmek için yeterli alan yok",
+      engineFailedTitle: "Güncelleme başarısız oldu",
+      engineFailedBody: "SnapOtter önceki sürüme döndü. Dosyalarınız ve ayarlarınız değişmedi.",
       busyTitle: "SnapOtter hâlâ çalışıyor",
       busyBody:
         "Bir iş, yükleme veya indirme gibi bir işlem hâlâ sürüyor. Şimdi yeniden başlatmak bunu durdurur. Yine de yeniden başlatılsın mı?",

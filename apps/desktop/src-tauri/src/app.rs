@@ -27,6 +27,7 @@ use tauri_plugin_opener::OpenerExt;
 use crate::backend::{self, BackendContext};
 use crate::commands::{self, AppState, DiagFacts, NativeStrings};
 use crate::config;
+use crate::engine_pill::EnginePill;
 use crate::engine_update;
 use crate::idle::{self, ActivityProbe};
 use crate::keys;
@@ -638,7 +639,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let telemetry = telemetry.clone();
             Box::new(move |event| telemetry.report(event))
         },
-        engine: Box::new(|_| {}),
+        engine: {
+            let pill = EnginePill::new(app.clone(), tx.clone(), runtime_busy);
+            Box::new(move |s| pill.show(s))
+        },
     };
     let resume_with = resume_setup(&startup_args, cfg.analytics_first_boot);
     let idle = idle::timing();
@@ -1046,6 +1050,7 @@ fn state_is_working(s: &ShellState) -> bool {
             | ShellState::Verifying
             | ShellState::Unpacking { .. }
             | ShellState::Starting { .. }
+            | ShellState::Updating
             | ShellState::Stopping
     )
 }

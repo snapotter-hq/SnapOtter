@@ -7899,6 +7899,7 @@ export const de: TranslationKeys = {
       starting: "SnapOtter wird gestartet",
       firstStart: "Der erste Start dauert etwas länger.",
       stopping: "SnapOtter wird beendet",
+      updating: "Update wird abgeschlossen",
     },
     features: {
       privateTitle: "Ihre Dateien bleiben hier",
@@ -8018,6 +8019,8 @@ export const de: TranslationKeys = {
       stopTitle: "SnapOtter konnte nicht beendet werden",
       stopBody:
         "Die Laufzeitumgebung läuft noch, daher wurde nichts geändert oder entfernt. Versuchen Sie es erneut, oder beenden Sie SnapOtter und öffnen Sie es erneut.",
+      rollbackBody:
+        "Das Update hat nicht funktioniert, und SnapOtter konnte die vorherige Version noch nicht wiederherstellen. Eine Kopie ihrer Daten liegt sicher auf diesem Computer. Schaffen Sie Speicherplatz und versuchen Sie es dann erneut.",
       shellTooOldTitle: "Aktualisieren Sie SnapOtter, um fortzufahren",
       shellTooOldBody:
         "Diese Version von SnapOtter ist zu alt für ihre Laufzeitumgebung. Installieren Sie die neueste Version von SnapOtter und öffnen Sie es dann erneut. Ihre Dateien und Einstellungen bleiben erhalten.",
@@ -8098,6 +8101,13 @@ export const de: TranslationKeys = {
       downloadFailedBody:
         "Das Update konnte nicht geladen oder überprüft werden. Es wurde nichts geändert. Versuchen Sie es später erneut.",
       installFailedBody: "SnapOtter startet mit Ihrer bisherigen Version neu.",
+      engineReadyTitle: "Neu starten, um das Update abzuschließen",
+      engineReadyBody:
+        "Der Rest des Updates ist bereit. Der Neustart dauert ein bis zwei Minuten, Ihre Dateien und Einstellungen bleiben erhalten.",
+      engineNoSpaceTitle: "Nicht genug Speicherplatz, um das Update abzuschließen",
+      engineFailedTitle: "Das Update hat nicht funktioniert",
+      engineFailedBody:
+        "SnapOtter verwendet wieder die vorherige Version. Ihre Dateien und Einstellungen sind unverändert.",
       busyTitle: "SnapOtter arbeitet noch",
       busyBody:
         "Es läuft noch etwas, etwa ein Auftrag, ein Upload oder ein Download. Ein Neustart bricht es ab. Trotzdem neu starten?",

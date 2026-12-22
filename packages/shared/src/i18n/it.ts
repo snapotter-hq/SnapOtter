@@ -7839,6 +7839,7 @@ export const it: TranslationKeys = {
       starting: "Avvio di SnapOtter",
       firstStart: "Il primo avvio richiede un po' più di tempo.",
       stopping: "Arresto di SnapOtter",
+      updating: "Completamento dell'aggiornamento",
     },
     features: {
       privateTitle: "I tuoi file restano qui",
@@ -7954,6 +7955,8 @@ export const it: TranslationKeys = {
       stopTitle: "Impossibile arrestare SnapOtter",
       stopBody:
         "L'ambiente di esecuzione è ancora in funzione, quindi non è stato modificato o rimosso nulla. Riprova, oppure chiudi SnapOtter e riaprilo.",
+      rollbackBody:
+        "L'aggiornamento non ha funzionato e SnapOtter non è ancora riuscito a ripristinare la versione precedente. Una copia dei suoi dati è al sicuro su questo computer. Libera dello spazio su disco e riprova.",
       shellTooOldTitle: "Aggiorna SnapOtter per continuare",
       shellTooOldBody:
         "Questa versione di SnapOtter è troppo vecchia per il suo ambiente di esecuzione. Installa l'ultima versione di SnapOtter, poi aprilo di nuovo. I tuoi file e le impostazioni vengono conservati.",
@@ -8034,6 +8037,13 @@ export const it: TranslationKeys = {
       downloadFailedBody:
         "Non è stato possibile scaricare o verificare l'aggiornamento. Non è stato modificato nulla. Riprova più tardi.",
       installFailedBody: "SnapOtter si riavvierà con la versione che hai ora.",
+      engineReadyTitle: "Riavvia per completare l'aggiornamento",
+      engineReadyBody:
+        "Il resto dell'aggiornamento è pronto. Il riavvio richiede uno o due minuti e i tuoi file e le impostazioni vengono conservati.",
+      engineNoSpaceTitle: "Spazio insufficiente per completare l'aggiornamento",
+      engineFailedTitle: "L'aggiornamento non ha funzionato",
+      engineFailedBody:
+        "SnapOtter è tornato alla versione precedente. I tuoi file e le impostazioni non sono cambiati.",
       busyTitle: "SnapOtter sta ancora lavorando",
       busyBody:
         "C'è ancora qualcosa in corso, come un'elaborazione, un caricamento o un download. Riavviando ora si interrompe. Riavviare comunque?",

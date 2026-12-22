@@ -7791,6 +7791,7 @@ export const id: TranslationKeys = {
       starting: "Memulai SnapOtter",
       firstStart: "Awal pertama membutuhkan waktu sedikit lebih lama.",
       stopping: "Menghentikan SnapOtter",
+      updating: "Menyelesaikan pembaruan",
     },
     features: {
       privateTitle: "File Anda tetap di sini",
@@ -7907,6 +7908,8 @@ export const id: TranslationKeys = {
       stopTitle: "SnapOtter tidak dapat dihentikan",
       stopBody:
         "Runtime masih berjalan, jadi tidak ada yang diubah atau dihapus. Coba lagi, atau keluar dari SnapOtter lalu buka kembali.",
+      rollbackBody:
+        "Pembaruan tidak berhasil, dan SnapOtter belum bisa mengembalikan versi sebelumnya. Salinan datanya aman di komputer ini. Kosongkan sebagian ruang disk, lalu coba lagi.",
       shellTooOldTitle: "Perbarui SnapOtter untuk melanjutkan",
       shellTooOldBody:
         "Versi SnapOtter ini terlalu lama untuk runtime-nya. Instal versi SnapOtter terbaru, lalu buka lagi. File dan pengaturan Anda tetap aman.",
@@ -7986,6 +7989,13 @@ export const id: TranslationKeys = {
       downloadFailedBody:
         "Pembaruan tidak dapat diunduh atau diverifikasi. Tidak ada yang diubah. Coba lagi nanti.",
       installFailedBody: "SnapOtter akan dimulai ulang dengan versi yang Anda miliki sekarang.",
+      engineReadyTitle: "Mulai ulang untuk menyelesaikan pembaruan",
+      engineReadyBody:
+        "Sisa pembaruan sudah siap. Mulai ulang memakan waktu satu atau dua menit, dan file serta pengaturan Anda tetap aman.",
+      engineNoSpaceTitle: "Ruang tidak cukup untuk menyelesaikan pembaruan",
+      engineFailedTitle: "Pembaruan tidak berhasil",
+      engineFailedBody:
+        "SnapOtter kembali ke versi sebelumnya. File dan pengaturan Anda tidak berubah.",
       busyTitle: "SnapOtter masih bekerja",
       busyBody:
         "Masih ada yang berjalan, misalnya tugas, unggahan, atau unduhan. Memulai ulang sekarang akan menghentikannya. Tetap mulai ulang?",

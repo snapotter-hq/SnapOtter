@@ -91,7 +91,8 @@ export type FailureBodyKey =
   | "stopBody"
   | "shellTooOldBody"
   | "relaunchBody"
-  | "portalBody";
+  | "portalBody"
+  | "rollbackBody";
 
 const STAGE_TITLES: Record<string, FailureTitleKey> = {
   download: "downloadTitle",
@@ -116,7 +117,12 @@ export function failureCopy(
   relaunch = false,
 ): { title: FailureTitleKey; body: FailureBodyKey } {
   if (relaunch) return { title: "relaunchTitle", body: "relaunchBody" };
-  if (code === "shell_too_old") return { title: "shellTooOldTitle", body: "shellTooOldBody" };
+  if (code === "rollback_failed") return { title: "title", body: "rollbackBody" };
+  // The data was last used by a newer SnapOtter, or has another Postgres
+  // major. Neither gets better by trying again with this version.
+  if (["shell_too_old", "engine_older_than_data", "pg_major_unsupported"].includes(code)) {
+    return { title: "shellTooOldTitle", body: "shellTooOldBody" };
+  }
   if (code === "runtime_stop_failed") return { title: "stopTitle", body: "stopBody" };
   if (code === "network_portal") return { title: "portalTitle", body: "portalBody" };
   if (code === "runtime_crashed") return { title: "crashedTitle", body: "body" };

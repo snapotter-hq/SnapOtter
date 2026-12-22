@@ -7844,6 +7844,7 @@ export const nl: TranslationKeys = {
       starting: "SnapOtter wordt gestart",
       firstStart: "De eerste keer starten duurt iets langer.",
       stopping: "SnapOtter wordt gestopt",
+      updating: "Update afronden",
     },
     features: {
       privateTitle: "Je bestanden blijven hier",
@@ -7959,6 +7960,8 @@ export const nl: TranslationKeys = {
       stopTitle: "SnapOtter kon niet worden gestopt",
       stopBody:
         "De runtime draait nog, dus er is niets gewijzigd of verwijderd. Probeer het opnieuw, of sluit SnapOtter af en open het opnieuw.",
+      rollbackBody:
+        "De update is niet gelukt en SnapOtter kon de vorige versie nog niet terugzetten. Een kopie van de gegevens staat veilig op deze computer. Maak schijfruimte vrij en probeer het opnieuw.",
       shellTooOldTitle: "Werk SnapOtter bij om verder te gaan",
       shellTooOldBody:
         "Deze versie van SnapOtter is te oud voor de runtime. Installeer de nieuwste versie van SnapOtter en open het daarna opnieuw. Je bestanden en instellingen blijven behouden.",
@@ -8038,6 +8041,13 @@ export const nl: TranslationKeys = {
       downloadFailedBody:
         "De update kon niet worden gedownload of gecontroleerd. Er is niets gewijzigd. Probeer het later opnieuw.",
       installFailedBody: "SnapOtter start opnieuw met de versie die je nu hebt.",
+      engineReadyTitle: "Start opnieuw om het bijwerken af te ronden",
+      engineReadyBody:
+        "De rest van de update staat klaar. Opnieuw starten duurt een à twee minuten en je bestanden en instellingen blijven behouden.",
+      engineNoSpaceTitle: "Onvoldoende ruimte om het bijwerken af te ronden",
+      engineFailedTitle: "De update is niet gelukt",
+      engineFailedBody:
+        "SnapOtter gebruikt weer de vorige versie. Je bestanden en instellingen zijn niet veranderd.",
       busyTitle: "SnapOtter is nog bezig",
       busyBody:
         "Er loopt nog iets, zoals een taak, een upload of een download. Als je nu opnieuw start, stopt dat. Toch opnieuw starten?",

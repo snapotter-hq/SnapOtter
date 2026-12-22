@@ -118,7 +118,12 @@ export function App() {
         reset: t.reset,
         downloadFailedTitle: t.failure.downloadTitle,
         downloadFailedBody: t.failure.saveBody,
-        update: { ...t.update, progress: t.progress.downloaded, retry: t.failure.retry },
+        update: {
+          ...t.update,
+          progress: t.progress.downloaded,
+          retry: t.failure.retry,
+          engineNoSpaceBody: t.disk.lowBody,
+        },
       })
       .catch(() => undefined);
   }, [t, locale, dir]);
@@ -157,6 +162,8 @@ export function App() {
       ) : (
         <Splash label={t.progress.starting} />
       );
+    case "updating":
+      return <Splash label={t.progress.updating} />;
     case "stopping":
       return <Splash label={t.progress.stopping} />;
     case "ready":

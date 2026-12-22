@@ -7749,6 +7749,7 @@ export const vi: TranslationKeys = {
       starting: "Đang khởi động SnapOtter",
       firstStart: "Lần khởi động đầu tiên sẽ lâu hơn một chút.",
       stopping: "Đang dừng SnapOtter",
+      updating: "Đang hoàn tất cập nhật",
     },
     features: {
       privateTitle: "Tệp của bạn ở lại đây",
@@ -7861,6 +7862,8 @@ export const vi: TranslationKeys = {
       stopTitle: "Không thể dừng SnapOtter",
       stopBody:
         "Môi trường chạy vẫn đang hoạt động nên không có gì bị thay đổi hay xóa. Hãy thử lại, hoặc thoát SnapOtter và mở lại.",
+      rollbackBody:
+        "Cập nhật không thành công và SnapOtter chưa thể khôi phục phiên bản trước. Một bản sao dữ liệu vẫn an toàn trên máy tính này. Hãy giải phóng bớt dung lượng đĩa rồi thử lại.",
       shellTooOldTitle: "Cập nhật SnapOtter để tiếp tục",
       shellTooOldBody:
         "Phiên bản SnapOtter này quá cũ so với môi trường chạy của nó. Hãy cài đặt phiên bản SnapOtter mới nhất, rồi mở lại. Tệp và cài đặt của bạn vẫn được giữ nguyên.",
@@ -7941,6 +7944,13 @@ export const vi: TranslationKeys = {
       downloadFailedBody:
         "Không thể tải xuống hoặc xác minh bản cập nhật. Chưa có gì thay đổi. Hãy thử lại sau.",
       installFailedBody: "SnapOtter sẽ khởi động lại với phiên bản bạn đang có.",
+      engineReadyTitle: "Khởi động lại để hoàn tất cập nhật",
+      engineReadyBody:
+        "Phần còn lại của bản cập nhật đã sẵn sàng. Khởi động lại mất một hoặc hai phút, tệp và cài đặt của bạn vẫn được giữ nguyên.",
+      engineNoSpaceTitle: "Không đủ dung lượng để hoàn tất cập nhật",
+      engineFailedTitle: "Cập nhật không thành công",
+      engineFailedBody:
+        "SnapOtter đã quay lại phiên bản trước. Tệp và cài đặt của bạn không thay đổi.",
       busyTitle: "SnapOtter vẫn đang làm việc",
       busyBody:
         "Vẫn còn tác vụ đang chạy, chẳng hạn một công việc, một lượt tải lên hoặc tải xuống. Khởi động lại bây giờ sẽ dừng nó. Vẫn khởi động lại?",

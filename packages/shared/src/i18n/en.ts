@@ -7686,6 +7686,7 @@ export const en = {
       starting: "Starting SnapOtter",
       firstStart: "The first start takes a little longer.",
       stopping: "Stopping SnapOtter",
+      updating: "Finishing the update",
     },
     features: {
       privateTitle: "Your files stay here",
@@ -7798,6 +7799,8 @@ export const en = {
       stopTitle: "SnapOtter couldn't stop",
       stopBody:
         "The runtime is still running, so nothing was changed or removed. Try again, or quit SnapOtter and reopen it.",
+      rollbackBody:
+        "The update didn't work, and SnapOtter couldn't put your previous version back yet. A copy of its data is safe on this computer. Free up some disk space, then try again.",
       shellTooOldTitle: "Update SnapOtter to continue",
       shellTooOldBody:
         "This version of SnapOtter is too old for its runtime. Install the latest version of SnapOtter, then open it again. Your files and settings stay.",
@@ -7877,6 +7880,13 @@ export const en = {
       downloadFailedBody:
         "The update couldn't be downloaded or verified. Nothing was changed. Try again later.",
       installFailedBody: "SnapOtter will restart with the version you have now.",
+      engineReadyTitle: "Restart to finish updating",
+      engineReadyBody:
+        "The rest of the update is ready. Restarting takes a minute or two, and your files and settings stay.",
+      engineNoSpaceTitle: "Not enough space to finish updating",
+      engineFailedTitle: "The update didn't work",
+      engineFailedBody:
+        "SnapOtter went back to the previous version. Your files and settings are unchanged.",
       busyTitle: "SnapOtter is still working",
       busyBody:
         "Something is still running, such as a job, an upload or a download. Restarting now stops it. Restart anyway?",

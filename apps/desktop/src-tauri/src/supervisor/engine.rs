@@ -356,6 +356,12 @@ impl Supervisor {
             self.cfg.engine_update = None;
             self.save_cfg();
         }
+        // There was no room for the data copy: the engine itself is ready.
+        if let Some(EngineUpdate::Staged { to, .. }) = &self.cfg.engine_update {
+            return self.tell(EngineStatus::Ready {
+                version: to.clone(),
+            });
+        }
         self.next_fetch = Instant::now();
         self.tell(EngineStatus::Idle);
         self.start_worker();

@@ -7737,6 +7737,7 @@ export const ja: TranslationKeys = {
       starting: "SnapOtter を起動しています",
       firstStart: "初回の起動には少し時間がかかります。",
       stopping: "SnapOtter を停止しています",
+      updating: "アップデートを完了しています",
     },
     features: {
       privateTitle: "ファイルはこのコンピューターに残ります",
@@ -7854,6 +7855,8 @@ export const ja: TranslationKeys = {
       stopTitle: "SnapOtter を停止できませんでした",
       stopBody:
         "ランタイムがまだ実行中なので、何も変更または削除されていません。もう一度試すか、SnapOtter を終了して開き直してください。",
+      rollbackBody:
+        "アップデートはうまくいかず、SnapOtter はまだ前のバージョンに戻せていません。データのコピーはこのコンピューターに安全に残っています。ディスクの容量を空けてからもう一度お試しください。",
       shellTooOldTitle: "続けるには SnapOtter を更新してください",
       shellTooOldBody:
         "この SnapOtter はランタイムに対してバージョンが古すぎます。最新の SnapOtter をインストールしてから、もう一度開いてください。ファイルと設定はそのまま残ります。",
@@ -7933,6 +7936,13 @@ export const ja: TranslationKeys = {
       downloadFailedBody:
         "アップデートをダウンロードまたは検証できませんでした。何も変更されていません。しばらくしてからもう一度お試しください。",
       installFailedBody: "SnapOtter は現在のバージョンのまま再起動します。",
+      engineReadyTitle: "再起動してアップデートを完了",
+      engineReadyBody:
+        "アップデートの残りの準備ができました。再起動には 1、2 分かかります。ファイルと設定はそのまま残ります。",
+      engineNoSpaceTitle: "アップデートを完了するための空き容量が足りません",
+      engineFailedTitle: "アップデートはうまくいきませんでした",
+      engineFailedBody:
+        "SnapOtter は前のバージョンに戻りました。ファイルと設定は変わっていません。",
       busyTitle: "SnapOtter はまだ処理中です",
       busyBody:
         "ジョブ、アップロード、ダウンロードなどがまだ実行中です。今再起動すると中断されます。再起動しますか？",

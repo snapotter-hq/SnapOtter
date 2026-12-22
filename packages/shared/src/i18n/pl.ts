@@ -7873,6 +7873,7 @@ export const pl: TranslationKeys = {
       starting: "Uruchamianie SnapOtter",
       firstStart: "Pierwsze uruchomienie trwa trochę dłużej.",
       stopping: "Zatrzymywanie SnapOtter",
+      updating: "Kończenie aktualizacji",
     },
     features: {
       privateTitle: "Twoje pliki zostają tutaj",
@@ -7989,6 +7990,8 @@ export const pl: TranslationKeys = {
       stopTitle: "Nie udało się zatrzymać SnapOtter",
       stopBody:
         "Środowisko uruchomieniowe nadal działa, więc nic nie zostało zmienione ani usunięte. Spróbuj ponownie lub zakończ SnapOtter i uruchom go ponownie.",
+      rollbackBody:
+        "Aktualizacja się nie powiodła, a SnapOtter nie zdołał jeszcze przywrócić poprzedniej wersji. Kopia jej danych jest bezpieczna na tym komputerze. Zwolnij trochę miejsca na dysku i spróbuj ponownie.",
       shellTooOldTitle: "Zaktualizuj SnapOtter, aby kontynuować",
       shellTooOldBody:
         "Ta wersja SnapOtter jest zbyt stara dla swojego środowiska uruchomieniowego. Zainstaluj najnowszą wersję SnapOtter, a potem otwórz go ponownie. Twoje pliki i ustawienia zostają.",
@@ -8069,6 +8072,13 @@ export const pl: TranslationKeys = {
       downloadFailedBody:
         "Nie udało się pobrać ani zweryfikować aktualizacji. Nic nie zostało zmienione. Spróbuj ponownie później.",
       installFailedBody: "SnapOtter uruchomi się ponownie w wersji, którą masz teraz.",
+      engineReadyTitle: "Uruchom ponownie, aby dokończyć aktualizację",
+      engineReadyBody:
+        "Reszta aktualizacji jest gotowa. Ponowne uruchomienie zajmie minutę lub dwie, a Twoje pliki i ustawienia zostają.",
+      engineNoSpaceTitle: "Za mało miejsca, aby dokończyć aktualizację",
+      engineFailedTitle: "Aktualizacja się nie powiodła",
+      engineFailedBody:
+        "SnapOtter wrócił do poprzedniej wersji. Twoje pliki i ustawienia się nie zmieniły.",
       busyTitle: "SnapOtter nadal pracuje",
       busyBody:
         "Coś jest jeszcze w toku, na przykład zadanie, przesyłanie lub pobieranie. Ponowne uruchomienie teraz to przerwie. Uruchomić ponownie mimo to?",

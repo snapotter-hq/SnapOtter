@@ -130,6 +130,14 @@ pub struct UpdateStrings {
     pub busy_title: String,
     pub busy_body: String,
     pub restart_anyway: String,
+    /// The engine half of an update (engine_pill.rs).
+    pub engine_ready_title: String,
+    pub engine_ready_body: String,
+    pub engine_no_space_title: String,
+    /// Holds `{needed}` and `{free}`.
+    pub engine_no_space_body: String,
+    pub engine_failed_title: String,
+    pub engine_failed_body: String,
 }
 
 impl UpdateStrings {
@@ -160,6 +168,12 @@ impl UpdateStrings {
             busy_title: "SnapOtter is still working".into(),
             busy_body: "Something is still running, such as a job, an upload or a download. Restarting now stops it. Restart anyway?".into(),
             restart_anyway: "Restart Anyway".into(),
+            engine_ready_title: "Restart to finish updating".into(),
+            engine_ready_body: "The rest of the update is ready. Restarting takes a minute or two, and your files and settings stay.".into(),
+            engine_no_space_title: "Not enough space to finish updating".into(),
+            engine_no_space_body: "SnapOtter needs {needed} free on this disk and has {free}. Free up some space, then try again.".into(),
+            engine_failed_title: "The update didn't work".into(),
+            engine_failed_body: "SnapOtter went back to the previous version. Your files and settings are unchanged.".into(),
         }
     }
 
@@ -512,7 +526,9 @@ mod tests {
             "currentBody":"cb","unavailableTitle":"ut","unavailableBody":"ub",
             "checkFailedTitle":"cft","checkFailedBody":"cfb","failedTitle":"ft",
             "downloadFailedBody":"dfb","installFailedBody":"ifb","busyTitle":"bt",
-            "busyBody":"bb","restartAnyway":"ra"}}"#;
+            "busyBody":"bb","restartAnyway":"ra",
+            "engineReadyTitle":"ert","engineReadyBody":"erb","engineNoSpaceTitle":"ent",
+            "engineNoSpaceBody":"enb","engineFailedTitle":"eft","engineFailedBody":"efb"}}"#;
         let n: NativeStrings = serde_json::from_str(json).unwrap();
         assert_eq!(n.close, "cl");
         assert_eq!(

@@ -39,6 +39,8 @@ export type ShellState =
   | { phase: "verifying" }
   | { phase: "unpacking"; done: number; total: number }
   | { phase: "starting"; cold: boolean }
+  /** Switching to a new engine, or back to the one before it. */
+  | { phase: "updating" }
   | { phase: "port_busy"; port: number }
   | { phase: "disk_low"; free_bytes: number; needed_bytes: number; stopped: boolean }
   | { phase: "ready" }
@@ -125,6 +127,12 @@ export interface DesktopUpdateStrings {
   busyTitle: string;
   busyBody: string;
   restartAnyway: string;
+  engineReadyTitle: string;
+  engineReadyBody: string;
+  engineNoSpaceTitle: string;
+  engineNoSpaceBody: string;
+  engineFailedTitle: string;
+  engineFailedBody: string;
 }
 
 export const shell = {

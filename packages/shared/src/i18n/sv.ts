@@ -7795,6 +7795,7 @@ export const sv: TranslationKeys = {
       starting: "Startar SnapOtter",
       firstStart: "Första starten tar lite längre tid.",
       stopping: "Stoppar SnapOtter",
+      updating: "Slutför uppdateringen",
     },
     features: {
       privateTitle: "Dina filer stannar här",
@@ -7908,6 +7909,8 @@ export const sv: TranslationKeys = {
       stopTitle: "Det gick inte att stoppa SnapOtter",
       stopBody:
         "Körmiljön körs fortfarande, så inget ändrades eller togs bort. Försök igen, eller avsluta SnapOtter och öppna det igen.",
+      rollbackBody:
+        "Uppdateringen fungerade inte och SnapOtter har ännu inte kunnat återställa den tidigare versionen. En kopia av dess data finns säkert på den här datorn. Frigör diskutrymme och försök igen.",
       shellTooOldTitle: "Uppdatera SnapOtter för att fortsätta",
       shellTooOldBody:
         "Den här versionen av SnapOtter är för gammal för sin körmiljö. Installera den senaste versionen av SnapOtter och öppna den sedan igen. Dina filer och inställningar finns kvar.",
@@ -7987,6 +7990,13 @@ export const sv: TranslationKeys = {
       downloadFailedBody:
         "Uppdateringen kunde inte hämtas eller verifieras. Inget har ändrats. Försök igen senare.",
       installFailedBody: "SnapOtter startar om med den version du har nu.",
+      engineReadyTitle: "Starta om för att slutföra uppdateringen",
+      engineReadyBody:
+        "Resten av uppdateringen är klar. Omstarten tar någon minut och dina filer och inställningar finns kvar.",
+      engineNoSpaceTitle: "Inte tillräckligt med utrymme för att slutföra uppdateringen",
+      engineFailedTitle: "Uppdateringen fungerade inte",
+      engineFailedBody:
+        "SnapOtter gick tillbaka till den tidigare versionen. Dina filer och inställningar är oförändrade.",
       busyTitle: "SnapOtter arbetar fortfarande",
       busyBody:
         "Något pågår fortfarande, till exempel ett jobb, en uppladdning eller en nedladdning. Om du startar om nu avbryts det. Starta om ändå?",

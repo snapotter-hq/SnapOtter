@@ -7835,6 +7835,7 @@ export const ptBR: TranslationKeys = {
       starting: "Iniciando o SnapOtter",
       firstStart: "A primeira inicialização demora um pouco mais.",
       stopping: "Parando o SnapOtter",
+      updating: "Concluindo a atualização",
     },
     features: {
       privateTitle: "Seus arquivos ficam aqui",
@@ -7951,6 +7952,8 @@ export const ptBR: TranslationKeys = {
       stopTitle: "Não foi possível interromper o SnapOtter",
       stopBody:
         "O ambiente de execução ainda está em execução, então nada foi alterado ou removido. Tente novamente ou saia do SnapOtter e abra-o de novo.",
+      rollbackBody:
+        "A atualização não funcionou, e o SnapOtter ainda não conseguiu restaurar a versão anterior. Há uma cópia dos dados dela em segurança neste computador. Libere espaço em disco e tente novamente.",
       shellTooOldTitle: "Atualize o SnapOtter para continuar",
       shellTooOldBody:
         "Esta versão do SnapOtter é antiga demais para o seu ambiente de execução. Instale a versão mais recente do SnapOtter e abra-o novamente. Seus arquivos e configurações são mantidos.",
@@ -8031,6 +8034,13 @@ export const ptBR: TranslationKeys = {
       downloadFailedBody:
         "Não foi possível baixar ou verificar a atualização. Nada foi alterado. Tente novamente mais tarde.",
       installFailedBody: "O SnapOtter vai reiniciar com a versão que você tem agora.",
+      engineReadyTitle: "Reinicie para concluir a atualização",
+      engineReadyBody:
+        "O restante da atualização está pronto. Reiniciar leva um ou dois minutos, e seus arquivos e configurações são mantidos.",
+      engineNoSpaceTitle: "Espaço insuficiente para concluir a atualização",
+      engineFailedTitle: "A atualização não funcionou",
+      engineFailedBody:
+        "O SnapOtter voltou para a versão anterior. Seus arquivos e configurações não mudaram.",
       busyTitle: "O SnapOtter ainda está trabalhando",
       busyBody:
         "Ainda há algo em andamento, como um trabalho, um envio ou um download. Reiniciar agora interrompe isso. Reiniciar mesmo assim?",

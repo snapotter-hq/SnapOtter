@@ -7838,6 +7838,7 @@ export const es: TranslationKeys = {
       starting: "Iniciando SnapOtter",
       firstStart: "El primer inicio tarda un poco más.",
       stopping: "Deteniendo SnapOtter",
+      updating: "Terminando la actualización",
     },
     features: {
       privateTitle: "Tus archivos se quedan aquí",
@@ -7952,6 +7953,8 @@ export const es: TranslationKeys = {
       stopTitle: "No se pudo detener SnapOtter",
       stopBody:
         "El entorno de ejecución sigue en funcionamiento, así que no se cambió ni eliminó nada. Inténtalo de nuevo o cierra SnapOtter y vuelve a abrirlo.",
+      rollbackBody:
+        "La actualización no funcionó y SnapOtter aún no ha podido recuperar la versión anterior. Hay una copia de sus datos a salvo en este ordenador. Libera espacio en disco e inténtalo de nuevo.",
       shellTooOldTitle: "Actualiza SnapOtter para continuar",
       shellTooOldBody:
         "Esta versión de SnapOtter es demasiado antigua para su entorno de ejecución. Instala la última versión de SnapOtter y vuelve a abrirlo. Tus archivos y ajustes se conservan.",
@@ -8032,6 +8035,13 @@ export const es: TranslationKeys = {
       downloadFailedBody:
         "No se pudo descargar o verificar la actualización. No se cambió nada. Inténtalo de nuevo más tarde.",
       installFailedBody: "SnapOtter se reiniciará con la versión que tienes ahora.",
+      engineReadyTitle: "Reinicia para terminar de actualizar",
+      engineReadyBody:
+        "El resto de la actualización está listo. Reiniciar tarda uno o dos minutos y tus archivos y ajustes se conservan.",
+      engineNoSpaceTitle: "No hay suficiente espacio para terminar de actualizar",
+      engineFailedTitle: "La actualización no funcionó",
+      engineFailedBody:
+        "SnapOtter volvió a la versión anterior. Tus archivos y ajustes no han cambiado.",
       busyTitle: "SnapOtter sigue trabajando",
       busyBody:
         "Todavía hay algo en curso, como un trabajo, una subida o una descarga. Si reinicias ahora, se detendrá. ¿Reiniciar de todos modos?",

@@ -7778,6 +7778,7 @@ export const ar: TranslationKeys = {
       starting: "جارٍ تشغيل SnapOtter",
       firstStart: "يستغرق التشغيل الأول وقتًا أطول قليلًا.",
       stopping: "جارٍ إيقاف SnapOtter",
+      updating: "جارٍ إنهاء التحديث",
     },
     features: {
       privateTitle: "ملفاتك تبقى هنا",
@@ -7889,6 +7890,8 @@ export const ar: TranslationKeys = {
       stopTitle: "تعذر إيقاف SnapOtter",
       stopBody:
         "بيئة التشغيل لا تزال تعمل، لذا لم يتم تغيير أو حذف أي شيء. حاول مرة أخرى، أو أنهِ SnapOtter وأعد فتحه.",
+      rollbackBody:
+        "لم ينجح التحديث، ولم يتمكن SnapOtter بعد من استعادة الإصدار السابق. توجد نسخة محفوظة من بياناته على هذا الكمبيوتر. حرّر بعض مساحة القرص ثم حاول مرة أخرى.",
       shellTooOldTitle: "حدّث SnapOtter للمتابعة",
       shellTooOldBody:
         "هذا الإصدار من SnapOtter أقدم من بيئة التشغيل التي يحتاجها. ثبّت أحدث إصدار من SnapOtter، ثم افتحه مرة أخرى. تبقى ملفاتك وإعداداتك كما هي.",
@@ -7967,6 +7970,12 @@ export const ar: TranslationKeys = {
       failedTitle: "لم يُثبَّت التحديث",
       downloadFailedBody: "تعذّر تنزيل التحديث أو التحقق منه. لم يتغيّر شيء. حاول مرة أخرى لاحقًا.",
       installFailedBody: "سيُعاد تشغيل SnapOtter بالإصدار الموجود لديك الآن.",
+      engineReadyTitle: "أعد التشغيل لإنهاء التحديث",
+      engineReadyBody:
+        "بقية التحديث جاهزة. تستغرق إعادة التشغيل دقيقة أو دقيقتين، وستبقى ملفاتك وإعداداتك كما هي.",
+      engineNoSpaceTitle: "لا توجد مساحة كافية لإنهاء التحديث",
+      engineFailedTitle: "لم ينجح التحديث",
+      engineFailedBody: "عاد SnapOtter إلى الإصدار السابق. لم تتغير ملفاتك ولا إعداداتك.",
       busyTitle: "لا يزال SnapOtter يعمل",
       busyBody:
         "لا يزال هناك شيء قيد التشغيل، مثل مهمة أو رفع أو تنزيل. إعادة التشغيل الآن ستوقفه. هل تريد إعادة التشغيل على أي حال؟",
