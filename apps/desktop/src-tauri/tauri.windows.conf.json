@@ -22,19 +22,30 @@
           "Dutch",
           "French",
           "German",
+          "Hindi",
+          "Indonesian",
           "Italian",
           "Japanese",
           "Korean",
+          "Polish",
           "PortugueseBR",
           "Russian",
           "SimpChinese",
           "Spanish",
           "Swedish",
+          "Thai",
           "TradChinese",
           "Turkish",
           "Ukrainian",
           "Vietnamese"
-        ]
+        ],
+        "customLanguageFiles": {
+          "German": "windows/lang/German.nsh",
+          "Hindi": "windows/lang/Hindi.nsh",
+          "Indonesian": "windows/lang/Indonesian.nsh",
+          "Polish": "windows/lang/Polish.nsh",
+          "Thai": "windows/lang/Thai.nsh"
+        }
       }
     }
   }
