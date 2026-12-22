@@ -1,9 +1,11 @@
 import {
   applyMatrix,
   clampRectToPage,
+  formatMeasureLabel,
   IDENTITY,
   invert,
   type Matrix,
+  type MeasureScale,
   measureArea,
   measureLength,
   multiply,
@@ -245,5 +247,106 @@ describe("measurement", () => {
       ),
     ).toBeCloseTo(10, 6);
     expect(measureArea(square, scale)).toBeCloseTo(100, 6);
+  });
+});
+
+describe("formatMeasureLabel", () => {
+  // The same cases as test_labels_match_typescript in
+  // packages/ai/python/tests/test_pdfedit_annots.py: the web label and the
+  // text the server stores must be the same string.
+  const cases: Array<{
+    points: Array<[number, number]>;
+    scale: MeasureScale;
+    perimeter: boolean;
+    length: string;
+    area?: string;
+  }> = [
+    {
+      points: [
+        [0, 0],
+        [72, 0],
+      ],
+      scale: { pdfPoints: 72, value: 1, unit: "in" },
+      perimeter: false,
+      length: "1.00 in",
+    },
+    {
+      points: [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+      ],
+      scale: { pdfPoints: 50, value: 2, unit: "cm" },
+      perimeter: false,
+      length: "6.00 cm",
+      area: "4.00 cm²",
+    },
+    {
+      points: [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+      ],
+      scale: { pdfPoints: 50, value: 2, unit: "cm" },
+      perimeter: true,
+      length: "10.47 cm",
+    },
+    {
+      points: [
+        [0, 0],
+        [200, 0],
+        [200, 100],
+        [0, 100],
+      ],
+      scale: { pdfPoints: 72, value: 1, unit: "ft" },
+      perimeter: true,
+      length: "8.33 ft",
+      area: "3.86 ft²",
+    },
+    {
+      points: [
+        [0, 0],
+        [10, 0],
+      ],
+      scale: { pdfPoints: 1, value: 25.4, unit: "mm" },
+      perimeter: false,
+      length: "254.00 mm",
+    },
+  ];
+
+  it.each(cases)("matches the server text for $scale.unit over $points.length points", (c) => {
+    const points = c.points.map(([x, y]) => ({ x, y }));
+    expect(formatMeasureLabel(c.perimeter ? "perimeter" : "distance", points, c.scale)).toBe(
+      c.length,
+    );
+    if (c.area) expect(formatMeasureLabel("area", points, c.scale)).toBe(c.area);
+  });
+
+  it("measures a two point perimeter as an open length", () => {
+    const points = [
+      { x: 0, y: 0 },
+      { x: 72, y: 0 },
+    ];
+    expect(formatMeasureLabel("perimeter", points, { pdfPoints: 72, value: 1, unit: "in" })).toBe(
+      "1.00 in",
+    );
+  });
+
+  it("rounds an exact tie to even like Python, and other values like toFixed", () => {
+    const scale: MeasureScale = { pdfPoints: 1, value: 1, unit: "mm" };
+    const at = (length: number) =>
+      formatMeasureLabel(
+        "distance",
+        [
+          { x: 0, y: 0 },
+          { x: length, y: 0 },
+        ],
+        scale,
+      );
+    // Python: format(0.125, ".2f") == "0.12", format(0.375, ".2f") == "0.38".
+    expect(at(0.125)).toBe("0.12 mm");
+    expect(at(0.375)).toBe("0.38 mm");
+    expect(at(1.005)).toBe("1.00 mm");
+    expect(at(2.5)).toBe("2.50 mm");
   });
 });

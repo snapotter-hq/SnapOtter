@@ -107,6 +107,35 @@ export function measureArea(points: Point[], scale: MeasureScale): number {
   return (Math.abs(twice) / 2) * ratio * ratio;
 }
 
+export type MeasureKind = "distance" | "perimeter" | "area";
+
+/**
+ * Two decimals, rounding an exact tie to even like Python's format(): the
+ * server writes the same string into the annotation (pdfedit_annots.measure_label).
+ * Only values of the form odd/8 are exact ties in binary; every other value
+ * rounds the same way in toFixed and in Python.
+ */
+function twoDecimals(value: number): string {
+  const eighths = value * 8;
+  if (Number.isInteger(eighths) && eighths % 2 !== 0) {
+    const hundredths = value * 100;
+    const even = Math.floor(hundredths) % 2 === 0 ? Math.floor(hundredths) : Math.ceil(hundredths);
+    return (even / 100).toFixed(2);
+  }
+  return value.toFixed(2);
+}
+
+/** The label of a measurement, identical to the text the server stores in the annotation. */
+export function formatMeasureLabel(
+  kind: MeasureKind,
+  points: Point[],
+  scale: MeasureScale,
+): string {
+  if (kind === "area") return `${twoDecimals(measureArea(points, scale))} ${scale.unit}\u00b2`;
+  const closed = kind === "perimeter" && points.length >= 3;
+  return `${twoDecimals(measureLength(points, scale, closed))} ${scale.unit}`;
+}
+
 /**
  * Viewport transform that mirrors pdf.js PageViewport (userUnit 1, no extra offset, flipped y).
  * `viewBox` is the page's cropbox in PDF user space and `rotation` is the total displayed
