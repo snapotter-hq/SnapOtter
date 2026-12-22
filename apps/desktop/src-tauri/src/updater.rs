@@ -408,6 +408,17 @@ fn sizes(latest: &serde_json::Value, url: &str, os: &str, runtime_now: &str) -> 
     Sizes { shell, runtime }
 }
 
+/// A size inside a card's sentence. In a right-to-left sentence "96 MB" would
+/// read "MB 96" without the Unicode isolate marks around it.
+fn card_size(n: &NativeStrings, bytes: u64) -> String {
+    let size = n.format_size(bytes);
+    if n.dir == "rtl" {
+        format!("\u{2068}{size}\u{2069}")
+    } else {
+        size
+    }
+}
+
 fn offer_card(
     n: &NativeStrings,
     how: HowToApply,
@@ -428,8 +439,8 @@ fn offer_card(
                 None => &t.download_size,
             };
             template
-                .replace("{size}", &n.format_size(shell))
-                .replace("{runtime}", &n.format_size(sizes.runtime.unwrap_or(0)))
+                .replace("{size}", &card_size(n, shell))
+                .replace("{runtime}", &card_size(n, sizes.runtime.unwrap_or(0)))
         });
         (detail, UpdateStrings::fill(&t.update_to, version, current))
     };
@@ -449,8 +460,8 @@ fn download_card(n: &NativeStrings, done: u64, total: Option<u64>) -> Card {
         detail: total.map(|total| {
             n.update
                 .progress
-                .replace("{done}", &n.format_size(done.min(total)))
-                .replace("{total}", &n.format_size(total))
+                .replace("{done}", &card_size(n, done.min(total)))
+                .replace("{total}", &card_size(n, total))
         }),
         progress: total.map_or(Progress::Busy, |total| {
             Progress::Value((done as f64 / total as f64).min(1.0))
@@ -1480,6 +1491,16 @@ mod tests {
         let card = offer_card(&n, HowToApply::Link, "2.5.0", "2.4.0", Sizes::default());
         assert_eq!(card.primary.as_deref(), Some("Open Download Page"));
         assert!(card.detail.unwrap().contains("2.5.0"));
+    }
+
+    #[test]
+    fn sizes_keep_their_order_in_right_to_left_cards() {
+        let mut n = NativeStrings::english();
+        n.dir = "rtl".into();
+        let card = download_card(&n, 24_000_000, Some(96_000_000));
+        let detail = card.detail.unwrap();
+        assert!(detail.contains("\u{2068}24 MB\u{2069}"), "{detail:?}");
+        assert!(detail.contains("\u{2068}96 MB\u{2069}"), "{detail:?}");
     }
 
     #[test]
