@@ -35,7 +35,7 @@ SnapOtter is free on every platform, with all 200+ tools included. No account, n
 | **macOS** | A Mac with Apple silicon (M1 or later), macOS 14 or later. Intel Macs aren't supported. | [Disk image (.dmg)](https://snapotter.com/download), about 0.9 GB on first launch |
 | **Linux** | 64-bit Intel or AMD, tested on Ubuntu 24.04. | [.deb or AppImage](https://snapotter.com/download), about 2.7 GB on first launch |
 
-**First launch.** The app is a small installer. The first time you open it, it downloads the SnapOtter engine (the sizes above), checks its signature and unpacks it. Leave about 11 GB free on a Mac and 15 GB on Windows or Linux. After that it starts in seconds and doesn't need the network.
+**First launch.** The app is a small installer. The first time you open it, it downloads the SnapOtter engine (the sizes above), checks its signature and unpacks it. Leave about 11 GB free on a Mac and 16 GB on Windows or Linux. After that it starts in seconds and doesn't need the network.
 
 **Updates.** SnapOtter checks for a new version shortly after it starts and then once a day. It asks before it downloads anything, then verifies the download, installs it and restarts. The `.deb` can't replace itself without root, so it opens the download page instead. You can switch the automatic check off in the SnapOtter menu.
 
