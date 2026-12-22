@@ -146,13 +146,13 @@ The older version is the one in the published `latest.json`, rebuilt from the co
 | | Windows | macOS | AppImage | .deb |
 |---|---|---|---|---|
 | Updates, starts, right version, settings and files kept | yes | yes | yes | yes, through apt |
-| A file saved in the library survives, engine included | no | no | yes | yes |
+| The engine starts on the old data, and a file saved in the library is still there | no | no | yes | yes |
 | Refuses a changed package, a foreign signature, an older version and a cut-off download | yes | yes | yes | yes |
 | Refuses a package signed for another version | yes | yes | yes | apt has no such check |
 | Killed halfway through the download, then works | yes | yes | yes | no |
 | Platform signature checked after the update | yes | yes | none | none |
 
-Hosted runners have no WSL2 on Windows and can't start a virtual machine on macOS, so the engine and library data there still need a manual check. So do the update card itself (the test presses its button through a hook), losing power during the install, and Windows 11 and older macOS versions.
+Hosted runners have no WSL2 on Windows and can't start a virtual machine on macOS, so the engine and library data there still need a manual check. The release build shares its session with nobody, so the test finds the saved file on disk and doesn't open the library page. Check that by hand too, along with the update card itself (the test presses its button through a hook), losing power during the install, and Windows 11 and older macOS versions.
 
 Pull requests that touch the desktop app run a short form in `desktop-build.yml`. It also swaps a working update in where a tampered one belongs, and fails unless the test notices.
 

@@ -85,8 +85,9 @@ export async function run(ctx) {
 
   if (ctx.engine) {
     await step("the old version installs the engine and saves a file", async () => {
-      app.launch(ctx.env, ["--resume-setup"]);
-      made = await makeSomething(await connect(app, 45 * MINUTE), repo);
+      const session = path.join(ctx.work, "session.json");
+      app.launch({ ...ctx.env, SNAPOTTER_TEST_SESSION_FILE: session }, ["--resume-setup"]);
+      made = await makeSomething(await connect(app, session, 45 * MINUTE), repo);
       await app.stop();
     });
   }
@@ -105,7 +106,7 @@ export async function run(ctx) {
     // None of the test's settings: this is the app a user has.
     app.launch();
     await ctx.assertRunsAsNew();
-    if (made) await assertStillThere(await connect(app, 10 * MINUTE), made);
+    if (made) await assertStillThere(app, made);
     await app.stop();
   };
 

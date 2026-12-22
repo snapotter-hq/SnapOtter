@@ -2,34 +2,24 @@
 // the engine wrote and not only against the shell's files. Linux only: the
 // hosted Windows and macOS runners can't run the engine.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
-import { must, until } from "./app.mjs";
+import { MINUTE, until } from "./app.mjs";
 
-const TOKEN_NAME = "SNAPOTTER_DESKTOP_TOKEN";
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-/**
- * This launch's session token, from the environment of the engine process the
- * app started (runtime.pid). A release build writes it nowhere else. The
- * kernel keeps a sandboxed process's environment from its own user, hence
- * sudo. Never logged.
- */
-function sessionToken(app) {
-  const pid = /\d+/u.exec(app.readFile("runtime.pid"))?.[0];
-  if (!pid) throw new Error("the app recorded no engine process");
-  const line = must("sudo", ["cat", `/proc/${pid}/environ`])
-    .split("\0")
-    .find((entry) => entry.startsWith(`${TOKEN_NAME}=`));
-  if (!line) throw new Error("the engine process has no session token");
-  return line.slice(TOKEN_NAME.length + 1);
-}
+/** Waits until the engine this launch started answers. */
+export const engineReady = (app, timeout) => app.waitForLog(/runtime ready in \d+ ms/u, timeout);
 
-/** Waits for the engine this launch started and returns a way to call it. */
-export async function connect(app, timeout) {
-  await app.waitForLog(/runtime ready in \d+ ms/u, timeout);
-  const cookie = `snapotter-desktop=${sessionToken(app)}`;
-  const { port } = app.readConfig();
+/**
+ * A way to call the engine of the older test build, which writes its session
+ * to the file it is told to. A release build has no such hook.
+ */
+export async function connect(app, sessionFile, timeout) {
+  await engineReady(app, timeout);
+  const { port, token } = JSON.parse(readFileSync(sessionFile, "utf8"));
+  rmSync(sessionFile);
+  const cookie = `snapotter-desktop=${token}`;
   return async (route, init = {}) => {
     const res = await fetch(`http://127.0.0.1:${port}${route}`, {
       ...init,
@@ -58,7 +48,11 @@ export async function makeSomething(call, repo) {
   const upload = new FormData();
   upload.set("file", ...png(result, "before-the-update.png"));
   const saved = await (await call("/api/v1/files/upload", { method: "POST", body: upload })).json();
-  return { id: saved.files[0].id, sha256: sha256(result) };
+  const kept = await call(`/api/v1/files/${saved.files[0].id}/download`);
+  if (sha256(Buffer.from(await kept.arrayBuffer())) !== sha256(result)) {
+    throw new Error("the library returned another file than the one saved");
+  }
+  return { sha256: sha256(result) };
 }
 
 /** A 202 answer: the job's progress stream ends with the result. */
@@ -73,9 +67,19 @@ async function finished(call, jobId) {
   });
 }
 
-export async function assertStillThere(call, made) {
-  const saved = await call(`/api/v1/files/${made.id}/download`);
-  if (sha256(Buffer.from(await saved.arrayBuffer())) !== made.sha256) {
-    throw new Error("the saved file changed across the update");
-  }
+/**
+ * The new version's engine runs on the old data, and the saved file is still
+ * in it, byte for byte. Its library can't be asked: a release build gives its
+ * session to nobody.
+ */
+export async function assertStillThere(app, made) {
+  await engineReady(app, 10 * MINUTE);
+  // Only the library: the tool's own copy of the result is in data/workspace.
+  const library = path.join(app.root, "data/files");
+  const kept = readdirSync(library, { recursive: true, withFileTypes: true }).some(
+    (entry) =>
+      entry.isFile() &&
+      sha256(readFileSync(path.join(entry.parentPath, entry.name))) === made.sha256,
+  );
+  if (!kept) throw new Error("the saved file is gone or changed after the update");
 }

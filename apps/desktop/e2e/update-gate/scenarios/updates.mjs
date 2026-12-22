@@ -1,6 +1,7 @@
 // The self-updating packages: Windows installer, macOS app and AppImage. The
 // old test build finds, downloads, verifies and installs through its own
 // updater code; SNAPOTTER_TEST_UPDATE_ACCEPT only presses the button.
+import path from "node:path";
 import { MINUTE } from "../app.mjs";
 import { MODES } from "../feed.mjs";
 import { assertStillThere, connect, makeSomething } from "../library.mjs";
@@ -9,7 +10,8 @@ const REFUSALS = {
   tampered: { log: "updates: download failed: .*", downloads: true },
   relabelled: { log: "updates: download failed: .*", downloads: true },
   cut: { log: "updates: download failed: .*", downloads: true },
-  "wrong-signer": { log: "updates: (?:check|download) failed: .*", downloads: true },
+  // Refused by its key id, before anything is downloaded.
+  "wrong-signer": { log: "updates: check failed: .*unknown key.*", downloads: false },
   older: { log: "updates: up to date", downloads: false },
 };
 export const CASES = [...Object.keys(REFUSALS), "killed", "good"];
@@ -25,8 +27,9 @@ export async function run(ctx) {
 
   if (ctx.engine && !made) {
     await step("the old version installs the engine and saves a file", async () => {
-      app.launch(ctx.env, ["--resume-setup"]);
-      made = await makeSomething(await connect(app, 45 * MINUTE), repo);
+      const session = path.join(ctx.work, "session.json");
+      app.launch({ ...ctx.env, SNAPOTTER_TEST_SESSION_FILE: session }, ["--resume-setup"]);
+      made = await makeSomething(await connect(app, session, 45 * MINUTE), repo);
       await app.stop();
     });
   }
@@ -77,7 +80,7 @@ export async function run(ctx) {
       );
       if (!line.includes("downloaded and verified")) throw new Error(line);
       await ctx.assertUpdated();
-      if (made) await assertStillThere(await connect(app, 10 * MINUTE), made);
+      if (made) await assertStillThere(app, made);
       await app.stop();
     });
   }
