@@ -26,8 +26,10 @@ function newAptKey(work, name) {
   const armored = must("gpg", [...gpg, "--armor", "--export-secret-keys"], { env });
   const file = path.join(work, `${name}.asc`);
   writeFileSync(file, `${must("gpg", ["--batch", "--armor", "--export"], { env })}\n`);
+  const listed = must("gpg", ["--batch", "--with-colons", "--list-keys"], { env });
+  const [, fingerprint] = /^fpr:(?:[^:]*:){8}([0-9A-F]{40}):/mu.exec(listed);
   sh("gpgconf", ["--kill", "gpg-agent"], { env });
-  return { armored, file };
+  return { armored, file, fingerprint };
 }
 
 /** Publishes one .deb with apt-repo.sh and returns the repository folder. */
@@ -48,6 +50,7 @@ function publish({ repo, work, name, deb, version, key }) {
       // It reads back what it uploaded from the public address.
       SNAPOTTER_DL_BASE: pathToFileURL(bucket).href,
       APT_GPG_PRIVATE_KEY: key.armored,
+      APT_KEY_FPR: key.fingerprint,
     },
   });
   return path.join(bucket, "apt");
