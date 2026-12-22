@@ -162,6 +162,14 @@ test.describe("edit existing text", () => {
     await span(page, "Total: 100").tap();
     const editor = page.getByTestId("pe-span-editor");
     await expect(editor).toBeFocused();
+    // 14 pt text: the field's own font stays at 16px or more so iOS does not
+    // zoom the page, and a transform draws it at the span's size.
+    const fontPx = await editor.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+    expect(fontPx).toBeGreaterThanOrEqual(16);
+    const box = await editor.boundingBox();
+    const target = await page.locator('[data-testid="pe-span-mask"]').boundingBox();
+    if (!box || !target) throw new Error("editor or mask not laid out");
+    expect(Math.abs(box.y + box.height - (target.y + target.height))).toBeLessThan(target.height);
     await editor.fill("Total: 42");
     await editor.press("Enter");
     await expect(editor).toHaveCount(0);
