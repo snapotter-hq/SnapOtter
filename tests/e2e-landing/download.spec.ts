@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { DESKTOP_RELEASED } from "../../apps/landing/src/lib/desktop-release";
 
 const ORIGIN = "https://dl.snapotter.com";
 const entry = (name: string, size: number) => ({
@@ -57,7 +58,41 @@ async function mockLatest(page: import("@playwright/test").Page) {
   );
 }
 
+test.describe("Before the desktop release", () => {
+  test.skip(DESKTOP_RELEASED, "the installers are published");
+
+  test("offers Docker, says the apps are coming and links no installer", async ({ page }) => {
+    const desktopRequests: string[] = [];
+    page.on("request", (req) => {
+      if (new URL(req.url()).origin === ORIGIN) desktopRequests.push(req.url());
+    });
+    await page.goto("/download/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Get SnapOtter with Docker");
+    await expect(page.getByRole("heading", { name: "Desktop apps are coming soon" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Deploy with Docker" })).toHaveAttribute(
+      "href",
+      "https://docs.snapotter.com/guide/getting-started.html",
+    );
+    await expect(page.locator("[data-download]")).toHaveCount(0);
+    await expect(
+      page.locator('a[href*="dl.snapotter.com"], a[href*="guide/desktop-"]'),
+    ).toHaveCount(0);
+    await page.waitForLoadState("networkidle");
+    expect(desktopRequests).toEqual([]);
+  });
+});
+
+test("the nav links to /download only once the desktop apps are released", async ({ page }) => {
+  for (const path of ["/", "/ar/", "/download/"]) {
+    await page.goto(path);
+    // Desktop dropdown and mobile menu.
+    await expect(page.locator('nav a[href^="/download"]')).toHaveCount(DESKTOP_RELEASED ? 2 : 0);
+  }
+});
+
 test.describe("Download page", () => {
+  test.skip(!DESKTOP_RELEASED, "the installers aren't published yet");
+
   for (const [name, ua, hints, label, file] of [
     [
       "Windows",
