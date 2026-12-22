@@ -17,7 +17,6 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 const MAGIC: u64 = 0x534e_4150_4352_5348;
 const HEADER: usize = 4;
 const MAX_FRAMES: usize = 64;
-const WORDS: usize = HEADER + MAX_FRAMES;
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
 static RECORDED: AtomicBool = AtomicBool::new(false);
@@ -72,8 +71,10 @@ pub fn panic_recorded() {
 pub fn read(path: &Path) -> Option<Record> {
     let bytes = std::fs::read(path).ok()?;
     let words: Vec<u64> = bytes
-        .chunks_exact(8)
-        .map(|c| u64::from_ne_bytes(c.try_into().expect("8 bytes")))
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|c| u64::from_ne_bytes(*c))
         .collect();
     if words.len() < HEADER || words[0] != MAGIC {
         return None;

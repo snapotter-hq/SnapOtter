@@ -36,7 +36,8 @@ if [ "${SNAPOTTER_DESKTOP_SYMBOLS:-}" = 1 ]; then
   # the binary itself, before Tauri bundles it. The crash handler walks frame
   # pointers, which x86_64 code leaves out unless asked.
   export CARGO_PROFILE_RELEASE_DEBUG=line-tables-only CARGO_PROFILE_RELEASE_STRIP=none
-  export CARGO_ENCODED_RUSTFLAGS="-Cforce-frame-pointers=yes"
+  flags=${CARGO_ENCODED_RUSTFLAGS:+$CARGO_ENCODED_RUSTFLAGS$'\x1f'}
+  export CARGO_ENCODED_RUSTFLAGS="$flags-Cforce-frame-pointers=yes"
   symbols_config="$gst_plugins.symbols.json"
   node -e 'console.log(JSON.stringify({build:{beforeBundleCommand:`bash "${process.argv[1]}" split "${process.argv[2]}"`}}))' \
     "$here/scripts/symbols.sh" "$target/release/snapotter" > "$symbols_config"

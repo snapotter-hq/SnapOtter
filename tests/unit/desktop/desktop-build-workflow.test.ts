@@ -240,7 +240,11 @@ describe("desktop-build.yml", () => {
       expect(text).toContain("--config src-tauri/tauri.release.conf.json");
       expect(text).toContain("--remap-path-prefix=");
       expect(build["working-directory"]).toBe("apps/desktop");
-      expect(build.env).toBeUndefined();
+      // Debug symbols only: no release flag and no reporting address.
+      expect(build.env).toEqual({
+        SNAPOTTER_DESKTOP_SYMBOLS: "1",
+        CARGO_PROFILE_RELEASE_DEBUG: "line-tables-only",
+      });
       const check = find("check-release-binary.sh");
       expect(check).toBeGreaterThan(find("tauri build"));
       expect(run(job.steps[check])).toContain("target/release/snapotter-desktop.exe");

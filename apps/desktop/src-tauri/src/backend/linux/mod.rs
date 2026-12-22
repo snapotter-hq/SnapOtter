@@ -715,6 +715,7 @@ mod tests {
                 token: &token,
                 instance_id: "3f1c7a52-9a4e-4b8e-8f1d-2c6b9e0a7d41",
                 analytics_off: true,
+                telemetry_killed: false,
                 bind_loopback: b.bind_loopback(),
                 facts: b.host_facts(),
                 free_disk_bytes: b.free_disk_bytes().unwrap(),
