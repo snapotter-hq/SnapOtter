@@ -240,7 +240,7 @@ export function RoundedCropSettings() {
             onClick={() => setShape("squircle")}
             className={`flex-1 text-xs py-1.5 rounded ${shape === "squircle" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
           >
-            Squircle
+            {t.toolSettings["rounded-crop"].squircle}
           </button>
         </div>
       </div>

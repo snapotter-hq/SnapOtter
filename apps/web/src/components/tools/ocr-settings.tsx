@@ -21,6 +21,7 @@ import { jobProgressUrl, progressUrlFromResponseText } from "@/lib/job-progress-
 import { failedFrameMessage, type ProgressFrame } from "@/lib/progress-frames";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { useRunProgress } from "@/lib/run-progress";
+import { serverStageText } from "@/lib/server-stage";
 import { copyToClipboard, generateId } from "@/lib/utils";
 import { createXhrWatchdog, type XhrWatchdog } from "@/lib/xhr-watchdog";
 import { useFileStore } from "@/stores/file-store";
@@ -384,7 +385,7 @@ function resolveOcrEntryId(
 }
 
 export function OcrSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { files, processing, error, setProcessing, setError } = useFileStore();
 
   const [language, setLanguage] = useState("auto");
@@ -671,13 +672,13 @@ export function OcrSettings() {
                 if (filesGone || stoppedEarly || activeEntryAborted) return;
                 setProgressPhase("uploading");
                 setProgressPercent(fileBase + (pct / 100) * fileShare * 0.15);
-                setProgressStage(`${prefix}Uploading...`);
+                setProgressStage(`${prefix}${t.tools.processing.stageUploading}`);
               },
               onProcessingProgress: (pct, stage) => {
                 if (filesGone || stoppedEarly || activeEntryAborted) return;
                 setProgressPhase("processing");
                 setProgressPercent(fileBase + fileShare * 0.15 + (pct / 100) * fileShare * 0.85);
-                setProgressStage(`${prefix}${stage}`);
+                setProgressStage(`${prefix}${serverStageText(t, locale, stage) ?? ""}`);
               },
               onStoppable: (stop) => {
                 stopInFlight = stop;

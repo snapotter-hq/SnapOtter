@@ -123,6 +123,18 @@ function getStringLeaves(obj: Record<string, unknown>, prefix = ""): [string, st
 describe("i18n untranslated values", () => {
   const enLeaves = new Map(getStringLeaves(en as unknown as Record<string, unknown>));
 
+  // Nine languages with their own script kept the English word "Pipeline" in
+  // about 31 strings each while the rest of the sentence was translated.
+  it.each(["ar", "hi", "ja", "ko", "ru", "th", "uk", "zh-CN", "zh-TW"] as const)(
+    "uses a native word for pipeline in %s",
+    async (locale) => {
+      const leaves = getStringLeaves(
+        (await loadTranslations(locale)) as unknown as Record<string, unknown>,
+      );
+      expect(leaves.filter(([, value]) => /pipeline/i.test(value))).toEqual([]);
+    },
+  );
+
   // #6066: the Video and Audio tabs both headed groups "Edit", "Convert",
   // "Effects & Compose" and "Metadata", and the PDF tab reused "Convert". A
   // heading has to mean one thing across tabs, so each modality names itself.

@@ -17,7 +17,7 @@ type Format = "webp" | "png" | "jpeg";
 type CopyStatus = "copied" | "failed" | null;
 
 export function LqipPlaceholderSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { files } = useFileStore();
   const { processFiles, processAllFiles, processing, error, downloadUrl, progress, resultPayload } =
     useToolProcessor("lqip-placeholder");
@@ -228,7 +228,15 @@ export function LqipPlaceholderSettings() {
               <p>
                 {resultWidth} x {resultHeight} px
               </p>
-              <p>{resultBytes} bytes</p>
+              {resultBytes !== undefined && (
+                <p>
+                  {new Intl.NumberFormat(locale, {
+                    style: "unit",
+                    unit: "byte",
+                    unitDisplay: "long",
+                  }).format(resultBytes)}
+                </p>
+              )}
             </div>
           </div>
 

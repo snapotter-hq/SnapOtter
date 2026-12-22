@@ -29,6 +29,7 @@ import {
 } from "@/lib/result-notes";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
+import { batchStageText, serverStageText } from "@/lib/server-stage";
 import { fileTooLargeMessage } from "@/lib/upload-limit";
 import { generateId } from "@/lib/utils";
 import { displayStoredError, useFileStore } from "@/stores/file-store";
@@ -89,6 +90,8 @@ export function usePipelineProcessor() {
   const { t, locale } = useTranslation();
   const tRef = useRef(t);
   tRef.current = t;
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
   const {
     processing,
     error,
@@ -535,9 +538,7 @@ export function usePipelineProcessor() {
                   ...prev,
                   phase: "processing",
                   percent: pct,
-                  stage: frame.currentFile
-                    ? `Processing ${frame.currentFile} (${frame.completedFiles}/${frame.totalFiles})`
-                    : `Processing ${frame.completedFiles}/${frame.totalFiles}`,
+                  stage: batchStageText(tRef.current, frame),
                 }));
                 return;
               }
@@ -673,7 +674,7 @@ export function usePipelineProcessor() {
                 ...prev,
                 phase: "processing",
                 percent: Math.max(prev.percent, scaled),
-                stage: data.stage,
+                stage: serverStageText(tRef.current, localeRef.current, data.stage),
               }));
             }
           } catch (err) {
@@ -945,7 +946,7 @@ export function usePipelineProcessor() {
                   ...prev,
                   phase: "processing",
                   percent: UPLOAD_WEIGHT,
-                  stage: "Processing...",
+                  stage: tRef.current.tools.processing.stageProcessing,
                 },
           );
         };
@@ -1607,7 +1608,7 @@ export function usePipelineProcessor() {
                   ...prev,
                   phase: "processing",
                   percent: UPLOAD_WEIGHT,
-                  stage: "Processing...",
+                  stage: tRef.current.tools.processing.stageProcessing,
                 },
           );
         };

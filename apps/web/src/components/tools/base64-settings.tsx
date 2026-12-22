@@ -25,7 +25,7 @@ function isBase64Response(value: unknown): value is { result: string } {
 }
 
 export function Base64Settings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const ts = t.toolSettings.base64;
   const [mode, setMode] = useState<Mode>("encode");
   const [input, setInput] = useState("");
@@ -155,8 +155,8 @@ export function Base64Settings() {
       {tooLong && (
         <p className="text-xs text-destructive-ink" role="alert" data-testid="base64-text-too-long">
           {format(ts.tooLong, {
-            count: input.length.toLocaleString(),
-            max: BASE64_TEXT_MAX_CHARS.toLocaleString(),
+            count: input.length.toLocaleString(locale),
+            max: BASE64_TEXT_MAX_CHARS.toLocaleString(locale),
           })}
         </p>
       )}

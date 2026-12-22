@@ -401,7 +401,11 @@ export function CollageSettings() {
       )}
 
       {/* Layout templates */}
-      <CollapsibleSection title={t.toolSettings.collage.layout} badge={template?.label} defaultOpen>
+      <CollapsibleSection
+        title={t.toolSettings.collage.layout}
+        badge={template && collageTemplateLabel(t, template)}
+        defaultOpen
+      >
         <div className="space-y-2">
           {matchingTemplates.length > 0 && (
             <div>

@@ -27,6 +27,7 @@ import {
 } from "@/lib/dimension-limits";
 import { format } from "@/lib/format";
 import { needsServerPreview } from "@/lib/image-preview";
+import { socialPresetLabel } from "@/lib/social-preset-label";
 import { useFileStore } from "@/stores/file-store";
 
 type ResizeTab = "presets" | "custom" | "scale" | "content-aware";
@@ -609,7 +610,7 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
                           : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
                       }`}
                     >
-                      <span>{preset.name}</span>
+                      <span>{socialPresetLabel(t, preset)}</span>
                       <span className="text-xs tabular-nums">
                         {preset.width} x {preset.height}
                       </span>

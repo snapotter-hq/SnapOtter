@@ -30,6 +30,7 @@ import {
 import { readyToolsForBundle } from "@/lib/bundle-install-handoff";
 import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
+import { serverStageText } from "@/lib/server-stage";
 import { getToolName } from "@/lib/tool-i18n";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useSettingsStore } from "@/stores/settings-store";
@@ -562,7 +563,7 @@ function BundleCard({
   const progressLine =
     progress?.bytes !== undefined
       ? t.features.progressMessages[messageIndex]
-      : progress?.stage || t.features.progressMessages[messageIndex];
+      : serverStageText(t, locale, progress?.stage) || t.features.progressMessages[messageIndex];
   const eta = etaMs === null ? null : formatTimeRemaining(etaMs, t, locale);
 
   return (

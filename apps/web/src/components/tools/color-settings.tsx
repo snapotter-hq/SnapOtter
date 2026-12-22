@@ -234,7 +234,7 @@ export function ColorControls({
           onChange={setTemperature}
           min={-100}
           max={100}
-          hint="cool / warm"
+          hint={t.toolSettings.color.temperatureHint}
         />
         <SliderControl
           label={t.toolSettings.color.tint}
@@ -243,7 +243,7 @@ export function ColorControls({
           onChange={setTint}
           min={-100}
           max={100}
-          hint="green / magenta"
+          hint={t.toolSettings.color.tintHint}
         />
         {/* Hue is periodic: the route wraps any integer into -180..180, so this
             one-period slider reaches every distinct rotation (#5766). The
