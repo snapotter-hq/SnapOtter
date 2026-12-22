@@ -40,7 +40,7 @@ export function contentKey(file) {
   return createHash("sha256").update(readFileSync(file)).digest("hex");
 }
 
-function signerBinary(repo) {
+export function signerBinary(repo) {
   const bin = path.join(repo, "apps/desktop/node_modules/.bin/tauri");
   if (!existsSync(bin)) {
     throw new Error(`missing Tauri signer at ${bin}; run pnpm install first`);
@@ -55,7 +55,7 @@ function signerEnv(extra = {}) {
   return { ...env, CI: "true", ...extra };
 }
 
-function runTauri(bin, args, env) {
+export function runTauri(bin, args, env) {
   const child = spawnSync(bin, args, {
     encoding: "utf8",
     env: signerEnv(env),
@@ -68,7 +68,7 @@ function runTauri(bin, args, env) {
   return child;
 }
 
-function signInstaller(bin, keyPath, file, version) {
+export function signFile(bin, keyPath, file, version) {
   rmSync(`${file}.sig`, { force: true });
   runTauri(bin, ["signer", "sign", "--app-version", version, file], {
     TAURI_SIGNING_PRIVATE_KEY_PATH: keyPath,
@@ -131,8 +131,8 @@ export function buildUpdateFixture({
   const downgradeFile = path.join(downgradeDir, lowerName);
   copyFileSync(installer, goodFile);
   copyFileSync(installer, downgradeFile);
-  const nextSignature = signInstaller(bin, keyPath, goodFile, next);
-  const lowerSignature = signInstaller(bin, keyPath, downgradeFile, lower);
+  const nextSignature = signFile(bin, keyPath, goodFile, next);
+  const lowerSignature = signFile(bin, keyPath, downgradeFile, lower);
 
   const tamperFile = path.join(tamperDir, nextName);
   copyFileSync(goodFile, tamperFile);

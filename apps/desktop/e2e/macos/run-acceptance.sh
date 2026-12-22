@@ -10,6 +10,8 @@
 # phases, in the order a run uses them (GUI = needs the grants):
 #   install    the fleet .dmg into /Applications (DMG=...), signature, helpers
 #   launch     start, fleet marker in the log, no download before Start, SIGTERM
+#   setup      first run with no click (after launch), kept results; use it in
+#              place of smoke and first where no GUI grant can be had
 #   smoke      GUI: the setup card, the fleet title, Cmd+Q, nothing left
 #   first      GUI: analytics off, Start, cut-and-resumed download, Host/token,
 #              ACL, a real upload and download, a ZIP, PDF and video, Cmd+Q
@@ -17,12 +19,15 @@
 #   crash      a killed shell's VM is stopped cleanly by the next launch
 #   applequit  the Apple event quit (Dock > Quit) stops and powers off the VM
 #   ocr        best OCR (pair with MEMORY_MIB=4608 for the 8 GB Mac case)
+#   updater    tampered, foreign, relabelled, older and cut updates refused, then
+#              a real update to UPDATE_FIXTURE's version; needs no grants
 #   uninstall  the app removed, nothing running, data left as the spec says
 #
 # Environment:
 #   RV            runtime version (0.0.0-r3)
 #   RUNTIMES      folder holding <RV>/runtime-manifest.json (~/snapotter-p4/runtime)
 #   DMG           the --fleet .dmg, for install
+#   UPDATE_FIXTURE folder from update-fixture.mjs, for updater
 #   EV            evidence folder (~/snapotter-p4/evidence/accept-<host>-<time>)
 #   LABELS        labels.env from labels.sh (needed for the GUI phases)
 #   FRESH=1       wipe SnapOtter's data, WebKit and cache folders first
@@ -207,8 +212,8 @@ mkdir -p "$EV"
 # shellcheck source=/dev/null
 [ "$GUI" = 1 ] && . "$LABELS"
 export LABEL_ANALYTICS LABEL_START LABEL_SEARCH LABEL_UPLOAD LABEL_DOWNLOAD LABEL_TOOL LABEL_SUBMIT LABEL_ZIP LABEL_CLEAR
-export APP APP_ID REPO GUI SMOKE_API DATA_ROOT EVIDENCE="$EV"
-export DMG=${DMG:-} MEMORY_MIB=${MEMORY_MIB:-}
+export APP APP_ID REPO GUI SMOKE_API SERVE_RUNTIME DATA_ROOT EVIDENCE="$EV"
+export DMG=${DMG:-} UPDATE_FIXTURE=${UPDATE_FIXTURE:-} MEMORY_MIB=${MEMORY_MIB:-}
 export SNAPOTTER_TEST_RUNTIME_VERSION="$RV"
 SNAPOTTER_TEST_PUBKEY="$(cat "$RUNTIMES/$RV/test-public-key.txt")"
 export SNAPOTTER_TEST_PUBKEY
