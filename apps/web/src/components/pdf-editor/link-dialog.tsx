@@ -6,6 +6,7 @@ import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { format } from "@/lib/format";
 import { isAbortError } from "@/lib/pdf-editor/api";
 import { newId } from "@/lib/pdf-editor/ids";
+import { inspectForRef } from "@/lib/pdf-editor/inspect-pages";
 import {
   existingLinks,
   existingLinkTarget,
@@ -104,14 +105,14 @@ function resolve(request: LinkDialogRequest): Resolved | null {
   if (pageRef?.kind !== "source") return null;
   const original = existingLinks(
     pageRef,
-    state.inspect.pages.get(pageRef.index),
+    inspectForRef(pageRef, state.inspect.pages),
     state.doc.objects,
   ).find((link) => link.xref === request.xref);
   if (!original) return null;
   return {
     pageId: request.pageId,
     rect: original.rect,
-    target: existingLinkTarget(state.doc.pages, original),
+    target: existingLinkTarget(state.doc.pages, original, pageRef.source),
     original,
   };
 }

@@ -103,17 +103,30 @@ export async function ensureAssetsUploaded(
 ): Promise<Map<string, string>> {
   const map = new Map<string, string>();
   for (const assetId of referencedAssetIds(doc)) {
-    const asset = registry.get(assetId);
-    if (!asset) continue;
-    if (asset.uploaded?.sessionId !== sessionId) {
-      const file = new File([asset.blob], asset.filename, { type: asset.blob.type });
-      const { assetId: serverId } = await uploadAsset(sessionId, file, asset.kind, signal);
-      asset.uploaded = { sessionId, serverId };
-    }
-    const serverId = asset.uploaded?.serverId ?? assetId;
+    if (!registry.has(assetId)) continue;
+    const serverId = await serverAssetId(sessionId, assetId, signal);
     if (serverId !== assetId) map.set(assetId, serverId);
   }
   return map;
+}
+
+/**
+ * The id `assetId` has on `sessionId`, uploading its bytes first when the
+ * session does not have them yet (it was recreated, or a draft restored).
+ */
+export async function serverAssetId(
+  sessionId: string,
+  assetId: string,
+  signal?: AbortSignal,
+): Promise<string> {
+  const asset = registry.get(assetId);
+  if (!asset) return assetId;
+  if (asset.uploaded?.sessionId !== sessionId) {
+    const file = new File([asset.blob], asset.filename, { type: asset.blob.type });
+    const { assetId: serverId } = await uploadAsset(sessionId, file, asset.kind, signal);
+    asset.uploaded = { sessionId, serverId };
+  }
+  return asset.uploaded?.serverId ?? assetId;
 }
 
 /** The server deletes a certificate right after the save that used it. */

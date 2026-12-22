@@ -11,6 +11,7 @@ import type {
 } from "@snapotter/shared";
 import { type Command, createCommand, type ObjectChange } from "@/stores/pdf-editor-history";
 import { deepEqual } from "./doc-commands";
+import { type InspectPages, inspectForRef } from "./inspect-pages";
 
 /*
  * Form fields as the editor shows them: the PDF's own widgets (from inspect)
@@ -183,13 +184,9 @@ export function objectView(object: FormFieldObject, pageRotate = 0): FieldView {
   };
 }
 
-/** Inspect data for a page of the base PDF; other pages have none yet. */
-export function inspectFor(
-  pageRef: PageRef,
-  inspectPages: ReadonlyMap<number, InspectPage>,
-): InspectPage | undefined {
-  if (pageRef.kind !== "source" || pageRef.source !== "base") return undefined;
-  return inspectPages.get(pageRef.index);
+/** Inspect data for a source page (base or inserted PDF); blank and image pages have none. */
+export function inspectFor(pageRef: PageRef, inspectPages: InspectPages): InspectPage | undefined {
+  return inspectForRef(pageRef, inspectPages);
 }
 
 /**
@@ -402,7 +399,7 @@ export function saveField(
 export function knownFields(
   inspectDocument: Pick<InspectDocument, "fieldNames"> | null,
   pages: readonly PageRef[],
-  inspectPages: ReadonlyMap<number, InspectPage>,
+  inspectPages: InspectPages,
   objects: readonly EditObject[],
 ): Map<string, InspectWidget["fieldType"]> {
   const names = new Map<string, InspectWidget["fieldType"]>();
@@ -462,7 +459,7 @@ export function fieldNameError(
 export function groupExportValues(
   name: string,
   pages: readonly PageRef[],
-  inspectPages: ReadonlyMap<number, InspectPage>,
+  inspectPages: InspectPages,
   objects: readonly EditObject[],
 ): string[] {
   const values = new Set<string>();

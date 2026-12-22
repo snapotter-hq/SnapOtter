@@ -1,20 +1,20 @@
 import type { InspectPage, InspectSpan } from "@snapotter/shared";
-import { inspectPages } from "@/lib/pdf-editor/api";
+import { inspectKey } from "@/lib/pdf-editor/inspect-pages";
 import type { SearchHit } from "@/lib/pdf-editor/page-search";
 import { quadCenter, rectContains } from "@/lib/pdf-editor/page-text";
-import { withSessionRecovery } from "@/lib/pdf-editor/session-recovery";
 import { lineExtent, unitDir } from "@/lib/pdf-editor/text-edit";
 import { type MatchOptions, matchRanges } from "@/lib/pdf-editor/text-search";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { useSearchStore } from "./search-store";
 import { commitSpanText } from "./text-edit-actions";
+import { fetchSourcePages } from "./use-lazy-inspect";
 
-/** Inspect a page of the session PDF now if the lazy loader has not reached it. */
-async function ensureInspected(index: number): Promise<InspectPage | undefined> {
-  const known = usePdfEditorStore.getState().inspect.pages.get(index);
+/** Inspect a source page now if the lazy loader has not reached it. */
+async function ensureInspected(source: string, index: number): Promise<InspectPage | undefined> {
+  const known = usePdfEditorStore.getState().inspect.pages.get(inspectKey(source, index));
   if (known) return known;
-  const result = await withSessionRecovery((id) => inspectPages(id, index, index));
-  usePdfEditorStore.getState().mergeInspect({ pages: result.pages });
+  const result = await fetchSourcePages(source, index, index);
+  usePdfEditorStore.getState().mergeInspect({ pages: result.pages, source });
   return result.pages.find((page) => page.index === index);
 }
 
@@ -68,8 +68,8 @@ export async function replaceHit(hit: SearchHit): Promise<boolean> {
     return true;
   }
   const ref = store.doc.pages.find((page) => page.id === hit.pageId);
-  if (ref?.kind !== "source" || ref.source !== "base") return false;
-  const page = await ensureInspected(ref.index);
+  if (ref?.kind !== "source") return false;
+  const page = await ensureInspected(ref.source, ref.index);
   if (!page) return false;
   const found = locateSpanMatch(page.spans, hit, query, options);
   if (!found) return false;

@@ -14,6 +14,7 @@ import {
   deleteSessionOnUnload,
   fetchFontData,
   fontUrl,
+  inspectAssetPages,
   inspectPages,
   OPS_FIELD_MAX_BYTES,
   PdfEditorError,
@@ -147,6 +148,26 @@ describe("createSession", () => {
     ).rejects.toMatchObject({
       name: "AbortError",
     });
+  });
+});
+
+describe("inspectAssetPages", () => {
+  it("inspects an asset's pages on the session's serial queue and follows a 202", async () => {
+    const releases: Array<(r: Response) => void> = [];
+    fetchMock.mockImplementation(() => new Promise<Response>((resolve) => releases.push(resolve)));
+    const base = inspectPages("sa1", 0, 9);
+    const asset = inspectAssetPages("sa1", "a1", 0, 1);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    releases[0](json(200, { inspect }));
+    await base;
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(fetchMock.mock.calls[1][0]).toBe(`${BASE}/session/sa1/assets/a1/inspect?from=0&to=1`);
+    releases[1](json(202, { assetId: "a1", jobId: "j7" }));
+    follow.followQueuedJob.mockResolvedValue({});
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    expect(fetchMock.mock.calls[2][0]).toBe(`${BASE}/session/sa1/inspect-result/j7`);
+    releases[2](json(200, { assetId: "a1", inspect }));
+    await expect(asset).resolves.toEqual(inspect);
   });
 });
 

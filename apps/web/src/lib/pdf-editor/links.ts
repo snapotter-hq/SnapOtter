@@ -38,14 +38,18 @@ export function normalizeLinkUrl(input: string): string | null {
   return isAcceptedLinkUrl(url) ? url : null;
 }
 
-/** The document page an existing link jumps to, if that page is still in the document. */
+/**
+ * The document page an existing link jumps to, if that page is still in the
+ * document. `source` is the PDF the link is in: its page numbers count that file's pages.
+ */
 export function existingLinkTargetPageId(
   pages: readonly PageRef[],
   link: InspectLink,
+  source = "base",
 ): string | null {
   if (link.kind !== "goto" || link.page === undefined) return null;
   const page = pages.find(
-    (p) => p.kind === "source" && p.source === "base" && p.index === link.page,
+    (p) => p.kind === "source" && p.source === source && p.index === link.page,
   );
   return page?.id ?? null;
 }
@@ -54,11 +58,12 @@ export function existingLinkTargetPageId(
 export function existingLinkTarget(
   pages: readonly PageRef[],
   link: InspectLink,
+  source = "base",
 ): LinkTarget | null {
   if (link.kind === "uri" && link.uri && isAcceptedLinkUrl(link.uri)) {
     return { kind: "url", url: link.uri };
   }
-  const pageId = existingLinkTargetPageId(pages, link);
+  const pageId = existingLinkTargetPageId(pages, link, source);
   return pageId ? { kind: "page", pageId } : null;
 }
 
@@ -71,7 +76,7 @@ export function existingLinks(
   inspectPage: InspectPage | undefined,
   objects: readonly EditObject[],
 ): InspectLink[] {
-  if (!inspectPage || pageRef.kind !== "source" || pageRef.source !== "base") return [];
+  if (!inspectPage || pageRef.kind !== "source") return [];
   const superseded = new Set<number>();
   for (const object of objects) {
     if (object.pageId !== pageRef.id) continue;

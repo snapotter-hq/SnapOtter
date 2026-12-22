@@ -30,7 +30,8 @@ import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { PageView } from "./page-view";
 import { usePdfDocuments } from "./pdf-documents-context";
 import "./tools";
-import { useLazyInspect } from "./use-lazy-inspect";
+import { inspectForRef } from "@/lib/pdf-editor/inspect-pages";
+import { type SourcePageKey, useLazyInspect } from "./use-lazy-inspect";
 import { usePinchZoom } from "./use-pinch-zoom";
 import { useViewportKeys } from "./use-viewport-keys";
 import { type ViewportActions, ViewportActionsProvider } from "./viewport-actions-context";
@@ -122,6 +123,7 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
   const pendingScrollRef = useRef<PendingScroll | null>(null);
   const fitModeRef = useRef<FitMode | "auto" | null>("auto");
   const prevLayoutRef = useRef<ViewportLayout | null>(null);
+  const prevPageIdsRef = useRef<readonly string[]>([]);
   const prevCropsRef = useRef(crops);
   const prevCroppingRef = useRef(tool === "crop");
   // Latest page data for the layout effect, which must not re-run when only these change.
@@ -132,8 +134,7 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
   const rotationsRef = useRef(rotations);
   rotationsRef.current = rotations;
 
-  const basePageCount = documents.get("base")?.pages.length ?? 0;
-  const requestInspect = useLazyInspect(sessionId, basePageCount);
+  const requestInspect = useLazyInspect(sessionId, documents);
 
   useLayoutEffect(() => {
     const el = containerRef.current;
@@ -205,6 +206,9 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
     const el = containerRef.current;
     const prev = prevLayoutRef.current;
     prevLayoutRef.current = layout;
+    const prevIds = prevPageIdsRef.current;
+    const ids = pagesRef.current.map((ref) => ref.id);
+    prevPageIdsRef.current = ids;
     const prevCrops = prevCropsRef.current;
     prevCropsRef.current = crops;
     const cropToggled = prevCroppingRef.current !== (tool === "crop");
@@ -222,6 +226,20 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
         el.scrollTop = Math.max(0, box.top - gap);
         el.scrollLeft = Math.max(0, (layout.width - el.clientWidth) / 2);
       }
+    } else if (prev && prevIds.length > 0 && !sameOrder(prevIds, ids)) {
+      // Pages moved, came or went: follow the page at the top of the view to
+      // where it is now (or, when it went, hold that position in the list).
+      const anchor = anchorAt(prev, el.scrollLeft, el.scrollTop, 0, 0);
+      const moved = ids.indexOf(prevIds[anchor.pageIndex] ?? "");
+      const next = scrollForAnchor(
+        layout,
+        moved >= 0
+          ? { ...anchor, pageIndex: moved }
+          : { pageIndex: Math.min(anchor.pageIndex, ids.length - 1), x: 0, y: 0 },
+        0,
+        0,
+      );
+      el.scrollTop = Math.max(0, next.top);
     } else if (cropToggled && prev && prev.pages.length === layout.pages.length) {
       // The crop tool shows whole pages and every other tool the cropped ones:
       // keep the content at the top of the view still across the swap.
@@ -433,10 +451,10 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
 
   useEffect(() => {
     if (!range) return;
-    const wanted: number[] = [];
+    const wanted: SourcePageKey[] = [];
     for (let i = range.from; i <= range.to; i++) {
       const ref = pages[i];
-      if (ref?.kind === "source" && ref.source === "base") wanted.push(ref.index);
+      if (ref?.kind === "source") wanted.push({ source: ref.source, index: ref.index });
     }
     requestInspect(wanted);
   }, [range, pages, requestInspect]);
@@ -478,11 +496,7 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
                     scale={layout.scale}
                     rotation={rotations[index]}
                     pdf={ref.kind === "source" ? documents.get(ref.source) : undefined}
-                    inspectPage={
-                      ref.kind === "source" && ref.source === "base"
-                        ? inspectPages.get(ref.index)
-                        : undefined
-                    }
+                    inspectPage={inspectForRef(ref, inspectPages)}
                   />
                 )}
               </div>
@@ -492,4 +506,8 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
       </ViewportActionsProvider>
     </section>
   );
+}
+
+function sameOrder(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((id, i) => id === b[i]);
 }

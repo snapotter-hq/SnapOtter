@@ -322,6 +322,25 @@ export function inspectPages(
   });
 }
 
+/** Inspect pages `from..to` (inclusive, at most 20) of an inserted PDF asset. */
+export function inspectAssetPages(
+  sessionId: string,
+  assetId: string,
+  from: number,
+  to: number,
+  signal?: AbortSignal,
+): Promise<InspectResult> {
+  return serial(sessionId, signal, async () => {
+    const { status, body } = await sendJson(
+      sessionUrl(sessionId, `/assets/${encodeURIComponent(assetId)}/inspect?from=${from}&to=${to}`),
+      { method: "GET" },
+      signal,
+    );
+    const result = status === 202 ? await settleReadJob(sessionId, body, signal) : body;
+    return result.inspect as InspectResult;
+  });
+}
+
 export interface UploadedAsset {
   assetId: string;
   /** Present for kind "pdf". */

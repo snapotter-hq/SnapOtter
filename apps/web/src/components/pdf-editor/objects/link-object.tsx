@@ -1,5 +1,6 @@
 import type { EditObject, Rect } from "@snapotter/shared";
 import { useMemo } from "react";
+import { inspectForRef } from "@/lib/pdf-editor/inspect-pages";
 import { existingLinks } from "@/lib/pdf-editor/links";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import type { PageGeometry } from "../page-geometry-context";
@@ -59,11 +60,7 @@ export function LinkObject({ object, geometry, selected }: ObjectRendererProps) 
 /** The original PDF's links on this page, outlined in the link tool so they can be edited. */
 export function ExistingLinks({ geometry }: { geometry: PageGeometry }) {
   const pageRef = usePdfEditorStore((s) => s.doc.pages[geometry.pageIndex]);
-  const inspectPage = usePdfEditorStore((s) =>
-    pageRef?.kind === "source" && pageRef.source === "base"
-      ? s.inspect.pages.get(pageRef.index)
-      : undefined,
-  );
+  const inspectPage = usePdfEditorStore((s) => inspectForRef(pageRef, s.inspect.pages));
   const objects = usePdfEditorStore((s) => s.doc.objects);
   const links = useMemo(
     () => (pageRef ? existingLinks(pageRef, inspectPage, objects) : []),

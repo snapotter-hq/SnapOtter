@@ -39,6 +39,7 @@ import {
   existingDisplays,
   updateWithExisting,
 } from "@/lib/pdf-editor/existing-annots";
+import { type InspectPages, inspectKey } from "@/lib/pdf-editor/inspect-pages";
 import { type Command, createHistory, type History } from "./pdf-editor-history";
 
 export const PDF_EDITOR_TOOLS = [
@@ -121,7 +122,8 @@ export interface CoalesceOptions {
 
 interface PdfEditorState {
   session: PdfEditorSession | null;
-  inspect: { document: InspectDocument | null; pages: Map<number, InspectPage> };
+  /** Source pages' inspect data, keyed by inspectKey(source, index). */
+  inspect: { document: InspectDocument | null; pages: InspectPages };
   doc: EditDocument;
   selection: string[];
   tool: PdfEditorToolId;
@@ -168,7 +170,12 @@ interface PdfEditorState {
    * the restored work counts as unsaved and undo returns to the file as opened.
    */
   restoreDocument: (doc: EditDocument) => void;
-  mergeInspect: (result: { document?: InspectDocument | null; pages: InspectPage[] }) => void;
+  /** Add inspected pages of `source` ("base" by default, or an inserted PDF's asset id). */
+  mergeInspect: (result: {
+    document?: InspectDocument | null;
+    pages: InspectPage[];
+    source?: string;
+  }) => void;
 
   addObject: (object: EditObject, options?: { select?: boolean } & CoalesceOptions) => void;
   addObjects: (objects: EditObject[], options?: { select?: boolean }) => void;
@@ -233,7 +240,7 @@ function placeholderDocument(): EditDocument {
 function freshState() {
   return {
     session: null,
-    inspect: { document: null, pages: new Map<number, InspectPage>() },
+    inspect: { document: null, pages: new Map<string, InspectPage>() as InspectPages },
     doc: placeholderDocument(),
     selection: [] as string[],
     tool: "select" as PdfEditorToolId,
@@ -314,7 +321,7 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
         session,
         inspect: {
           document: inspectDocument,
-          pages: new Map(inspectPages.map((page) => [page.index, page])),
+          pages: new Map(inspectPages.map((page) => [inspectKey("base", page.index), page])),
         },
         doc: emptyEditDocument(pages),
       });
@@ -333,10 +340,10 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
       history = createHistory();
       set({ doc, selection: [], ...historyFlags() });
     },
-    mergeInspect: ({ document, pages }) =>
+    mergeInspect: ({ document, pages, source = "base" }) =>
       set((state) => {
         const merged = new Map(state.inspect.pages);
-        for (const page of pages) merged.set(page.index, page);
+        for (const page of pages) merged.set(inspectKey(source, page.index), page);
         return {
           inspect: {
             document: document === undefined ? state.inspect.document : document,

@@ -3,12 +3,12 @@ import type {
   EditObject,
   ExportOptions,
   InspectDocument,
-  InspectPage,
   PageRef,
   Point,
   Rect,
 } from "@snapotter/shared";
 import { type FieldView, knownFields } from "./forms";
+import type { InspectPages } from "./inspect-pages";
 
 /*
  * Signing, both kinds. A visual signature is a picture placed on the page
@@ -95,7 +95,7 @@ export function signatureFieldRect(start: Point, end: Point, sized: boolean, pag
 export function unsignedSignatureFields(
   inspectDocument: Pick<InspectDocument, "fieldNames"> | null,
   pages: readonly PageRef[],
-  inspectPages: ReadonlyMap<number, InspectPage>,
+  inspectPages: InspectPages,
   objects: readonly EditObject[],
   deleteFields: readonly string[],
   signedNames: ReadonlySet<string>,

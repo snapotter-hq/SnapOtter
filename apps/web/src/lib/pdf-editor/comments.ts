@@ -7,6 +7,7 @@ import type {
   Rect,
 } from "@snapotter/shared";
 import { objectBounds } from "./hit-test";
+import { type InspectPages, inspectForRef } from "./inspect-pages";
 
 /*
  * The comment list, pure: every annotation of the document (objects added in
@@ -225,14 +226,13 @@ function annotRectBounds(annot: InspectAnnot): Rect | null {
   return r.x1 > r.x0 || r.y1 > r.y0 ? r : null;
 }
 
-/** The inspect page shown as doc.pages[i], or undefined for blank, image and inserted pages. */
+/** The inspect page shown as doc.pages[i], or undefined for blank and image pages. */
 export function inspectPageFor(
   doc: Pick<EditDocument, "pages">,
-  pages: ReadonlyMap<number, InspectPage>,
+  pages: InspectPages,
   pageIndex: number,
 ): InspectPage | undefined {
-  const ref = doc.pages[pageIndex];
-  return ref?.kind === "source" && ref.source === "base" ? pages.get(ref.index) : undefined;
+  return inspectForRef(doc.pages[pageIndex], pages);
 }
 
 /**
@@ -242,7 +242,7 @@ export function inspectPageFor(
  */
 export function collectComments(
   doc: Pick<EditDocument, "pages" | "objects">,
-  inspectPages: ReadonlyMap<number, InspectPage>,
+  inspectPages: InspectPages,
   user: string,
 ): CommentEntry[] {
   const deleted = new Set<string>();
@@ -340,7 +340,7 @@ export function collectComments(
 /** The original meta of an existing annotation, for telling an edit from a no-op. */
 export function originalMeta(
   doc: Pick<EditDocument, "pages">,
-  inspectPages: ReadonlyMap<number, InspectPage>,
+  inspectPages: InspectPages,
   pageId: string,
   xref: number,
 ): AnnotMeta | null {
@@ -407,7 +407,7 @@ let memo: {
  */
 export function cachedComments(
   doc: Pick<EditDocument, "pages" | "objects">,
-  inspectPages: ReadonlyMap<number, InspectPage>,
+  inspectPages: InspectPages,
   user: string,
 ): CommentEntry[] {
   if (

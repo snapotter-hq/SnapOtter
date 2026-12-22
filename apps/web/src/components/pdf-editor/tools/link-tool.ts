@@ -1,4 +1,5 @@
 import { normalizeRect, type Point, type Rect } from "@snapotter/shared";
+import { inspectForRef } from "@/lib/pdf-editor/inspect-pages";
 import { existingLinks } from "@/lib/pdf-editor/links";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { useEditingStore } from "../editing-store";
@@ -34,10 +35,10 @@ registerToolHandler(
       return;
     }
     const pageRef = state.doc.pages.find((page) => page.id === geometry.pageId);
-    if (pageRef?.kind !== "source" || pageRef.source !== "base") return;
+    if (pageRef?.kind !== "source") return;
     const original = existingLinks(
       pageRef,
-      state.inspect.pages.get(pageRef.index),
+      inspectForRef(pageRef, state.inspect.pages),
       state.doc.objects,
     )
       .reverse()

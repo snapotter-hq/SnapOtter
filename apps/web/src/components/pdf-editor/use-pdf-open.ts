@@ -222,6 +222,34 @@ export function usePdfOpen() {
     [teardown],
   );
 
+  /**
+   * Load an inserted PDF into pdf.js beside the open document. A document
+   * closed or replaced meanwhile drops the load.
+   */
+  const loadInsertedPdf = useCallback(async (assetId: string, bytes: Blob) => {
+    const known = documentsRef.current.get(assetId);
+    if (known) return known;
+    const run = runRef.current;
+    const proxy = await loadPdf(new Uint8Array(await bytes.arrayBuffer()));
+    try {
+      const loaded: LoadedPdf = { proxy, pages: await readPageInfo(proxy) };
+      if (run !== runRef.current) throw new Error("the document changed while a PDF loaded");
+      const raced = documentsRef.current.get(assetId);
+      if (raced) {
+        destroyQuietly(proxy);
+        return raced;
+      }
+      const next = new Map(documentsRef.current);
+      next.set(assetId, loaded);
+      documentsRef.current = next;
+      setDocuments(next);
+      return loaded;
+    } catch (err) {
+      destroyQuietly(proxy);
+      throw err;
+    }
+  }, []);
+
   const submitPassword = useCallback(
     (password: string) => {
       const request = lastRequestRef.current;
@@ -263,5 +291,5 @@ export function usePdfOpen() {
     return () => window.removeEventListener("pagehide", onPageHide);
   }, []);
 
-  return { state, documents, openedFile, open, submitPassword, retry, close };
+  return { state, documents, openedFile, open, submitPassword, retry, close, loadInsertedPdf };
 }

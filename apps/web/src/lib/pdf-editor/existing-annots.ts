@@ -21,6 +21,7 @@ import {
 import { deepEqual, type ObjectUpdate, updateObjects } from "./doc-commands";
 import type { LineEnd } from "./draw";
 import { type IdFactory, newId } from "./ids";
+import type { InspectPages } from "./inspect-pages";
 import { NOTE_ICONS, type NoteIcon } from "./markup";
 
 /*
@@ -367,7 +368,7 @@ function displayOf(
  */
 export function existingDisplays(
   doc: Pick<EditDocument, "pages" | "objects">,
-  inspectPages: ReadonlyMap<number, InspectPage>,
+  inspectPages: InspectPages,
 ): ExistingDisplay[] {
   const hidden = hiddenExistingKeys(doc.objects);
   const patches = new Map<string, AnnotPatch>();

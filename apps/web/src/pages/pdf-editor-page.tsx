@@ -4,7 +4,10 @@ import { useNavigate } from "react-router";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { DraftBanner, DraftList } from "@/components/pdf-editor/draft-banner";
 import { PasswordDialog } from "@/components/pdf-editor/password-dialog";
-import { PdfDocumentsProvider } from "@/components/pdf-editor/pdf-documents-context";
+import {
+  LoadInsertedPdfProvider,
+  PdfDocumentsProvider,
+} from "@/components/pdf-editor/pdf-documents-context";
 import { PdfEditorShell } from "@/components/pdf-editor/pdf-editor-shell";
 import { PdfEditorWelcome } from "@/components/pdf-editor/pdf-editor-welcome";
 import { SaveMenu } from "@/components/pdf-editor/save-menu";
@@ -43,7 +46,8 @@ export function PdfEditorPage() {
   const { t } = useTranslation();
   const session = usePdfEditorStore((s) => s.session);
   usePageTitle(session ? `${session.filename} - ${t.pdfEditor.title}` : t.pdfEditor.title);
-  const { state, documents, openedFile, open, submitPassword, retry, close } = usePdfOpen();
+  const { state, documents, openedFile, open, submitPassword, retry, close, loadInsertedPdf } =
+    usePdfOpen();
   const isMobile = useMobile();
   const [confirmClose, setConfirmClose] = useState(false);
   const [restoredKey, setRestoredKey] = useState<string | null>(null);
@@ -121,26 +125,28 @@ export function PdfEditorPage() {
     >
       {ready ? (
         <PdfDocumentsProvider value={documents}>
-          <h1 className="sr-only">{t.pdfEditor.title}</h1>
-          <PdfEditorShell
-            onClose={requestClose}
-            actions={<SaveMenu compact={isMobile} />}
-            banner={
-              draft.found && (
-                <DraftBanner
-                  draft={draft.found}
-                  onRestore={() => {
-                    if (!draft.found) return;
-                    // A draft made from a local copy still versions the library
-                    // file this document was opened from.
-                    const fileId = draft.found.fileId ?? session?.fileId ?? null;
-                    restoreDraft({ ...draft.found, fileId });
-                  }}
-                  onDiscard={draft.discardFound}
-                />
-              )
-            }
-          />
+          <LoadInsertedPdfProvider value={loadInsertedPdf}>
+            <h1 className="sr-only">{t.pdfEditor.title}</h1>
+            <PdfEditorShell
+              onClose={requestClose}
+              actions={<SaveMenu compact={isMobile} />}
+              banner={
+                draft.found && (
+                  <DraftBanner
+                    draft={draft.found}
+                    onRestore={() => {
+                      if (!draft.found) return;
+                      // A draft made from a local copy still versions the library
+                      // file this document was opened from.
+                      const fileId = draft.found.fileId ?? session?.fileId ?? null;
+                      restoreDraft({ ...draft.found, fileId });
+                    }}
+                    onDiscard={draft.discardFound}
+                  />
+                )
+              }
+            />
+          </LoadInsertedPdfProvider>
         </PdfDocumentsProvider>
       ) : (
         <>

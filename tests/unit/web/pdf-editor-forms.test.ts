@@ -191,7 +191,10 @@ describe("radio groups and values", () => {
   it("collects a group's export values from the file and the session", () => {
     const pages = [PAGE];
     const inspect = new Map([
-      [0, inspectPage([widget({ xref: 7, name: "color", fieldType: "radio", onState: "Red" })])],
+      [
+        "base:0",
+        inspectPage([widget({ xref: 7, name: "color", fieldType: "radio", onState: "Red" })]),
+      ],
     ]);
     const objects = [field({ id: "n1", name: "color", fieldType: "radio", exportValue: "Blue" })];
     expect(groupExportValues("color", pages, inspect, objects)).toEqual(["Red", "Blue"]);
@@ -230,7 +233,7 @@ describe("fieldNameError", () => {
     const names = knownFields(
       { fieldNames: [{ name: "far", fieldType: "radio" }] },
       [PAGE],
-      new Map([[0, inspectPage([widget({ xref: 1, name: "a" })])]]),
+      new Map([["base:0", inspectPage([widget({ xref: 1, name: "a" })])]]),
       [field({ id: "n1", name: "b", fieldType: "checkbox" })],
     );
     expect([...names]).toEqual([

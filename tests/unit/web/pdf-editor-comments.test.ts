@@ -73,8 +73,8 @@ const reply = annot({
 const status = annot({ xref: 15, type: "Text", irtXref: 12, state: "/Accepted", author: "Ben" });
 
 const inspect = new Map([
-  [0, inspectPage(0, [highlight, reply, status])],
-  [1, inspectPage(1, [annot({ xref: 30, type: "Square", author: "Cy" })])],
+  ["base:0", inspectPage(0, [highlight, reply, status])],
+  ["base:1", inspectPage(1, [annot({ xref: 30, type: "Square", author: "Cy" })])],
 ]);
 
 const note = (id: string, pageId: string, meta?: AnnotMeta) =>
@@ -109,7 +109,7 @@ describe("statusFromState", () => {
 
 describe("existingThread", () => {
   it("rebuilds contents, replies and the last status from IRT children", () => {
-    const { meta, authors } = existingThread(inspect.get(0) as InspectPage, highlight);
+    const { meta, authors } = existingThread(inspect.get("base:0") as InspectPage, highlight);
     expect(meta).toEqual({
       contents: "Check this",
       replies: [{ id: "x14", contents: "Done", createdAt: "2026-12-02T09:00:00.000Z" }],

@@ -2,6 +2,7 @@ import type { EditObject, Matrix } from "@snapotter/shared";
 import { useEffect } from "react";
 import { touchesCrop, unrotatedPageSize } from "@/lib/pdf-editor/crop";
 import { previewFonts } from "@/lib/pdf-editor/fonts";
+import { inspectForRef } from "@/lib/pdf-editor/inspect-pages";
 import { fallbackPageTransform } from "@/lib/pdf-editor/page-geometry";
 import {
   type PageSearchInput,
@@ -87,7 +88,7 @@ export function useTextSearch(): void {
           if (pdf && info) {
             const items = await pageTextItems(pdf.proxy, ref.index).catch(() => []);
             if (cancelled) return;
-            const inspected = ref.source === "base" ? inspectPages.get(ref.index) : undefined;
+            const inspected = inspectForRef(ref, inspectPages);
             const pageTransform: Matrix = inspected?.transform ?? fallbackPageTransform(info.view);
             input = {
               pageId: ref.id,

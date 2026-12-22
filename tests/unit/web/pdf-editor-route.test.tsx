@@ -10,6 +10,11 @@ import { routes } from "../../../apps/web/src/routes.js";
 // uses just the two entries under test.
 const pageRoutes = routes.flatMap((route) => route.children ?? []);
 
+// The editor route is lazy: its first render waits for the whole editor
+// module graph to load, which takes more than findBy's default second on a
+// cold or busy runner.
+const LAZY_ROUTE = { timeout: 15_000 };
+
 function matchedPath(url: string): string | undefined {
   return matchRoutes(routes, url)?.at(-1)?.route.path;
 }
@@ -30,7 +35,7 @@ describe("/pdf-editor routing", () => {
     const own: RouteObject[] = pageRoutes.filter((r) => r.path === "/pdf-editor");
     const router = createMemoryRouter(own, { initialEntries: ["/pdf-editor"] });
     render(<RouterProvider router={router} />);
-    expect(await screen.findByTestId("pdf-editor-page")).toBeInTheDocument();
+    expect(await screen.findByTestId("pdf-editor-page", {}, LAZY_ROUTE)).toBeInTheDocument();
   });
 
   it("redirects the edit-pdf tool URL to the editor", async () => {
@@ -39,7 +44,7 @@ describe("/pdf-editor routing", () => {
     );
     const router = createMemoryRouter(own, { initialEntries: ["/pdf/edit-pdf"] });
     render(<RouterProvider router={router} />);
-    expect(await screen.findByTestId("pdf-editor-page")).toBeInTheDocument();
+    expect(await screen.findByTestId("pdf-editor-page", {}, LAZY_ROUTE)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/pdf-editor");
   });
 });

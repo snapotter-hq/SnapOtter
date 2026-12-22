@@ -180,13 +180,19 @@ describe("pdf editor store", () => {
     expect(s().dirty).toBe(false);
   });
 
-  it("merges inspect pages by index and keeps the document when omitted", () => {
+  it("merges inspect pages by source and index and keeps the document when omitted", () => {
     open();
     const s = () => store.getState();
     const p = (index: number) => ({ index }) as InspectPage;
     s().mergeInspect({ pages: [p(0), p(1)] });
     s().mergeInspect({ pages: [p(1), p(2)] });
-    expect([...s().inspect.pages.keys()].sort()).toEqual([0, 1, 2]);
+    s().mergeInspect({ pages: [p(0)], source: "asset-1" });
+    expect([...s().inspect.pages.keys()].sort()).toEqual([
+      "asset-1:0",
+      "base:0",
+      "base:1",
+      "base:2",
+    ]);
   });
 
   it("a new session resets history and selection", () => {

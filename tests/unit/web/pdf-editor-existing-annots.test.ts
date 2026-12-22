@@ -370,7 +370,7 @@ const stampAnnot = annot({
 });
 const popupAnnot = annot({ xref: 33, type: "Popup" });
 const inspect = new Map([
-  [0, inspectPage(0, [highlightAnnot, replyAnnot, stampAnnot, popupAnnot])],
+  ["base:0", inspectPage(0, [highlightAnnot, replyAnnot, stampAnnot, popupAnnot])],
 ]);
 
 const HL = existingObjectId(P, 30);

@@ -1,19 +1,21 @@
 import type { InspectPage, InspectSpan } from "@snapotter/shared";
 import { newId } from "@/lib/pdf-editor/ids";
+import { inspectForRef } from "@/lib/pdf-editor/inspect-pages";
 import { findSpanEdit, newSpanEdit, spanOfEdit, type TextEdit } from "@/lib/pdf-editor/text-edit";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { useEditingStore } from "./editing-store";
 
 type EditorState = ReturnType<typeof usePdfEditorStore.getState>;
 
-/** The inspect data of a document page; only pages of the session PDF have it. */
+/** The inspect data of a document page; source pages (base or inserted PDF) have it. */
 export function inspectPageOf(
   state: Pick<EditorState, "doc" | "inspect">,
   pageId: string,
 ): InspectPage | undefined {
-  const ref = state.doc.pages.find((page) => page.id === pageId);
-  if (ref?.kind !== "source" || ref.source !== "base") return undefined;
-  return state.inspect.pages.get(ref.index);
+  return inspectForRef(
+    state.doc.pages.find((page) => page.id === pageId),
+    state.inspect.pages,
+  );
 }
 
 /** Whether an edit only restates the span as it is in the PDF. */

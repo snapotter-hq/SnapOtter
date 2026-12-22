@@ -29,6 +29,19 @@ export function usePdfDocuments(): PdfDocuments {
   return useContext(PdfDocumentsContext);
 }
 
+/** Load an inserted PDF's bytes into pdf.js under its asset id (once; later calls reuse it). */
+export type LoadInsertedPdf = (assetId: string, bytes: Blob) => Promise<LoadedPdf>;
+
+const LoadInsertedPdfContext = createContext<LoadInsertedPdf | null>(null);
+
+export const LoadInsertedPdfProvider = LoadInsertedPdfContext.Provider;
+
+export function useLoadInsertedPdf(): LoadInsertedPdf {
+  const load = useContext(LoadInsertedPdfContext);
+  if (!load) throw new Error("useLoadInsertedPdf outside LoadInsertedPdfProvider");
+  return load;
+}
+
 /** Read every page's crop box and rotation up front so placeholders have their real size. */
 export async function readPageInfo(proxy: PDFDocumentProxy): Promise<SourcePageInfo[]> {
   const out: SourcePageInfo[] = [];
