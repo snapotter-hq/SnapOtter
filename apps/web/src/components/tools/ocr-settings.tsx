@@ -13,7 +13,7 @@ import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { track } from "@/lib/analytics";
-import { failedAnswerMessage, formatHeaders } from "@/lib/api";
+import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
 import { trackAbandonedJob } from "@/lib/cancel-abandoned-job";
 import { format } from "@/lib/format";
@@ -269,7 +269,12 @@ export function ocrOneFile(
           const body = JSON.parse(xhr.responseText);
           rejectOnce(
             new Error(
-              failedAnswerMessage(messages.t ?? en, body, xhr.status, `Failed: ${xhr.status}`),
+              failedAnswerMessage(
+                messages.t ?? en,
+                body,
+                xhr.status,
+                (messages.t ?? en).errors.failedWithStatus,
+              ),
             ),
           );
         } catch {
@@ -279,7 +284,7 @@ export function ocrOneFile(
                 messages.t ?? en,
                 null,
                 xhr.status,
-                messages.processingFailed ?? `Processing failed: ${xhr.status}`,
+                messages.processingFailed ?? en.errors.failedWithStatus,
               ),
             ),
           );
@@ -709,7 +714,7 @@ export function OcrSettings() {
           if (filesGone) break;
           if (activeEntryAborted || !isBatchItemPresent(i)) continue;
           processedCount++;
-          const msg = err instanceof Error ? err.message : String(err);
+          const msg = userErrorMessage(t, err, t.errors.processingFailedNoDetail);
           errors.push(`${file.name}: ${msg}`);
           results.push(
             total > 1

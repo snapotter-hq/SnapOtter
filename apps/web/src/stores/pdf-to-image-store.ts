@@ -335,7 +335,7 @@ export const usePdfToImageStore = create<PdfToImageState>((set, get) => ({
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(failedAnswerMessage(t, body, res.status, `Failed: ${res.status}`));
+        throw new Error(failedAnswerMessage(t, body, res.status, t.errors.failedWithStatus));
       }
       const raw = await res.json().catch((err: unknown) => {
         if (err instanceof SyntaxError) return null;
@@ -414,9 +414,7 @@ export const usePdfToImageStore = create<PdfToImageState>((set, get) => ({
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(
-          failedAnswerMessage(t, body, res.status, `Conversion failed: ${res.status}`),
-        );
+        throw new Error(failedAnswerMessage(t, body, res.status, t.errors.conversionFailed));
       }
       const raw = await res.json().catch((err: unknown) => {
         if (err instanceof SyntaxError) return null;

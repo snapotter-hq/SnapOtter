@@ -11,7 +11,12 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
-import { formatHeaders, parseApiError, translatedCodeMessage } from "@/lib/api";
+import {
+  formatHeaders,
+  parseApiError,
+  serverDetailMessage,
+  translatedCodeMessage,
+} from "@/lib/api";
 import { appUrl, resolveServerUrls, serverUrl } from "@/lib/app-url";
 import { asFileErrors, type BatchFileError, parseFileErrorsHeader } from "@/lib/batch-file-errors";
 import { parseFileResultsHeader, unpackBatchZip } from "@/lib/batch-zip";
@@ -1696,7 +1701,12 @@ export function useToolProcessor(toolId: string) {
                 } else {
                   // A coded 5xx from a finished job carries server English;
                   // translate it like the SSE path does (#6441).
-                  message = translatedCodeMessage(t, code, xhr.status) ?? (parsed as string);
+                  message =
+                    translatedCodeMessage(t, code, xhr.status) ??
+                    serverDetailMessage(
+                      parsed as string,
+                      format(t.errors.processingFailedWithStatus, { status: xhr.status }),
+                    );
                 }
               }
             } catch {
@@ -2209,7 +2219,10 @@ export function useToolProcessor(toolId: string) {
                 status: "failed",
                 error: canceledByUser
                   ? "Canceled"
-                  : (failure?.error ?? t.errors.fileNotFoundInBatch),
+                  : failure
+                    ? (translatedCodeMessage(t, failure.code, 0) ??
+                      serverDetailMessage(failure.error, t.errors.processingFailedNoDetail))
+                    : t.errors.fileNotFoundInBatch,
                 // A code such as NO_TEXT_LAYER lets this entry offer OCR, the
                 // mixed-batch twin of the run-level code (#4143, #4199).
                 errorCode: canceledByUser ? null : (failure?.code ?? null),
@@ -2628,7 +2641,12 @@ export function useToolProcessor(toolId: string) {
               } else if (typeof parsed === "object" && parsed.type === "feature_incompatible") {
                 errorMsg = featureIncompatibleMessage(t, parsed);
               } else {
-                errorMsg = translatedCodeMessage(t, serverCode, xhr.status) ?? (parsed as string);
+                errorMsg =
+                  translatedCodeMessage(t, serverCode, xhr.status) ??
+                  serverDetailMessage(
+                    parsed as string,
+                    format(t.errors.processingFailedWithStatus, { status: xhr.status }),
+                  );
               }
             }
             // Our API's 413 names the limit in `details`; a reverse proxy's does

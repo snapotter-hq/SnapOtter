@@ -6,7 +6,7 @@ import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
-import { failedAnswerMessage, formatHeaders } from "@/lib/api";
+import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { format } from "@/lib/format";
 import { countDisplayableMetadata, exifStr } from "@/lib/metadata-utils";
@@ -327,11 +327,7 @@ export function EditMetadataSettings() {
         populateForm(data);
       } catch (err) {
         if (controller.signal.aborted || (err as Error)?.name === "AbortError") return;
-        setInspectError(
-          err instanceof Error && err.message.trim()
-            ? err.message
-            : t.toolSettings["edit-metadata"].inspectFailed,
-        );
+        setInspectError(userErrorMessage(t, err, t.toolSettings["edit-metadata"].inspectFailed));
         setForm(EMPTY_FORM);
         setInitialForm(EMPTY_FORM);
         setFieldsToRemove(new Set());

@@ -1783,7 +1783,7 @@ describe("self-posting tool panels: failed entry status and scoped error banners
       await waitFor(() => expect(useFileStore.getState().processing).toBe(false));
       entry = useFileStore.getState().entries[0];
       expect(entry.status).toBe("failed");
-      expect(entry.error).toBe("Failed to fetch");
+      expect(entry.error).toBe("Can't reach the server. Check your connection and try again.");
       expect(entry.errorCategory).toBe("upload_error");
       expect(classifyFeedbackError(entry.error, entry.errorCategory)).toBe("upload_error");
 
@@ -1869,7 +1869,7 @@ describe("self-posting tool panels: failed entry status and scoped error banners
       );
       expect(entries[1]).toMatchObject({
         status: "failed",
-        error: "Failed to fetch",
+        error: "Can't reach the server. Check your connection and try again.",
         errorCategory: "upload_error",
       });
       expect(classifyFeedbackError(entries[1].error, entries[1].errorCategory)).toBe(

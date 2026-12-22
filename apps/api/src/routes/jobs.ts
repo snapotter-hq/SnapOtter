@@ -360,7 +360,9 @@ export function registerJobRoutes(app: FastifyInstance): void {
               ...(progress.stage && { stage: progress.stage }),
             },
             ...(result && { result }),
-            ...(message !== null && { error: { message } }),
+            ...(message !== null && {
+              error: { message, ...(row.error?.code && { code: row.error.code }) },
+            }),
           };
         }),
         total: countResult?.count ?? 0,
@@ -609,7 +611,9 @@ export function registerJobRoutes(app: FastifyInstance): void {
         ...(pipelineSteps && { pipelineSteps }),
         inputs,
         ...(result && { result }),
-        ...(message !== null && { error: { message } }),
+        ...(message !== null && {
+          error: { message, ...(job.error?.code && { code: job.error.code }) },
+        }),
       });
     },
   );

@@ -2,7 +2,7 @@ import { en, type TranslationKeys } from "@snapotter/shared";
 import { getDistinctId } from "@/lib/analytics";
 import { appUrl } from "@/lib/app-url";
 import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bundle-i18n";
-import { currentTranslations } from "@/lib/current-translations";
+import { currentLocale, currentTranslations } from "@/lib/current-translations";
 import { fileTooLargeMessage } from "@/lib/upload-limit";
 import { createXhrWatchdog } from "@/lib/xhr-watchdog";
 import { useConnectionStore } from "@/stores/connection-store";
@@ -240,14 +240,32 @@ export function apiErrorMessage(
   return fallback;
 }
 
+// What fetch() rejects with when no answer came back: Chromium, Firefox, Safari.
+const FETCH_FAILURE = /failed to fetch|networkerror|load failed|network error/i;
+
 /**
- * Message to show for a caught error. A server answer goes through
+ * Message to show for a caught error. A failed connection reads as the
+ * translated network message, because the browser's own text is English. A server answer goes through
  * apiErrorMessage, so the server's English text never reaches the screen.
  * Any other error keeps its own message, as it did before.
  */
 export function userErrorMessage(t: TranslationKeys, err: unknown, fallback: string): string {
   if (err instanceof ApiError) return apiErrorMessage(t, err, {}, fallback);
-  return err instanceof Error ? err.message : fallback;
+  if (err instanceof TypeError && FETCH_FAILURE.test(err.message)) return t.errors.networkFailed;
+  return err instanceof Error && err.message.trim() ? err.message : fallback;
+}
+
+/**
+ * Text for a reason the server wrote in English and sent without a code we can
+ * translate. An English reader gets the reason itself, which is often the only
+ * clue to what is wrong with the file. Everyone else gets `fallback`, already
+ * translated, and the reason goes to the console (#4285).
+ */
+export function serverDetailMessage(detail: string | null | undefined, fallback: string): string {
+  if (!detail || detail === fallback) return fallback;
+  if (currentLocale() === "en") return detail;
+  console.warn("Server reason:", detail);
+  return fallback;
 }
 
 export async function throwWithMessage(res: Response): Promise<never> {
@@ -391,7 +409,7 @@ export async function apiUpload(files: File[]): Promise<{
     }
     throw error;
   }
-  if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+  if (!res.ok) await throwWithMessage(res);
   return res.json();
 }
 
@@ -520,12 +538,12 @@ export function apiUploadUserFiles(
     xhr.onerror = () => {
       watchdog.clear();
       useConnectionStore.getState().setDisconnected();
-      reject(new TypeError("Network error"));
+      reject(new TypeError(t.errors.networkFailed));
     };
 
     xhr.ontimeout = () => {
       watchdog.clear();
-      reject(new Error("Upload timed out"));
+      reject(new Error(t.errors.uploadTimeout));
     };
 
     xhr.onabort = () => {
@@ -550,7 +568,7 @@ export async function apiDeleteUserFiles(ids: string[]): Promise<{ deleted: numb
     }
     throw error;
   }
-  if (!res.ok) throw new Error(`Delete failed: ${res.status}`);
+  if (!res.ok) await throwWithMessage(res);
   return res.json();
 }
 
@@ -569,7 +587,7 @@ export async function apiRestoreUserFiles(ids: string[]): Promise<{ restored: nu
     }
     throw error;
   }
-  if (!res.ok) throw new Error(`Restore failed: ${res.status}`);
+  if (!res.ok) await throwWithMessage(res);
   return res.json();
 }
 
@@ -670,6 +688,6 @@ export async function apiDownloadBlob(jobId: string, filename: string): Promise<
     }
     throw error;
   }
-  if (!res.ok) throw new Error(`Download failed: ${res.status}`);
+  if (!res.ok) await throwWithMessage(res);
   return res.blob();
 }

@@ -726,9 +726,11 @@ describe("API lib", () => {
       expect(headers.get("Content-Type")).toBeNull();
     });
 
-    it("throws on non-ok response with status in message", async () => {
+    it("throws the translated message on a non-ok response", async () => {
       fetchMock.mockReturnValueOnce(failResponse(413));
-      await expect(apiUpload([makeFile("big.png")])).rejects.toThrow("Upload failed: 413");
+      await expect(apiUpload([makeFile("big.png")])).rejects.toThrow(
+        "Something went wrong. Try again",
+      );
     });
 
     it("sends empty FormData when given empty file array", async () => {
@@ -764,7 +766,9 @@ describe("API lib", () => {
 
     it("throws on non-ok response", async () => {
       fetchMock.mockReturnValueOnce(failResponse(404));
-      await expect(apiDownloadBlob("job-x", "gone.png")).rejects.toThrow("Download failed: 404");
+      await expect(apiDownloadBlob("job-x", "gone.png")).rejects.toThrow(
+        "Something went wrong. Try again",
+      );
     });
 
     it("handles special characters in filename", async () => {

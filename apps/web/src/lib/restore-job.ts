@@ -1,5 +1,6 @@
-import { apiGet, formatHeaders } from "@/lib/api";
+import { apiGet, formatHeaders, serverDetailMessage, translatedCodeMessage } from "@/lib/api";
 import { resolveServerUrls } from "@/lib/app-url";
+import { currentTranslations } from "@/lib/current-translations";
 import { pickPipelineResultNotes, pickResultNotes } from "@/lib/result-notes";
 import { filenameFromUrl } from "@/lib/suggested-tool-handoff";
 import { MULTI_FILE_TOOLS } from "@/lib/tool-display-modes";
@@ -36,7 +37,17 @@ export interface JobRestoreResponse {
     steps?: unknown[];
     [key: string]: unknown;
   };
-  error?: { message: string };
+  error?: { message: string; code?: string };
+}
+
+/** The failure text a restored entry shows, or null when the job recorded none. */
+function restoredError(error: { message: string; code?: string } | undefined): string | null {
+  if (!error) return null;
+  const t = currentTranslations();
+  return (
+    translatedCodeMessage(t, error.code, 0) ??
+    serverDetailMessage(error.message, t.errors.processingFailedNoDetail)
+  );
 }
 
 export type RestoreJobOutcome =
@@ -139,7 +150,7 @@ export async function restoreJob(
           processedSize: result?.processedSize ?? null,
           resultNotes,
           status: entryStatus,
-          error: data.status === "failed" ? (data.error?.message ?? null) : null,
+          error: data.status === "failed" ? restoredError(data.error) : null,
           restoredWithoutInput: false,
         });
       } else {

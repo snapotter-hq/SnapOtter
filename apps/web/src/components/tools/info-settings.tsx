@@ -136,7 +136,7 @@ export function InfoSettings() {
 
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          throw new Error(failedAnswerMessage(t, body, res.status, `Failed: ${res.status}`));
+          throw new Error(failedAnswerMessage(t, body, res.status, t.errors.failedWithStatus));
         }
 
         const data = await res.json().catch((err: unknown) => {

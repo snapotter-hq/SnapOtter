@@ -18,7 +18,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { track } from "@/lib/analytics";
-import { failedAnswerMessage, formatHeaders } from "@/lib/api";
+import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
 import { format } from "@/lib/format";
 import { saveResultToFiles } from "@/lib/save-result-to-files";
@@ -1517,7 +1517,12 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
           return;
         }
         throw new Error(
-          failedAnswerMessage(t, body, response.status, `Effects failed: ${response.status}`),
+          failedAnswerMessage(
+            t,
+            body,
+            response.status,
+            t.toolSettings["remove-background"].effectsProcessingFailed,
+          ),
         );
       }
 
@@ -1581,9 +1586,7 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
       }
       if (!isStaleEffectsRun() && bgRemovedRef.current) {
         setEffectsError(
-          err instanceof Error
-            ? err.message
-            : t.toolSettings["remove-background"].effectsProcessingFailed,
+          userErrorMessage(t, err, t.toolSettings["remove-background"].effectsProcessingFailed),
         );
       }
     } finally {

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { isRunningJob, type JobsListRow } from "@/hooks/use-jobs-tray";
+import { serverDetailMessage, translatedCodeMessage } from "@/lib/api";
 import { format, formatDateTime } from "@/lib/format";
 import { jobOpenTarget, jobToolDisplayName } from "@/lib/job-navigation";
 import { cn } from "@/lib/utils";
@@ -74,7 +75,10 @@ export function JobHistoryRow({ job, onCancel }: { job: JobsListRow; onCancel: (
           headerContent
         )}
         {job.status === "failed" && job.error?.message && (
-          <div className="mt-1 text-xs text-destructive break-words">{job.error.message}</div>
+          <div className="mt-1 text-xs text-destructive break-words">
+            {translatedCodeMessage(t, job.error.code, 0) ??
+              serverDetailMessage(job.error.message, t.errors.processingFailedNoDetail)}
+          </div>
         )}
       </div>
 

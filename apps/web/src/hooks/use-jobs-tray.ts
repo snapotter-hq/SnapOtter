@@ -24,7 +24,7 @@ export interface JobsListRow {
     originalSize?: number;
     processedSize?: number;
   };
-  error?: { message: string };
+  error?: { message: string; code?: string };
 }
 
 interface JobsListResponse {

@@ -1197,7 +1197,7 @@ describe("usePdfToImageStore", () => {
     await usePdfToImageStore.getState().loadPreview(file);
 
     const s = usePdfToImageStore.getState();
-    expect(s.error).toBe("Failed: 500");
+    expect(s.error).toBe("We couldn't complete that request. Please try again.");
     expect(s.file).toBeNull();
     expect(s.pageCount).toBeNull();
     expect(s.loadingPreview).toBe(false);
@@ -1213,7 +1213,9 @@ describe("usePdfToImageStore", () => {
 
     await usePdfToImageStore.getState().loadPreview(file);
 
-    expect(usePdfToImageStore.getState().error).toBe("Failed: 500");
+    expect(usePdfToImageStore.getState().error).toBe(
+      "We couldn't complete that request. Please try again.",
+    );
   });
 
   it("loadPreview sets error on network exception", async () => {
@@ -1289,7 +1291,7 @@ describe("usePdfToImageStore", () => {
       json: () => Promise.reject(new TypeError("Failed to fetch body stream")),
     });
     await usePdfToImageStore.getState().loadPreview(file);
-    expect(usePdfToImageStore.getState().error).toBe("Failed to fetch body stream");
+    expect(usePdfToImageStore.getState().error).toBe(en.errors.networkFailed);
   });
 
   // -- convert --------------------------------------------------------------
@@ -1347,7 +1349,7 @@ describe("usePdfToImageStore", () => {
 
     await usePdfToImageStore.getState().convert();
 
-    expect(usePdfToImageStore.getState().error).toBe("Conversion failed: 500");
+    expect(usePdfToImageStore.getState().error).toBe("Conversion failed");
     expect(usePdfToImageStore.getState().processing).toBe(false);
   });
 
@@ -1451,7 +1453,7 @@ describe("usePdfToImageStore", () => {
 
     await usePdfToImageStore.getState().convert();
 
-    expect(usePdfToImageStore.getState().error).toBe("Conversion failed: 500");
+    expect(usePdfToImageStore.getState().error).toBe("Conversion failed");
   });
 
   it("convert rejects malformed 2xx responses and normalizes omitted zip fields to null", async () => {

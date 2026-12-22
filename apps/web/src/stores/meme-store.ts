@@ -451,7 +451,7 @@ export const useMemeStore = create<MemeState>((set, get) => ({
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(
-          failedAnswerMessage(t, body, response.status, `Generation failed: ${response.status}`),
+          failedAnswerMessage(t, body, response.status, t.errors.memeGenerationFailed),
         );
       }
 

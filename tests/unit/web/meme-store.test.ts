@@ -612,14 +612,14 @@ describe("useMemeStore", () => {
       useMemeStore.setState({ selectedTemplate: TEMPLATE });
       fetchMock.mockReturnValue(failResponse(422, { error: "Invalid text" }));
       await useMemeStore.getState().generateMeme();
-      expect(useMemeStore.getState().error).toBe("Generation failed: 422");
+      expect(useMemeStore.getState().error).toBe("Meme generation failed");
     });
 
     it("on non-ok response with no body error: uses status code", async () => {
       useMemeStore.setState({ selectedTemplate: TEMPLATE });
       fetchMock.mockReturnValue(failResponse(500, {}));
       await useMemeStore.getState().generateMeme();
-      expect(useMemeStore.getState().error).toBe("Generation failed: 500");
+      expect(useMemeStore.getState().error).toBe("Meme generation failed");
     });
 
     it("rejects malformed 2xx generate responses and stays in editor phase (#3142)", async () => {

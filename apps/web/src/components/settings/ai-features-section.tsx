@@ -18,7 +18,13 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
-import { apiGet, failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
+import {
+  apiGet,
+  failedAnswerMessage,
+  formatHeaders,
+  serverDetailMessage,
+  userErrorMessage,
+} from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import {
   bundleDescription,
@@ -327,7 +333,7 @@ function ImportBundleSection({ onImported }: { onImported: () => void }) {
       }
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(failedAnswerMessage(t, body, res.status, `Import failed: ${res.status}`));
+        throw new Error(failedAnswerMessage(t, body, res.status, t.errors.failedWithStatus));
       }
 
       setFeedback({ type: "success", message: t.settings.aiFeatures.importSuccess });
@@ -519,7 +525,11 @@ function BundleCard({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
-  const displayedError = error ?? (remoteGateReason ? null : bundle.error);
+  const displayedError =
+    error ??
+    (remoteGateReason || !bundle.error
+      ? null
+      : serverDetailMessage(bundle.error, t.errors.installFailed));
   const [messageIndex, setMessageIndex] = useState(() =>
     Math.floor(Math.random() * t.features.progressMessages.length),
   );

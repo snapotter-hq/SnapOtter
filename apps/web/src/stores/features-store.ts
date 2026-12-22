@@ -5,7 +5,13 @@ import type {
 } from "@snapotter/shared";
 import { TOOL_BUNDLE_MAP, TOOL_EXTRA_BUNDLES } from "@snapotter/shared";
 import { create } from "zustand";
-import { apiGet, apiPost, translatedCodeMessage, userErrorMessage } from "@/lib/api";
+import {
+  apiGet,
+  apiPost,
+  serverDetailMessage,
+  translatedCodeMessage,
+  userErrorMessage,
+} from "@/lib/api";
 import { isRemoteGateReason } from "@/lib/bundle-i18n";
 import { currentTranslations } from "@/lib/current-translations";
 import { type ByteSample, estimateRemainingMs, pushByteSample } from "@/lib/feature-eta";
@@ -294,7 +300,9 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
       const canceled = updated?.status === "not_installed" && get().canceling.includes(bundleId);
       onInstallSettled(
         bundleId,
-        failed && !canceled ? (updated?.error ?? "Installation failed") : null,
+        failed && !canceled
+          ? serverDetailMessage(updated?.error, currentTranslations().errors.installFailed)
+          : null,
       );
     }, 3000);
     pollRefs[bundleId] = timer;

@@ -6,7 +6,12 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
-import { formatHeaders, parseApiError, translatedCodeMessage } from "@/lib/api";
+import {
+  formatHeaders,
+  parseApiError,
+  serverDetailMessage,
+  translatedCodeMessage,
+} from "@/lib/api";
 import { appUrl, resolveServerUrls, serverUrl } from "@/lib/app-url";
 import { parseFileResultsHeader, unpackBatchZip } from "@/lib/batch-zip";
 import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bundle-i18n";
@@ -1091,7 +1096,11 @@ export function usePipelineProcessor() {
                       t,
                       typeof code === "string" ? code : undefined,
                       xhr.status,
-                    ) ?? (parsed as string);
+                    ) ??
+                    serverDetailMessage(
+                      parsed as string,
+                      format(t.errors.processingFailedWithStatus, { status: xhr.status }),
+                    );
                 }
               }
             } catch {
@@ -1736,7 +1745,9 @@ export function usePipelineProcessor() {
               ) {
                 // Show the first file's step-level error (all files typically fail at the same step)
                 errorMsg =
-                  firstError === "Internal server error" ? t.errors.batchFailed : firstError;
+                  firstError === "Internal server error"
+                    ? t.errors.batchFailed
+                    : serverDetailMessage(firstError, t.errors.batchFailed);
                 if (errors.length > 1) {
                   errorMsg += format(plural(errors.length, t.errors.filesFailedSuffix, locale), {
                     count: errors.length,
@@ -1758,7 +1769,11 @@ export function usePipelineProcessor() {
                       t,
                       typeof record.code === "string" ? record.code : undefined,
                       xhr.status,
-                    ) ?? (parsed as string);
+                    ) ??
+                    serverDetailMessage(
+                      parsed as string,
+                      format(t.errors.processingFailedWithStatus, { status: xhr.status }),
+                    );
                 }
               }
             }

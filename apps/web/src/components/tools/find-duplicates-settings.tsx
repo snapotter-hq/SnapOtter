@@ -5,7 +5,12 @@ import { toast } from "sonner";
 import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
-import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
+import {
+  failedAnswerMessage,
+  formatHeaders,
+  serverDetailMessage,
+  userErrorMessage,
+} from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { quietImport } from "@/lib/chunk-reload";
 import { formatFileSize } from "@/lib/download";
@@ -567,7 +572,11 @@ export function FindDuplicatesSettings() {
               </summary>
               <ul className="mt-1.5 space-y-0.5 text-muted-foreground">
                 {results.skippedFiles.map((sf) => (
-                  <li key={sf.filename} className="truncate" title={`${sf.filename}: ${sf.reason}`}>
+                  <li
+                    key={sf.filename}
+                    className="truncate"
+                    title={`${sf.filename}: ${serverDetailMessage(sf.reason, t.errors.processingFailedNoDetail)}`}
+                  >
                     {sf.filename}
                   </li>
                 ))}

@@ -7,7 +7,7 @@ import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
-import { failedAnswerMessage, formatHeaders } from "@/lib/api";
+import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { format, plural } from "@/lib/format";
 import { countDisplayableMetadata } from "@/lib/metadata-utils";
@@ -290,11 +290,7 @@ export function StripMetadataSettings() {
         setMetadata(data);
       } catch (err) {
         if (controller.signal.aborted || (err as Error)?.name === "AbortError") return;
-        setInspectError(
-          err instanceof Error && err.message.trim()
-            ? err.message
-            : t.toolSettings["strip-metadata"].inspectFailed,
-        );
+        setInspectError(userErrorMessage(t, err, t.toolSettings["strip-metadata"].inspectFailed));
       } finally {
         if (!controller.signal.aborted) {
           setInspecting(false);
