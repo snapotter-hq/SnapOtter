@@ -7810,6 +7810,8 @@ export const nl: TranslationKeys = {
       heading: "SnapOtter instellen",
       intro:
         "SnapOtter draait volledig op deze computer. Eerst wordt de runtime gedownload, ongeveer {download}. Voor de installatie is {disk} vrije schijfruimte nodig.",
+      introNoSizes:
+        "SnapOtter draait volledig op deze computer. Eerst wordt de runtime gedownload, dus voor de installatie zijn een internetverbinding en enkele gigabytes vrije schijfruimte nodig.",
       upgradeHeading: "SnapOtter bijwerken",
       upgradeIntro:
         "Deze versie van SnapOtter heeft een nieuwe runtime nodig, ongeveer {download}. Je bestanden en instellingen blijven behouden.",

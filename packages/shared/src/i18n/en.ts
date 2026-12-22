@@ -7652,6 +7652,8 @@ export const en = {
       heading: "Set up SnapOtter",
       intro:
         "SnapOtter runs entirely on this computer. First it downloads its runtime, about {download}. Setup needs {disk} of free disk space.",
+      introNoSizes:
+        "SnapOtter runs entirely on this computer. First it downloads its runtime, so setup needs an internet connection and several gigabytes of free disk space.",
       upgradeHeading: "Update SnapOtter",
       upgradeIntro:
         "This version of SnapOtter needs a new runtime, about {download}. Your files and settings stay.",

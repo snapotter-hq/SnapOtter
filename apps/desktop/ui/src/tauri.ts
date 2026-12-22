@@ -24,6 +24,7 @@ export type ShellState =
   | { phase: "checking" }
   | {
       phase: "needs_setup";
+      /** Both sizes are 0 when the shell couldn't learn them (a reset offline). */
       download_bytes: number;
       disk_bytes: number;
       ram_short: boolean;

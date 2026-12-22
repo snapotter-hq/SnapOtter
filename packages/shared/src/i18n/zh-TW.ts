@@ -7260,6 +7260,8 @@ export const zhTW: TranslationKeys = {
       heading: "設定 SnapOtter",
       intro:
         "SnapOtter 完全在這台電腦上執行。首先會下載執行階段，約 {download}。設定需要 {disk} 的可用磁碟空間。",
+      introNoSizes:
+        "SnapOtter 完全在這台電腦上執行。首先會下載執行階段，因此設定需要網路連線和數 GB 的可用磁碟空間。",
       upgradeHeading: "更新 SnapOtter",
       upgradeIntro: "此版本的 SnapOtter 需要新的執行階段，約 {download}。您的檔案和設定會保留。",
       ramShort: "這台電腦的記憶體少於部分工具所需。文字辨識(OCR)和較大的 AI 工具可能無法執行。",

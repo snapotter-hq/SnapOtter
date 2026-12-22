@@ -128,10 +128,12 @@ export function Setup({
           <>
             <h1>{state.is_upgrade ? t.setup.upgradeHeading : t.setup.heading}</h1>
             <p>
-              {fill(state.is_upgrade ? t.setup.upgradeIntro : t.setup.intro, {
-                download: estimate(state.download_bytes, t.units, locale),
-                disk: estimate(state.disk_bytes, t.units, locale),
-              })}
+              {state.download_bytes > 0
+                ? fill(state.is_upgrade ? t.setup.upgradeIntro : t.setup.intro, {
+                    download: estimate(state.download_bytes, t.units, locale),
+                    disk: estimate(state.disk_bytes, t.units, locale),
+                  })
+                : t.setup.introNoSizes}
             </p>
             {state.ram_short && <p className="note">{t.setup.ramShort}</p>}
             {state.notes.map((key) =>

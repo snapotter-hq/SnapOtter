@@ -7715,6 +7715,8 @@ export const vi: TranslationKeys = {
       heading: "Thiết lập SnapOtter",
       intro:
         "SnapOtter chạy hoàn toàn trên máy tính này. Trước tiên, nó tải môi trường chạy, khoảng {download}. Việc thiết lập cần {disk} dung lượng đĩa trống.",
+      introNoSizes:
+        "SnapOtter chạy hoàn toàn trên máy tính này. Trước tiên, nó tải môi trường chạy, nên việc thiết lập cần kết nối internet và vài gigabyte dung lượng đĩa trống.",
       upgradeHeading: "Cập nhật SnapOtter",
       upgradeIntro:
         "Phiên bản SnapOtter này cần môi trường chạy mới, khoảng {download}. Tệp và cài đặt của bạn vẫn được giữ nguyên.",
