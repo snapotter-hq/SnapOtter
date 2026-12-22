@@ -22,6 +22,7 @@ pub mod preflight;
 pub mod quit_flow;
 pub mod readiness;
 pub mod release_rules;
+pub mod reset_dialog;
 pub mod state;
 pub mod supervisor;
 pub mod telemetry;
