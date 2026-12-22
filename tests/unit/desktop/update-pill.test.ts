@@ -25,7 +25,6 @@ const downloading = {
   detail: "12 MB of 96 MB",
   progress: 0.125,
   primary: null,
-  later: null,
 };
 
 let systemDark = false;
@@ -39,6 +38,8 @@ function render(card: typeof offered | null) {
     get(target, key) {
       if (key === "location") return { assign };
       const value = Reflect.get(target, key);
+      // A bound class has no prototype, and the script needs this one's.
+      if (key === "BeforeUnloadEvent") return value;
       return typeof value === "function" ? value.bind(target) : value;
     },
   });
@@ -129,16 +130,35 @@ describe("the update card", () => {
   });
 
   it("keeps the page's unsaved-work prompt out of its own signal only", () => {
-    const prompt = vi.fn();
-    window.addEventListener("beforeunload", prompt);
+    class Leaving extends Event {
+      #value = "";
+      get returnValue() {
+        return this.#value as never;
+      }
+      set returnValue(value: string) {
+        this.#value = value;
+      }
+    }
+    vi.stubGlobal("BeforeUnloadEvent", Leaving);
+    // Chromium runs the page's guard before any listener added later, even a
+    // capturing one. Only a capturing guard gets that order in jsdom.
+    const guard = (e: Event) => {
+      e.preventDefault();
+      (e as BeforeUnloadEvent).returnValue = "unsaved";
+    };
+    window.addEventListener("beforeunload", guard, true);
+    const asks = () => {
+      const e = new Leaving("beforeunload", { cancelable: true });
+      window.dispatchEvent(e);
+      return e.defaultPrevented || Boolean(e.returnValue);
+    };
+    expect(asks()).toBe(true);
     render(offered);
     button("primary").click();
-    window.dispatchEvent(new Event("beforeunload"));
-    expect(prompt).not.toHaveBeenCalled();
+    expect(asks()).toBe(false);
     vi.advanceTimersByTime(500);
-    window.dispatchEvent(new Event("beforeunload"));
-    expect(prompt).toHaveBeenCalledTimes(1);
-    window.removeEventListener("beforeunload", prompt);
+    expect(asks()).toBe(true);
+    window.removeEventListener("beforeunload", guard, true);
   });
 
   it("reports progress as a progress bar, outside the live region", () => {
@@ -151,6 +171,9 @@ describe("the update card", () => {
     expect(bar.getAttribute("aria-label")).toBe("Downloading Update…");
     expect(must(".amount").textContent).toBe("12 MB of 96 MB");
     expect(must('[role="status"]').textContent).toBe("Downloading Update…");
+    expect(button("primary").hidden).toBe(true);
+    expect(button("later").hidden).toBe(false);
+    render({ ...downloading, kind: "installing", later: null });
     expect(must(".actions").hidden).toBe(true);
   });
 
