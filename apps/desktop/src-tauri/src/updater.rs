@@ -1522,7 +1522,8 @@ mod tests {
     #[test]
     fn only_a_fleet_test_build_can_press_its_own_button() {
         assert!(!accepts_by_itself());
-        let source = include_str!("updater.rs");
+        // A Windows checkout has CRLF line endings.
+        let source = include_str!("updater.rs").replace("\r\n", "\n");
         let hook = source.find("fn accepts_by_itself").unwrap();
         assert!(source[..hook].ends_with("#[cfg(feature = \"fleet-test\")]\n"));
     }
