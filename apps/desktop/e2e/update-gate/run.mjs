@@ -127,6 +127,9 @@ const feed = live
       }),
     );
 
+// The failures below are made on purpose: keep them out of real crash reports
+// and usage data. Everything the app starts inherits this.
+process.env.SNAPOTTER_TELEMETRY = "off";
 const env = {
   SNAPOTTER_TEST_UPDATE_ENDPOINT: feed.endpoint,
   SNAPOTTER_TEST_UPDATE_PUBKEY: feed.publicKey,

@@ -103,6 +103,19 @@ describe("the update gate in desktop-release.yml", () => {
     expect(missing({ ...staged, deb: "engine" }, true)).toEqual({ deb: "good" });
   });
 
+  it("keeps the failures it causes out of real crash reports", () => {
+    expect(read("apps/desktop/e2e/update-gate/run.mjs")).toContain(
+      'process.env.SNAPOTTER_TELEMETRY = "off";',
+    );
+    for (const [job, forTheUser] of [
+      ["macos", "launchctl setenv SNAPOTTER_TELEMETRY off"],
+      ["windows", "setx SNAPOTTER_TELEMETRY off"],
+    ]) {
+      const update = gate[job].steps?.find((s) => s.run?.includes("run.mjs"));
+      expect(update?.run, job).toContain(forTheUser);
+    }
+  });
+
   it("reads no secret and uploads no build with test hooks", () => {
     const text = read(".github/workflows/desktop-update-test.yml");
     expect(text).not.toMatch(/\bsecrets\b[.[:]|upload-artifact/u);

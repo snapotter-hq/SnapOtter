@@ -178,6 +178,8 @@ jobs:
         env:
           SIGNED: ${{ inputs.macos_notarized && '--signed' || '' }}
         run: |
+          # For an app the system starts itself, which doesn't inherit run.mjs's own setting.
+          launchctl setenv SNAPOTTER_TELEMETRY off
           # shellcheck disable=SC2086 # FLAGS is a list
           node apps/desktop/e2e/update-gate/run.mjs --format macos \
             --old "$RUNNER_TEMP/old/old.dmg" --old-version "$OLD_VERSION" \
@@ -232,6 +234,8 @@ jobs:
         env:
           SIGNED: ${{ inputs.windows_signed && '--signed' || '' }}
         run: |
+          # For an app the system starts itself, which doesn't inherit run.mjs's own setting.
+          setx SNAPOTTER_TELEMETRY off
           # shellcheck disable=SC2086 # FLAGS is a list
           node apps/desktop/e2e/update-gate/run.mjs --format windows \
             --old "$RUNNER_TEMP/old/old.exe" --old-version "$OLD_VERSION" \
