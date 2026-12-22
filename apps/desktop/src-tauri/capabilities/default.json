@@ -12,6 +12,7 @@
     "allow-run-prereq",
     "allow-use-new-port",
     "allow-open-app",
+    "allow-check-for-updates",
     "allow-copy-diagnostics",
     "allow-set-native-strings",
     "allow-quit-app",

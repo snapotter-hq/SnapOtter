@@ -74,8 +74,8 @@ function Card({
   );
 }
 
-const Retry = ({ t }: { t: DesktopStrings }) => (
-  <button type="button" className="primary" data-testid="retry" onClick={() => shell.retry()}>
+const Retry = ({ t, className = "primary" }: { t: DesktopStrings; className?: string }) => (
+  <button type="button" className={className} data-testid="retry" onClick={() => shell.retry()}>
     {t.failure.retry}
   </button>
 );
@@ -257,7 +257,22 @@ export function Problem({
         <Card title={t.failure[copy.title]} error>
           <p>{t.failure[copy.body]}</p>
           <p className="mono muted">{fill(t.failure.code, { code: state.code })}</p>
-          <Retry t={t} />
+          {state.code === "shell_too_old" ? (
+            // Trying again with the same app rarely helps, so the update leads.
+            <div className="row">
+              <button
+                type="button"
+                className="primary"
+                data-testid="check-updates"
+                onClick={() => shell.checkForUpdates()}
+              >
+                {t.menu.checkUpdates}
+              </button>
+              <Retry t={t} className="secondary" />
+            </div>
+          ) : (
+            <Retry t={t} />
+          )}
           <Diagnostics t={t} />
         </Card>
       );
