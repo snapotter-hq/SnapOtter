@@ -377,14 +377,14 @@ impl Supervisor {
 
     /// The notice for where the journal stands, when the app comes up.
     pub(super) fn tell_journal(&self) {
-        match &self.cfg.engine_update {
-            Some(EngineUpdate::Failed {
-                version,
-                told: false,
-            }) => self.tell(EngineStatus::Failed {
+        if let Some(EngineUpdate::Failed {
+            version,
+            told: false,
+        }) = &self.cfg.engine_update
+        {
+            self.tell(EngineStatus::Failed {
                 version: version.clone(),
-            }),
-            _ => {}
+            });
         }
     }
 

@@ -475,7 +475,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         runtime_version: keys::diagnostic_version(&source),
     };
     app.manage(AppState {
-        tx: Mutex::new(tx),
+        tx: Mutex::new(tx.clone()),
         state: state.clone(),
         native: Arc::new(Mutex::new(NativeStrings::english())),
         session: session.clone(),
