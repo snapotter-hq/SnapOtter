@@ -67,6 +67,7 @@ from pdfedit_redact import (
     filter_redacted_edits,
     no_match_warnings,
 )
+from pdfedit_redact_doc import redact_terms
 from pdfedit_text import expand_replace_all, insert_text_edits
 
 SUPPORTED_VERSION = 1
@@ -322,6 +323,12 @@ def _specs_for_page(specs, page_id):
     ]
 
 
+def _spec_page_indices(spec, page_map, page_count):
+    if spec["pageIds"] == "all":
+        return range(page_count)
+    return sorted(page_map[page_id] for page_id in spec["pageIds"])
+
+
 class _Context:
     """State shared by every page: one FontResolver and one font cache for the
     whole document, so a reused font is embedded once."""
@@ -553,6 +560,18 @@ def _apply(ctx, base, out, ops, xref_map, font_xref_map, attachment_paths):
         _apply_document_ops(ctx, out, doc_ops, rotations, attachment_paths, base, ops["pages"])
     finally:
         _set_rotations(out, rotations)
+
+    # After every step that writes annotations, field values, bookmarks,
+    # attachments or metadata (form values and carried base structures
+    # included), so none of them keeps a redacted term.
+    ctx.warnings.extend(
+        redact_terms(
+            out,
+            search_specs,
+            lambda spec: _spec_page_indices(spec, page_map, out.page_count),
+            ctx.redact_removed,
+        )
+    )
 
     if ops["export"]["scrubMetadata"]:
         scrub(out)

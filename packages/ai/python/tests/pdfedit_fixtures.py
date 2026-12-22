@@ -252,3 +252,72 @@ def make_thread_pdf(tmp_path, name="thread.pdf"):
     doc.save(path)
     doc.close()
     return path
+
+
+LEAK_TERM = "SECRETWORD"
+
+
+def make_leak_pdf(tmp_path, name="leak.pdf"):
+    """A PDF that carries LEAK_TERM (and the hyphenated word "confidential")
+    everywhere a redaction must reach: body text, text outside the CropBox, a
+    filled field and an empty one (filled by the test's formValues), a sticky
+    note (contents, author, subject, rich text) with a reply, a FreeText, a
+    link URI, a bookmark, the Info dictionary (standard and custom keys), XMP,
+    and attachments by name and by UTF-16 content. Harmless twins of each
+    ("keep") must survive."""
+    t = LEAK_TERM
+    doc = fitz.open()
+    page = doc.new_page(width=612, height=792)
+    page.insert_text((100, 100), f"Customer {t} is here today", fontsize=12, fontname="helv")
+    page.insert_text((100, 130), "The project name is confiden-", fontsize=12, fontname="helv")
+    page.insert_text((100, 145), "tial plan follows now", fontsize=12, fontname="helv")
+    page.insert_text((10, 300), t, fontsize=12, fontname="helv")
+    page.insert_text((100, 200), "Other line keeps going", fontsize=12, fontname="helv")
+
+    def field(name_, box, value):
+        widget = fitz.Widget()
+        widget.field_type = fitz.PDF_WIDGET_TYPE_TEXT
+        widget.field_name = name_
+        widget.rect = fitz.Rect(*box)
+        widget.field_value = value
+        page.add_widget(widget)
+
+    field("filled", (100, 400, 300, 420), f"id {t}")
+    field("later", (100, 430, 300, 450), "")
+    field("keep", (100, 460, 300, 480), "harmless")
+
+    note = page.add_text_annot((400, 300), f"note {t}")
+    note.set_info(content=f"note {t}", title=t, subject=f"about {t}")
+    note.update()
+    doc.xref_set_key(note.xref, "RC", fitz.get_pdf_str(f"<body><p>note <b>{t}</b></p></body>"))
+    reply = page.add_text_annot((400, 300), f"reply {t}")
+    reply.set_info(title="Bob")
+    reply.set_irt_xref(note.xref)
+    keep_note = page.add_text_annot((450, 350), "harmless note")
+    keep_note.set_info(title="Ann")
+    keep_note.update()
+    page.add_freetext_annot(fitz.Rect(300, 500, 500, 540), f"free {t}", fontsize=10)
+    page.insert_link({"kind": fitz.LINK_URI, "from": fitz.Rect(400, 600, 500, 620), "uri": f"https://x.example/{t}"})
+    page.insert_link({"kind": fitz.LINK_URI, "from": fitz.Rect(400, 640, 500, 660), "uri": "https://keep.example/"})
+    page.set_cropbox(fitz.Rect(50, 0, 612, 792))
+
+    second = doc.new_page()
+    second.insert_text((72, 100), f"Page two {t.lower()} again", fontsize=12, fontname="helv")
+
+    doc.set_toc([[1, f"Chapter {t}", 1], [1, "Keep chapter", 2]])
+    doc.set_metadata({"title": t, "author": f"by {t}", "subject": "plain", "keywords": t})
+    info = doc.xref_get_key(-1, "Info")[1].split()[0]
+    doc.xref_set_key(int(info), "Custom", fitz.get_pdf_str(f"custom {t}"))
+    doc.set_xml_metadata(
+        "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>"
+        f"<rdf:Description dc:title='{t}' xmlns:dc='http://purl.org/dc/elements/1.1/'>"
+        f"<dc:creator>{t} and others</dc:creator></rdf:Description></rdf:RDF></x:xmpmeta>"
+    )
+    doc.embfile_add(f"{t}.txt", b"named only")
+    doc.embfile_add("utf16.txt", f"data {t}".encode("utf-16-le"), desc="plain")
+    doc.embfile_add("desc.txt", b"fine", desc=f"about {t}")
+    doc.embfile_add("keep.txt", b"harmless data")
+    path = os.path.join(str(tmp_path), name)
+    doc.save(path)
+    doc.close()
+    return path

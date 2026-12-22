@@ -1611,3 +1611,117 @@ def test_objects_on_a_user_cropped_page_land_in_the_original_frame(tmp_path):
     pix = page.get_pixmap()
     assert pix.pixel(150, 270) == (255, 0, 0)
     assert pix.pixel(205, 325) != (255, 0, 0)
+
+
+LEAK_NEEDLES = ("secretword", "confidential", "confiden-")
+
+
+def leaks(path):
+    """Every place a needle survives in the saved file."""
+    found = []
+
+    def check(where, value):
+        if value is None:
+            return
+        if isinstance(value, bytes):
+            variants = [value.lower()]
+            for codec in ("utf-8", "utf-16-le", "utf-16-be"):
+                variants.append(value.decode(codec, errors="ignore").lower().encode())
+            for needle in LEAK_NEEDLES:
+                for form in (needle.encode(), needle.encode("utf-16-be"), needle.encode().hex().encode(),
+                             needle.encode("utf-16-be").hex().encode()):
+                    if any(form in v for v in variants):
+                        found.append((where, needle))
+            return
+        text = str(value).lower()
+        found.extend((where, n) for n in LEAK_NEEDLES if n in text)
+
+    doc = fitz.open(path)
+    for i, page in enumerate(doc):
+        crop = page.cropbox
+        page.set_cropbox(page.mediabox)
+        check(f"text {i}", page.get_text())
+        page.set_cropbox(crop)
+        for w in page.widgets():
+            check(f"widget {w.field_name}", w.field_value)
+            check(f"widget DV {w.field_name}", doc.xref_get_key(w.xref, "DV")[1])
+        for xref, _, _ in page.annot_xrefs():
+            for key in ("Contents", "T", "Subj", "RC"):
+                check(f"annot {xref} {key}", doc.xref_get_key(xref, key)[1])
+        for link in page.get_links():
+            check("link", link.get("uri"))
+    for entry in doc.get_toc():
+        check("outline", entry[1])
+    check("metadata", doc.metadata)
+    check("xmp", doc.get_xml_metadata())
+    for name in doc.embfile_names():
+        check("attachment name", name)
+        check("attachment info", doc.embfile_info(name))
+        check(f"attachment {name}", doc.embfile_get(name))
+    for xref in range(1, doc.xref_length()):
+        try:
+            check(f"object {xref}", doc.xref_object(xref, compressed=True))
+            if doc.xref_is_stream(xref):
+                check(f"stream {xref}", doc.xref_stream(xref))
+        except Exception:  # noqa: BLE001
+            continue
+    doc.close()
+    with open(path, "rb") as f:
+        check("file bytes", f.read())
+    return sorted(set(found))
+
+
+def leak_ops():
+    return ops_doc(
+        [base_ref("p0", 0), base_ref("p1", 1)],
+        document={
+            "formValues": {"later": "filled with SECRETWORD now"},
+            "redactSearch": [
+                {"query": q, "caseSensitive": False, "wholeWord": False, "pageIds": "all",
+                 "fill": "#000000"}
+                for q in ("secretword", "confidential")
+            ],
+        },
+    )
+
+
+def test_redaction_leaves_no_trace_of_the_term(tmp_path):
+    from pdfedit_fixtures import make_leak_pdf
+
+    base = make_leak_pdf(tmp_path)
+    assert len(leaks(base)) > 10
+    out = os.path.join(str(tmp_path), "out.pdf")
+    result = apply({"input": base, "output": out, "ops": leak_ops(), "author": "a", "date": "2026-12-22"})
+    assert leaks(out) == []
+    codes = {w["code"]: w for w in result["warnings"]}
+    assert "REDACT_REMOVED_ANNOT" in codes and codes["REDACT_REMOVED_ANNOT"]["objectId"] is None
+    assert "REDACT_SCRUBBED_DOCUMENT" in codes
+    assert "REDACT_NO_MATCH" not in codes
+
+    doc = fitz.open(out)
+    page = doc[0]
+    # The harmless twins survive.
+    assert "Customer" in page.get_text() and "Other line keeps going" in page.get_text()
+    values = {w.field_name: w.field_value for w in page.widgets()}
+    # "filled" shows the term in its appearance, so the page search boxes it
+    # and the field is deleted; "later" was filled in this save and cleared.
+    assert values["keep"] == "harmless" and "filled" not in values and values["later"] == ""
+    assert any(a.info.get("content") == "harmless note" for a in page.annots())
+    assert any(link.get("uri") == "https://keep.example/" for link in page.get_links())
+    assert [e[1] for e in doc.get_toc()] == ["Chapter ", "Keep chapter"]
+    assert doc.metadata["subject"] == "plain"
+    assert sorted(doc.embfile_names()) == ["keep.txt"]
+    assert "others" in doc.get_xml_metadata()
+    doc.close()
+    qpdf_check(out)
+
+
+def test_scrub_metadata_with_redaction_also_leaves_no_trace(tmp_path):
+    from pdfedit_fixtures import make_leak_pdf
+
+    base = make_leak_pdf(tmp_path)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    ops = leak_ops()
+    ops["export"]["scrubMetadata"] = True
+    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    assert leaks(out) == []
