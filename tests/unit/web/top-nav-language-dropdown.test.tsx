@@ -72,9 +72,12 @@ describe("TopNav language dropdown", () => {
 describe("TopNav badge direction", () => {
   it("uses a logical start margin on the Beta badge", () => {
     renderNav();
-    const badge = screen.getByText("Beta");
-    expect(badge.className).toContain("ms-1.5");
-    expect(badge.className).not.toMatch(/(^|\s)ml-1\.5(\s|$)/);
+    const badges = screen.getAllByText("Beta");
+    expect(badges.length).toBeGreaterThan(0);
+    for (const badge of badges) {
+      expect(badge.className).toContain("ms-1.5");
+      expect(badge.className).not.toMatch(/(^|\s)ml-1\.5(\s|$)/);
+    }
   });
 });
 
@@ -88,7 +91,7 @@ describe("TopNav badge translation", () => {
         </I18nProvider>
       </MemoryRouter>,
     );
-    await waitFor(() => expect(screen.getByText("Bêta")).toBeDefined());
+    await waitFor(() => expect(screen.getAllByText("Bêta").length).toBeGreaterThan(0));
     expect(screen.queryByText("Beta")).toBeNull();
   });
 });
