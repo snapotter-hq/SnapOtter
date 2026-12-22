@@ -201,8 +201,8 @@ async function openApp(s) {
   return new URL(url).origin;
 }
 
-async function runTool(s, origin, path, files, submit, timeoutMs, prepare = async () => {}) {
-  await s.go(`${origin}${path}`);
+/** Drops files on the open tool page and waits until the page holds them. */
+async function dropFiles(s, files) {
   // The dropzone keeps no file input in the page (Upload builds one on click
   // and opens the native picker, which WebDriver can't drive). So the harness
   // loads the files into an input of its own, then drops them on the zone the
@@ -225,8 +225,7 @@ async function runTool(s, origin, path, files, submit, timeoutMs, prepare = asyn
          .dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
        return dt.files.length;`,
     );
-    if (dropped !== files.length)
-      throw new Error(`dropped ${dropped} of ${files.length} files on ${path}`);
+    if (dropped !== files.length) throw new Error(`dropped ${dropped} of ${files.length} files`);
     try {
       await waitFor("the page to hold the files", async () => !(await s.findOrNull(zone)), 5000);
       break;
@@ -235,6 +234,11 @@ async function runTool(s, origin, path, files, submit, timeoutMs, prepare = asyn
     }
   }
   await s.exec("document.getElementById('acceptance-files').remove();");
+}
+
+async function runTool(s, origin, path, files, submit, timeoutMs, prepare = async () => {}) {
+  await s.go(`${origin}${path}`);
+  await dropFiles(s, files);
   await prepare();
   await waitFor(
     `${submit} enabled`,
@@ -537,6 +541,13 @@ async function first(s) {
     await waitFor(
       "the opened file in the upload list",
       () => s.exec("return document.body.innerText.includes('sample.png')"),
+      30_000,
+    );
+    // The app hands the file over again if the page goes away before it has
+    // confirmed the drop, which would pull the next step back to this page.
+    await waitFor(
+      "the app to finish handing it over",
+      () => shellLog().includes("handed 1 opened file"),
       30_000,
     );
     check("a file passed on the command line reaches the upload list", true);

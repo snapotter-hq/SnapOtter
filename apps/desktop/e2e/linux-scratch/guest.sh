@@ -20,7 +20,7 @@ if command -v apt-get >/dev/null; then
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file curl procps libglib2.0-bin webkit2gtk-driver desktop-file-utils apparmor-utils >/dev/null
   FULL_APPIMAGE=1 bash "$HOME/repo/apps/desktop/e2e/linux-scratch/release.sh" "$HOME/dist"
 else
-  sudo dnf install -y -q xorg-x11-server-Xvfb xdotool dbus-daemon ImageMagick file procps-ng audit tar >/dev/null || exit 1
+  sudo dnf install -y -q xorg-x11-server-Xvfb xdotool mesa-libEGL mesa-libGL mesa-libgbm libglvnd-egl dbus-daemon ImageMagick file procps-ng audit tar >/dev/null || exit 1
   getenforce; command -v bwrap fusermount fusermount3; sysctl user.max_user_namespaces
   cp ~/dist/*.AppImage ~/lt/S.AppImage; chmod +x ~/lt/S.AppImage; rc=0
   bash "$H/blind.sh" ~/lt/S.AppImage || rc=1

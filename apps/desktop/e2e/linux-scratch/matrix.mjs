@@ -558,14 +558,14 @@ async function mClicks(s) {
   await click("the Convert tool on the home page", "a[href$='/image/convert']");
   await waitFor("the dropzone", () => s.findOrNull("section.border-dashed button"), 60_000);
   await shot(s, "tool");
-  const before = windows();
-  await click("Upload", "section.border-dashed button");
-  await pick(before, join(FX, "image/formats/sample.png"));
-  steps.push("(a file and Open in the picker: 2 more clicks, typed here)");
+  // WebDriver swallows the native chooser (picker.sh covers it), so the file is
+  // dropped here and Upload, the file and Open are counted, not clicked.
+  await dropFiles(s, [join(FX, "image/formats/sample.png")]);
+  steps.push("(Upload, a file and Open: 3 more clicks, replaced by a drop here)");
   await waitFor("the file", () => s.exec("const b = document.querySelector('[data-testid=convert-submit]'); return !!b && !b.disabled"), 30_000);
   await click("Convert", "[data-testid=convert-submit]");
   await waitFor("the result", () => s.exec("return !!document.querySelector('[data-download-button]')"), 60_000, 100);
-  const n = steps.filter((x) => /^\d/u.test(x)).length + 2;
+  const n = steps.filter((x) => /^\d/u.test(x)).length + 3;
   check("a new user reaches a finished tool", true, `${n} clicks in the app, ${at()} from launch: ${steps.join("; ")}`);
   await sleep(2000);
   await shot(s, "done");
@@ -684,7 +684,8 @@ async function mReset(s) {
   press(w, 0.75);
   const gone = await waitFor("the data to go", () => !existsSync(marker), 90_000).then(() => true, () => false);
   check("reset dialog: Remove Data deletes the data", gone);
-  check("reset dialog: the shell logged the confirmation", /remove data: confirmed/u.test(shellLog()), "");
+  const logged = await waitFor("the log line", () => /remove data: confirmed/u.test(shellLog()), 15_000).then(() => true, () => false);
+  check("reset dialog: the shell logged the confirmation", logged);
   await sleep(5000);
   sh("import", ["-window", "root", join(EVIDENCE, `${PHASE}-after-confirm.png`)]);
   const back = await waitFor("the setup card", () => s.findOrNull("[data-testid=setup-start]"), 60_000).then(() => true, () => false);

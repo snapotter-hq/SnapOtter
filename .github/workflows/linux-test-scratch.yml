@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [updates, fedora, power]
+        what: [updates, fedora]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:

@@ -63,6 +63,10 @@ s "first tool, then opting out in Settings"
 if block_tele -A; then
   C="$LT/clicks"
   cap_on tele-first; phases "RUN=$C" -- m-clicks; cap_off tele-first
+  if [ -n "${QUICK:-}" ]; then
+    phases "RUN=$C" WM=1 -- m-ui m-reset; block_tele -D
+    mkdir -p "/tmp/ev/$FMT"; sudo cp -r "$C/evidence" "/tmp/ev/$FMT/quick"; sudo chmod -R a+rX /tmp/ev; exit $rc
+  fi
   cap_on tele-on; phases "RUN=$C" -- m-tele-on; cap_off tele-on
   names tele-on | grep -qE "$TELE" && echo "PASS control: the capture sees telemetry names" || { echo "FAIL control: no telemetry name seen"; rc=1; }
   cap_on tele-off; phases "RUN=$C" -- m-tele-off; cap_off tele-off
