@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: 0b54276624d1
 i18n_provenance: machine
-i18n_output_hash: dcc13e66038f
+i18n_output_hash: 7c8a5ec4f02e
 i18n_hash_version: 2
 ---
 # Linux용 SnapOtter {#snapotter-for-linux}
@@ -48,7 +48,7 @@ SnapOtter 데스크톱 앱은 Docker 이미지와 같은 도구를 Docker 없이
 
 ## 첫 실행 {#first-run}
 
-처음 실행하면 SnapOtter 런타임(약 2.5 GB)을 내려받고, 서명과 체크섬을 확인한 뒤 약 7.5 GB로 풉니다. 여유 공간이 약 15 GB 필요합니다. 이후 실행은 몇 초면 끝나며 네트워크가 필요 없습니다.
+처음 실행하면 SnapOtter 런타임(약 2.7 GB)을 내려받고, 서명과 체크섬을 확인한 뒤 약 8.4 GB로 풉니다. 여유 공간이 약 16 GB 필요합니다. 이후 실행은 몇 초면 끝나며 네트워크가 필요 없습니다.
 
 앱은 새 버전을 확인합니다. SnapOtter 메뉴에서 끌 수 있습니다([Updates](#updates) 참고).
 
