@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -54,6 +54,7 @@ describe("Windows updater signatures", () => {
       expect(latest.platforms[target]).toEqual({
         url: `https://dl.snapotter.com/staging/desktop/${version}/${files.windows}`,
         signature: readFileSync(path.join(dir, `${files.windows}.sig`), "utf8").trim(),
+        size: statSync(path.join(dir, files.windows)).size,
       });
     }
     const installer = path.join(dir, files.windows);

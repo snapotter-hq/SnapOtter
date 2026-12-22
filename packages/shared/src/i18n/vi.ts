@@ -7918,9 +7918,13 @@ export const vi: TranslationKeys = {
     update: {
       downloading: "Đang tải bản cập nhật…",
       availableTitle: "Có bản cập nhật",
-      availableBody:
-        "Đã có SnapOtter {version}. Bạn đang dùng {current}. Tải xuống và cài đặt ngay? SnapOtter sẽ khởi động lại khi xong.",
-      install: "Cài đặt và khởi động lại",
+      updateTo: "Cập nhật lên {version}",
+      downloadSize: "Dung lượng tải xuống: {size}.",
+      downloadSizeRuntime:
+        "Dung lượng tải xuống: {size}, sau đó thêm {runtime} khi khởi động lại xong.",
+      readyTitle: "SnapOtter {version} đã sẵn sàng",
+      restartToUpdate: "Khởi động lại để cập nhật",
+      installing: "Đang cài đặt bản cập nhật…",
       later: "Để sau",
       debBody:
         "Đã có SnapOtter {version}. Bạn đang dùng {current}. Bản này được cài từ gói .deb, vì vậy hãy tải phiên bản mới từ trang tải xuống.",

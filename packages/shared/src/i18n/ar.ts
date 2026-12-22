@@ -7946,9 +7946,12 @@ export const ar: TranslationKeys = {
     update: {
       downloading: "جارٍ تنزيل التحديث…",
       availableTitle: "يتوفر تحديث",
-      availableBody:
-        "يتوفر SnapOtter {version}. لديك الإصدار {current}. هل تريد تنزيله وتثبيته الآن؟ يُعاد تشغيل SnapOtter عند الانتهاء.",
-      install: "التثبيت وإعادة التشغيل",
+      updateTo: "التحديث إلى {version}",
+      downloadSize: "حجم التنزيل: {size}.",
+      downloadSizeRuntime: "حجم التنزيل: {size}، ثم {runtime} أخرى بعد إعادة التشغيل.",
+      readyTitle: "SnapOtter {version} جاهز",
+      restartToUpdate: "إعادة التشغيل للتحديث",
+      installing: "جارٍ تثبيت التحديث…",
       later: "لاحقًا",
       debBody:
         "يتوفر SnapOtter {version}. لديك الإصدار {current}. ثُبّتت هذه النسخة من حزمة .deb، لذا نزّل الإصدار الجديد من صفحة التنزيل.",

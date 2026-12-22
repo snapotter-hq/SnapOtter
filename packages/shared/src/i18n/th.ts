@@ -7733,9 +7733,12 @@ export const th: TranslationKeys = {
     update: {
       downloading: "กำลังดาวน์โหลดอัปเดต…",
       availableTitle: "มีอัปเดตใหม่",
-      availableBody:
-        "SnapOtter {version} พร้อมให้ใช้งานแล้ว คุณใช้เวอร์ชัน {current} อยู่ ต้องการดาวน์โหลดและติดตั้งเลยไหม SnapOtter จะรีสตาร์ทเมื่อเสร็จ",
-      install: "ติดตั้งและรีสตาร์ท",
+      updateTo: "อัปเดตเป็น {version}",
+      downloadSize: "ขนาดดาวน์โหลด: {size}",
+      downloadSizeRuntime: "ขนาดดาวน์โหลด: {size} และอีก {runtime} หลังรีสตาร์ท",
+      readyTitle: "SnapOtter {version} พร้อมแล้ว",
+      restartToUpdate: "รีสตาร์ทเพื่ออัปเดต",
+      installing: "กำลังติดตั้งอัปเดต…",
       later: "ภายหลัง",
       debBody:
         "SnapOtter {version} พร้อมให้ใช้งานแล้ว คุณใช้เวอร์ชัน {current} อยู่ สำเนานี้ติดตั้งจากแพ็กเกจ .deb จึงต้องดาวน์โหลดเวอร์ชันใหม่จากหน้าดาวน์โหลด",

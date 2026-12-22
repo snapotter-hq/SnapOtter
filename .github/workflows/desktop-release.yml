@@ -400,7 +400,18 @@ jobs:
           MACOS_SIGNED: ${{ needs.macos.outputs.signed }}
           MACOS_NOTARIZED: ${{ needs.macos.outputs.notarized }}
         run: |
-          node scripts/desktop/desktop-release.mjs assemble --dir dist --version "$VERSION" --target "$TARGET"
+          # The app shows this size before an update. Without the manifest the
+          # release is still right, it just can't say how big the runtime is.
+          runtime=$(jq -r .runtime_version apps/desktop/src-tauri/runtime-target.json)
+          manifest="$RUNNER_TEMP/runtime-manifest.json"
+          sizes=()
+          if curl -fsS --retry 3 --max-time 60 -o "$manifest" \
+            "https://dl.snapotter.com/runtime/$runtime/runtime-manifest.json"; then
+            sizes=(--runtime-manifest "$manifest")
+          else
+            echo "::notice::No published manifest for runtime $runtime, so latest.json leaves out its size"
+          fi
+          node scripts/desktop/desktop-release.mjs assemble --dir dist --version "$VERSION" --target "$TARGET" "${sizes[@]}"
           {
             echo "### SnapOtter desktop $VERSION"
             echo "| | |"

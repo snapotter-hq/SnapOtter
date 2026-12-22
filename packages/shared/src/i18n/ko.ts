@@ -7839,9 +7839,12 @@ export const ko: TranslationKeys = {
     update: {
       downloading: "업데이트 다운로드 중…",
       availableTitle: "업데이트 가능",
-      availableBody:
-        "SnapOtter {version}을(를) 사용할 수 있습니다. 현재 버전은 {current}입니다. 지금 다운로드하여 설치할까요? 완료되면 SnapOtter가 다시 시작됩니다.",
-      install: "설치 후 다시 시작",
+      updateTo: "{version}(으)로 업데이트",
+      downloadSize: "다운로드 크기: {size}",
+      downloadSizeRuntime: "다운로드 크기: {size}, 다시 시작한 후 {runtime} 추가",
+      readyTitle: "SnapOtter {version} 준비 완료",
+      restartToUpdate: "다시 시작하여 업데이트",
+      installing: "업데이트 설치 중…",
       later: "나중에",
       debBody:
         "SnapOtter {version}을(를) 사용할 수 있습니다. 현재 버전은 {current}입니다. 이 사본은 .deb 패키지로 설치되었으므로 다운로드 페이지에서 새 버전을 받으세요.",
