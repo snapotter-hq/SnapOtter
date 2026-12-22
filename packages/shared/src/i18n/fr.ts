@@ -8294,6 +8294,55 @@ export const fr: TranslationKeys = {
       printFailed: "Le PDF n'a pas pu être ouvert pour l'impression.",
       sessionLost: "La session de modification s'est terminée et n'a pas pu être relancée.",
     },
+    exportOptions: {
+      menu: "Options d'export",
+      title: "Options d'export",
+      description: "Ces réglages s'appliquent au PDF enregistré.",
+      flatten: "Aplatir les commentaires et les champs de formulaire",
+      flattenHint:
+        "Inscrit les commentaires, tampons et champs de formulaire dans la page. Ils restent identiques à l'écran, mais ne peuvent plus être modifiés, remplis ni supprimés.",
+      scrub: "Supprimer les propriétés du document",
+      scrubHint:
+        "Efface le titre, l'auteur, le sujet, les mots-clés et les métadonnées XMP cachées.",
+      linearize: "Affichage web rapide",
+      linearizeHint:
+        "Permet à un navigateur d'afficher la première page avant la fin du téléchargement du fichier.",
+      protect: "Protéger par mot de passe",
+      protectHint: "Chiffre le PDF enregistré et définit ce que les lecteurs peuvent en faire.",
+      userPassword: "Mot de passe d'ouverture (facultatif)",
+      userPasswordHint:
+        "Laissez vide pour que tout le monde puisse ouvrir le fichier. Les autorisations ci-dessous s'appliquent quand même.",
+      ownerPassword: "Mot de passe des autorisations",
+      ownerPasswordHint: "Nécessaire pour modifier ces autorisations plus tard. Obligatoire.",
+      confirm: "Répétez le mot de passe",
+      strength: {
+        weak: "Mot de passe faible",
+        fair: "Mot de passe moyen",
+        strong: "Mot de passe fort",
+      },
+      permissions: "Les lecteurs peuvent",
+      permissionNames: {
+        allowPrint: "Imprimer",
+        allowCopy: "Copier le texte et les images",
+        allowModify: "Modifier le document",
+        allowAnnotate: "Ajouter des commentaires",
+        allowFillForms: "Remplir les champs de formulaire",
+      },
+      permissionsNote:
+        "Les autorisations sont une demande que les lecteurs PDF choisissent de respecter. Seul un mot de passe d'ouverture garde le fichier privé.",
+      passwordNote:
+        "Les mots de passe ne servent que pour cet enregistrement et ne sont jamais conservés.",
+      continueToSigning: "Signer aussi avec un certificat",
+      alsoProtected: "Cet enregistrement protégera aussi le fichier par mot de passe.",
+      pdfaNote: "Besoin d'un PDF/A d'archivage ? Convertissez le PDF enregistré avec",
+      pdfaLink: "le convertisseur PDF/A",
+      ownerRequired: "Saisissez un mot de passe des autorisations.",
+      ownerMismatch: "Les mots de passe des autorisations ne correspondent pas.",
+      userMismatch: "Les mots de passe d'ouverture ne correspondent pas.",
+      submit: "Enregistrer avec ces options",
+      saving: "Enregistrement en cours",
+      failed: "Le PDF n'a pas pu être enregistré.",
+    },
     warnings: {
       title: "Remarques sur le dernier enregistrement",
       open: "Afficher les remarques d'enregistrement",
