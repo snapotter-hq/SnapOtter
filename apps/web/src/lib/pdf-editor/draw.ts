@@ -1,4 +1,4 @@
-import type { Point } from "@snapotter/shared";
+import type { EditObject, LINE_ENDS, Point } from "@snapotter/shared";
 
 /*
  * Pure geometry for the drawing tools (ink, eraser, shapes), all in U-space
@@ -170,6 +170,21 @@ export interface CloudArc {
 export const CLOUD_ARC_LENGTH = 12;
 
 /**
+ * Scallop width per /BE intensity. MuPDF draws a 1200 pt outline with 816
+ * curve segments at intensity 1 and 429 at 2, so intensity 1 scallops are
+ * 429 / 816 as wide.
+ */
+export const CLOUD_ARC_LENGTHS: Record<1 | 2, number> = {
+  1: Math.round(((CLOUD_ARC_LENGTH * 429) / 816) * 10) / 10,
+  2: CLOUD_ARC_LENGTH,
+};
+
+/** Scallop width of a cloud of `intensity` (2, the server's default, when unset). */
+export function cloudArcLength(intensity: 1 | 2 | undefined): number {
+  return CLOUD_ARC_LENGTHS[intensity ?? 2];
+}
+
+/**
  * The scallops of a revision cloud around a polygon: each edge is cut into
  * equal arcs of about `arcLength` that bulge outward. The radius is a little
  * over half the chord so each scallop is a shallow bump, as in PDF viewers.
@@ -311,4 +326,79 @@ export function dashName(dash: readonly number[] | null): ShapeDashName {
     if (preset.length === dash.length && preset.every((n, i) => n === dash[i])) return name;
   }
   return "solid";
+}
+
+export type LineEnd = (typeof LINE_ENDS)[number];
+
+type LineShape = Extract<EditObject, { type: "shape" }>["shape"];
+
+/** A line's [start, end] decorations: an arrow defaults to an open head at its end. */
+export function shapeLineEnds(shape: {
+  shape: LineShape;
+  lineEnds?: readonly [LineEnd, LineEnd];
+}): [LineEnd, LineEnd] {
+  if (shape.lineEnds) return [shape.lineEnds[0], shape.lineEnds[1]];
+  return shape.shape === "arrow" ? ["None", "OpenArrow"] : ["None", "None"];
+}
+
+const fmt = (p: Point) => `${round(p.x)} ${round(p.y)}`;
+
+/**
+ * SVG path data of one line ending at `tip`, for a line arriving from
+ * `from`, sized from the stroke width like PDF viewers draw them. `closed`
+ * shapes take the line's interior colour. The R variants point back out
+ * past the tip. Null for "None".
+ */
+export function lineEndPath(
+  kind: LineEnd,
+  from: Point,
+  tip: Point,
+  width: number,
+): { d: string; closed: boolean } | null {
+  const length = dist(from, tip);
+  if (kind === "None" || length === 0) return null;
+  // Unit vector along the line into the tip, and its normal.
+  const ux = (tip.x - from.x) / length;
+  const uy = (tip.y - from.y) / length;
+  const at = (along: number, across: number): Point => ({
+    x: tip.x + ux * along - uy * across,
+    y: tip.y + uy * along + ux * across,
+  });
+  const head = Math.max(9, width * 5);
+  const half = Math.max(3, width * 2.5);
+  const spread = Math.tan(Math.PI / 7);
+  switch (kind) {
+    case "OpenArrow":
+    case "ROpenArrow":
+    case "ClosedArrow":
+    case "RClosedArrow": {
+      const back = kind.startsWith("R") ? head : -head;
+      const a = at(back, head * spread);
+      const b = at(back, -head * spread);
+      const closed = kind.endsWith("ClosedArrow");
+      return { d: `M${fmt(a)}L${fmt(tip)}L${fmt(b)}${closed ? "Z" : ""}`, closed };
+    }
+    case "Circle":
+      return {
+        d: `M${fmt(at(half, 0))}A${round(half)} ${round(half)} 0 1 1 ${fmt(at(-half, 0))}A${round(half)} ${round(half)} 0 1 1 ${fmt(at(half, 0))}Z`,
+        closed: true,
+      };
+    case "Square":
+      return {
+        d: `M${fmt(at(-half, -half))}L${fmt(at(half, -half))}L${fmt(at(half, half))}L${fmt(at(-half, half))}Z`,
+        closed: true,
+      };
+    case "Diamond":
+      return {
+        d: `M${fmt(at(-half, 0))}L${fmt(at(0, -half))}L${fmt(at(half, 0))}L${fmt(at(0, half))}Z`,
+        closed: true,
+      };
+    case "Butt":
+      return { d: `M${fmt(at(0, -half))}L${fmt(at(0, half))}`, closed: false };
+    case "Slash": {
+      // Crosses the line at 60 degrees, leaning back.
+      const lean = half * Math.tan(Math.PI / 6);
+      return { d: `M${fmt(at(lean, -half))}L${fmt(at(-lean, half))}`, closed: false };
+    }
+  }
 }

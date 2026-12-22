@@ -1,21 +1,45 @@
 import type { EditObject, Point } from "@snapotter/shared";
 import type { ReactNode } from "react";
-import { cloudPath } from "@/lib/pdf-editor/draw";
+import { cloudArcLength, cloudPath, lineEndPath, shapeLineEnds } from "@/lib/pdf-editor/draw";
 import type { ObjectRendererProps } from "./registry";
 
 type Shape = Extract<EditObject, { type: "shape" }>;
 
-/** The two strokes of an open arrowhead at `tip`, for a line coming from `from`. */
-export function arrowHeadPath(from: Point, tip: Point, width: number): string {
-  const angle = Math.atan2(tip.y - from.y, tip.x - from.x);
-  const length = Math.max(9, width * 5);
-  const spread = Math.PI / 7;
-  const wing = (turn: number) =>
-    `${tip.x - length * Math.cos(angle + turn)} ${tip.y - length * Math.sin(angle + turn)}`;
-  return `M${wing(spread)}L${tip.x} ${tip.y}L${wing(-spread)}`;
-}
-
 const pointList = (points: readonly Point[]) => points.map((p) => `${p.x},${p.y}`).join(" ");
+
+type LineShape = Extract<Shape, { shape: "line" | "arrow" | "polyline" }>;
+
+/** The decorations at both ends of a line, arrow or polyline, solid even on a dashed line. */
+function LineEnds({
+  shape,
+  width,
+  common,
+}: {
+  shape: LineShape;
+  width: number;
+  common: Record<string, unknown>;
+}) {
+  const [start, end] = shapeLineEnds(shape);
+  const p = shape.points;
+  const n = p.length;
+  const ends = [lineEndPath(start, p[1], p[0], width), lineEndPath(end, p[n - 2], p[n - 1], width)];
+  return (
+    <>
+      {ends.map((path, i) =>
+        path ? (
+          <path
+            // biome-ignore lint/suspicious/noArrayIndexKey: always two ends, start then end
+            key={i}
+            {...common}
+            strokeDasharray={undefined}
+            fill={path.closed ? (shape.fill ?? "none") : "none"}
+            d={path.d}
+          />
+        ) : null,
+      )}
+    </>
+  );
+}
 
 /** Rectangles, ellipses, lines, arrows, polylines, polygons and revision clouds. */
 export function ShapeObject({ object, geometry }: ObjectRendererProps) {
@@ -58,42 +82,26 @@ export function ShapeObject({ object, geometry }: ObjectRendererProps) {
       );
       break;
     case "line":
-      body = (
-        <line
-          {...common}
-          x1={shape.points[0].x}
-          y1={shape.points[0].y}
-          x2={shape.points[1].x}
-          y2={shape.points[1].y}
-        />
-      );
-      break;
     case "arrow":
+    case "polyline":
       body = (
         <>
-          <line
-            {...common}
-            x1={shape.points[0].x}
-            y1={shape.points[0].y}
-            x2={shape.points[1].x}
-            y2={shape.points[1].y}
-          />
-          <path
-            {...common}
-            strokeDasharray={undefined}
-            d={arrowHeadPath(shape.points[0], shape.points[1], width)}
-          />
+          <polyline {...common} points={pointList(shape.points)} />
+          <LineEnds shape={shape} width={width} common={common} />
         </>
       );
-      break;
-    case "polyline":
-      body = <polyline {...common} points={pointList(shape.points)} />;
       break;
     case "polygon":
       body = <polygon {...common} fill={fill} points={pointList(shape.points)} />;
       break;
     case "cloud":
-      body = <path {...common} fill={fill} d={cloudPath(shape.points)} />;
+      body = (
+        <path
+          {...common}
+          fill={fill}
+          d={cloudPath(shape.points, cloudArcLength(shape.cloudIntensity))}
+        />
+      );
       break;
   }
   return (

@@ -23,6 +23,7 @@ function annot(partial: Partial<InspectAnnot> & { xref: number; type: string }):
     author: "",
     created: "",
     modified: "",
+    rd: null,
     irtXref: null,
     state: null,
     appearance: null,

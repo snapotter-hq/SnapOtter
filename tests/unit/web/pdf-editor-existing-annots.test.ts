@@ -39,6 +39,7 @@ function annot(partial: Partial<InspectAnnot> & { xref: number; type: string }):
     author: "",
     created: "",
     modified: "",
+    rd: null,
     irtXref: null,
     state: null,
     appearance: null,
@@ -174,10 +175,10 @@ describe("inspectAnnotToObject", () => {
     expect(thin).toMatchObject({ width: 1 });
   });
 
-  it("square and circle take back PyMuPDF's 1 pt rect growth", () => {
-    const rect = { x0: 99, y0: 199, x1: 201, y1: 261 };
+  it("square and circle: the shape is /Rect inset by /RD, as Acrobat writes it", () => {
+    const rect = { x0: 98, y0: 197, x1: 203, y1: 264 };
     const square = inspectAnnotToObject(
-      annot({ xref: 9, type: "Square", rect, fill: "#ffff00", dash: [3, 2] }),
+      annot({ xref: 9, type: "Square", rect, rd: [2, 3, 3, 4], fill: "#ffff00", dash: [3, 2] }),
       P,
     );
     valid(square);
@@ -190,9 +191,26 @@ describe("inspectAnnotToObject", () => {
       width: 2,
       dash: [3, 2],
     });
-    const circle = inspectAnnotToObject(annot({ xref: 10, type: "Circle", rect }), P);
+    const circle = inspectAnnotToObject(
+      annot({ xref: 10, type: "Circle", rect, rd: [0, 0, 0, 0] }),
+      P,
+    );
     valid(circle);
-    expect(circle).toMatchObject({ shape: "ellipse", fill: null });
+    expect(circle).toMatchObject({ shape: "ellipse", fill: null, rect });
+  });
+
+  it("without /RD the 1 pt PyMuPDF adds round the box is taken back", () => {
+    const rect = { x0: 99, y0: 199, x1: 201, y1: 261 };
+    expect(inspectAnnotToObject(annot({ xref: 9, type: "Square", rect }), P)).toMatchObject({
+      rect: { x0: 100, y0: 200, x1: 200, y1: 260 },
+    });
+  });
+
+  it("an /RD larger than the rect leaves the rect as it is", () => {
+    const rect = { x0: 0, y0: 0, x1: 10, y1: 10 };
+    expect(
+      inspectAnnotToObject(annot({ xref: 9, type: "Square", rect, rd: [6, 6, 6, 6] }), P),
+    ).toMatchObject({ rect });
   });
 
   it("a missing border width is PDF's default of 1; no stroke colour means no outline", () => {
@@ -208,28 +226,59 @@ describe("inspectAnnotToObject", () => {
     expect(filled).toMatchObject({ width: 0, fill: "#00ff00" });
   });
 
-  it("lines: plain, arrow at the end, arrow at the start turned around", () => {
+  it("lines keep their endings: plain, a default arrow, and any other pair as given", () => {
     const points = [
       { x: 100, y: 400 },
       { x: 300, y: 420 },
     ];
-    const line = inspectAnnotToObject(annot({ xref: 11, type: "Line", points }), P);
+    const line = inspectAnnotToObject(
+      annot({ xref: 11, type: "Line", points, fill: "#00ff00" }),
+      P,
+    );
     valid(line);
-    expect(line).toMatchObject({ shape: "line", points, fill: null });
+    expect(line).toMatchObject({ shape: "line", points, fill: "#00ff00" });
+    expect(line).not.toHaveProperty("lineEnds");
     const arrow = inspectAnnotToObject(
       annot({ xref: 12, type: "Line", points, lineEnds: ["None", "OpenArrow"] }),
       P,
     );
     valid(arrow);
     expect(arrow).toMatchObject({ shape: "arrow", points });
+    expect(arrow).not.toHaveProperty("lineEnds");
     const back = inspectAnnotToObject(
       annot({ xref: 13, type: "Line", points, lineEnds: ["ClosedArrow", "None"] }),
       P,
     );
-    expect(back).toMatchObject({ shape: "arrow", points: [points[1], points[0]] });
+    valid(back);
+    expect(back).toMatchObject({ shape: "arrow", points, lineEnds: ["ClosedArrow", "None"] });
+    const dots = inspectAnnotToObject(
+      annot({ xref: 14, type: "Line", points, lineEnds: ["Circle", "Diamond"] }),
+      P,
+    );
+    valid(dots);
+    expect(dots).toMatchObject({ shape: "line", lineEnds: ["Circle", "Diamond"] });
+    const odd = inspectAnnotToObject(
+      annot({ xref: 15, type: "Line", points, lineEnds: ["Butt", "Mystery"] }),
+      P,
+    );
+    expect(odd).toMatchObject({ lineEnds: ["Butt", "None"] });
     expect(
-      inspectAnnotToObject(annot({ xref: 14, type: "Line", points: [points[0]] }), P),
+      inspectAnnotToObject(annot({ xref: 16, type: "Line", points: [points[0]] }), P),
     ).toBeNull();
+  });
+
+  it("polylines keep their endings", () => {
+    const points = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 10 },
+    ];
+    const polyline = inspectAnnotToObject(
+      annot({ xref: 17, type: "PolyLine", points, lineEnds: ["Slash", "ROpenArrow"] }),
+      P,
+    );
+    valid(polyline);
+    expect(polyline).toMatchObject({ shape: "polyline", lineEnds: ["Slash", "ROpenArrow"] });
   });
 
   it("polylines, polygons and revision clouds", () => {
@@ -249,7 +298,10 @@ describe("inspectAnnotToObject", () => {
     expect(polygon).toMatchObject({ shape: "polygon", fill: "#0000ff" });
     const cloud = inspectAnnotToObject(annot({ xref: 17, type: "Polygon", points, clouds: 2 }), P);
     valid(cloud);
-    expect(cloud).toMatchObject({ shape: "cloud" });
+    expect(cloud).toMatchObject({ shape: "cloud", cloudIntensity: 2 });
+    const small = inspectAnnotToObject(annot({ xref: 17, type: "Polygon", points, clouds: 1 }), P);
+    valid(small);
+    expect(small).toMatchObject({ shape: "cloud", cloudIntensity: 1 });
     expect(
       inspectAnnotToObject(annot({ xref: 18, type: "Polygon", points: points.slice(0, 2) }), P),
     ).toBeNull();

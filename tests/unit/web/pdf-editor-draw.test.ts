@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  CLOUD_ARC_LENGTHS,
   catmullRomPath,
+  cloudArcLength,
   cloudArcs,
   cloudPath,
   constrainAngle,
@@ -10,8 +12,10 @@ import {
   INK_PRESET_DEFAULTS,
   inkStyle,
   inkStylePatch,
+  lineEndPath,
   segmentDistance,
   shapeKind,
+  shapeLineEnds,
   shapeStyle,
   signedArea,
   simplifyRdp,
@@ -169,6 +173,64 @@ describe("cloud", () => {
 
   it("is empty below three points", () => {
     expect(cloudPath([pt(0, 0), pt(1, 1)])).toBe("");
+  });
+
+  it("scallops follow the /BE intensity like the server's, about half as wide at 1", () => {
+    expect(cloudArcLength(2)).toBe(CLOUD_ARC_LENGTHS[2]);
+    expect(cloudArcLength(undefined)).toBe(CLOUD_ARC_LENGTHS[2]);
+    expect(cloudArcLength(1)).toBe(CLOUD_ARC_LENGTHS[1]);
+    expect(CLOUD_ARC_LENGTHS[1] / CLOUD_ARC_LENGTHS[2]).toBeCloseTo(0.53, 1);
+    expect(cloudArcs(clockwise, cloudArcLength(1)).length).toBeGreaterThan(
+      cloudArcs(clockwise, cloudArcLength(2)).length,
+    );
+  });
+});
+
+describe("line ends", () => {
+  const from = pt(0, 0);
+  const tip = pt(100, 0);
+
+  it("an arrow defaults to an open arrowhead at its end; lines and polylines to none", () => {
+    expect(shapeLineEnds({ shape: "arrow" })).toEqual(["None", "OpenArrow"]);
+    expect(shapeLineEnds({ shape: "line" })).toEqual(["None", "None"]);
+    expect(shapeLineEnds({ shape: "polyline", lineEnds: ["Circle", "Slash"] })).toEqual([
+      "Circle",
+      "Slash",
+    ]);
+  });
+
+  it("None draws nothing", () => {
+    expect(lineEndPath("None", from, tip, 1)).toBeNull();
+  });
+
+  it("an open arrow's wings trail back along the line; the reversed one points outward", () => {
+    const open = lineEndPath("OpenArrow", from, tip, 1);
+    expect(open?.closed).toBe(false);
+    const xs = (d: string) => [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Number(m[1]));
+    expect(Math.max(...xs(open?.d ?? ""))).toBeCloseTo(100);
+    expect(Math.min(...xs(open?.d ?? ""))).toBeLessThan(100);
+    const reversed = lineEndPath("ROpenArrow", from, tip, 1);
+    expect(Math.min(...xs(reversed?.d ?? ""))).toBeCloseTo(100);
+    expect(Math.max(...xs(reversed?.d ?? ""))).toBeGreaterThan(100);
+  });
+
+  it("closed shapes are closed paths centred on the tip", () => {
+    for (const kind of ["ClosedArrow", "RClosedArrow", "Circle", "Square", "Diamond"] as const) {
+      const end = lineEndPath(kind, from, tip, 2);
+      expect(end?.closed, kind).toBe(true);
+      expect(end?.d.endsWith("Z"), kind).toBe(true);
+    }
+    for (const kind of ["Butt", "Slash"] as const) {
+      expect(lineEndPath(kind, from, tip, 2)?.closed, kind).toBe(false);
+    }
+  });
+
+  it("a butt crosses the line at right angles through the tip", () => {
+    const d = lineEndPath("Butt", from, tip, 2)?.d ?? "";
+    const nums = [...d.matchAll(/-?[\d.]+/g)].map((m) => Number(m[0]));
+    expect(nums[0]).toBeCloseTo(100);
+    expect(nums[2]).toBeCloseTo(100);
+    expect(nums[1]).toBeCloseTo(-nums[3]);
   });
 });
 

@@ -1,12 +1,13 @@
-import type {
-  AnnotMeta,
-  EditDocument,
-  EditObject,
-  InspectAnnot,
-  InspectPage,
-  Point,
-  Quad,
-  Rect,
+import {
+  type AnnotMeta,
+  type EditDocument,
+  type EditObject,
+  type InspectAnnot,
+  type InspectPage,
+  LINE_ENDS,
+  type Point,
+  type Quad,
+  type Rect,
 } from "@snapotter/shared";
 import { type Command, createCommand, type ObjectChange } from "@/stores/pdf-editor-history";
 import {
@@ -18,6 +19,7 @@ import {
   isAnnotationObject,
 } from "./comments";
 import { deepEqual, type ObjectUpdate, updateObjects } from "./doc-commands";
+import type { LineEnd } from "./draw";
 import { type IdFactory, newId } from "./ids";
 import { NOTE_ICONS, type NoteIcon } from "./markup";
 
@@ -126,20 +128,44 @@ export function normalizeQuad(points: readonly Point[]): Quad {
 }
 
 /**
- * PyMuPDF grows a Square or Circle's /Rect by 1 pt on each side of the box it
- * was given and keeps that, whatever the border width. Taking the point back
- * off makes an edit of an annotation the editor wrote land where it was.
+ * The box of a Square or Circle: /Rect inset by /RD ([left, top, right,
+ * bottom], which on an unrotated page are U-space's x0, y0, x1, y1 sides),
+ * as readers draw it. Without /RD, PyMuPDF's habit is assumed: it grows the
+ * box by 1 pt on each side whatever the border.
  */
-function boxOf(rect: Rect): Rect {
+function boxOf(annot: InspectAnnot): Rect {
+  const { rect, rd } = annot;
+  if (rd) {
+    const [left, top, right, bottom] = rd;
+    const box = {
+      x0: rect.x0 + left,
+      y0: rect.y0 + top,
+      x1: rect.x1 - right,
+      y1: rect.y1 - bottom,
+    };
+    return box.x1 > box.x0 && box.y1 > box.y0 ? box : rect;
+  }
   const inset = rect.x1 - rect.x0 > 2 && rect.y1 - rect.y0 > 2 ? 1 : 0;
   return { x0: rect.x0 + inset, y0: rect.y0 + inset, x1: rect.x1 - inset, y1: rect.y1 - inset };
 }
 
-function strokeStyle(annot: InspectAnnot, closed: boolean) {
+const LINE_END_NAMES = new Set<string>(LINE_ENDS);
+
+/** Inspect's line endings as the ops take them; an ending the editor does not know is dropped. */
+function lineEndsOf(annot: InspectAnnot): [LineEnd, LineEnd] {
+  const [start = "None", end = "None"] = annot.lineEnds ?? [];
+  const known = (name: string) => (LINE_END_NAMES.has(name) ? (name as LineEnd) : "None");
+  return [known(start), known(end)];
+}
+
+const sameEnds = (a: readonly string[], b: readonly string[]) => a[0] === b[0] && a[1] === b[1];
+
+/** Stroke and interior colours; a line's interior colour fills its closed endings. */
+function strokeStyle(annot: InspectAnnot) {
   const stroke = annot.color && HEX.test(annot.color) ? annot.color.toLowerCase() : null;
   return {
     color: stroke ?? hex(annot.fill, "#000000"),
-    fill: closed ? (annot.fill && HEX.test(annot.fill) ? annot.fill.toLowerCase() : null) : null,
+    fill: annot.fill && HEX.test(annot.fill) ? annot.fill.toLowerCase() : null,
     // No stroke colour means no outline.
     width: stroke ? borderWidth(annot) : 0,
     dash: dashOf(annot),
@@ -217,36 +243,49 @@ export function inspectAnnotToObject(
         ...base,
         type: "shape",
         shape: annot.type === "Square" ? "rect" : "ellipse",
-        rect: boxOf(annot.rect),
-        ...strokeStyle(annot, true),
+        rect: boxOf(annot),
+        ...strokeStyle(annot),
       };
     case "Line": {
       if (points.length !== 2) return null;
-      const [start, end] = annot.lineEnds ?? ["None", "None"];
-      const arrowAtEnd = ARROW_ENDS.has(end);
-      const arrowAtStart = ARROW_ENDS.has(start);
-      // The editor's arrow has its head at the second point.
-      const line = arrowAtStart && !arrowAtEnd ? [points[1], points[0]] : [points[0], points[1]];
+      const ends = lineEndsOf(annot);
+      const shape = ends.some((end) => ARROW_ENDS.has(end)) ? "arrow" : "line";
+      const defaults = shape === "arrow" ? ["None", "OpenArrow"] : ["None", "None"];
       return {
         ...base,
         type: "shape",
-        shape: arrowAtEnd || arrowAtStart ? "arrow" : "line",
-        points: line,
-        ...strokeStyle(annot, false),
+        shape,
+        points,
+        ...(sameEnds(ends, defaults) ? {} : { lineEnds: ends }),
+        ...strokeStyle(annot),
       };
     }
-    case "PolyLine":
+    case "PolyLine": {
       if (points.length < 2 || points.length > MAX_POINTS) return null;
-      return { ...base, type: "shape", shape: "polyline", points, ...strokeStyle(annot, false) };
-    case "Polygon":
-      if (points.length < 3 || points.length > MAX_POINTS) return null;
+      const ends = lineEndsOf(annot);
       return {
         ...base,
         type: "shape",
-        shape: (annot.clouds ?? 0) > 0 ? "cloud" : "polygon",
+        shape: "polyline",
         points,
-        ...strokeStyle(annot, true),
+        ...(sameEnds(ends, ["None", "None"]) ? {} : { lineEnds: ends }),
+        ...strokeStyle(annot),
       };
+    }
+    case "Polygon":
+      if (points.length < 3 || points.length > MAX_POINTS) return null;
+      if ((annot.clouds ?? 0) > 0) {
+        return {
+          ...base,
+          type: "shape",
+          shape: "cloud",
+          points,
+          // /BE /I runs 0 to 2; the ops keep the two visible sizes.
+          cloudIntensity: (annot.clouds ?? 2) >= 1.5 ? 2 : 1,
+          ...strokeStyle(annot),
+        };
+      }
+      return { ...base, type: "shape", shape: "polygon", points, ...strokeStyle(annot) };
     default:
       return null;
   }
