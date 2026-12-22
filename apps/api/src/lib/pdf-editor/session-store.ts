@@ -27,6 +27,8 @@ export interface SessionAsset {
   kind: SessionAssetKind;
   filename: string;
   key: string;
+  /** Inserted PDFs only: their page count, checked by the page-range inspect. */
+  pageCount?: number;
 }
 
 export interface PdfEditorSessionMeta {
@@ -187,6 +189,13 @@ export async function listAssets(sessionId: string): Promise<SessionAsset[]> {
   assertSessionId(sessionId);
   const all = await sharedRedis().hgetall(assetsKey(sessionId));
   return Object.values(all).map((raw) => JSON.parse(raw) as SessionAsset);
+}
+
+export async function getAsset(sessionId: string, assetId: string): Promise<SessionAsset | null> {
+  assertSessionId(sessionId);
+  assertAssetId(assetId);
+  const raw = await sharedRedis().hget(assetsKey(sessionId), assetId);
+  return raw ? (JSON.parse(raw) as SessionAsset) : null;
 }
 
 /** Drops the asset record; the caller deletes the stored object. */

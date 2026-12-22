@@ -17,6 +17,7 @@ import {
   addAsset,
   assetCount,
   assetKey,
+  getAsset,
   removeAsset,
   type SessionAsset,
   type SessionAssetKind,
@@ -38,10 +39,12 @@ import {
   liveSession,
   notFound,
   type Params,
+  rangeQuerySchema,
   readObject,
   runJsonJob,
   safeExtension,
   TOOL_ID,
+  UUID,
 } from "./shared.js";
 
 export function registerAssetRoutes(app: FastifyInstance) {
@@ -110,10 +113,10 @@ export function registerAssetRoutes(app: FastifyInstance) {
       if (!key || !kind) return reply.status(400).send({ error: "No file provided" });
       const expectedKey = assetKey(meta.sessionId, assetId, safeExtension(filename));
       if (key !== expectedKey) throw new Error("asset key does not match the session layout");
-      const rejection = await validateAsset(request, kind, key, filename, size);
-      if (rejection) return reply.status(rejection.status).send(rejection.body);
+      const check = await validateAsset(request, kind, key, filename, size);
+      if ("status" in check) return reply.status(check.status).send(check.body);
 
-      const asset: SessionAsset = { assetId, kind, filename, key };
+      const asset: SessionAsset = { assetId, kind, filename, key, ...check };
       await addAsset(meta.sessionId, asset);
       registered = true;
       if (kind !== "pdf") return reply.send({ assetId });
@@ -149,6 +152,46 @@ export function registerAssetRoutes(app: FastifyInstance) {
     }
   });
 
+  // Page-level inspect of an inserted PDF, so its pages edit like the source's.
+  app.get<{ Params: Params & { assetId: string }; Querystring: Record<string, string> }>(
+    `${BASE}/session/:id/assets/:assetId/inspect`,
+    async (request, reply) => {
+      const meta = await liveSession(request);
+      if (!meta) return notFound(reply);
+      const asset = UUID.test(request.params.assetId)
+        ? await getAsset(meta.sessionId, request.params.assetId)
+        : null;
+      if (asset?.kind !== "pdf") {
+        return reply.status(404).send({ error: "Asset not found", code: "ASSET_NOT_FOUND" });
+      }
+      const parsed = rangeQuerySchema.safeParse(request.query);
+      if (!parsed.success) {
+        return reply.status(400).send({
+          error: "Invalid page range",
+          code: "INVALID_RANGE",
+          details: parsed.error.issues.map((i) => i.message).join("; "),
+        });
+      }
+      // Assets stored before the count was recorded leave the bound to the script.
+      if (asset.pageCount !== undefined && parsed.data.to >= asset.pageCount) {
+        return reply.status(400).send({
+          error: `Page range out of bounds (0..${asset.pageCount - 1})`,
+          code: "PAGE_OUT_OF_RANGE",
+        });
+      }
+      const data = jsonJob(request, meta, asset.key, {
+        mode: "inspect",
+        sessionId: meta.sessionId,
+        pages: [parsed.data.from, parsed.data.to],
+        includeDocument: false,
+        assetId: asset.assetId,
+      });
+      return runJsonJob(request, reply, data, (inspect) => ({ assetId: asset.assetId, inspect }), {
+        assetId: asset.assetId,
+      });
+    },
+  );
+
   // Fonts for the browser preview. Only catalog data builds the path.
   app.get<{ Params: { fontId: string; style: string } }>(
     `${BASE}/fonts/:fontId/:style`,
@@ -170,10 +213,13 @@ export function registerAssetRoutes(app: FastifyInstance) {
   );
 }
 
+type AssetRejection = { status: number; body: Record<string, unknown> };
+
 /**
  * Check an uploaded asset against its kind. Images must be PNG or JPEG (what
  * PyMuPDF embeds as is), inserted PDFs must open without a password and stay
- * inside the page limit, certificates are small PKCS#12 files.
+ * inside the page limit, certificates are small PKCS#12 files. An accepted
+ * PDF reports its page count.
  */
 async function validateAsset(
   request: FastifyRequest,
@@ -181,7 +227,7 @@ async function validateAsset(
   key: string,
   filename: string,
   size: number,
-): Promise<{ status: number; body: Record<string, unknown> } | null> {
+): Promise<AssetRejection | { pageCount?: number }> {
   if (size === 0)
     return { status: 400, body: { error: "The file is empty", code: "INVALID_ASSET" } };
   if (kind === "cert") {
@@ -197,7 +243,7 @@ async function validateAsset(
         body: { error: "A certificate file is at most 100 KB", code: "ASSET_TOO_LARGE" },
       };
     }
-    return null;
+    return {};
   }
   if (kind === "image") {
     const result = await validateImageBuffer(await readObject(key), filename);
@@ -210,16 +256,17 @@ async function validateAsset(
     if (!IMAGE_FORMATS.has(result.format)) {
       return { status: 400, body: { error: "Images must be PNG or JPEG", code: "INVALID_ASSET" } };
     }
-    return null;
+    return {};
   }
   if (kind === "pdf") {
     const scratch = await mkdtemp(join(tmpdir(), "edit-pdf-asset-"));
     try {
       const path = join(scratch, "asset.pdf");
       await copyObjectToFile(key, path, { maxBytes: Number.MAX_SAFE_INTEGER });
+      let pages: number;
       try {
         await validatePdfPath(path, { rejectPasswordProtected: true, log: request.log });
-        const pages = await qpdfPageCount(path);
+        pages = await qpdfPageCount(path);
         if (env.PDF_EDITOR_MAX_PAGES > 0 && pages > env.PDF_EDITOR_MAX_PAGES) {
           return {
             status: 413,
@@ -240,10 +287,10 @@ async function validateAsset(
           body: { error: DAMAGED_HINT, code: "PDF_DAMAGED" },
         };
       }
-      return null;
+      return { pageCount: pages };
     } finally {
       await rm(scratch, { recursive: true, force: true }).catch(() => {});
     }
   }
-  return null;
+  return {};
 }

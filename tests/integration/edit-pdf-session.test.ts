@@ -13,10 +13,12 @@ import {
   EDIT_PDF,
   editDoc,
   getJson,
+  type InspectBody,
   openSession,
   opsPart,
   pdfPart,
   postParts,
+  settleJson,
   trackSession,
 } from "../helpers/edit-pdf.js";
 import { probePdf } from "../helpers/fitz-probe.js";
@@ -224,6 +226,82 @@ describe.skipIf(!hasFitz)("edit-pdf sessions", () => {
     );
     expect(result.statusCode, result.body).toBe(200);
     expect(result.json()).toMatchObject({ assetId, inspect: { document: { pageCount: 2 } } });
+  }, 180_000);
+
+  it("inspects a page range of an inserted PDF asset, inline and past the sync window", async () => {
+    const { sessionId } = await openSession(app, token, PDF);
+    const upload = await settleJson(
+      app,
+      token,
+      sessionId,
+      await postParts(app, `${EDIT_PDF}/session/${sessionId}/assets`, token, [
+        { name: "kind", content: "pdf" },
+        pdfPart(readFixture(fixtures.document.pdf2), "extra.pdf"),
+      ]),
+    );
+    const assetId = String(upload.assetId);
+    const url = `${EDIT_PDF}/session/${sessionId}/assets/${assetId}/inspect`;
+
+    const inline = await settleJson(
+      app,
+      token,
+      sessionId,
+      await getJson(app, `${url}?from=0&to=1`, token),
+    );
+    const inspect = inline.inspect as InspectBody;
+    expect(inspect.document).toBeNull();
+    expect(inspect.pages.map((p) => p.index)).toEqual([0, 1]);
+    expect(inspect.pages.some((p) => p.spans.length > 0)).toBe(true);
+
+    const queued = await withSyncWait(1, () => getJson(app, `${url}?from=1&to=1`, token));
+    expect(queued.statusCode, queued.body).toBe(202);
+    expect(queued.json()).toMatchObject({ assetId });
+    const followed = await settleJson(app, token, sessionId, queued);
+    expect(followed).toMatchObject({ assetId, inspect: { pages: [{ index: 1 }] } });
+  }, 180_000);
+
+  it("refuses an asset inspect outside the asset's pages, for a non-PDF asset, or another user", async () => {
+    const { sessionId } = await openSession(app, token, PDF);
+    const pdfAsset = await settleJson(
+      app,
+      token,
+      sessionId,
+      await postParts(app, `${EDIT_PDF}/session/${sessionId}/assets`, token, [
+        { name: "kind", content: "pdf" },
+        pdfPart(readFixture(fixtures.document.pdf2), "extra.pdf"),
+      ]),
+    );
+    const base = `${EDIT_PDF}/session/${sessionId}/assets/${String(pdfAsset.assetId)}/inspect`;
+
+    const outOfRange = await getJson(app, `${base}?from=1&to=2`, token);
+    expect(outOfRange.statusCode).toBe(400);
+    expect(outOfRange.json()).toMatchObject({ code: "PAGE_OUT_OF_RANGE" });
+    const tooWide = await getJson(app, `${base}?from=0&to=20`, token);
+    expect(tooWide.statusCode).toBe(400);
+    expect(tooWide.json()).toMatchObject({ code: "INVALID_RANGE" });
+
+    const other = await getJson(app, `${base}?from=0&to=0`, otherToken);
+    expect(other.statusCode).toBe(404);
+
+    const image = await postParts(app, `${EDIT_PDF}/session/${sessionId}/assets`, token, [
+      { name: "kind", content: "image" },
+      {
+        name: "file",
+        filename: "a.png",
+        contentType: "image/png",
+        content: readFixture(fixtures.image.base.png200),
+      },
+    ]);
+    expect(image.statusCode, image.body).toBe(200);
+    const imageId = String((image.json() as { assetId: string }).assetId);
+    for (const id of [imageId, "00000000-0000-4000-8000-000000000000", "nope"]) {
+      const res = await getJson(
+        app,
+        `${EDIT_PDF}/session/${sessionId}/assets/${id}/inspect?from=0&to=0`,
+        token,
+      );
+      expect(res.statusCode, id).toBe(404);
+    }
   }, 180_000);
 
   it("keeps a worker's coded inspect failure on the 202 path: frame, row and result route", async () => {

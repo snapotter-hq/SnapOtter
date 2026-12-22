@@ -67,6 +67,7 @@ export const sessionAssetSchema = z.object({
   kind: z.enum(ASSET_KINDS),
   filename: z.string(),
   key: z.string(),
+  pageCount: z.number().int().min(1).optional(),
 });
 export const editSecretsSchema = z.object({
   userPassword: z.string().optional(),
