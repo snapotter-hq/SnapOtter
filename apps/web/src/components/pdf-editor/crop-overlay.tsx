@@ -98,55 +98,61 @@ export function CropOverlay() {
       data-testid="pe-crop-overlay"
       className="pointer-events-none absolute inset-0 z-[5]"
     >
-      <div
-        data-testid="pe-crop-rect"
-        data-draft={draft ? "true" : "false"}
+      {
         // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a positioned, draggable box
-        role="group"
-        aria-label={t.pdfEditor.crop.area}
-        className="pointer-events-auto absolute cursor-move touch-none border border-white outline outline-1 outline-primary"
-        style={{
-          left: px.x0,
-          top: px.y0,
-          width: px.x1 - px.x0,
-          height: px.y1 - px.y0,
-          boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.5)",
-        }}
-        onPointerDown={(event) =>
-          begin(event, {
-            kind: "move",
-            pointerId: event.pointerId,
-            origin: pointer(event),
-            start: px,
-          })
-        }
-        onPointerMove={track}
-        onPointerUp={end}
-        onPointerCancel={end}
-      >
-        {HANDLES.map((handle) => (
-          <button
-            key={handle.id}
-            type="button"
-            tabIndex={-1}
-            data-testid={`pe-crop-handle-${handle.id}`}
-            aria-label={t.pdfEditor.crop.handles[handle.id]}
-            className="pointer-events-auto absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 touch-none rounded-sm border border-primary bg-white before:absolute before:-inset-3 before:content-['']"
-            style={{ left: `${handle.x * 100}%`, top: `${handle.y * 100}%`, cursor: handle.cursor }}
-            onPointerDown={(event) =>
-              begin(event, {
-                kind: "resize",
-                pointerId: event.pointerId,
-                handle: handle.id,
-                start: px,
-              })
-            }
-            onPointerMove={track}
-            onPointerUp={end}
-            onPointerCancel={end}
-          />
-        ))}
-      </div>
+        <div
+          data-testid="pe-crop-rect"
+          data-draft={draft ? "true" : "false"}
+          role="group"
+          aria-label={t.pdfEditor.crop.area}
+          className="pointer-events-auto absolute cursor-move touch-none border border-white outline outline-1 outline-primary"
+          style={{
+            left: px.x0,
+            top: px.y0,
+            width: px.x1 - px.x0,
+            height: px.y1 - px.y0,
+            boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.5)",
+          }}
+          onPointerDown={(event) =>
+            begin(event, {
+              kind: "move",
+              pointerId: event.pointerId,
+              origin: pointer(event),
+              start: px,
+            })
+          }
+          onPointerMove={track}
+          onPointerUp={end}
+          onPointerCancel={end}
+        >
+          {HANDLES.map((handle) => (
+            <button
+              key={handle.id}
+              type="button"
+              tabIndex={-1}
+              data-testid={`pe-crop-handle-${handle.id}`}
+              aria-label={t.pdfEditor.crop.handles[handle.id]}
+              className="pointer-events-auto absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 touch-none rounded-sm border border-primary bg-white before:absolute before:-inset-3 before:content-['']"
+              style={{
+                left: `${handle.x * 100}%`,
+                top: `${handle.y * 100}%`,
+                cursor: handle.cursor,
+              }}
+              onPointerDown={(event) =>
+                begin(event, {
+                  kind: "resize",
+                  pointerId: event.pointerId,
+                  handle: handle.id,
+                  start: px,
+                })
+              }
+              onPointerMove={track}
+              onPointerUp={end}
+              onPointerCancel={end}
+            />
+          ))}
+        </div>
+      }
     </div>
   );
 }
