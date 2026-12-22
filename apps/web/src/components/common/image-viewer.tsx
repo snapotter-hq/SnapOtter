@@ -337,7 +337,7 @@ export function ImageViewer({
               {bgPreview.backgroundSrc ? (
                 <img
                   src={bgPreview.backgroundSrc}
-                  alt="background"
+                  alt=""
                   className="block select-none"
                   style={{
                     ...(fitMode === "fit"
@@ -352,7 +352,7 @@ export function ImageViewer({
                 /* Solid color or gradient - use subject dimensions */
                 <img
                   src={src}
-                  alt="background-sizer"
+                  alt=""
                   className="block select-none invisible"
                   style={
                     fitMode === "fit"

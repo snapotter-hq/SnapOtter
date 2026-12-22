@@ -200,7 +200,7 @@ describe("OCR async response handling", () => {
     xhr.responseText = JSON.stringify({ error: "OCR failed" });
     xhr.onload?.();
 
-    await expect(promise).rejects.toThrow("Failed: 422");
+    await expect(promise).rejects.toThrow("We couldn't complete that request. Please try again.");
     expect(events.close).toHaveBeenCalledTimes(1);
   });
 
@@ -383,7 +383,9 @@ describe("OCR async response handling", () => {
         xhr.status = 422;
         xhr.responseText = JSON.stringify({ error: "OCR failed" });
         xhr.onload?.();
-        await expect(promise).rejects.toThrow("Failed: 422");
+        await expect(promise).rejects.toThrow(
+          "We couldn't complete that request. Please try again.",
+        );
       },
     ],
   ] as const)("ignores queued SSE frames arriving after %s (#2949)", async (_label, settle) => {

@@ -18,6 +18,7 @@ import {
   MAX_SMART_CROP_TARGET_SIZE,
 } from "@/lib/dimension-limits";
 import { format } from "@/lib/format";
+import { socialPresetLabel } from "@/lib/social-preset-label";
 import { useFileStore } from "@/stores/file-store";
 
 type CropMode = "subject" | "face" | "trim";
@@ -363,7 +364,7 @@ export function SmartCropControls({ settings: initialSettings, onChange }: Smart
                               : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
                           }`}
                         >
-                          <span>{preset.name}</span>
+                          <span>{socialPresetLabel(t, preset)}</span>
                           <span className="text-xs tabular-nums">
                             {preset.width} x {preset.height}
                           </span>

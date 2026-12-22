@@ -139,7 +139,7 @@ const panels: Panel[] = [
     submitTestId: "ocr-submit",
     goodBody: { text: "hello" },
     stopMessage: "Stopping an OCR scan whose files left failed",
-    failedMessage: "Failed: 500",
+    failedMessage: "We couldn't complete that request. Please try again.",
     toolId: "ocr",
     shownResult: () => screen.queryByTestId("ocr-result-text"),
     writesEntries: false,

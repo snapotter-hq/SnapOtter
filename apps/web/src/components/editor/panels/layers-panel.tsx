@@ -903,7 +903,7 @@ function ShadowControls({
         value={values.angle}
         min={0}
         max={360}
-        suffix="deg"
+        suffix="°"
         onChange={(angle) => onChange({ angle })}
       />
       <EffectSlider

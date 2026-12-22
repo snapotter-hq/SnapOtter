@@ -134,7 +134,7 @@ export const useFilesPageStore = create<FilesPageState>((set, get) => ({
           break;
         } catch (err) {
           if (uploadId !== uploadRequestId) return;
-          lastError = err instanceof Error ? err : new Error("Upload failed");
+          lastError = err instanceof Error ? err : new Error(currentTranslations().errors.generic);
           if (attempt === 0 && lastError instanceof TypeError) {
             set({ uploadProgress: 0 });
             await new Promise((r) => setTimeout(r, 1500));
@@ -157,7 +157,7 @@ export const useFilesPageStore = create<FilesPageState>((set, get) => ({
     }
     ++fetchRequestId;
     set({
-      error: lastError?.message ?? "Upload failed",
+      error: lastError?.message ?? currentTranslations().errors.generic,
       uploading: false,
       loading: deleteInFlight > 0,
       uploadProgress: null,

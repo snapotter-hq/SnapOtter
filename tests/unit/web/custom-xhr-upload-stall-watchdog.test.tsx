@@ -226,7 +226,9 @@ describe("custom-XHR upload stall and post-upload response watchdog (#3870)", ()
     expect(stalledXhr.aborted).toBe(false);
     vi.advanceTimersByTime(60_000);
     expect(stalledXhr.abort).toHaveBeenCalledOnce();
-    await expect(stalledUpload).rejects.toThrow("Upload timed out");
+    await expect(stalledUpload).rejects.toThrow(
+      "The upload timed out. Check your connection or try a smaller file.",
+    );
 
     // Post-upload response timeout fires 120s after body finishes uploading
     const slowResponse = apiUploadUserFiles([image("c.png")]);
@@ -239,7 +241,9 @@ describe("custom-XHR upload stall and post-upload response watchdog (#3870)", ()
     expect(respXhr.aborted).toBe(false);
     vi.advanceTimersByTime(1);
     expect(respXhr.abort).toHaveBeenCalledOnce();
-    await expect(slowResponse).rejects.toThrow("Upload timed out");
+    await expect(slowResponse).rejects.toThrow(
+      "The upload timed out. Check your connection or try a smaller file.",
+    );
   });
 
   it("FaviconSettings keeps advancing uploads alive past 300s, aborts on a 120s upload stall, and enforces a 300s post-upload response timeout", () => {

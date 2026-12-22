@@ -125,7 +125,9 @@ describe("pdf-to-image panel: a failed preview", () => {
     await settle();
 
     expect(asked).toEqual(["doc.pdf"]);
-    expect(screen.getByText("Failed: 422")).toBeInTheDocument();
+    expect(
+      screen.getByText("We couldn't complete that request. Please try again."),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Bad PDF")).not.toBeInTheDocument();
     expect(screen.getByText("doc.pdf")).toBeInTheDocument();
     expect(usePdfToImageStore.getState().loadingPreview).toBe(false);
@@ -144,7 +146,9 @@ describe("pdf-to-image panel: a failed preview", () => {
     await settle();
 
     expect(asked).toEqual(["first.pdf", "second.pdf"]);
-    expect(screen.getByText("Failed: 422")).toBeInTheDocument();
+    expect(
+      screen.getByText("We couldn't complete that request. Please try again."),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Bad PDF")).not.toBeInTheDocument();
   });
 

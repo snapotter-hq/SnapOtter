@@ -905,7 +905,7 @@ describe("processing hook errors are translated (#1436, #1923)", () => {
     await vi.waitFor(
       () =>
         expect(view.result.current.value.error).toBe(
-          `Kaputt${format(deErrors.filesFailedSuffix.other, { count: 2 })}`,
+          `${deErrors.batchFailed}${format(deErrors.filesFailedSuffix.other, { count: 2 })}`,
         ),
       { timeout: 3_000 },
     );

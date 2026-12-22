@@ -184,7 +184,9 @@ export function ConvertAudioSettings() {
               value={targetSizeValue}
               onChange={(e) => setTargetSizeValue(e.target.value)}
               min={1}
-              placeholder={sizeUnit === "KB" ? "e.g. 200" : "e.g. 10"}
+              placeholder={format(t.common.examplePlaceholder, {
+                value: sizeUnit === "KB" ? "200" : "10",
+              })}
               className="flex-1 min-w-0 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             <select
@@ -435,7 +437,9 @@ export function ConvertAudioControls({ settings: initial, onChange }: ConvertAud
               value={targetSizeValue}
               onChange={(e) => setTargetSizeValue(e.target.value)}
               min={1}
-              placeholder={sizeUnit === "KB" ? "e.g. 200" : "e.g. 10"}
+              placeholder={format(t.common.examplePlaceholder, {
+                value: sizeUnit === "KB" ? "200" : "10",
+              })}
               className="flex-1 min-w-0 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             <select

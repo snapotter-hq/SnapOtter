@@ -18,7 +18,13 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
-import { apiGet, failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
+import {
+  apiGet,
+  failedAnswerMessage,
+  formatHeaders,
+  serverDetailMessage,
+  userErrorMessage,
+} from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import {
   bundleDescription,
@@ -30,6 +36,7 @@ import {
 import { readyToolsForBundle } from "@/lib/bundle-install-handoff";
 import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
+import { serverStageText } from "@/lib/server-stage";
 import { getToolName } from "@/lib/tool-i18n";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useSettingsStore } from "@/stores/settings-store";
@@ -326,7 +333,7 @@ function ImportBundleSection({ onImported }: { onImported: () => void }) {
       }
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(failedAnswerMessage(t, body, res.status, `Import failed: ${res.status}`));
+        throw new Error(failedAnswerMessage(t, body, res.status, t.errors.failedWithStatus));
       }
 
       setFeedback({ type: "success", message: t.settings.aiFeatures.importSuccess });
@@ -518,7 +525,11 @@ function BundleCard({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
-  const displayedError = error ?? (remoteGateReason ? null : bundle.error);
+  const displayedError =
+    error ??
+    (remoteGateReason || !bundle.error
+      ? null
+      : serverDetailMessage(bundle.error, t.errors.installFailed));
   const [messageIndex, setMessageIndex] = useState(() =>
     Math.floor(Math.random() * t.features.progressMessages.length),
   );
@@ -562,7 +573,7 @@ function BundleCard({
   const progressLine =
     progress?.bytes !== undefined
       ? t.features.progressMessages[messageIndex]
-      : progress?.stage || t.features.progressMessages[messageIndex];
+      : serverStageText(t, locale, progress?.stage) || t.features.progressMessages[messageIndex];
   const eta = etaMs === null ? null : formatTimeRemaining(etaMs, t, locale);
 
   return (

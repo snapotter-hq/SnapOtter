@@ -236,7 +236,7 @@ export function FillDialog({ open, onClose }: FillDialogProps) {
               "bg-primary text-primary-foreground hover:bg-primary/90 transition-colors",
             )}
           >
-            OK
+            {t.common.ok}
           </button>
         </div>
       </div>

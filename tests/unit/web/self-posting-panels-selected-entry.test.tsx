@@ -1006,7 +1006,11 @@ describe("self-posting tool panels: upload selected entry and land result by cap
     // Re-running on blue.png when the request fails clears blue.png's stale palette,
     // while leaving red.png's previously extracted palette intact.
     fireEvent.click(screen.getByTestId("color-palette-submit"));
-    await waitFor(() => expect(screen.getByText("Failed: 500")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        screen.getByText("We couldn't complete that request. Please try again."),
+      ).toBeInTheDocument(),
+    );
     expect(screen.queryByText("#0000ff")).not.toBeInTheDocument();
 
     act(() => {

@@ -357,7 +357,7 @@ describe("GET /api/v1/jobs history view", () => {
       createdAt: minutesAgo(1),
       completedAt: minutesAgo(1),
       progress: { percent: 60 },
-      error: { message: "Sharp failed to decode the image" },
+      error: { message: "Sharp failed to decode the image", code: "CORRUPT_INPUT" },
     });
 
     const tray = JSON.parse((await list(alice.token)).body);
@@ -367,6 +367,8 @@ describe("GET /api/v1/jobs history view", () => {
     const failed = history.jobs.find((job: { jobId: string }) => job.jobId === "tray-hist-failed");
     expect(failed.status).toBe("failed");
     expect(failed.error.message).toContain("Sharp failed");
+    // The web app translates a stored failure from its code.
+    expect(failed.error.code).toBe("CORRUPT_INPUT");
     expect(failed.swept).toBe(false);
   });
 

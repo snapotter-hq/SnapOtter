@@ -17,6 +17,7 @@ vi.mock("@/lib/analytics", () => ({
 vi.mock("@/lib/api", () => ({
   formatHeaders: () => new Map<string, string>(),
   translatedCodeMessage: () => undefined,
+  serverDetailMessage: (detail: string | undefined, fallback: string) => detail || fallback,
   parseApiError: (body: { code?: string }) =>
     body?.code === "feature_not_installed"
       ? {

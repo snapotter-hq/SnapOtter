@@ -4,7 +4,12 @@ import { useCallback, useMemo, useState } from "react";
 import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
-import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
+import {
+  failedAnswerMessage,
+  formatHeaders,
+  serverDetailMessage,
+  userErrorMessage,
+} from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { format } from "@/lib/format";
 import {
@@ -191,13 +196,18 @@ export function ImageToBase64Settings() {
           // When no file succeeds the server answers 400 but keeps the
           // per-file reasons it would have sent with a 200 (#4409).
           if (isBase64Response(body)) {
-            for (const e of body.errors) addError({ ...e, entryId });
+            for (const e of body.errors)
+              addError({
+                ...e,
+                error: serverDetailMessage(e.error, t.errors.conversionFailed),
+                entryId,
+              });
             continue;
           }
           addError({
             entryId,
             filename: file.name,
-            error: failedAnswerMessage(t, body, res.status, `Failed: ${res.status}`),
+            error: failedAnswerMessage(t, body, res.status, t.errors.failedWithStatus),
           });
           continue;
         }
@@ -237,7 +247,12 @@ export function ImageToBase64Settings() {
           continue;
         }
         for (const r of data.results) addResult({ ...r, entryId });
-        for (const e of data.errors) addError({ ...e, entryId });
+        for (const e of data.errors)
+          addError({
+            ...e,
+            error: serverDetailMessage(e.error, t.errors.conversionFailed),
+            entryId,
+          });
       }
     } finally {
       currentEntryId = null;

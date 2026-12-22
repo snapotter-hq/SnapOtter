@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { apiGet, apiPost } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
+import { currentLocale, currentTranslations } from "@/lib/current-translations";
+import { serverStageText } from "@/lib/server-stage";
 
 /** A row in GET /api/v1/jobs, shared by the jobs tray and the history page. */
 export interface JobsListRow {
@@ -22,7 +24,7 @@ export interface JobsListRow {
     originalSize?: number;
     processedSize?: number;
   };
-  error?: { message: string };
+  error?: { message: string; code?: string };
 }
 
 interface JobsListResponse {
@@ -195,7 +197,7 @@ export function useJobsTray() {
         }
         if (typeof frame.percent === "number") {
           const percent = frame.percent;
-          const stage = frame.stage;
+          const stage = serverStageText(currentTranslations(), currentLocale(), frame.stage);
           setJobs((current) =>
             current.map((job) =>
               job.jobId === jobId

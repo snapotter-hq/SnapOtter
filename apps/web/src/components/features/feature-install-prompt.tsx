@@ -7,6 +7,7 @@ import {
 import { AlertCircle, Clock, Download, Loader2, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
+import { serverDetailMessage } from "@/lib/api";
 import {
   bundleDescription,
   bundleName,
@@ -17,6 +18,7 @@ import {
 import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
+import { serverStageText } from "@/lib/server-stage";
 import { useFeaturesStore } from "@/stores/features-store";
 
 export { formatTimeRemaining } from "@/lib/feature-eta";
@@ -196,7 +198,7 @@ export function FeatureInstallPrompt({
   const progressLine =
     progress?.bytes !== undefined
       ? t.features.progressMessages[messageIndex]
-      : progress?.stage || t.features.progressMessages[messageIndex];
+      : serverStageText(t, locale, progress?.stage) || t.features.progressMessages[messageIndex];
 
   function handleInstall() {
     if (pendingPublication || remoteOcrReason || remoteGateMessage) return;
@@ -323,7 +325,9 @@ export function FeatureInstallPrompt({
       {(error || (isRepair && bundle.error)) && (
         <div className="flex items-center gap-2 bg-destructive/10 text-destructive rounded-lg px-4 py-3 max-w-md w-full">
           <AlertCircle className="h-4 w-4 shrink-0" />
-          <span className="text-sm flex-1 text-start">{error || bundle.error}</span>
+          <span className="text-sm flex-1 text-start">
+            {error || serverDetailMessage(bundle.error, t.errors.installFailed)}
+          </span>
           {error &&
             !cpuUnsupported &&
             !remoteOcrReason &&

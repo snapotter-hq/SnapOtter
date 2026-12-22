@@ -381,7 +381,9 @@ describe("apiUploadUserFiles", () => {
     const xhr = xhrInstances[0];
     (xhr.onerror as () => void)();
 
-    await expect(promise).rejects.toThrow("Network error");
+    await expect(promise).rejects.toThrow(
+      "Can't reach the server. Check your connection and try again.",
+    );
   });
 });
 
@@ -409,7 +411,7 @@ describe("apiDeleteUserFiles", () => {
     fetchMock.mockReturnValueOnce(
       Promise.resolve({ ok: false, status: 403, json: () => Promise.reject(new Error("no")) }),
     );
-    await expect(apiDeleteUserFiles(["id1"])).rejects.toThrow("Delete failed: 403");
+    await expect(apiDeleteUserFiles(["id1"])).rejects.toThrow("Something went wrong. Try again");
   });
 
   it("triggers disconnected on TypeError", async () => {

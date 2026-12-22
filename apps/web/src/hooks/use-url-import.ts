@@ -1,6 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
+import {
+  failedAnswerMessage,
+  formatHeaders,
+  serverDetailMessage,
+  userErrorMessage,
+} from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
 import { format } from "@/lib/format";
 
@@ -97,25 +102,28 @@ export function useUrlImport(options?: UseUrlImportOptions) {
     [t],
   );
 
-  const resultToEntry = useCallback((result: FetchUrlResult): UrlImportEntry => {
-    if (result.success) {
+  const resultToEntry = useCallback(
+    (result: FetchUrlResult): UrlImportEntry => {
+      if (result.success) {
+        return {
+          url: result.url,
+          status: "ready",
+          filename: result.filename,
+          size: result.size,
+          width: result.width,
+          height: result.height,
+          downloadUrl: result.downloadUrl,
+          previewUrl: result.previewUrl,
+        };
+      }
       return {
         url: result.url,
-        status: "ready",
-        filename: result.filename,
-        size: result.size,
-        width: result.width,
-        height: result.height,
-        downloadUrl: result.downloadUrl,
-        previewUrl: result.previewUrl,
+        status: "failed",
+        error: result.error && serverDetailMessage(result.error, t.dropzone.urlFetchFailed),
       };
-    }
-    return {
-      url: result.url,
-      status: "failed",
-      error: result.error,
-    };
-  }, []);
+    },
+    [t],
+  );
 
   const downloadAsFile = useCallback(
     async (downloadUrl: string, filename: string, signal?: AbortSignal): Promise<File> => {
@@ -166,7 +174,7 @@ export function useUrlImport(options?: UseUrlImportOptions) {
           urls.map((url) => ({
             url,
             status: "failed" as const,
-            error: (err as Error).message,
+            error: userErrorMessage(t, err, t.urlImport.failedStatus),
           })),
         );
       } finally {
@@ -175,7 +183,7 @@ export function useUrlImport(options?: UseUrlImportOptions) {
         }
       }
     },
-    [fetchUrls, resultToEntry, abortRetries],
+    [fetchUrls, resultToEntry, abortRetries, t],
   );
 
   const importSingleUrl = useCallback(
@@ -188,7 +196,7 @@ export function useUrlImport(options?: UseUrlImportOptions) {
         if (controller.signal.aborted) return null;
         const result = results[0];
         if (!result?.success || !result.downloadUrl || !result.filename) {
-          throw new Error(result?.error ? result.error : t.dropzone.urlFetchFailed);
+          throw new Error(serverDetailMessage(result?.error, t.dropzone.urlFetchFailed));
         }
         const file = await downloadAsFile(result.downloadUrl, result.filename, controller.signal);
         if (controller.signal.aborted) return null;

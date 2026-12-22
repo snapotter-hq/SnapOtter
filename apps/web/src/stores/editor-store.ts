@@ -13,6 +13,8 @@ import {
   type LevelsValues,
   type ToneChannel,
 } from "@/components/editor/adjustment-lut";
+import { currentTranslations } from "@/lib/current-translations";
+import { format } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { generateId } from "@/lib/utils";
 import type {
@@ -1479,7 +1481,7 @@ export const useEditorStore = create<EditorState & EditorStateExtensions>()(
         const copy: EditorLayer = {
           ...source,
           id: newId,
-          name: `${source.name} (copy)`,
+          name: format(currentTranslations().editor.panels.layers.copyName, { name: source.name }),
           thumbnail: null,
         };
         const sourceObjects = objects
@@ -1542,7 +1544,9 @@ export const useEditorStore = create<EditorState & EditorStateExtensions>()(
         const { layers, objects } = get();
         const bottomLayer = layers[0];
         set({
-          layers: [{ ...bottomLayer, name: "Flattened" }],
+          layers: [
+            { ...bottomLayer, name: currentTranslations().editor.panels.layers.flattenedName },
+          ],
           objects: objects.map((o) => ({ ...o, layerId: bottomLayer.id }) as CanvasObject),
           activeLayerId: bottomLayer.id,
           isDirty: true,

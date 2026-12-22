@@ -131,7 +131,7 @@ describe("offline AI bundle import", () => {
     fireEvent.click(screen.getByRole("button", { name: "Import from file" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Bundle import failed: Import failed: 400",
+      "Bundle import failed: We couldn't complete that request. Please try again.",
     );
     expect(indexInput.files).toHaveLength(1);
     expect(archiveInput.files).toHaveLength(1);
@@ -160,7 +160,7 @@ describe("offline AI bundle import", () => {
 });
 
 describe("offline AI bundle import: a failed answer (#1915)", () => {
-  const fallback = "Import failed: 422";
+  const fallback = "We couldn't complete that request. Please try again.";
   it.each([
     ["an object error", { error: { reason: "x" } }, fallback],
     ["details alone", { details: "Not enough memory" }, fallback],

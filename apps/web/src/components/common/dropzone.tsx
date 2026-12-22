@@ -4,6 +4,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { useTouchDevice } from "@/hooks/use-mobile";
 import { useUploadLimitMb } from "@/hooks/use-upload-limit";
 import { useUrlImport } from "@/hooks/use-url-import";
+import { userErrorMessage } from "@/lib/api";
 import { signalDropResult } from "@/lib/drop-result";
 import { format } from "@/lib/format";
 import { openFileInput } from "@/lib/open-file-input";
@@ -234,7 +235,7 @@ export function Dropzone({
     try {
       file = await importSingleUrl(url);
     } catch (err) {
-      setUrlError(err instanceof Error && err.message ? err.message : t.dropzone.urlFetchFailed);
+      setUrlError(userErrorMessage(t, err, t.dropzone.urlFetchFailed));
       return;
     } finally {
       urlLoadingRef.current = false;
@@ -247,7 +248,7 @@ export function Dropzone({
         setUrlInput("");
       }
     }
-  }, [urlInput, importSingleUrl, checkFile, rejectedMessage, t.dropzone.urlFetchFailed]);
+  }, [urlInput, importSingleUrl, checkFile, rejectedMessage, t]);
 
   const handleDrag = useCallback((e: DragEvent) => {
     e.preventDefault();

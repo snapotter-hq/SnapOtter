@@ -5,7 +5,7 @@ import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { apiDelete, apiPost } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
-import { format } from "@/lib/format";
+import { format, formatDateTime } from "@/lib/format";
 
 type Expiry = "1h" | "24h" | "7d";
 
@@ -30,7 +30,7 @@ interface ShareResultDialogProps {
  * copy field is the only chance to keep it.
  */
 export function ShareResultDialog({ jobId, filename, onClose }: ShareResultDialogProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -173,7 +173,7 @@ export function ShareResultDialog({ jobId, filename, onClose }: ShareResultDialo
 
             <p className="text-xs text-muted-foreground">
               {format(t.resultShare.expiresAt, {
-                date: new Date(share.expiresAt).toLocaleString(),
+                date: formatDateTime(share.expiresAt, locale),
               })}
             </p>
             {share.clamped && (

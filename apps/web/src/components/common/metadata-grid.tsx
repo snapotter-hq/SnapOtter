@@ -1,16 +1,14 @@
 import { Trash2 } from "lucide-react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
-import { formatExifValue, isDisplayableMetadataEntry } from "@/lib/metadata-utils";
+import { exifLabel, formatExifValue, isDisplayableMetadataEntry } from "@/lib/metadata-utils";
 
 export function MetadataGrid({
   data,
-  labelMap,
   onRemove,
   removedKeys,
 }: {
   data: Record<string, unknown>;
-  labelMap?: Record<string, string>;
   onRemove?: (key: string) => void;
   removedKeys?: Set<string>;
 }) {
@@ -38,13 +36,13 @@ export function MetadataGrid({
               className={`text-[10px] text-muted-foreground truncate ${isRemoved ? "line-through" : ""}`}
               title={k}
             >
-              {labelMap?.[k] ?? k}
+              {exifLabel(t, k)}
             </div>
             <div
               className={`text-[10px] text-foreground font-mono truncate ${isRemoved ? "line-through" : ""}`}
-              title={formatExifValue(k, v)}
+              title={formatExifValue(k, v, t)}
             >
-              {formatExifValue(k, v)}
+              {formatExifValue(k, v, t)}
             </div>
             {hasRemoveColumn && (
               <div className="flex items-center">
@@ -57,7 +55,7 @@ export function MetadataGrid({
                       isRemoved
                         ? t.commonUi.metadataGrid.restoreField
                         : t.commonUi.metadataGrid.removeField,
-                      { field: labelMap?.[k] ?? k },
+                      { field: exifLabel(t, k) },
                     )}
                   >
                     <Trash2 className="h-2.5 w-2.5" />

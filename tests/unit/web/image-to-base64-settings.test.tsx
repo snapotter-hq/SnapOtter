@@ -148,7 +148,10 @@ describe("image-to-base64 settings", () => {
         error: "Unrecognized image format",
       }),
       // A 400 without the batch shape still reads as the generic failure.
-      expect.objectContaining({ entryId: second.id, error: "Failed: 400" }),
+      expect.objectContaining({
+        entryId: second.id,
+        error: "We couldn't complete that request. Please try again.",
+      }),
     ]);
   });
 

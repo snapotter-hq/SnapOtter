@@ -323,27 +323,27 @@ describe("useMemeStore", () => {
       expect(s.loading).toBe(false);
     });
 
-    it("on non-ok response: sets error with status code", async () => {
+    it("on non-ok response: sets the translated error", async () => {
       fetchMock.mockReturnValue(failResponse(500));
       await useMemeStore.getState().fetchTemplates();
       const s = useMemeStore.getState();
-      expect(s.error).toBe("Failed to load templates: 500");
+      expect(s.error).toBe(en.errors.failedWithStatus);
       expect(s.loading).toBe(false);
     });
 
     it("on non-ok response: shows the fallback and keeps the server reason out of the UI (#3158)", async () => {
       fetchMock.mockReturnValueOnce(failResponse(503, { error: "Template catalog unavailable" }));
       await useMemeStore.getState().fetchTemplates();
-      expect(useMemeStore.getState().error).toBe("Failed to load templates: 503");
+      expect(useMemeStore.getState().error).toBe(en.errors.failedWithStatus);
       expect(useMemeStore.getState().loading).toBe(false);
 
       fetchMock.mockReturnValueOnce(failResponse(500, { details: "Storage offline" }));
       await useMemeStore.getState().fetchTemplates();
-      expect(useMemeStore.getState().error).toBe("Failed to load templates: 500");
+      expect(useMemeStore.getState().error).toBe(en.errors.failedWithStatus);
 
       fetchMock.mockReturnValueOnce(failResponse(502, { error: { nested: true } }));
       await useMemeStore.getState().fetchTemplates();
-      expect(useMemeStore.getState().error).toBe("Failed to load templates: 502");
+      expect(useMemeStore.getState().error).toBe(en.errors.failedWithStatus);
     });
 
     it("aborts an in-flight fetchTemplates on reset() and ignores late settlement (#3158)", async () => {
@@ -612,14 +612,14 @@ describe("useMemeStore", () => {
       useMemeStore.setState({ selectedTemplate: TEMPLATE });
       fetchMock.mockReturnValue(failResponse(422, { error: "Invalid text" }));
       await useMemeStore.getState().generateMeme();
-      expect(useMemeStore.getState().error).toBe("Generation failed: 422");
+      expect(useMemeStore.getState().error).toBe("Meme generation failed");
     });
 
     it("on non-ok response with no body error: uses status code", async () => {
       useMemeStore.setState({ selectedTemplate: TEMPLATE });
       fetchMock.mockReturnValue(failResponse(500, {}));
       await useMemeStore.getState().generateMeme();
-      expect(useMemeStore.getState().error).toBe("Generation failed: 500");
+      expect(useMemeStore.getState().error).toBe("Meme generation failed");
     });
 
     it("rejects malformed 2xx generate responses and stays in editor phase (#3142)", async () => {

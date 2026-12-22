@@ -35,6 +35,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
   return {
     formatHeaders: () => new Map<string, string>(),
     translatedCodeMessage: () => undefined,
+    serverDetailMessage: (detail: string | undefined, fallback: string) => detail || fallback,
     parseApiError: (body: Record<string, unknown>, status: number, fallback?: string) => {
       const parsed = actual.parseApiError(body, status, fallback);
       if (typeof parsed === "object" || parsed === fallback) return parsed;
