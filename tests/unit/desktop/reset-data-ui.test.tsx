@@ -61,9 +61,32 @@ describe("Remove SnapOtter Data in the desktop page", () => {
         is_upgrade: false,
         notes: [],
         analytics_saved: null,
+        analytics_unknown: false,
       }),
     );
     expect(await screen.findByTestId("setup-start")).toBeTruthy();
+  });
+
+  it("asks about analytics again, unticked, when a damaged config lost the choice", async () => {
+    render(<App />);
+    await screen.findByTestId("app-back");
+    act(() =>
+      mocks.emit?.({
+        phase: "needs_setup",
+        download_bytes: 2_000_000_000,
+        disk_bytes: 12_000_000_000,
+        ram_short: false,
+        is_upgrade: true,
+        notes: [],
+        analytics_saved: null,
+        analytics_unknown: true,
+      }),
+    );
+    const box = (await screen.findByTestId("setup-analytics-checkbox")) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    expect(box.disabled).toBe(false);
+    act(() => box.click());
+    expect(box.checked).toBe(true);
   });
 
   it("shows the reset failure card when a reset cannot stop the runtime", async () => {

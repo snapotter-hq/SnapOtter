@@ -283,7 +283,7 @@ pub fn run() {
         std::process::exit(1);
     }
     linux_env_defaults();
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default()
         // Must be first, so a second launch hands over before anything else
         // starts. Its arguments are not logged: they could hold anything.
         .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
@@ -323,13 +323,19 @@ pub fn run() {
             commands::copy_diagnostics,
             commands::set_native_strings,
             commands::quit_app,
+            commands::report_page_error,
             #[cfg(windows)]
             crate::backend::windows::win::commands::wsl_memory_decline,
         ])
         .setup(|app| {
-            setup(app.handle())?;
+            setup(app.handle()).inspect_err(|e| crate::reporting::startup_failed(e))?;
             Ok(())
-        })
+        });
+    #[cfg(target_os = "macos")]
+    let builder = builder.on_web_content_process_terminate(|_| {
+        crate::reporting::webview_crashed("content_process_ended");
+    });
+    let app = builder
         .build(tauri::generate_context!())
         .expect("the Tauri runtime failed to start");
     app.run(|handle, event| match event {
@@ -418,16 +424,23 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         log.line(marker);
     }
 
-    let telemetry = Telemetry::load(layout.telemetry_queue(), log.clone());
+    let source = keys::runtime_source();
+    let cfg = config::load_or_create(&layout.shell_config());
+    let reporting =
+        crate::reporting::launch(&layout, &cfg, &keys::diagnostic_version(&source), &log);
+    let telemetry = Telemetry::load(
+        layout.telemetry_queue(),
+        log.clone(),
+        reporting.consent.clone(),
+        reporting.direct.clone(),
+    );
     // Confirm the previous process's update install attempt once the new shell
     // is up. The marker is written before invoking the installer, so a crash
     // before the relaunch still reports honestly on the next launch. Empty,
     // corrupt, or unreadable markers are reported once and removed too.
     let marker_path = layout.pending_update();
     let marker = updater::parse_pending_update(fs::read(&marker_path));
-    if let Some(event) = updater::pending_update_event(&marker, env!("CARGO_PKG_VERSION")) {
-        telemetry.report(event);
-    }
+    let pending_event = updater::pending_update_event(&marker, env!("CARGO_PKG_VERSION"));
     if marker != updater::PendingUpdate::Missing {
         match fs::remove_file(&marker_path) {
             Ok(()) => {}
@@ -450,12 +463,26 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     };
     #[cfg(not(windows))]
     let backend = backend::create(ctx);
-    let source = keys::runtime_source();
-    let cfg = config::load_or_create(&layout.shell_config());
     // On by default, also when shell.json can't be read: an update may be
     // what fixes it.
     let check_updates = cfg.as_ref().map(|c| c.check_updates).unwrap_or(true);
+    if let Some(why) = cfg.as_ref().ok().and_then(|c| c.recovered.as_ref()) {
+        log.line(&format!(
+            "shell.json was damaged, starting without it: {why}"
+        ));
+    }
     let install_format = backend.as_ref().ok().and_then(|b| b.install_format());
+    crate::reporting::with_facts(|f| {
+        f.install_format = install_format.map_or("", |i| i.as_env()).into();
+        f.runtime_backend = backend.as_ref().map_or("", |b| b.kind().as_env()).into();
+    });
+    telemetry.report(TelemetryEvent::launched(
+        reporting.first_run,
+        reporting.previous_exit.as_str(),
+    ));
+    if let Some(event) = pending_event {
+        telemetry.report(event);
+    }
 
     let state = Arc::new(Mutex::new(ShellState::Checking));
     let session: Arc<Mutex<Option<String>>> = Arc::default();
@@ -508,6 +535,9 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     };
 
     build_window(app, log.clone(), check_updates)?;
+    if let Some(w) = app.get_webview_window("main") {
+        crate::reporting::window::watch(&w);
+    }
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     if opened_at_launch {
         show_open_failed(app);
@@ -533,8 +563,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         let telemetry = telemetry.clone();
         let state = state.clone();
         let log = log.clone();
+        let runtime_log = layout.runtime_log();
         move |stage: FailedStage, code: &str, detail: &str| {
             telemetry.report(TelemetryEvent::setup_failed(stage, code, None, None));
+            crate::reporting::failure(stage, code, detail, &runtime_log);
             log.line(&format!("cannot start: {code}: {detail}"));
             let failed = ShellState::failed_early(stage, code);
             *state.lock().unwrap() = failed.clone();
@@ -570,6 +602,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let telemetry = telemetry.clone();
             Box::new(move |s| {
                 forget_port_unless_ready(s, &APP_PORT);
+                crate::reporting::phase(s.phase());
                 if !matches!(s, ShellState::Ready) {
                     telemetry.clear_endpoint();
                 }
@@ -756,6 +789,7 @@ pub(crate) fn relaunch(app: &AppHandle) -> ! {
     let mut env = app.env();
     env.args_os = relaunch_args(&env.args_os);
     app.cleanup_before_exit();
+    crate::reporting::clean_exit();
     tauri::process::restart(&env)
 }
 
@@ -1216,6 +1250,7 @@ fn reset_data_worker(app: AppHandle) {
         *st.session.lock().unwrap() = None;
         APP_PORT.store(0, Ordering::SeqCst);
         *RETURN_TO.lock().unwrap() = None;
+        crate::reporting::reset(&st.layout);
         if let Some(path) = keys::session_file() {
             let _ = std::fs::remove_file(path);
         }
@@ -1293,6 +1328,7 @@ pub(crate) fn restart_after_update(app: &AppHandle) -> ! {
 pub(crate) fn finish_update_restart(app: &AppHandle, outcome: UpdateRestart) -> ! {
     #[cfg(target_os = "macos")]
     if outcome == UpdateRestart::ReplyAndWait {
+        crate::reporting::clean_exit();
         macos_terminate::reply_pending();
         wait_for_appkit_termination(app);
     }
@@ -1674,6 +1710,7 @@ fn run_quit_worker(
 /// Finishes the quit once the runtime stopped: answers a waiting Apple event
 /// through AppKit, otherwise exits the process.
 fn finish_quit(app: &AppHandle) {
+    crate::reporting::clean_exit();
     let outcome = app
         .try_state::<AppState>()
         .map(|st| st.quit_flow.finish_quit());

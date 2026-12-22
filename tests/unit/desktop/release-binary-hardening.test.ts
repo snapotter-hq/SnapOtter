@@ -19,8 +19,11 @@ function tempBinary(name: string, bytes: Buffer): string {
   return file;
 }
 
-function runCheck(file: string) {
-  return spawnSync("bash", [check, file], { encoding: "utf8" });
+function runCheck(file: string, env: Record<string, string> = {}) {
+  return spawnSync("bash", [check, file], {
+    encoding: "utf8",
+    env: { ...process.env, SNAPOTTER_DESKTOP_SYMBOLS: "", ...env },
+  });
 }
 
 interface DebugEntry {
@@ -106,6 +109,21 @@ describe("desktop release binary guard", () => {
     const result = runCheck(file);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("CodeView (snapotter_desktop.pdb)");
+  });
+
+  it("lets a build that keeps its symbols name its PDB, and nothing else", () => {
+    const symbols = { SNAPOTTER_DESKTOP_SYMBOLS: "1" };
+    const vcFeature = { type: 12, data: Buffer.alloc(20) };
+    const named = (name: string) =>
+      tempBinary("symbols.exe", makePe([{ type: 2, data: codeView(name) }, vcFeature]));
+    const allowed = runCheck(named("snapotter-desktop.pdb"), symbols);
+    expect(allowed.status, allowed.stderr).toBe(0);
+    expect(runCheck(named("snapotter-desktop.pdb")).status).not.toBe(0);
+    for (const name of ["D:\\a\\target\\snapotter-desktop.pdb", "other.pdb"]) {
+      expect(runCheck(named(name), symbols).status, name).not.toBe(0);
+    }
+    const pogo = tempBinary("pogo.exe", makePe([{ type: 13, data: Buffer.alloc(64) }]));
+    expect(runCheck(pogo, symbols).status).not.toBe(0);
   });
 
   it("fails on POGO and VC_FEATURE debug directory entries", () => {

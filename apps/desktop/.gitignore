@@ -4,5 +4,6 @@
 /src-tauri/linux/bwrap
 /dist-linux/
 /dist-macos/
+/symbols/
 # vfkit and gvproxy, fetched by scripts/fetch-macos-sidecars.sh
 /src-tauri/binaries/

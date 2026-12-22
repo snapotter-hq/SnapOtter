@@ -15,6 +15,34 @@ pub struct BakedSource {
     pub update_endpoint: String,
 }
 
+/// Where a published build reports to: a Sentry DSN, a PostHog host and key.
+/// The release workflow passes them only for a run that uploads; a dry run,
+/// and every build outside a release, bakes empty strings. All three or none,
+/// so a lost secret can't ship a release that silently reports half.
+pub fn report_addresses(
+    release: bool,
+    get: &dyn Fn(&str) -> Option<String>,
+) -> Result<[String; 3], String> {
+    let names = [
+        "SNAPOTTER_DESKTOP_SENTRY_DSN",
+        "SNAPOTTER_DESKTOP_POSTHOG_HOST",
+        "SNAPOTTER_DESKTOP_POSTHOG_KEY",
+    ];
+    let values = names.map(|n| get(n).unwrap_or_default().trim().to_string());
+    if !release || values.iter().all(String::is_empty) {
+        return Ok(Default::default());
+    }
+    if let Some(i) = values.iter().position(String::is_empty) {
+        return Err(format!("{} is empty but the others are set", names[i]));
+    }
+    for (name, value) in names.iter().zip(&values).take(2) {
+        if !value.starts_with("https://") {
+            return Err(format!("{name} must be an https URL"));
+        }
+    }
+    Ok(values)
+}
+
 /// Only a release build (SNAPOTTER_RELEASE_BUILD=1) bakes release values.
 /// Test builds keep the runtime version for diagnostics but embed no release
 /// keys, runtime base URL or updater endpoint: a fleet build reads its own
@@ -238,6 +266,28 @@ mod tests {
         assert_eq!(release.base, base);
         assert_eq!(release.version, "2.3.0-r1");
         assert_eq!(release.update_endpoint, RELEASE_UPDATE_ENDPOINT);
+    }
+
+    #[test]
+    fn report_addresses_are_all_or_nothing_and_release_only() {
+        let all = |n: &str| {
+            Some(match n {
+                "SNAPOTTER_DESKTOP_SENTRY_DSN" => "https://k@h/1".to_string(),
+                "SNAPOTTER_DESKTOP_POSTHOG_HOST" => "https://h".to_string(),
+                _ => "phc".to_string(),
+            })
+        };
+        let empty: [String; 3] = Default::default();
+        assert_eq!(report_addresses(false, &all).unwrap(), empty);
+        assert_eq!(report_addresses(true, &|_| None).unwrap(), empty);
+        assert_eq!(
+            report_addresses(true, &all).unwrap(),
+            ["https://k@h/1", "https://h", "phc"]
+        );
+        let half = |n: &str| all(n).filter(|_| !n.ends_with("KEY"));
+        assert!(report_addresses(true, &half).unwrap_err().contains("KEY"));
+        let http = |n: &str| all(n).map(|v| v.replace("https", "http"));
+        assert!(!report_addresses(true, &http).unwrap_err().contains("k@h"));
     }
 
     #[test]

@@ -61,16 +61,29 @@ fn main() {
         }
     }
     let baked = baked_source(release, keys, base, version);
+    for name in ["SENTRY_DSN", "POSTHOG_HOST", "POSTHOG_KEY"] {
+        println!("cargo:rerun-if-env-changed=SNAPOTTER_DESKTOP_{name}");
+    }
+    let [dsn, posthog_host, posthog_key] =
+        report_addresses(release, &|n| env::var(n).ok()).unwrap_or_else(|e| panic!("{e}"));
 
+    println!("cargo:rerun-if-env-changed=SNAPOTTER_DESKTOP_SYMBOLS");
+    let symbols = env::var("SNAPOTTER_DESKTOP_SYMBOLS").as_deref() == Ok("1");
     // rustc passes /DEBUG to link.exe on MSVC even with debug = 0 and
     // strip = "symbols", leaving CodeView, VC_FEATURE and POGO entries in the
     // PE debug directory. /DEBUG:NONE drops CodeView and /NOCOFFGRPINFO drops
-    // the remaining COFF group entry.
+    // the remaining COFF group entry. A build that keeps its PDB for crash
+    // reports needs the CodeView entry, whose GUID pairs the two; it names the
+    // PDB without a path.
     if env::var("PROFILE").as_deref() == Ok("release")
         && env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
         && env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc")
     {
-        println!("cargo:rustc-link-arg=/DEBUG:NONE");
+        if symbols {
+            println!("cargo:rustc-link-arg=/PDBALTPATH:snapotter-desktop.pdb");
+        } else {
+            println!("cargo:rustc-link-arg=/DEBUG:NONE");
+        }
         println!("cargo:rustc-link-arg=/NOCOFFGRPINFO");
     }
 
@@ -78,7 +91,7 @@ fn main() {
     fs::write(
         out,
         format!(
-            "pub const RELEASE_BASE: &str = {:?};\npub const RELEASE_VERSION: &str = {:?};\npub const RELEASE_KEYS: &[&str] = &{:?};\npub const RELEASE_UPDATE_ENDPOINT: &str = {:?};\n",
+            "pub const RELEASE_BASE: &str = {:?};\npub const RELEASE_VERSION: &str = {:?};\npub const RELEASE_KEYS: &[&str] = &{:?};\npub const RELEASE_UPDATE_ENDPOINT: &str = {:?};\npub const SENTRY_DSN: &str = {dsn:?};\npub const POSTHOG_HOST: &str = {posthog_host:?};\npub const POSTHOG_KEY: &str = {posthog_key:?};\n",
             baked.base, baked.version, baked.keys, baked.update_endpoint
         ),
     )

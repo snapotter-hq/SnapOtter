@@ -15,6 +15,7 @@
     "allow-copy-diagnostics",
     "allow-set-native-strings",
     "allow-quit-app",
+    "allow-report-page-error",
     "allow-wsl-memory-decline"
   ]
 }

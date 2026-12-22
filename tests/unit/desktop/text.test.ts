@@ -22,6 +22,7 @@ describe("setup page text helpers", () => {
     expect(setupAnalytics(null)).toEqual({ checked: true, locked: false });
     expect(setupAnalytics(false)).toEqual({ checked: false, locked: true });
     expect(setupAnalytics(true)).toEqual({ checked: true, locked: true });
+    expect(setupAnalytics(null, true)).toEqual({ checked: false, locked: false });
   });
 
   it("rounds a needed size the way the setup card does, so the disk card agrees", () => {

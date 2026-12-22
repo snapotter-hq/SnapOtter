@@ -26,6 +26,8 @@ describe("Windows NSIS packaging", () => {
       "wsl",
       "downloads",
       "logs",
+      "reports",
+      "analytics-choice.json",
       "shell.json",
       "wsl-setup.json",
       "pending-telemetry.json",

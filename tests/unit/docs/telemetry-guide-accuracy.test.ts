@@ -38,6 +38,7 @@ const REQUIRED_EVENTS = [
   "starter_job_clicked",
   "tool_run_degraded",
   "landing_cta_clicked",
+  "desktop_launched",
   "desktop_setup_started",
   "desktop_setup_completed",
   "desktop_setup_failed",
@@ -57,6 +58,12 @@ const REQUIRED_DESKTOP_MARKERS = [
   "host_free_disk_gb",
   "failed_stage",
   "target_version",
+  "first_run",
+  "previous_exit",
+  "os_version",
+  "webview_version",
+  "shell_version",
+  "engine_version",
 ];
 
 function guidePath(locale: string): string {

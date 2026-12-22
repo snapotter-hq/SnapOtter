@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter가 수집하는 익명 사용 데이터, 전송 시점, 데스크톱 첫 설정 선택이 동작하는 방식, 그리고 관리자가 인스턴스 전체의 제품 분석을 끄는 방법을 설명합니다."
-i18n_source_hash: bf287ec336e7
+i18n_source_hash: c4234a7a9ccd
 i18n_provenance: human
-i18n_output_hash: ccc2e2f48f1f
+i18n_output_hash: 6aac8ec1ec5e
 i18n_hash_version: 2
 ---
 
@@ -20,7 +20,8 @@ Anonymous Product Analytics는 모든 인스턴스에서 기본적으로 켜져 
 - pipeline_executed: 단계 수, 도구 id, 배치 플래그, 파일 수, 소요 시간, 상태.
 - ai_bundle_action: 번들 id, 작업 (`install_started`, `installed`, `install_failed`, `uninstalled`, `reset_environment`, `imported`), 소요 시간, 설치에 실패한 경우 고정 목록의 실패 범주 (`oom`, `network`, `disk`, `checksum`, `cpu_unsupported`, `timeout`, `other`). 설치 프로그램 출력, 경로, 오류 메시지는 전송되지 않습니다.
 - 데스크톱 설정: 설정 또는 부팅 시도가 시작되거나 준비 완료에 도달하거나 실패할 때 `desktop_setup_started`, `desktop_setup_completed`, `desktop_setup_failed`를 보냅니다. 트리거(`setup`, `upgrade`, `launch`, `retry`, `wake`), 지속 시간, 실패한 단계(`failed_stage`: `prereq`, `download`, `verify_sig`, `extract`, `vm_boot`, `health_timeout`, `disk_low`), snake_case 형식의 고정 오류 코드, Windows WSL 상태(`ready`, `unsupported_arm`, `missing_virt`, `missing_wsl`), 호스트 정보(`host_os`, `install_format`, `runtime_backend`)가 포함됩니다.
-- 데스크톱 사전 요구 사항 및 업데이트: 사전 요구 사항 카드 작업이 끝날 때 `desktop_prereq_action`을 보내며, 사전 요구 사항(`apparmor_policy`, `wsl_install`, `wsl_memory`, `wsl_update`, `wsl_reboot`, `blocked`), 결과(`completed`, `reboot_required`, `declined`, `failed`), 실패 시 오류 코드가 포함됩니다. 업데이트 확인이 끝날 때 `desktop_update_checked`를 보내며, 트리거(`auto`, `manual`), 결과(`up_to_date`, `available`, `failed`, `unavailable`), 선택적 서명된 `target_version`, 호스트 정보가 포함됩니다. 다운로드, 설치 또는 거절이 끝날 때 `desktop_update_action`을 보내며, 작업(`declined`, `download_started`, `download_completed`, `download_failed`, `install_started`, `install_completed`, `install_failed`), 선택적 `target_version`, 호스트 정보가 포함됩니다. 데스크톱 셸은 런타임이 준비될 때까지 이 이벤트를 로컬에 대기열로 보관하므로, 런타임 부팅 전 설정 실패는 다음 실행이나 재시도 때 보고됩니다. 고정된 열거 값, 식별자 형태의 코드, 버전만 포함하며 경로, 파일 이름, 메시지, 업데이터의 원시 오류는 보내지 않습니다.
+- 데스크톱 사전 요구 사항 및 업데이트: 사전 요구 사항 카드 작업이 끝날 때 `desktop_prereq_action`을 보내며, 사전 요구 사항(`apparmor_policy`, `wsl_install`, `wsl_memory`, `wsl_update`, `wsl_reboot`, `blocked`), 결과(`completed`, `reboot_required`, `declined`, `failed`), 실패 시 오류 코드가 포함됩니다. 업데이트 확인이 끝날 때 `desktop_update_checked`를 보내며, 트리거(`auto`, `manual`), 결과(`up_to_date`, `available`, `failed`, `unavailable`), 선택적 서명된 `target_version`, 호스트 정보가 포함됩니다. 다운로드, 설치 또는 거절이 끝날 때 `desktop_update_action`을 보내며, 작업(`declined`, `download_started`, `download_completed`, `download_failed`, `install_started`, `install_completed`, `install_failed`), 선택적 `target_version`, 호스트 정보가 포함됩니다. 앱이 이 이벤트를 PostHog에 직접 보내므로 끝내 완료되지 않은 설정도 집계되며, 컴퓨터가 오프라인인 동안에는 디스크에 보관합니다. 고정된 열거 값, 식별자 형태의 코드, 버전만 포함하며 경로, 파일 이름, 메시지, 업데이터의 원시 오류는 보내지 않습니다.
+- 데스크톱 앱 실행: 앱을 열 때마다 `desktop_launched`를 보내며, 첫 실행인지 여부(`first_run`)와 이전 실행이 어떻게 끝났는지(`previous_exit`: `none`, `clean`, `crash`, `killed`, `reboot`, `update`)가 포함됩니다. 모든 데스크톱 이벤트에는 운영 체제 버전(`os_version`), CPU 아키텍처, 앱과 런타임과 웹 뷰의 버전(`shell_version`, `engine_version`, `webview_version`)도 포함됩니다.
 - feedback_submitted 및 onboarding_survey_submitted: 제출된 피드백과 첫 설정 설문 응답, 출처, 설문 id, 프롬프트 변형 포함. 연락처 이름, 이메일, 회사는 연락 허용 상자를 체크한 경우에만 전송됩니다.
 - 프런트엔드 사용: 어떤 도구 페이지가 열리는지(`tool_opened`), 추가된 파일(`file_added`, 개수만), 도구 시작(`tool_started`), 다운로드(`result_downloaded`), 저장(`result_saved`), 검색(`search`, 결과 수만), 배치 처리(`batch_processed`), AI 번들 안내와 요청(`ai_bundle_prompted`, `ai_bundle_requested`), 오류 경계가 잡은 React 충돌(`tool_client_error`), 편집기 열기, 편집기 도구 사용, 편집기 내보내기 상태와 실패 이유(`editor_opened`, `editor_tool_used`, `editor_exported`), 파이프라인 열기, 단계 추가, 저장, 템플릿 선택(`pipeline_opened`, `pipeline_step_added`, `pipeline_saved`, `pipeline_template_selected`), 시작 작업 클릭(`starter_job_clicked`)과 도구 추천, 홈 페이지 파일 드롭(`home_file_dropped`)과 도구 추천(`home_tool_suggestion_clicked`), 자동화 안내 표시와 수락, 스폰서 클릭.
 - 피드백 안내: 안내가 표시되거나 닫힐 때(`feedback_prompt_shown`, `feedback_prompt_dismissed`), 출처, 설문 id, 변형, 닫기 종류(`close`, `dont_ask_again`, `snooze`).
@@ -28,6 +29,7 @@ Anonymous Product Analytics는 모든 인스턴스에서 기본적으로 켜져 
 - 페이지 조회: 경로가 바뀔 때 `$pageview`, `$pageleave`, `$web_vitals`. 보내기 전에 쿼리 문자열, 프래그먼트, 캠페인 매개변수, 광고 클릭 id가 제거됩니다.
 - 공개 SnapOtter 웹사이트: snapotter.com, docs.snapotter.com, demo.snapotter.com은 우리의 마케팅 및 문서 사이트이며 사용자의 인스턴스와 별개입니다. 랜딩과 문서 사이트는 페이지 조회, 클릭, 입력이 마스킹된 세션 재생, 히트맵, 데드 클릭, 웹 바이탈을 위해 PostHog를 사용하며, 자사 쿠키를 쓰고 동의 배너는 표시하지 않습니다. 세 사이트 모두 쿠키 없는 Cloudflare Web Analytics도 사용합니다. 랜딩 페이지는 `landing_cta_clicked`로 클릭한 버튼, 위치, 링크, 페이지 언어를 기록합니다.
 - 크래시 리포트: 오류 유형, 민감 정보가 제거된 오류 메시지(파일 이름, 경로, 이메일, 따옴표로 묶인 값 제거), 파일 기본 이름이 포함된 소스 스택, 그리고 AI 도구의 경우 파일 기본 이름만 포함된 Python 트레이스백.
+- 데스크톱 앱 충돌 보고서: 앱 자체가 충돌하거나 응답을 멈추거나 런타임을 설정 또는 시작하지 못하면, 런타임이 꺼져 있어도 앱이 직접 Sentry에 보고서를 보냅니다. 보고서에는 실패 유형, 오류 코드, 함수 주소, 위의 버전, 정해진 단어로 적은 앱의 마지막 단계가 포함됩니다. 로그 텍스트, 경로, 파일 이름, 앱 메모리 사본은 절대 포함되지 않습니다.
 
 ## 절대 수집하지 않는 정보 {#what-we-never-collect}
 
@@ -49,5 +51,7 @@ PostHog는 모든 서버와 마찬가지로 각 요청이 들어온 IP 주소를
 ## 끄는 방법 {#turning-it-off}
 
 관리자: Settings > System > Privacy에서 "Anonymous Product Analytics"를 끄세요. 인스턴스 전체에서 즉시 중단되며, 이후 PostHog나 Sentry로는 아무것도 전송되지 않습니다. 데스크톱 앱에서는 첫 설정 중에 **익명 사용 현황 및 충돌 보고서 공유** 상자의 체크를 해제하면 런타임이 시작되기 전에 같은 효과가 있습니다. 데이터를 절대 보낼 수 없는 이미지를 빌드하려면 `SNAPOTTER_ANALYTICS=off` 빌드 인수를 설정하세요.서버 환경에서 같은 `SNAPOTTER_ANALYTICS=off` 표기를 사용하면 다시 빌드하지 않고 런타임 킬 스위치로도 작동하며, `SNAPOTTER_TELEMETRY=off`와 `ANALYTICS_ENABLED=false`도 함께 쓸 수 있습니다(이 변수에는 0과 false도 유효합니다). 게시된 Docker Compose 파일은 이 변수들을 컨테이너로 전달합니다. 분석을 꺼도 위에서 설명한 데스크톱 업데이트 확인이나 사용자가 직접 시작한 다운로드(업데이트, Hugging Face의 선택적 AI 모델 또는 번들 등)는 멈추지 않습니다.
+
+데스크톱 앱에서 이를 끌 수 있는 곳은 Settings > System > Privacy뿐입니다. 앱은 런타임이 멈춰 있는 동안에도 선택을 기억하고, 아무것도 보내지 않으며, 대기 중이던 보고서를 삭제합니다. 이 설정은 초기 설정이 끝난 뒤에 사용할 수 있습니다. 그 전에도 아무것도 보내지 않으려면 SnapOtter를 열기 전에 사용자 계정에 환경 변수 `SNAPOTTER_TELEMETRY=off`를 설정하세요.
 
 분석이 이미 꺼진 상태로 새 인스턴스를 시작하려면 서버를 처음 부팅하기 전에 서버 환경에 `SNAPOTTER_ANALYTICS_DEFAULT=off`를 추가하세요. Docker Compose에서는 앱 서비스의 `environment:` 아래에 넣으세요. `.env`에만 설정하면 컨테이너에 전달되지 않습니다.

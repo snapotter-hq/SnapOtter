@@ -16,6 +16,8 @@ pub struct LaunchInputs<'a> {
     pub token: &'a str,
     pub instance_id: &'a str,
     pub analytics_off: bool,
+    /// The user's kill switch for this launch.
+    pub telemetry_killed: bool,
     pub bind_loopback: bool,
     pub facts: HostFacts,
     pub free_disk_bytes: u64,
@@ -96,6 +98,9 @@ pub fn build(i: &LaunchInputs<'_>) -> LaunchEnv {
     if i.analytics_off {
         set("SNAPOTTER_ANALYTICS_DEFAULT", "off");
     }
+    if i.telemetry_killed {
+        set("SNAPOTTER_TELEMETRY", "off");
+    }
     set("EMBEDDED_PG_PORT", &i.ports.pg.to_string());
     set("EMBEDDED_REDIS_PORT", &i.ports.redis.to_string());
     set("EMBEDDED_DB_PASSWORDS", "1");
@@ -150,6 +155,7 @@ mod tests {
             token: "ab".repeat(32).leak(),
             instance_id: "3f1c7a52-9a4e-4b8e-8f1d-2c6b9e0a7d41",
             analytics_off: true,
+            telemetry_killed: false,
             bind_loopback: true,
             facts: HostFacts {
                 os: HostOs::Linux,
@@ -251,6 +257,9 @@ mod tests {
         let env = build(&i);
         assert_eq!(env.get("HOST"), None);
         assert_eq!(env.get("SNAPOTTER_ANALYTICS_DEFAULT"), None);
+        assert_eq!(env.get("SNAPOTTER_TELEMETRY"), None);
+        i.telemetry_killed = true;
+        assert_eq!(build(&i).get("SNAPOTTER_TELEMETRY"), Some("off"));
         assert_eq!(env.get("SNAPOTTER_INSTALL_FORMAT"), None);
     }
 

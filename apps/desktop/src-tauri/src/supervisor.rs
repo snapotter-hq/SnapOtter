@@ -469,6 +469,7 @@ impl Supervisor {
         if let Err(e) = self.backend.cleanup_stale() {
             self.log(&format!("cleanup_stale: {e}"));
         }
+        self.find_lost_runtime();
         if self.runtime_installed() {
             self.boot(false, "launch");
         } else {
@@ -542,6 +543,7 @@ impl Supervisor {
             return;
         }
         self.report_failure(stage, code);
+        crate::reporting::failure(stage, code, detail, &self.layout.runtime_log());
         self.log(&format!("failed {} {code}: {detail}", stage.as_str()));
         let scrubber = self.scrubber();
         let log_tail = tail_lines(&self.layout.runtime_log(), DRAWER_LINES)
@@ -607,6 +609,37 @@ impl Supervisor {
         });
     }
 
+    /// After a damaged shell.json: the engine is still installed, so ask the
+    /// backend instead of setting up and downloading again. When it can't
+    /// say, the next launch asks again.
+    fn find_lost_runtime(&mut self) {
+        if self.cfg.recovered.is_none() {
+            return;
+        }
+        if self.cfg.installed_runtime.is_none() {
+            let found = match self.backend.installed_runtimes() {
+                Ok(v) => v,
+                Err(e) => return self.log(&format!("looking for an installed runtime: {e}")),
+            };
+            self.cfg.installed_runtime = if found.contains(&self.target) {
+                Some(self.target.clone())
+            } else {
+                // By number: "2.10.0-r1" sorts before "2.9.0-r1" as text.
+                found.into_iter().max_by_key(|v| {
+                    v.split(|c: char| !c.is_ascii_digit())
+                        .filter_map(|n| n.parse::<u64>().ok())
+                        .collect::<Vec<_>>()
+                })
+            };
+            self.log(&format!(
+                "shell.json was damaged; installed runtime: {}",
+                self.cfg.installed_runtime.as_deref().unwrap_or("none")
+            ));
+        }
+        self.cfg.recovered = None;
+        self.save_cfg();
+    }
+
     fn runtime_installed(&self) -> bool {
         self.cfg.installed_runtime.as_deref() == Some(self.target.as_str())
             && self
@@ -622,6 +655,7 @@ impl Supervisor {
                 if matches!(self.state, ShellState::NeedsSetup { .. }) {
                     if self.cfg.analytics_first_boot.is_none() {
                         self.cfg.analytics_first_boot = Some(analytics);
+                        self.cfg.analytics_unknown = false;
                         self.save_cfg();
                     }
                     self.install_and_boot();
@@ -953,6 +987,7 @@ impl Supervisor {
                 .map(String::from)
                 .collect(),
             analytics_saved: self.cfg.analytics_first_boot,
+            analytics_unknown: self.cfg.analytics_unknown,
         };
         self.set(needs);
     }
@@ -1175,11 +1210,15 @@ impl Supervisor {
 
         let session = token::new_session_token();
         self.last_session = Some(session.clone());
+        let (opted_out, telemetry_killed) = crate::reporting::engine_analytics();
         let env = launch_env::build(&LaunchInputs {
             ports: &ports,
             token: &session,
             instance_id: &self.cfg.instance_id,
-            analytics_off: self.cfg.analytics_first_boot == Some(false),
+            analytics_off: self.cfg.analytics_unknown
+                || self.cfg.analytics_first_boot == Some(false)
+                || opted_out,
+            telemetry_killed,
             bind_loopback: self.backend.bind_loopback(),
             facts: self.backend.host_facts(),
             free_disk_bytes: self.backend.free_disk_bytes().unwrap_or(0),
@@ -2151,6 +2190,81 @@ mod tests {
         quit(&again);
     }
 
+    fn lost_choice(c: &mut ShellConfig) {
+        c.recovered = Some("invalid".into());
+        c.analytics_unknown = true;
+    }
+
+    fn analytics_default(r: &Rig) -> Option<String> {
+        let calls = r.calls.lock().unwrap();
+        let env = calls.last_env.as_ref().expect("the runtime never started");
+        env.get("SNAPOTTER_ANALYTICS_DEFAULT").map(String::from)
+    }
+
+    #[test]
+    fn a_damaged_config_finds_the_installed_engine_and_boots_with_analytics_off() {
+        let r = rig(
+            |b| b.installed.lock().unwrap().push(V.into()),
+            lost_choice,
+            false,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(*r.download_count.lock().unwrap(), 0);
+        assert_eq!(analytics_default(&r).as_deref(), Some("off"));
+        quit(&r);
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.installed_runtime.as_deref(), Some(V));
+        assert_eq!(saved.recovered, None);
+        // Nobody chose anything, so it isn't recorded as the user's answer.
+        assert_eq!(saved.analytics_first_boot, None);
+        assert!(saved.analytics_unknown);
+    }
+
+    #[test]
+    fn a_damaged_config_finds_the_newest_of_several_older_engines() {
+        let r = rig(
+            |b| {
+                let mut all = b.installed.lock().unwrap();
+                all.extend(["1.10.0-r1", "1.9.0-r2", "1.9.0-r1"].map(String::from));
+            },
+            lost_choice,
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.installed_runtime.as_deref(), Some("1.10.0-r1"));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_damaged_config_with_an_older_engine_asks_about_analytics_again() {
+        let r = rig(
+            |b| b.installed.lock().unwrap().push("2.2.0-r1".into()),
+            lost_choice,
+            true,
+        );
+        let setup = wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert!(
+            matches!(
+                setup,
+                ShellState::NeedsSetup {
+                    is_upgrade: true,
+                    analytics_saved: None,
+                    analytics_unknown: true,
+                    ..
+                }
+            ),
+            "{setup:?}"
+        );
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(analytics_default(&r), None);
+        quit(&r);
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.analytics_first_boot, Some(true));
+        assert!(!saved.analytics_unknown);
+    }
+
     #[test]
     fn a_warm_launch_boots_without_the_network() {
         let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), false);
@@ -2878,6 +2992,7 @@ mod tests {
                 is_upgrade: false,
                 notes: vec![],
                 analytics_saved: None,
+                analytics_unknown: false,
             }
         );
         let saved = config::load_or_create(&r.cfg_path).unwrap();
@@ -2904,6 +3019,7 @@ mod tests {
                 is_upgrade: false,
                 notes: vec![],
                 analytics_saved: None,
+                analytics_unknown: false,
             }
         );
         assert!(!r

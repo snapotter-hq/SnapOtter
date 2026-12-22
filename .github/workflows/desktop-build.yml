@@ -87,6 +87,7 @@ jobs:
       - name: Bundles (static AppImage runtime and no test hooks are checked inside)
         env:
           BWRAP_SOURCE: ${{ runner.temp }}/bwrap
+          SNAPOTTER_DESKTOP_SYMBOLS: "1"
         run: bash apps/desktop/scripts/build-linux.sh
 
   manifest-cross-check:
@@ -243,15 +244,23 @@ jobs:
           cargo test --release --features fleet-test backend::windows
       - name: Unsigned NSIS installer (release-shaped, no fleet hooks)
         working-directory: apps/desktop
+        env:
+          SNAPOTTER_DESKTOP_SYMBOLS: "1"
+          CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
         run: |
           home=${USERPROFILE//\\//}
           workspace=${GITHUB_WORKSPACE//\\//}
           CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$home=/build/home"$'\x1f'"--remap-path-prefix=$workspace=/build/src"
           export CARGO_ENCODED_RUSTFLAGS
           pnpm tauri build --config src-tauri/tauri.release.conf.json
-      - name: No test hooks in the shell binary, and the installer exists
+      - name: No test hooks in the shell binary, its symbols pair with it, and the installer exists
+        env:
+          SNAPOTTER_DESKTOP_SYMBOLS: "1"
         run: |
-          bash apps/desktop/scripts/check-release-binary.sh apps/desktop/src-tauri/target/release/snapotter-desktop.exe
+          exe=apps/desktop/src-tauri/target/release/snapotter-desktop.exe
+          bash apps/desktop/scripts/check-release-binary.sh "$exe"
+          bash apps/desktop/scripts/symbols.sh collect "$exe"
+          bash apps/desktop/scripts/symbols.sh check "$exe"
           ls apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
 
   macos:
@@ -290,4 +299,6 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --lib backend::macos
       - name: Build and check the test .dmg (fails on test hooks, a missing entitlement or backdrop)
+        env:
+          SNAPOTTER_DESKTOP_SYMBOLS: "1"
         run: bash apps/desktop/scripts/build-macos.sh "$RUNNER_TEMP/dist-macos"

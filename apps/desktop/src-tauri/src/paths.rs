@@ -60,19 +60,44 @@ impl Layout {
         self.root.join("webview-cleanup")
     }
 
+    /// The shell's copy of the analytics choice (reporting/consent.rs).
+    /// Remove SnapOtter Data keeps it, so an opt-out survives.
+    pub fn analytics_choice(&self) -> PathBuf {
+        self.root.join("analytics-choice.json")
+    }
+
+    /// Crash and error reports waiting to be sent (reporting/mod.rs).
+    pub fn reports(&self) -> PathBuf {
+        self.root.join("reports")
+    }
+
     /// Removes the shell-owned data under the root: logs, artifact
-    /// downloads, queued telemetry and an unconfirmed update marker. The
+    /// downloads, queued telemetry, an unconfirmed update marker and damaged
+    /// copies of `shell.json`. The
     /// backend deletes runtimes and user data; `shell.lock` stays because
     /// this process holds it, and `shell.json` is replaced with a fresh one
     /// by the caller.
     pub fn clear_data(&self) -> io::Result<()> {
         let mut first = None;
+        let damaged = fs::read_dir(&self.root)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|e| {
+                e.file_name()
+                    .to_string_lossy()
+                    .starts_with(crate::config::DAMAGED)
+            })
+            .map(|e| e.path());
         for path in [
             self.logs(),
             self.downloads(),
             self.telemetry_queue(),
             self.pending_update(),
-        ] {
+        ]
+        .into_iter()
+        .chain(damaged)
+        {
             let result = if path.is_file() {
                 fs::remove_file(&path)
             } else {
@@ -617,9 +642,12 @@ mod tests {
         fs::write(l.shell_config(), b"{}").unwrap();
         fs::write(l.telemetry_queue(), b"[]").unwrap();
         fs::write(l.pending_update(), b"2.4.1").unwrap();
+        let damaged = l.root().join("shell.json.damaged-2");
+        fs::write(&damaged, b"{").unwrap();
         l.clear_data().unwrap();
         assert!(!l.logs().exists());
         assert!(!l.downloads().exists());
+        assert!(!damaged.exists());
         assert!(!l.telemetry_queue().exists());
         assert!(!l.pending_update().exists());
         assert!(l.shell_lock().exists());

@@ -268,7 +268,22 @@ pub fn start_setup(
     state: State<'_, AppState>,
 ) -> Result<(), String> {
     guard(&webview)?;
+    crate::reporting::setup_answered(analytics);
     send(&state, Command::StartSetup { analytics });
+    Ok(())
+}
+
+/// An uncaught error on the bundled page: a known error name and a place in
+/// the bundled script, never the message.
+#[tauri::command]
+pub fn report_page_error(
+    name: String,
+    line: u32,
+    column: u32,
+    webview: Webview,
+) -> Result<(), String> {
+    guard(&webview)?;
+    crate::reporting::page_error(&name, line, column);
     Ok(())
 }
 

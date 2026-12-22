@@ -265,6 +265,7 @@ mod tests {
             token: &token,
             instance_id,
             analytics_off: true,
+            telemetry_killed: false,
             bind_loopback: false,
             facts: HostFacts {
                 os: HostOs::Darwin,
