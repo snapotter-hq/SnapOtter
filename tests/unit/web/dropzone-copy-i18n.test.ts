@@ -19,7 +19,7 @@ const IMAGE_WORDS: Record<string, string[]> = {
   // "imagen" misses "imágenes" (the plural carries an accent), so both stems.
   es: ["imagen", "imágen", "foto"],
   fr: ["image", "photo"],
-  hi: ["इमेज", "छवि", "चित्र", "फोटो"],
+  hi: ["इमेज", "छवि", "चित्र", "फोटो", "फ़ोटो"],
   id: ["gambar", "foto"],
   it: ["immagin", "foto"],
   ja: ["画像", "写真"],
