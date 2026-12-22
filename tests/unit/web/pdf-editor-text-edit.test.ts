@@ -1,6 +1,6 @@
 import type { InspectSpan } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
-import { borderSamples, medianColor } from "@/lib/pdf-editor/bg-sample";
+import { borderSamples, createColorCache, medianColor } from "@/lib/pdf-editor/bg-sample";
 import {
   dirAngle,
   findSpanEdit,
@@ -166,5 +166,26 @@ describe("TEXT_OVERFLOW preview", () => {
     expect(isRtlText("Hello مرحبا")).toBe(false);
     expect(runsIntoNextSpan(edit, 90, true, [before])).toBe(true);
     expect(runsIntoNextSpan(edit, 90, false, [before])).toBe(false);
+  });
+});
+
+describe("mask colour cache", () => {
+  it("keeps at most its limit, dropping the least recently used colour", () => {
+    const cache = createColorCache(2);
+    cache.set("a", "#000001");
+    cache.set("b", "#000002");
+    expect(cache.get("a")).toBe("#000001");
+    cache.set("c", "#000003");
+    expect(cache.get("b")).toBeUndefined();
+    expect(cache.get("a")).toBe("#000001");
+    expect(cache.get("c")).toBe("#000003");
+    expect(cache.size()).toBe(2);
+  });
+
+  it("forgets everything on clear", () => {
+    const cache = createColorCache(4);
+    cache.set("a", "#000001");
+    cache.clear();
+    expect(cache.get("a")).toBeUndefined();
   });
 });

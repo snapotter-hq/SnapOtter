@@ -2,7 +2,7 @@ import { applyMatrix, type EditObject, type Rect } from "@snapotter/shared";
 import { TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { sampleCanvasBackground } from "@/lib/pdf-editor/bg-sample";
+import { createColorCache, sampleCanvasBackground } from "@/lib/pdf-editor/bg-sample";
 import type { PreviewFontCss } from "@/lib/pdf-editor/fonts";
 import {
   dirAngle,
@@ -29,7 +29,14 @@ export const CANVAS_RENDERED_EVENT = "pe-canvas-rendered";
 /** How far outside the text box the background is read, in points. */
 const RING_PT = 1.5;
 
-const maskColors = new Map<string, string>();
+/** Boxes whose background is remembered; a few pages' worth of spans. */
+const MASK_CACHE_LIMIT = 2000;
+const maskColors = createColorCache(MASK_CACHE_LIMIT);
+
+// Keys hold page ids, which a new session may reuse for different pages.
+usePdfEditorStore.subscribe((state, previous) => {
+  if (state.session?.id !== previous.session?.id) maskColors.clear();
+});
 
 function boxKey(pageId: string, r: Rect): string {
   return `${pageId}:${r.x0.toFixed(2)},${r.y0.toFixed(2)},${r.x1.toFixed(2)},${r.y1.toFixed(2)}`;

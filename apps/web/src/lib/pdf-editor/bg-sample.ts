@@ -109,3 +109,39 @@ export function sampleCanvasBackground(
     return null;
   }
 }
+
+export interface ColorCache {
+  get(key: string): string | undefined;
+  set(key: string, color: string): void;
+  size(): number;
+  clear(): void;
+}
+
+/**
+ * Sampled colours by key, least recently used dropped past `limit`, so a long
+ * session scrolling through many pages does not keep every box it ever saw.
+ */
+export function createColorCache(limit: number): ColorCache {
+  // A Map iterates in insertion order: re-inserting on use keeps the oldest first.
+  const entries = new Map<string, string>();
+  return {
+    get(key) {
+      const color = entries.get(key);
+      if (color === undefined) return undefined;
+      entries.delete(key);
+      entries.set(key, color);
+      return color;
+    },
+    set(key, color) {
+      entries.delete(key);
+      entries.set(key, color);
+      while (entries.size > limit) {
+        const oldest = entries.keys().next().value;
+        if (oldest === undefined) break;
+        entries.delete(oldest);
+      }
+    },
+    size: () => entries.size,
+    clear: () => entries.clear(),
+  };
+}
