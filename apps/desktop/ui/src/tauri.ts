@@ -31,6 +31,7 @@ export type ShellState =
       notes: string[];
       /** The choice a first Start saved; the supervisor keeps it. */
       analytics_saved: boolean | null;
+      analytics_unknown: boolean;
     }
   | { phase: "needs_prereq"; prereq: Prereq; declined: boolean }
   | { phase: "prereq_running"; prereq: Prereq }

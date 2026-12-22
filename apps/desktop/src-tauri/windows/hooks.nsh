@@ -283,6 +283,7 @@ SnapOtterPostDone:
     RMDir /r "$LOCALAPPDATA\SnapOtter\downloads"
     RMDir /r "$LOCALAPPDATA\SnapOtter\logs"
     Delete "$LOCALAPPDATA\SnapOtter\shell.json"
+    Delete "$LOCALAPPDATA\SnapOtter\shell.json.damaged*"
     Delete "$LOCALAPPDATA\SnapOtter\shell.lock"
     Delete "$LOCALAPPDATA\SnapOtter\wsl-setup.json"
     Delete "$LOCALAPPDATA\SnapOtter\webview-cleanup"

@@ -455,6 +455,11 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     // On by default, also when shell.json can't be read: an update may be
     // what fixes it.
     let check_updates = cfg.as_ref().map(|c| c.check_updates).unwrap_or(true);
+    if let Some(why) = cfg.as_ref().ok().and_then(|c| c.recovered.as_ref()) {
+        log.line(&format!(
+            "shell.json was damaged, starting without it: {why}"
+        ));
+    }
     let install_format = backend.as_ref().ok().and_then(|b| b.install_format());
 
     let state = Arc::new(Mutex::new(ShellState::Checking));

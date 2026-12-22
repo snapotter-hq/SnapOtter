@@ -45,10 +45,14 @@ export function diskUnitFields(units: Units, locale: string) {
 /**
  * The setup card's analytics box. Once a Start has saved a choice the
  * supervisor keeps it, so the box shows that choice and can't be changed
- * here (Settings can).
+ * here (Settings can). An earlier choice that was lost is asked for again,
+ * unticked, so an opt-out can't turn into an opt-in unnoticed.
  */
-export function setupAnalytics(saved: boolean | null): { checked: boolean; locked: boolean } {
-  return saved === null ? { checked: true, locked: false } : { checked: saved, locked: true };
+export function setupAnalytics(
+  saved: boolean | null,
+  unknown = false,
+): { checked: boolean; locked: boolean } {
+  return saved === null ? { checked: !unknown, locked: false } : { checked: saved, locked: true };
 }
 
 export function formatEta(seconds: number, time: TimeUnits): string {

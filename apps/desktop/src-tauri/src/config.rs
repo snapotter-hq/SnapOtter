@@ -4,7 +4,8 @@
 
 use std::fs;
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
@@ -45,6 +46,14 @@ pub struct ShellConfig {
     pub setup_download_bytes: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub setup_disk_bytes: Option<u64>,
+    /// Why this file replaced a damaged one, until the supervisor has asked
+    /// the backend which runtimes are installed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recovered: Option<String>,
+    /// The analytics choice was lost with a damaged file. Analytics starts
+    /// off and setup's checkbox unticked until the user chooses again.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub analytics_unknown: bool,
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
@@ -73,6 +82,8 @@ impl ShellConfig {
             check_updates: true,
             setup_download_bytes: None,
             setup_disk_bytes: None,
+            recovered: None,
+            analytics_unknown: false,
             extra: serde_json::Map::new(),
         }
     }
@@ -86,9 +97,11 @@ pub fn valid_instance_id(id: &str) -> bool {
     }
 }
 
+/// A damaged file never stops the launch: it is set aside, and what still
+/// reads in it carries over to its replacement.
 pub fn load_or_create(path: &Path) -> Result<ShellConfig, ConfigError> {
-    let text = match fs::read_to_string(path) {
-        Ok(t) => t,
+    let bytes = match read(path) {
+        Ok(b) => b,
         Err(e) if e.kind() == io::ErrorKind::NotFound => {
             let cfg = ShellConfig::fresh();
             save(path, &cfg).map_err(|e| ConfigError {
@@ -97,30 +110,83 @@ pub fn load_or_create(path: &Path) -> Result<ShellConfig, ConfigError> {
             })?;
             return Ok(cfg);
         }
-        Err(e) => {
-            return Err(ConfigError {
-                code: "config_unreadable",
-                detail: e.to_string(),
-            })
-        }
+        Err(e) => return Ok(recover(path, &[], &format!("unreadable: {e}"))),
     };
-    let cfg: ShellConfig = serde_json::from_str(&text).map_err(|e| ConfigError {
-        code: "config_invalid",
-        detail: e.to_string(),
-    })?;
-    if cfg.schema != 1 {
-        return Err(ConfigError {
-            code: "config_invalid",
-            detail: format!("schema {}", cfg.schema),
-        });
+    let why = match serde_json::from_slice::<ShellConfig>(&bytes) {
+        Ok(cfg) if cfg.schema != 1 => format!("schema {}", cfg.schema),
+        Ok(cfg) if !valid_instance_id(&cfg.instance_id) => "bad instance_id".into(),
+        Ok(cfg) => return Ok(cfg),
+        Err(e) => format!("invalid: {e}"),
+    };
+    Ok(recover(path, &bytes, &why))
+}
+
+/// Tries for a second before calling the file unreadable: on Windows a virus
+/// scanner can hold it for a moment.
+fn read(path: &Path) -> io::Result<Vec<u8>> {
+    let mut tries = 0;
+    loop {
+        match fs::read(path) {
+            Err(e) if e.kind() != io::ErrorKind::NotFound && tries < 10 => {
+                tries += 1;
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            result => return result,
+        }
     }
-    if !valid_instance_id(&cfg.instance_id) {
-        return Err(ConfigError {
-            code: "config_invalid",
-            detail: "instance_id".into(),
-        });
+}
+
+/// A failure to move or write a file is only noted. This launch then runs on
+/// the values in memory, and the next one recovers again.
+fn recover(path: &Path, bytes: &[u8], why: &str) -> ShellConfig {
+    let mut cfg = salvage(bytes);
+    let mut note = why.to_string();
+    match set_aside(path) {
+        Ok(kept) => note.push_str(&format!("; kept as {}", kept.display())),
+        Err(e) => note.push_str(&format!("; setting it aside failed: {e}")),
     }
-    Ok(cfg)
+    cfg.analytics_unknown = cfg.analytics_first_boot.is_none();
+    cfg.recovered = Some(note);
+    if let Err(e) = save(path, &cfg) {
+        if let Some(note) = &mut cfg.recovered {
+            note.push_str(&format!("; writing a new one failed: {e}"));
+        }
+    }
+    cfg
+}
+
+/// A fresh config with every field of the damaged one that reads on its own.
+fn salvage(bytes: &[u8]) -> ShellConfig {
+    let mut cfg = ShellConfig::fresh();
+    let Ok(serde_json::Value::Object(old)) = serde_json::from_slice(bytes) else {
+        return cfg;
+    };
+    for (key, value) in old {
+        let Ok(serde_json::Value::Object(mut fields)) = serde_json::to_value(&cfg) else {
+            break;
+        };
+        fields.insert(key, value);
+        match serde_json::from_value::<ShellConfig>(fields.into()) {
+            Ok(next) if next.schema == 1 && valid_instance_id(&next.instance_id) => cfg = next,
+            _ => {}
+        }
+    }
+    cfg
+}
+
+/// Names the damaged files share: shell.json.damaged, then -2, -3 and on.
+pub const DAMAGED: &str = "shell.json.damaged";
+
+fn set_aside(path: &Path) -> io::Result<PathBuf> {
+    let first = path.with_file_name(DAMAGED);
+    let mut kept = first.clone();
+    let mut n = 2;
+    while kept.symlink_metadata().is_ok() {
+        kept = first.with_file_name(format!("{DAMAGED}-{n}"));
+        n += 1;
+    }
+    fs::rename(path, &kept)?;
+    Ok(kept)
 }
 
 pub fn save(path: &Path, cfg: &ShellConfig) -> io::Result<()> {
@@ -207,16 +273,86 @@ mod tests {
         assert!(!load_or_create(&path).unwrap().check_updates);
     }
 
-    #[test]
-    fn a_bad_instance_id_is_refused_rather_than_replaced() {
+    const ID: &str = "3f1c7a52-9a4e-4b8e-8f1d-2c6b9e0a7d41";
+
+    fn load_damaged(content: &[u8]) -> (tempfile::TempDir, std::path::PathBuf, ShellConfig) {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("shell.json");
-        fs::write(
-            &path,
-            r#"{"schema":1,"instance_id":"3F1C7A52-9A4E-4B8E-8F1D-2C6B9E0A7D41"}"#,
-        )
-        .unwrap();
-        assert_eq!(load_or_create(&path).unwrap_err().code, "config_invalid");
+        fs::write(&path, content).unwrap();
+        let cfg = load_or_create(&path).unwrap();
+        assert_eq!(
+            fs::read(dir.path().join("shell.json.damaged")).unwrap(),
+            content,
+            "the damaged file is kept as it was"
+        );
+        (dir, path, cfg)
+    }
+
+    #[test]
+    fn a_file_that_is_not_json_is_set_aside_and_replaced() {
+        for content in [
+            &b""[..],
+            &b"\0\0\0\0\0\0\0\0"[..],
+            &br#"{"schema":1,"instance_id":"3f1c7a52-9a4e-4b8e-8f"#[..],
+            &b"\xff\xfe{}"[..],
+            &b"[]"[..],
+        ] {
+            let (_dir, path, cfg) = load_damaged(content);
+            assert!(valid_instance_id(&cfg.instance_id));
+            assert_eq!(cfg.analytics_first_boot, None);
+            // The next launch reads the replacement, not a fresh one.
+            assert_eq!(load_or_create(&path).unwrap(), cfg);
+        }
+    }
+
+    #[test]
+    fn a_damaged_file_keeps_every_field_that_still_reads() {
+        let (_dir, _path, cfg) = load_damaged(
+            format!(
+                r#"{{"schema":1,"instance_id":"{ID}","port":1349,"pg_port":"x","redis_port":70000,
+                "analytics_first_boot":false,"installed_runtime":"2.4.0-r1","gpu":"sideways",
+                "check_updates":false,"wsl":{{"distro":"SnapOtter"}}}}"#
+            )
+            .as_bytes(),
+        );
+        assert_eq!(cfg.instance_id, ID);
+        assert_eq!(cfg.port, Some(1349));
+        assert_eq!((cfg.pg_port, cfg.redis_port), (None, None));
+        assert_eq!(cfg.analytics_first_boot, Some(false));
+        assert_eq!(cfg.installed_runtime.as_deref(), Some("2.4.0-r1"));
+        assert_eq!(cfg.gpu, GpuMode::Auto);
+        assert!(!cfg.check_updates);
+        assert_eq!(cfg.extra["wsl"]["distro"], "SnapOtter");
+    }
+
+    #[test]
+    fn a_bad_instance_id_or_schema_costs_only_itself() {
+        let (_dir, _path, cfg) = load_damaged(
+            br#"{"schema":7,"instance_id":"3F1C7A52-9A4E-4B8E-8F1D-2C6B9E0A7D41","port":1349}"#,
+        );
+        assert_eq!(cfg.schema, 1);
+        assert!(valid_instance_id(&cfg.instance_id));
+        assert_eq!(cfg.port, Some(1349));
+    }
+
+    #[test]
+    fn a_second_damaged_file_does_not_replace_the_first() {
+        let (dir, path, _) = load_damaged(b"first");
+        fs::write(&path, b"second").unwrap();
+        load_or_create(&path).unwrap();
+        let read = |name: &str| fs::read(dir.path().join(name)).unwrap();
+        assert_eq!(read("shell.json.damaged"), b"first");
+        assert_eq!(read("shell.json.damaged-2"), b"second");
+    }
+
+    #[test]
+    fn something_unreadable_in_its_place_is_set_aside_too() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("shell.json");
+        fs::create_dir(&path).unwrap();
+        load_or_create(&path).unwrap();
+        assert!(dir.path().join("shell.json.damaged").is_dir());
+        assert!(path.is_file());
     }
 
     #[test]

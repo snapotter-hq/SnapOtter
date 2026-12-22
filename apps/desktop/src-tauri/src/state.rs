@@ -46,6 +46,9 @@ pub enum ShellState {
         /// The analytics choice already saved in shell.json, which a later
         /// Start can't change; None until the first Start.
         analytics_saved: Option<bool>,
+        /// An earlier choice was lost with a damaged shell.json. The checkbox
+        /// is offered again, unticked, also when the card is an upgrade.
+        analytics_unknown: bool,
     },
     NeedsPrereq {
         prereq: Prereq,
@@ -189,6 +192,7 @@ mod tests {
                 is_upgrade: false,
                 notes: vec![],
                 analytics_saved: None,
+                analytics_unknown: false,
             },
             ShellState::NeedsPrereq {
                 prereq: p.clone(),

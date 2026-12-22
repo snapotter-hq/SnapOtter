@@ -117,8 +117,10 @@ export function Setup({
   locale: string;
   onStart: (analytics: boolean) => void;
 }) {
-  const saved = setupAnalytics(state.phase === "needs_setup" ? state.analytics_saved : null);
-  const [analytics, setAnalytics] = useState(saved.checked);
+  const lost = state.phase === "needs_setup" && state.analytics_unknown;
+  const saved = setupAnalytics(state.phase === "needs_setup" ? state.analytics_saved : null, lost);
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const analytics = saved.locked ? saved.checked : (choice ?? saved.checked);
   const notes = t.notes as Record<string, string>;
   return (
     <main className="screen">
@@ -141,14 +143,14 @@ export function Setup({
                 </p>
               ) : null,
             )}
-            {!state.is_upgrade && (
+            {(!state.is_upgrade || lost) && (
               <label className="check">
                 <input
                   type="checkbox"
                   data-testid="setup-analytics-checkbox"
-                  checked={saved.locked ? saved.checked : analytics}
+                  checked={analytics}
                   disabled={saved.locked}
-                  onChange={(e) => setAnalytics(e.target.checked)}
+                  onChange={(e) => setChoice(e.target.checked)}
                 />
                 <span>
                   {t.setup.analytics}
