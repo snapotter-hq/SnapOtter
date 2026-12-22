@@ -10,6 +10,7 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
 use serde::Deserialize;
 use tauri::{AppHandle, Manager, State, Url, Webview};
@@ -282,7 +283,8 @@ pub fn retry(webview: Webview, state: State<'_, AppState>) -> Result<(), String>
 #[tauri::command]
 pub fn repair_runtime(webview: Webview, state: State<'_, AppState>) -> Result<(), String> {
     guard(&webview)?;
-    send(&state, Command::Repair);
+    let asked = Instant::now();
+    send(&state, Command::Repair { asked });
     Ok(())
 }
 

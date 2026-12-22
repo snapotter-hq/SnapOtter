@@ -63,7 +63,12 @@ pub enum Command {
         analytics: bool,
     },
     Retry,
-    Repair,
+    /// Remove the runtime and install it again.
+    Repair {
+        /// When the user asked, so a click that waited out a phase change
+        /// can be told from one about the current screen.
+        asked: Instant,
+    },
     RunPrereq,
     UseNewPort,
     /// Navigate the window back to the app (from the diagnostics page).
@@ -640,7 +645,15 @@ impl Supervisor {
                     self.resume();
                 }
             }
-            Command::Repair => {
+            Command::Repair { asked } => {
+                // Commands wait while a setup, a start or another repair
+                // runs. A click from before the current phase was about a
+                // runtime that has been replaced or started since, and
+                // running it now would delete a good one.
+                if asked < self.phase_since {
+                    self.log("repair skipped: the runtime changed after the click");
+                    return;
+                }
                 if let Err(e) = self.stop_runtime() {
                     self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
                     return;
@@ -1473,6 +1486,9 @@ mod tests {
             }
             if self.download_hangs.load(Ordering::SeqCst) {
                 while progress(1) {
+                    if !self.download_hangs.load(Ordering::SeqCst) {
+                        return Ok(p);
+                    }
                     std::thread::sleep(Duration::from_millis(5));
                 }
                 return Err(SourceError::new("cancelled", ""));
@@ -1934,6 +1950,22 @@ mod tests {
         assert_eq!(saved.analytics_first_boot, Some(false));
         assert_eq!(saved.port, Some(1349));
         quit(&r);
+    }
+
+    /// A click on Repair, now.
+    fn repair() -> Command {
+        Command::Repair {
+            asked: Instant::now(),
+        }
+    }
+
+    fn removals(r: &Rig) -> usize {
+        let calls = r.calls.lock().unwrap();
+        calls
+            .log
+            .iter()
+            .filter(|l| l.starts_with("remove "))
+            .count()
     }
 
     fn installs(r: &Rig) -> Vec<String> {
@@ -2661,7 +2693,7 @@ mod tests {
         );
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
         r.states.lock().unwrap().clear();
-        r.tx.send(Command::Repair).unwrap();
+        r.tx.send(repair()).unwrap();
         wait_for(&r, "ready again", |s| *s == ShellState::Ready);
         let log = r.calls.lock().unwrap().log.clone();
         let removed = log
@@ -2677,6 +2709,57 @@ mod tests {
             .iter()
             .any(|s| matches!(s, ShellState::NeedsSetup { .. })));
         quit(&r);
+    }
+
+    #[test]
+    fn repair_clicked_during_a_download_keeps_the_runtime_it_installs() {
+        let r = rig(|_| {}, |_| {}, true);
+        r.download_hangs.store(true, Ordering::SeqCst);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "downloading", |s| {
+            matches!(s, ShellState::Downloading { .. })
+        });
+        r.tx.send(repair()).unwrap();
+        r.download_hangs.store(false, Ordering::SeqCst);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        // Quit is queued behind the repair, so by now it has been handled.
+        quit(&r);
+        assert_eq!(installs(&r).len(), 1);
+        assert_eq!(removals(&r), 0);
+    }
+
+    #[test]
+    fn repair_clicked_during_a_start_keeps_the_runtime_that_comes_up() {
+        let r = rig(|_| {}, |_| {}, true);
+        r.ready.store(false, Ordering::SeqCst);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "starting", |s| matches!(s, ShellState::Starting { .. }));
+        r.tx.send(repair()).unwrap();
+        r.ready.store(true, Ordering::SeqCst);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        quit(&r);
+        assert_eq!(removals(&r), 0);
+    }
+
+    #[test]
+    fn a_double_click_on_repair_repairs_once() {
+        let r = rig(
+            |_| {},
+            |c| {
+                c.installed_runtime = Some(V.into());
+                c.analytics_first_boot = Some(false);
+            },
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        r.states.lock().unwrap().clear();
+        r.tx.send(repair()).unwrap();
+        r.tx.send(repair()).unwrap();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        quit(&r);
+        assert_eq!(removals(&r), 1);
     }
 
     #[test]
@@ -3110,7 +3193,7 @@ mod tests {
             true,
         );
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
-        r.tx.send(Command::Repair).unwrap();
+        r.tx.send(repair()).unwrap();
         let deadline = Instant::now() + Duration::from_secs(10);
         while r.calls.lock().unwrap().stops < 1 {
             assert!(Instant::now() < deadline, "Repair never tried to stop");
@@ -3156,7 +3239,7 @@ mod tests {
         let r = rig(|_| {}, |_| {}, false);
         wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
         r.manifest_down.store(false, Ordering::SeqCst);
-        r.tx.send(Command::Repair).unwrap();
+        r.tx.send(repair()).unwrap();
         wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
         assert_eq!(*r.download_count.lock().unwrap(), 0);
         r.tx.send(Command::StartSetup { analytics: false }).unwrap();

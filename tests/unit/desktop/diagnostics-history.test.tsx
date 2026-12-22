@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   openApp: vi.fn(),
   retry: vi.fn(),
   startSetup: vi.fn(),
+  repair: vi.fn(),
 }));
 
 vi.mock("../../../apps/desktop/ui/src/tauri.js", () => ({
@@ -26,7 +27,7 @@ vi.mock("../../../apps/desktop/ui/src/tauri.js", () => ({
     openApp: mocks.openApp,
     retry: mocks.retry,
     startSetup: mocks.startSetup,
-    repair: vi.fn(),
+    repair: mocks.repair,
     quit: vi.fn(),
   },
 }));
@@ -132,5 +133,46 @@ describe("leaving Diagnostics while the app isn't running", () => {
     expect(box.checked).toBe(false);
     fireEvent.click(screen.getByTestId("setup-start"));
     expect(mocks.startSetup).toHaveBeenCalledWith(false);
+  });
+});
+
+// The supervisor handles one command at a time, so a Repair clicked during an
+// install used to wait and then delete the runtime that install had finished.
+describe("Repair in Diagnostics", () => {
+  const repairIn = async (state: ShellState) => {
+    render(<App />);
+    await screen.findByTestId("app-back");
+    act(() => mocks.emit?.(state));
+    openFromMenu();
+    // The failure card has a Repair button of its own, which goes away once
+    // the page opens. Only the page has a Back button.
+    await screen.findByTestId("diagnostics-back");
+    return screen.getByTestId<HTMLButtonElement>("diagnostics-repair");
+  };
+
+  it.each<ShellState>([
+    { phase: "checking" },
+    { phase: "prereq_running", prereq: { kind: "wsl_install" } },
+    { phase: "downloading", done: 1, total: 2, bytes_per_sec: 1 },
+    { phase: "verifying" },
+    { phase: "unpacking", done: 1, total: 2 },
+    { phase: "starting", cold: true },
+    { phase: "stopping" },
+  ])("is off while $phase", async (state) => {
+    mocks.repair.mockClear();
+    const button = await repairIn(state);
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(mocks.repair).not.toHaveBeenCalled();
+  });
+
+  it.each<ShellState>([
+    { phase: "ready" },
+    { phase: "paused" },
+    { phase: "failed", stage: "vm_boot", code: "x", log_tail: [], relaunch: false },
+  ])("works while $phase", async (state) => {
+    mocks.repair.mockClear();
+    fireEvent.click(await repairIn(state));
+    expect(mocks.repair).toHaveBeenCalledTimes(1);
   });
 });

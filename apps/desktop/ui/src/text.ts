@@ -128,3 +128,22 @@ export function failureCopy(
 export function isWslSetupFailure(stage: string, code: string, relaunch = false): boolean {
   return !relaunch && stage === "prereq" && code.startsWith("wsl");
 }
+
+const BUSY_PHASES = [
+  "checking",
+  "prereq_running",
+  "downloading",
+  "verifying",
+  "unpacking",
+  "starting",
+  "stopping",
+];
+
+/**
+ * Whether the supervisor is partway through something a repair would have to
+ * wait for. It ignores a Repair clicked then (supervisor.rs), so the button
+ * is off.
+ */
+export function isBusy(phase: string): boolean {
+  return BUSY_PHASES.includes(phase);
+}

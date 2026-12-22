@@ -13,7 +13,7 @@ import {
 import { Diagnostics, Problem } from "./Problems.js";
 import { Setup } from "./Setup.js";
 import { type ShellState, shell } from "./tauri.js";
-import { diskUnitFields } from "./text.js";
+import { diskUnitFields, isBusy } from "./text.js";
 
 type Seen = { state: ShellState; phases: Phases };
 
@@ -138,6 +138,7 @@ export function App() {
               back. Only a ready runtime has an app page to go to. */}
           <Diagnostics
             t={t}
+            busy={isBusy(state.phase)}
             onBack={state.phase === "ready" ? backToApp : () => clearView(window)}
           />
         </section>
