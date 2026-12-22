@@ -184,6 +184,22 @@ const strokeStyle = {
   dash: z.array(z.number().min(0).max(100)).max(8).nullable().default(null),
   opacity: opacitySchema.default(1),
 };
+export const LINE_ENDS = [
+  "None",
+  "Square",
+  "Circle",
+  "Diamond",
+  "OpenArrow",
+  "ClosedArrow",
+  "Butt",
+  "ROpenArrow",
+  "RClosedArrow",
+  "Slash",
+] as const;
+const lineEndSchema = z.enum(LINE_ENDS);
+/** Start and end decoration of a line, arrow or polyline; arrow defaults to None and OpenArrow. */
+const lineEnds = { lineEnds: z.tuple([lineEndSchema, lineEndSchema]).optional() };
+
 const shapeSchema = z.discriminatedUnion("shape", [
   z.object({
     ...annotBase,
@@ -204,6 +220,7 @@ const shapeSchema = z.discriminatedUnion("shape", [
     type: z.literal("shape"),
     shape: z.literal("line"),
     points: z.array(pointSchema).length(2),
+    ...lineEnds,
     ...strokeStyle,
   }),
   z.object({
@@ -211,6 +228,7 @@ const shapeSchema = z.discriminatedUnion("shape", [
     type: z.literal("shape"),
     shape: z.literal("arrow"),
     points: z.array(pointSchema).length(2),
+    ...lineEnds,
     ...strokeStyle,
   }),
   z.object({
@@ -218,6 +236,7 @@ const shapeSchema = z.discriminatedUnion("shape", [
     type: z.literal("shape"),
     shape: z.literal("polyline"),
     points: z.array(pointSchema).min(2).max(1000),
+    ...lineEnds,
     ...strokeStyle,
   }),
   z.object({
@@ -232,6 +251,8 @@ const shapeSchema = z.discriminatedUnion("shape", [
     type: z.literal("shape"),
     shape: z.literal("cloud"),
     points: z.array(pointSchema).min(3).max(1000),
+    /** Scallop size of the cloud border: 1 small, 2 large (the default). */
+    cloudIntensity: z.union([z.literal(1), z.literal(2)]).optional(),
     ...strokeStyle,
   }),
 ]);

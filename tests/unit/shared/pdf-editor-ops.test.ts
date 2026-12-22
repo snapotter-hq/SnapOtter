@@ -640,3 +640,39 @@ describe("annotation meta", () => {
     expect(annotMetaSchema.safeParse({ createdAt: "x".repeat(41) }).success).toBe(false);
   });
 });
+
+describe("shape fidelity fields", () => {
+  const shape = (extra: Record<string, unknown>) =>
+    editObjectSchema.safeParse({ ...base, id: "s", type: "shape", ...strokeStyle, ...extra });
+
+  it("accepts lineEnds on line, arrow and polyline", () => {
+    for (const kind of ["line", "arrow"]) {
+      const r = shape({
+        shape: kind,
+        points: [pt(0, 0), pt(9, 9)],
+        lineEnds: ["Circle", "ClosedArrow"],
+      });
+      expect(r.success).toBe(true);
+    }
+    expect(shape({ shape: "polyline", points: tri, lineEnds: ["Slash", "None"] }).success).toBe(
+      true,
+    );
+  });
+
+  it("rejects an unknown line ending or a wrong tuple length", () => {
+    const points = [pt(0, 0), pt(9, 9)];
+    expect(shape({ shape: "line", points, lineEnds: ["Bogus", "None"] }).success).toBe(false);
+    expect(shape({ shape: "line", points, lineEnds: ["None"] }).success).toBe(false);
+  });
+
+  it("accepts cloudIntensity 1 or 2 only", () => {
+    expect(shape({ shape: "cloud", points: tri, cloudIntensity: 1 }).success).toBe(true);
+    expect(shape({ shape: "cloud", points: tri, cloudIntensity: 2 }).success).toBe(true);
+    expect(shape({ shape: "cloud", points: tri, cloudIntensity: 3 }).success).toBe(false);
+  });
+
+  it("leaves both fields optional", () => {
+    expect(shape({ shape: "cloud", points: tri }).success).toBe(true);
+    expect(shape({ shape: "arrow", points: [pt(0, 0), pt(9, 9)] }).success).toBe(true);
+  });
+});
