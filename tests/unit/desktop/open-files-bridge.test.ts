@@ -68,6 +68,7 @@ describe("the open-files bridge script", () => {
       '<section data-testid="home-dropzone"></section><input data-search-input />';
   });
   afterEach(() => {
+    document.head.innerHTML = "";
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -253,7 +254,8 @@ describe("the open-files bridge script", () => {
     expect(hash()).toBe(`${MARKER}-error`);
   });
 
-  it("does not treat preventDefault without an acceptance signal as success", async () => {
+  it("does not treat preventDefault without an acceptance signal as success on a page that marks drops", async () => {
+    document.head.innerHTML = '<meta name="snapotter-drop-result" content="1" />';
     vi.stubGlobal("setTimeout", (fn: () => void, ms = 0) => {
       if (ms < 1000) fn();
       return 0;
