@@ -3,7 +3,12 @@
 set -u
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . /opt/launcher/lib.sh
-printf 'launcher=%s\n' "$(cat "$LIB/VERSION")"
+# A damaged launcher never reports a version, so the shell replaces it.
+if launcher_intact "$LIB"; then
+  printf 'launcher=%s\n' "$(cat "$LIB/VERSION")"
+else
+  printf 'launcher=damaged\n'
+fi
 if ns_init_pid >/dev/null; then printf 'running=yes\n'; else printf 'running=no\n'; fi
 _list=
 for _marker in "$RUNTIMES"/*.complete; do

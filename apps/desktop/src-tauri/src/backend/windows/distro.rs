@@ -274,6 +274,23 @@ pub struct Distro<'a> {
 
 const SHORT: Duration = Duration::from_secs(60);
 
+/// Where a launcher refresh unpacks the new scripts: on the distro's own
+/// disk, so refresh.sh can swap them with /opt/launcher in one rename.
+const LAUNCHER_STAGE: &str = "/opt/.launcher-new";
+const STAGED_REFRESH: &str = "/opt/.launcher-new/opt/launcher/refresh.sh";
+
+/// The command that unpacks the bundled launcher tar, fed on stdin.
+pub const LAUNCHER_UNPACK: [&str; 8] = [
+    "tar",
+    "-x",
+    "-p",
+    "-f",
+    "-",
+    "--one-top-level=/opt/.launcher-new",
+    "opt/launcher",
+    "etc/wsl.conf",
+];
+
 impl<'a> Distro<'a> {
     pub fn new(cli: &'a dyn WslCli) -> Self {
         Self { cli, name: DISTRO }
@@ -370,7 +387,40 @@ impl<'a> Distro<'a> {
 
     pub fn status(&self) -> Result<LauncherStatus, DistroError> {
         let text = self.in_distro(&["/opt/launcher/status.sh"], SHORT)?;
-        parse_status(&text).ok_or_else(|| DistroError::Call(format!("unreadable status: {text:?}")))
+        parse_status(&text).ok_or_else(|| DistroError::Launcher {
+            status: Some(0),
+            message: format!("unreadable status: {text:?}"),
+        })
+    }
+
+    /// The launcher's status, with the scripts replaced first when they
+    /// aren't `version` or can't answer (#6707: a refresh cut short used to
+    /// leave scripts that failed before anything could replace them). Only
+    /// status.sh failing counts as broken scripts; WSL itself failing or
+    /// timing out is returned as it is. `unpack` streams the bundled tar into
+    /// `LAUNCHER_UNPACK`. True when the scripts were replaced, which the new
+    /// status has confirmed by then.
+    pub fn ready_launcher(
+        &self,
+        version: &str,
+        unpack: &mut dyn FnMut() -> Result<(), DistroError>,
+    ) -> Result<(LauncherStatus, bool), DistroError> {
+        match self.status() {
+            Ok(status) if status.launcher == version => return Ok((status, false)),
+            Ok(_) | Err(DistroError::Launcher { .. }) => {}
+            Err(e) => return Err(e),
+        }
+        self.in_distro(&["rm", "-rf", LAUNCHER_STAGE], SHORT)?;
+        unpack()?;
+        self.in_distro(&["sh", STAGED_REFRESH, version], SHORT)?;
+        let status = self.status()?;
+        if status.launcher != version {
+            return Err(DistroError::Call(format!(
+                "the launcher is {:?} after a refresh to {version:?}",
+                status.launcher
+            )));
+        }
+        Ok((status, true))
     }
 
     pub fn ports_busy(&self, ports: &[u16]) -> Result<Vec<u16>, DistroError> {
@@ -789,8 +839,118 @@ mod tests {
         )]);
         assert!(matches!(
             Distro::new(&fake).status(),
-            Err(DistroError::Call(_))
+            Err(DistroError::Launcher {
+                status: Some(0),
+                ..
+            })
         ));
+    }
+
+    fn root_call(cmd: &[&'static str]) -> Vec<&'static str> {
+        let mut call = vec!["-d", "SnapOtter", "-u", "root", "--"];
+        call.extend_from_slice(cmd);
+        call
+    }
+
+    fn launcher_is(version: &str) -> FakeResponse {
+        FakeWsl::ok(&format!("launcher={version}\nrunning=no\ninstalled=\n"))
+    }
+
+    fn refresh_calls(status: FakeResponse) -> Vec<(Vec<&'static str>, FakeResponse)> {
+        vec![
+            (root_call(&["/opt/launcher/status.sh"]), status),
+            (
+                root_call(&["rm", "-rf", "/opt/.launcher-new"]),
+                FakeWsl::ok(""),
+            ),
+            (
+                root_call(&["sh", "/opt/.launcher-new/opt/launcher/refresh.sh", "8"]),
+                FakeWsl::ok(""),
+            ),
+        ]
+    }
+
+    #[test]
+    fn a_launcher_that_is_old_damaged_or_broken_is_replaced() {
+        let states = [
+            launcher_is("7"),
+            launcher_is("damaged"),
+            FakeWsl::ok(""),
+            exit(2, "lib.sh: line 19: syntax error: unexpected end of file\n"),
+            exit(127, "sh: /opt/launcher/status.sh: not found\n"),
+        ];
+        for state in states {
+            let mut script = refresh_calls(state);
+            script.push((root_call(&["/opt/launcher/status.sh"]), launcher_is("8")));
+            let fake = FakeWsl::new(script);
+            let mut unpacked = 0;
+            let (status, replaced) = Distro::new(&fake)
+                .ready_launcher("8", &mut || {
+                    unpacked += 1;
+                    Ok(())
+                })
+                .unwrap();
+            assert_eq!(
+                (status.launcher.as_str(), replaced, unpacked),
+                ("8", true, 1)
+            );
+            fake.assert_done();
+        }
+    }
+
+    #[test]
+    fn a_current_launcher_is_left_alone() {
+        let fake = FakeWsl::new(vec![(
+            root_call(&["/opt/launcher/status.sh"]),
+            launcher_is("8"),
+        )]);
+        let (_, replaced) = Distro::new(&fake)
+            .ready_launcher("8", &mut || panic!("unpacked"))
+            .unwrap();
+        assert!(!replaced);
+        fake.assert_done();
+    }
+
+    #[test]
+    fn wsl_failing_is_not_a_broken_launcher() {
+        for answer in [
+            FakeWsl::fail("Error code: Wsl/Service/WSL_E_DISTRO_NOT_FOUND"),
+            FakeResponse::TimedOut,
+        ] {
+            let fake = FakeWsl::new(vec![(root_call(&["/opt/launcher/status.sh"]), answer)]);
+            assert!(Distro::new(&fake)
+                .ready_launcher("8", &mut || panic!("unpacked"))
+                .is_err());
+            fake.assert_done();
+        }
+    }
+
+    #[test]
+    fn a_failed_unpack_never_reaches_the_swap() {
+        let mut script = refresh_calls(launcher_is("7"));
+        script.truncate(2);
+        let fake = FakeWsl::new(script);
+        assert!(Distro::new(&fake)
+            .ready_launcher("8", &mut || Err(DistroError::Call("cut".into())))
+            .is_err());
+        fake.assert_done();
+    }
+
+    #[test]
+    fn a_refresh_that_did_not_take_is_an_error() {
+        let mut script = refresh_calls(launcher_is("7"));
+        script.push((root_call(&["/opt/launcher/status.sh"]), launcher_is("7")));
+        let fake = FakeWsl::new(script);
+        assert!(Distro::new(&fake)
+            .ready_launcher("8", &mut || Ok(()))
+            .is_err());
+        fake.assert_done();
+    }
+
+    #[test]
+    fn the_staging_paths_agree() {
+        assert!(STAGED_REFRESH.starts_with(&format!("{LAUNCHER_STAGE}/")));
+        assert!(LAUNCHER_UNPACK.contains(&format!("--one-top-level={LAUNCHER_STAGE}").as_str()));
     }
 
     #[test]

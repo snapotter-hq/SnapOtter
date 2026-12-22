@@ -8,4 +8,6 @@ RUN apk add --no-cache tar util-linux \
 COPY rootfs/ /
 RUN chmod 0644 /etc/wsl.conf /opt/launcher/VERSION \
  && chmod 0755 /opt/launcher/*.sh \
- && chmod 0644 /opt/launcher/lib.sh
+ && chmod 0644 /opt/launcher/lib.sh \
+ && . /opt/launcher/lib.sh && launcher_sums /opt/launcher >/tmp/sums \
+ && mv /tmp/sums /opt/launcher/SHA256SUMS && launcher_intact /opt/launcher

@@ -255,12 +255,16 @@ impl WindowsBackend {
             });
             changed = true;
         }
-        let status = d.status().map_err(distro_err("wsl_launcher_failed"))?;
-        if status.launcher != LAUNCHER_VERSION {
-            let mut tar = std::fs::File::open(&self.launcher_tar)
-                .map_err(|e| BackendError::new("wsl_launcher_missing", e.to_string()))?;
-            stream::update_launcher(DISTRO, &mut tar)
-                .map_err(|e| BackendError::new("wsl_launcher_failed", e.to_string()))?;
+        let (status, replaced) = d
+            .ready_launcher(LAUNCHER_VERSION, &mut || {
+                let mut tar = std::fs::File::open(&self.launcher_tar).map_err(|e| {
+                    DistroError::Call(format!("{}: {e}", self.launcher_tar.display()))
+                })?;
+                stream::unpack_launcher(DISTRO, &mut tar)
+                    .map_err(|e| DistroError::Call(e.to_string()))
+            })
+            .map_err(distro_err("wsl_launcher_failed"))?;
+        if replaced {
             self.with_state(|s| s.launcher_version = Some(LAUNCHER_VERSION.into()));
             changed = true;
         }
@@ -1016,7 +1020,7 @@ mod tests {
 
     fn statuses(installed: &str, disks: &str) -> FakeResponse {
         FakeWsl::ok(&format!(
-            "launcher=7\nrunning=no\ninstalled={installed}\ndisks={disks}\n"
+            "launcher={LAUNCHER_VERSION}\nrunning=no\ninstalled={installed}\ndisks={disks}\n"
         ))
     }
 
@@ -1047,6 +1051,38 @@ mod tests {
             stdout: String::new(),
             stderr: stderr.into(),
         })
+    }
+
+    #[test]
+    fn broken_launcher_scripts_go_to_the_refresh_and_not_straight_to_an_error() {
+        let root = tempfile::tempdir().unwrap();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (
+                status_call(),
+                disk_reply(2, "lib.sh: line 19: syntax error: unexpected end of file\n"),
+            ),
+            (
+                vec![
+                    "-d",
+                    "SnapOtter",
+                    "-u",
+                    "root",
+                    "--",
+                    "rm",
+                    "-rf",
+                    "/opt/.launcher-new",
+                ],
+                FakeWsl::ok(""),
+            ),
+        ]));
+        // No bundled tar here, so the refresh stops at its unpack.
+        let backend = backend(root.path(), fake.clone());
+        let err = backend.ensure_distro().unwrap_err();
+        assert_eq!(err.code, "wsl_launcher_failed", "{err:?}");
+        assert!(err.detail.contains("launcher-rootfs.tar"), "{err:?}");
+        assert_eq!(backend.state.lock().unwrap().launcher_version, None);
+        fake.assert_done();
     }
 
     #[test]
