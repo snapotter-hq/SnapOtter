@@ -3435,7 +3435,7 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
   "edit-pdf": {
     operationId: "editPdfTool",
     description:
-      "Apply an edit document to a PDF: text edits, text boxes, images, annotations, form values and fields, redactions, page order, document options, encryption and a certificate signature. Send a `file` for a one-off edit, or the `sessionId` of an editor session.",
+      "Apply an edit document to a PDF: text edits, text boxes, images, annotations, form values and fields, redactions, page order, document options, encryption and a certificate signature. Send a `file` for a one-off edit, or the `sessionId` of an editor session. Open a session with `POST /api/v1/tools/pdf/edit-pdf/session`, upload images, inserted PDFs and certificates to `/session/{id}/assets`, and close it with `DELETE /session/{id}`. The session routes and the edit document schema are in the REST API reference.",
     requestBody: {
       required: true,
       content: {

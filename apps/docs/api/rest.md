@@ -607,6 +607,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+## PDF Editor {#pdf-editor}
+
+The [PDF Editor](/guide/pdf-editor) works from an edit document: one JSON object that lists the page order and every change. The server applies it to the PDF and returns the result. You can use the same routes the web editor uses. Every route needs the same auth as the other tools and sits under `/api/v1/tools/pdf/edit-pdf`.
+
+For a one-off edit with no images, inserted PDFs or certificates, skip the session and send `file` and `ops` to `POST /api/v1/tools/pdf/edit-pdf` in one request.
+
+### Session flow {#pdf-editor-session-flow}
+
+Paths below are relative to `/api/v1/tools/pdf/edit-pdf`.
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/session` | Multipart `file`, optional `password` and `fileId` (a library file). Returns `{"sessionId", "inspect"}` with the document's pages, text spans, annotations, form fields and outline for the first pages. A large file returns `202` with a `jobId`; read the same body from `/session/:id/inspect-result/:jobId` when the job finishes. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | Page details for a zero-based range, at most 20 pages per call. |
+| `POST` | `/session/:id/assets` | Multipart with `kind` first, then `file`. `kind` is `image`, `pdf` (pages to insert), `cert` (a `.p12` or `.pfx`, at most 100 KB) or `attachment`. Returns `{"assetId"}`; a `pdf` also returns its `inspect`. Reference the id from the edit document. |
+| `GET` | `/session/:id/signatures` | Digital signatures already in the file: signer, time, `intact`, `modifiedAfter`, `coversWholeDocument`. `trusted` is always `false`; nothing is checked online. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. Runs OCR, replaces the session's PDF with the searchable result and returns `{"ocr", "inspect"}`. |
+| `GET` | `/session/:id/source` | The session's current PDF (decrypted if you supplied the password). |
+| `GET` | `/fonts/:fontId/:style` | A bundled editor font file. |
+| `POST` | `/` | Save: `sessionId` (or `file` and `password`), `ops`, and optionally `clientJobId`, `fileId` and `saveMode`. Returns the usual tool payload plus `warnings`, `replaceSkipped` and `readOnlyFilled`; a longer save returns `202` and the same fields arrive in the job's completion `result`. |
+| `DELETE` | `/session/:id` | End the session and remove its files. |
+
+Sessions belong to the user who created them and expire after `PDF_EDITOR_SESSION_TTL_HOURS` of inactivity. Session, inspect, OCR and signature calls count toward `MAX_AI_JOBS_PER_USER`, so run them one at a time. See [PDF editor error codes](/api/errors#pdf-editor-codes) for what the routes return when something is wrong.
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### The edit document {#pdf-editor-ops}
+
+The server validates `ops` against the schema in `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) and answers `400` with code `INVALID_OPS` and a `details` string naming the first problems. Optional fields take their defaults.
+
+| Field | Contents |
+|-------|----------|
+| `version` | Always `1`. |
+| `pages` | The output page list, in order. Each entry has a unique `id` and a `rotate` of `0`, `90`, `180` or `270`, and is one of: `{"kind":"source","source":"base","index":N}` (page N, zero-based, of the session's PDF, or `source` set to the asset id of an inserted PDF), `{"kind":"blank","width","height"}` (in points) or `{"kind":"image","assetId","width","height"}`. An optional `cropBox` sets a crop. A source page left out of the list is deleted. |
+| `objects` | Everything added or changed. Each has a unique `id`, a `pageId` from `pages` and a `type`. |
+| `document` | `formValues` (by field name), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark` and `attachments`. |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (passwords and permissions) and `digitalSignature` (a `cert` asset, its password, a field, and optional reason, location and contact). |
+
+Geometry is in PDF points in the unrotated page space, with the origin at the top left. Colors are `#rrggbb`. The `inspect` response gives you the spans, boxes and xrefs to build from.
+
+Object `type` values:
+
+| `type` | Purpose |
+|--------|---------|
+| `textEdit` | Replace one existing text span: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`. |
+| `textBox` | New text: `rect`, `text`, `font`, `size`, `color`, plus alignment, background, border, rotation and opacity. `mode` is `content` or `annotation`. |
+| `image` | A placed image: `rect`, `assetId`, rotation, opacity, crop. |
+| `whiteout` | A filled rectangle. Covers content without removing it. |
+| `link` | A clickable `rect` with a `url` (`http`, `https`, `mailto`) or a `page` target. |
+| `markup` | `highlight`, `underline`, `strikeout` or `squiggly` over `quads`. |
+| `note`, `ink`, `shape`, `stamp`, `measure` | Native annotations: sticky note, freehand strokes, shapes (rect, ellipse, line, arrow, polyline, polygon, cloud), stamps and measurements. Annotations take an optional `meta` with comment text, replies and review status. |
+| `redaction` | Permanent removal under `rects`, with `fill` and optional `overlayText`. |
+| `formField` | A new or replaced form field: text, checkbox, radio, combo, list, signature or button. |
+| `annotPatch`, `annotDelete`, `widgetDelete` | Change or delete an existing annotation or widget by `xref`. |
+
+Fonts are chosen by `family`: a catalog id such as `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times` or `courier`, a CJK or script family, or `original` to reuse a span's embedded font when it covers the text. Limits apply to pages, objects, edit document size and added files; see the `PDF_EDITOR_*` variables in [Configuration](/guide/configuration#processing-limits).
+
+This document adds a text box, highlights a line, redacts a rectangle and fills a form field on page 1:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+Save results can include `warnings`: objects with a `code` (for example `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), the `objectId` it concerns and a message. A warning doesn't fail the save. `replaceSkipped` counts find-and-replace matches that crossed differently styled text, and `readOnlyFilled` names read-only fields that were filled anyway.
+
 ## File Library {#file-library}
 
 Persistent file storage with version history.
