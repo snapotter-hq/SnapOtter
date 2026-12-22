@@ -1,0 +1,71 @@
+name: Linux test scratch
+
+# Temporary: release acceptance on throwaway VMs. Never merged.
+on:
+  push:
+    branches: [linux-test/ci-scratch]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Host facts
+        run: |
+          uname -a; id
+          sysctl kernel.apparmor_restrict_unprivileged_userns kernel.unprivileged_userns_clone || true
+          ls -l /dev/kvm /dev/fuse || true
+          sudo aa-status 2>/dev/null | head -5 || true
+          command -v fusermount fusermount3 bwrap qemu-system-x86_64 Xvfb xdotool docker || true
+          df -h / /mnt; free -g; nproc
+          sudo chmod 666 /dev/kvm || true
+          unshare -Ur true && echo "userns: allowed" || echo "userns: refused"
+
+  fleet-build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: out
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: fleet-out
+          key: linux-test-fleet-${{ hashFiles('apps/desktop/src-tauri/**', 'apps/desktop/ui/**', 'apps/desktop/scripts/**') }}
+      - if: steps.out.outputs.cache-hit != 'true'
+        uses: ./.github/actions/apt-install
+        with:
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good meson ninja-build libcap-dev libselinux1-dev
+      - if: steps.out.outputs.cache-hit != 'true'
+        uses: ./.github/actions/setup
+      - if: steps.out.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: desktop-cargo-ubuntu-22.04-scratch
+          restore-keys: desktop-cargo-ubuntu-22.04-
+      - if: steps.out.outputs.cache-hit != 'true'
+        run: |
+          set -eux
+          (cd apps/desktop/src-tauri && rustup toolchain install && rustc --version)
+          bash apps/desktop/scripts/build-bwrap-compatible.sh "$RUNNER_TEMP/bwrap"
+          export BWRAP_SOURCE="$RUNNER_TEMP/bwrap"
+          bash apps/desktop/scripts/build-linux.sh --fleet
+          mkdir -p fleet-out
+          mv apps/desktop/dist-linux/*-fleet* fleet-out/
+          sed -i 's/"version": "2.4.0"/"version": "2.4.1"/' apps/desktop/src-tauri/tauri.conf.json
+          bash apps/desktop/scripts/build-linux.sh --fleet
+          mv apps/desktop/dist-linux/*2.4.1-fleet* fleet-out/
+          ls -l fleet-out
