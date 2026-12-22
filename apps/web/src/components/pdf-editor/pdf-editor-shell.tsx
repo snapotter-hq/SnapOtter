@@ -8,6 +8,7 @@ import { useCommentStore } from "./comment-store";
 import { useCommentAuthorSync } from "./comment-thread";
 import { CropPrompt } from "./crop-prompt";
 import { DocumentViewport, type ViewportHandle } from "./document-viewport";
+import { ExportDialog } from "./export-dialog";
 import { FindReplaceDialog } from "./find-replace-dialog";
 import { FormFieldDialog } from "./form-field-dialog";
 import { FormsBanner } from "./forms-banner";
@@ -168,6 +169,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <FormFieldDialog />
         <SignatureDialog />
         <CertSignDialog />
+        <ExportDialog />
         <SignedSaveWarning />
         <SignedCopyOpenConfirm />
         <RedactionSaveWarning />
@@ -211,6 +213,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <FormFieldDialog />
       <SignatureDialog />
       <CertSignDialog />
+      <ExportDialog />
       <SignedSaveWarning />
       <SignedCopyOpenConfirm />
       <RedactionSaveWarning />

@@ -12,6 +12,7 @@ import {
   remapAssetIds,
 } from "@/lib/pdf-editor/assets";
 import { pdfEditorErrorMessage } from "@/lib/pdf-editor/error-messages";
+import { type Encryption, withEncryption } from "@/lib/pdf-editor/export-options";
 import { extractDocument } from "@/lib/pdf-editor/page-ops";
 import { isSessionGone, withSessionRecovery } from "@/lib/pdf-editor/session-recovery";
 import { type DigitalSignature, withDigitalSignature } from "@/lib/pdf-editor/signing";
@@ -34,6 +35,11 @@ export interface SaveOptions {
    * only: the store's document, its history and drafts never hold it.
    */
   digitalSignature?: DigitalSignature;
+  /**
+   * Password-protect the saved file. Like the signature it goes out with this
+   * one save only; a later save is not protected unless asked again.
+   */
+  encrypt?: Encryption;
   /**
    * Download only these pages (an extract): the edits on them go along, the
    * document itself stays as it is and still counts as unsaved.
@@ -119,6 +125,8 @@ export function usePdfSave() {
       const session = store.session;
       if (!session || store.saving) return cancelled;
       const signing = options.digitalSignature !== undefined;
+      // Both carry secrets typed into a dialog that reports the failure itself.
+      const quietFailure = signing || options.encrypt !== undefined;
       const labels = tRef.current.pdfEditor.save;
       const controller = new AbortController();
       abortRef.current = controller;
@@ -126,9 +134,10 @@ export function usePdfSave() {
       const extract = options.pageIds ? extractDocument(doc, options.pageIds) : null;
       if (options.pageIds && !extract) return cancelled;
       const picked = extract ?? doc;
+      const encrypted = options.encrypt ? withEncryption(picked, options.encrypt) : picked;
       const sent = options.digitalSignature
-        ? withDigitalSignature(picked, options.digitalSignature)
-        : picked;
+        ? withDigitalSignature(encrypted, options.digitalSignature)
+        : encrypted;
       const filename = editedFilename(session.filename);
       // Saving to the library versions the file the PDF was opened from: the
       // server's "overwrite" mode adds a linked new version (the old one stays
@@ -154,8 +163,8 @@ export function usePdfSave() {
         // The server drops an uploaded certificate after any signing attempt.
         if (signing) forgetConsumedCertificates();
         if (isAbortError(err)) return cancelled;
-        // A signing save reports in its own dialog, which keeps it open to retry.
-        if (signing) return { status: "failed", error: err };
+        // A signing or protecting save reports in its own dialog, which keeps it open to retry.
+        if (quietFailure) return { status: "failed", error: err };
         const message = isSessionGone(err)
           ? labels.sessionLost
           : `${labels.failed} ${pdfEditorErrorMessage(tRef.current, err)}`;
