@@ -6,7 +6,13 @@ import {
   MAX_LCS_CELLS,
   tokenize,
 } from "@/lib/pdf-editor/compare";
-import { DIFF_THRESHOLD, diffPixels } from "@/lib/pdf-editor/pixel-diff";
+import {
+  DIFF_SCALE,
+  DIFF_THRESHOLD,
+  diffPixels,
+  diffScale,
+  MAX_DIFF_PIXELS,
+} from "@/lib/pdf-editor/pixel-diff";
 
 function run(str: string, x: number, y = 700, width = str.length * 6, size = 12) {
   return { str, transform: [size, 0, 0, size, x, y] as const, width };
@@ -164,5 +170,23 @@ describe("diffPixels", () => {
     expect(() => diffPixels(raster(px(0, 0, 0)), raster(px(0, 0, 0), px(0, 0, 0)))).toThrow(
       RangeError,
     );
+  });
+});
+
+describe("diffScale", () => {
+  it("keeps 96 dpi for ordinary pages", () => {
+    expect(diffScale([{ width: 612, height: 792 }])).toBe(DIFF_SCALE);
+  });
+
+  it("caps a large sheet's raster by pixel count, sized by the larger page of the pair", () => {
+    // ISO A0 (2384 x 3370 pt) would be about 14 MP at 96 dpi.
+    const scale = diffScale([
+      { width: 2384, height: 1000 },
+      { width: 800, height: 3370 },
+    ]);
+    expect(scale).toBeLessThan(DIFF_SCALE);
+    const pixels = Math.floor(2384 * scale) * Math.floor(3370 * scale);
+    expect(pixels).toBeLessThanOrEqual(MAX_DIFF_PIXELS);
+    expect(pixels).toBeGreaterThan(MAX_DIFF_PIXELS * 0.99);
   });
 });

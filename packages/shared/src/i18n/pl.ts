@@ -8594,9 +8594,13 @@ export const pl: TranslationKeys = {
         "Nie znaleziono zmian w tekście. Włącz Różnice, aby zobaczyć zmiany wizualne.",
       analysing: "Sprawdzanie stron: {done} z {total}",
       summary: "Zmienione strony: {changed} z {total}",
+      summaryText: "Strony ze zmianami tekstu: {changed} z {total}",
       page: "Strona {page}",
       changed: "Zmieniona",
       identical: "Identyczna",
+      noTextChange: "Brak zmian tekstu",
+      pageOriginal: "Strona {page}, oryginał",
+      pageCompared: "Strona {page}, porównywany",
       onlyHere: "Ta strona nie ma odpowiednika w drugim pliku PDF.",
       countMismatch:
         "Pliki PDF mają {a} i {b} stron. Strony bez odpowiednika są liczone jako zmienione.",

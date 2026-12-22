@@ -3,6 +3,32 @@
  * (pixel-diff.worker.ts); kept pure so it is also tested in node.
  */
 
+import { CSS_UNITS } from "./viewport-math";
+
+/** Page pairs are rasterised at 96 dpi regardless of the view zoom... */
+export const DIFF_SCALE = CSS_UNITS;
+
+/**
+ * ...unless the shared raster would pass this many pixels: a large-format
+ * sheet at 96 dpi needs several rasters of tens of MB at once.
+ */
+export const MAX_DIFF_PIXELS = 4_000_000;
+
+/** Raster scale for a page pair (sizes in points), shared so the rasters line up. */
+export function diffScale(
+  sizes: ReadonlyArray<{ width: number; height: number }>,
+  maxPixels: number = MAX_DIFF_PIXELS,
+): number {
+  let width = 0;
+  let height = 0;
+  for (const size of sizes) {
+    width = Math.max(width, size.width);
+    height = Math.max(height, size.height);
+  }
+  const area = width * height * DIFF_SCALE * DIFF_SCALE;
+  return area <= maxPixels ? DIFF_SCALE : DIFF_SCALE * Math.sqrt(maxPixels / area);
+}
+
 /** A pixel counts as changed when any colour channel moves by more than this (of 255). */
 export const DIFF_THRESHOLD = 40;
 

@@ -8606,9 +8606,13 @@ export const fr: TranslationKeys = {
         "Aucune modification de texte trouvée. Activez Différences pour voir les modifications visuelles.",
       analysing: "Vérification des pages {done} sur {total}",
       summary: "{changed} pages sur {total} modifiées",
+      summaryText: "{changed} pages sur {total} avec des modifications de texte",
       page: "Page {page}",
       changed: "Modifiée",
       identical: "Identique",
+      noTextChange: "Aucune modification de texte",
+      pageOriginal: "Page {page}, d'origine",
+      pageCompared: "Page {page}, comparée",
       onlyHere: "Cette page n'a pas d'équivalent dans l'autre PDF.",
       countMismatch:
         "Les PDF comptent {a} et {b} pages. Les pages sans équivalent sont considérées comme modifiées.",

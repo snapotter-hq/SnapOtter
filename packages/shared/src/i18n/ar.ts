@@ -8479,9 +8479,13 @@ export const ar: TranslationKeys = {
         "لم يتم العثور على تغييرات في النص. فعّل الاختلافات لعرض التغييرات المرئية.",
       analysing: "جارٍ فحص الصفحات {done} من {total}",
       summary: "تغيّرت {changed} من {total} صفحة",
+      summaryText: "{changed} من {total} صفحات بها تغييرات في النص",
       page: "الصفحة {page}",
       changed: "تغيّرت",
       identical: "مطابقة",
+      noTextChange: "لا تغييرات في النص",
+      pageOriginal: "الصفحة {page}، الأصل",
+      pageCompared: "الصفحة {page}، المقارَن",
       onlyHere: "لا توجد لهذه الصفحة صفحة مقابلة في ملف PDF الآخر.",
       countMismatch:
         "يحتوي الملفان على {a} و{b} صفحة. تُحتسب الصفحات التي لا مقابل لها على أنها تغيّرت.",

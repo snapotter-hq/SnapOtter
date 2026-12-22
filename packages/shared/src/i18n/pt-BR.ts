@@ -8559,9 +8559,13 @@ export const ptBR: TranslationKeys = {
         "Nenhuma alteração de texto encontrada. Ative Diferenças para ver as alterações visuais.",
       analysing: "Verificando páginas {done} de {total}",
       summary: "{changed} de {total} páginas alteradas",
+      summaryText: "{changed} de {total} páginas com alterações de texto",
       page: "Página {page}",
       changed: "Alterada",
       identical: "Idêntica",
+      noTextChange: "Sem alterações de texto",
+      pageOriginal: "Página {page}, original",
+      pageCompared: "Página {page}, comparada",
       onlyHere: "Esta página não tem correspondente no outro PDF.",
       countMismatch:
         "Os PDFs têm {a} e {b} páginas. Páginas sem correspondente contam como alteradas.",

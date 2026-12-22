@@ -8575,9 +8575,13 @@ export const nl: TranslationKeys = {
         "Geen tekstwijzigingen gevonden. Zet Verschillen aan om visuele wijzigingen te zien.",
       analysing: "Pagina {done} van {total} wordt gecontroleerd",
       summary: "{changed} van {total} pagina's gewijzigd",
+      summaryText: "{changed} van {total} pagina's met tekstwijzigingen",
       page: "Pagina {page}",
       changed: "Gewijzigd",
       identical: "Identiek",
+      noTextChange: "Geen tekstwijzigingen",
+      pageOriginal: "Pagina {page}, origineel",
+      pageCompared: "Pagina {page}, vergeleken",
       onlyHere: "Deze pagina heeft geen tegenhanger in de andere PDF.",
       countMismatch:
         "De PDF's hebben {a} en {b} pagina's. Pagina's zonder tegenhanger tellen als gewijzigd.",

@@ -8350,9 +8350,13 @@ export const en = {
       noTextChangesVisual: "No text changes found. Turn on Differences to see visual changes.",
       analysing: "Checking pages {done} of {total}",
       summary: "{changed} of {total} pages changed",
+      summaryText: "{changed} of {total} pages have text changes",
       page: "Page {page}",
       changed: "Changed",
       identical: "Identical",
+      noTextChange: "No text changes",
+      pageOriginal: "Page {page}, original",
+      pageCompared: "Page {page}, compared",
       onlyHere: "This page has no counterpart in the other PDF.",
       countMismatch:
         "The PDFs have {a} and {b} pages. Pages without a counterpart count as changed.",

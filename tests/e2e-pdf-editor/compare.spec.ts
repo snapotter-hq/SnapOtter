@@ -54,10 +54,15 @@ test.describe("compare", () => {
     });
     await startCompare(page, original, changed);
 
+    // Until Differences is on only the text is compared: page 2 has no text
+    // changes but is not called identical before the pixel pass has run.
     await expect(page.getByTestId("pe-compare-summary")).toContainText("1 of 2");
     await expect(page.getByTestId("pe-compare-changed-1")).toBeVisible();
-    await expect(page.getByTestId("pe-compare-same-2")).toBeVisible();
+    await expect(page.getByTestId("pe-compare-text-same-2")).toBeVisible();
+    await expect(page.getByTestId("pe-compare-same-2")).toHaveCount(0);
     await expect(page.getByTestId("pe-compare-changed-2")).toHaveCount(0);
+    await expect(page.getByRole("img", { name: "Page 1, original" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Page 1, compared" })).toBeVisible();
 
     const hunks = page.getByTestId("pe-compare-list").locator("li");
     await expect(hunks).toHaveCount(1);
@@ -73,6 +78,8 @@ test.describe("compare", () => {
       "true",
     );
     await expect(overlay).toBeVisible();
+    await expect(page.getByTestId("pe-compare-same-2")).toBeVisible();
+    await expect(page.getByTestId("pe-compare-summary")).toContainText("1 of 2");
     await expect
       .poll(() =>
         overlay.evaluate((canvas: HTMLCanvasElement) => {
@@ -122,6 +129,19 @@ test.describe("compare", () => {
   test("exiting returns to editing with the document intact", async ({ pdfEditorPage: page }) => {
     const { original, changed } = buildPair("exit");
     await startCompare(page, original, changed);
+    // Focus is inside the dialog and Tab keeps it there.
+    const dialog = page.getByTestId("pe-compare");
+    const focusInside = () =>
+      dialog.evaluate((el) => el.contains(document.activeElement) && el !== document.activeElement);
+    await expect.poll(focusInside).toBe(true);
+    for (let i = 0; i < 12; i++) await page.keyboard.press("Tab");
+    expect(await focusInside()).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    // Focus goes back to the button that opened compare.
+    await expect(page.getByTestId("pe-compare-open")).toBeFocused();
+    await page.getByTestId("pe-compare-open").click();
+    await page.getByTestId("pe-compare-input").setInputFiles(changed);
     await page.getByTestId("pe-compare-close").click();
     await expect(page.getByTestId("pe-compare")).toHaveCount(0);
     await expect(page.getByTestId("pe-topbar-filename")).toHaveText("exit-a.pdf");
@@ -141,7 +161,7 @@ test.describe("compare", () => {
     await startCompare(page, one, two);
     await expect(page.getByTestId("pe-compare-count-note")).toContainText("1 and 2");
     await expect(page.getByTestId("pe-compare-changed-2")).toBeVisible();
-    await expect(page.getByTestId("pe-compare-same-1")).toBeVisible();
+    await expect(page.getByTestId("pe-compare-text-same-1")).toBeVisible();
   });
 
   test("asks for the password of an encrypted second PDF", async ({ pdfEditorPage: page }) => {

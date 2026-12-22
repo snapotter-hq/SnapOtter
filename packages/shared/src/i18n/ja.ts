@@ -8462,9 +8462,13 @@ export const ja: TranslationKeys = {
         "テキストの変更は見つかりませんでした。「差異」をオンにすると見た目の変更を確認できます。",
       analysing: "{total}ページ中{done}ページを確認中",
       summary: "{total}ページ中{changed}ページが変更",
+      summaryText: "{total}ページ中{changed}ページでテキストが変更",
       page: "{page}ページ",
       changed: "変更あり",
       identical: "同一",
+      noTextChange: "テキストの変更なし",
+      pageOriginal: "{page}ページ（元）",
+      pageCompared: "{page}ページ（比較対象）",
       onlyHere: "このページに対応するページがもう一方のPDFにありません。",
       countMismatch:
         "PDFのページ数は{a}と{b}です。対応するページがないページは変更ありとして数えます。",

@@ -8464,9 +8464,13 @@ export const vi: TranslationKeys = {
         "Không tìm thấy thay đổi nào về văn bản. Bật Khác biệt để xem các thay đổi trực quan.",
       analysing: "Đang kiểm tra trang {done} trên {total}",
       summary: "{changed} trên {total} trang đã thay đổi",
+      summaryText: "{changed}/{total} trang có thay đổi văn bản",
       page: "Trang {page}",
       changed: "Đã thay đổi",
       identical: "Giống nhau",
+      noTextChange: "Không có thay đổi văn bản",
+      pageOriginal: "Trang {page}, bản gốc",
+      pageCompared: "Trang {page}, bản so sánh",
       onlyHere: "Trang này không có trang tương ứng trong PDF còn lại.",
       countMismatch:
         "Hai PDF có {a} và {b} trang. Các trang không có trang tương ứng được tính là đã thay đổi.",

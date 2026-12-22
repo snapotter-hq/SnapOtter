@@ -2,6 +2,7 @@ import type { Rect } from "@snapotter/shared";
 import { FileUp, GitCompare, ListChecks, Minus, Plus, ScanLine, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { useMobile } from "@/hooks/use-mobile";
 import { format } from "@/lib/format";
 import { type CompareHunk, comparePageText } from "@/lib/pdf-editor/compare-pages";
@@ -80,6 +81,9 @@ function CompareSession() {
   const [pending, setPending] = useState<{ file: File; wrong: boolean } | null>(null);
   const [error, setError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Focus moves in on open, stays in while open and goes back where it was on close.
+  useFocusTrap(dialogRef, true);
   const secondRef = useRef<SecondPdf | null>(null);
   const loadRef = useRef(0);
 
@@ -139,6 +143,7 @@ function CompareSession() {
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={labels.title}
@@ -284,11 +289,16 @@ function CompareBody({ left, leftName, right }: CompareBodyProps) {
     return () => created.close();
   }, [left.proxy, right.proxy]);
 
+  // The pixel pass renders every page pair, so it only runs while Differences
+  // is on; pages it already did keep their result when it is turned off.
+  const pixelChangedRef = useRef(pixelChanged);
+  pixelChangedRef.current = pixelChanged;
   useEffect(() => {
-    if (!differ) return;
+    if (!differ || !showDiff) return;
     let cancelled = false;
     void (async () => {
       for (let i = 0; i < common && !cancelled; i++) {
+        if (pixelChangedRef.current.has(i)) continue;
         try {
           const diff = await differ.compute(i);
           if (cancelled) return;
@@ -303,7 +313,7 @@ function CompareBody({ left, leftName, right }: CompareBodyProps) {
     return () => {
       cancelled = true;
     };
-  }, [differ, common]);
+  }, [differ, common, showDiff]);
 
   useEffect(() => {
     let cancelled = false;
@@ -330,12 +340,15 @@ function CompareBody({ left, leftName, right }: CompareBodyProps) {
     return all;
   }, [hunksByPage, common]);
 
-  const pageState = (index: number): "changed" | "same" | "pending" => {
+  /** "textSame": no text changes, and the pixel pass (Differences) has not looked yet. */
+  const pageState = (index: number): "changed" | "same" | "textSame" | "pending" => {
     if (index >= common) return "changed";
     const pixels = pixelChanged.get(index);
     const text = hunksByPage.get(index);
     if ((pixels ?? 0) > 0 || (text?.length ?? 0) > 0) return "changed";
-    return pixels !== undefined && text !== undefined ? "same" : "pending";
+    if (text === undefined) return "pending";
+    if (pixels !== undefined) return "same";
+    return showDiff ? "pending" : "textSame";
   };
 
   let analysed = 0;
@@ -475,7 +488,10 @@ function CompareBody({ left, leftName, right }: CompareBodyProps) {
         >
           {analysing
             ? format(labels.analysing, { done: analysed, total })
-            : format(labels.summary, { changed: changedPages, total })}
+            : format(showDiff ? labels.summary : labels.summaryText, {
+                changed: changedPages,
+                total,
+              })}
         </span>
       </div>
       {countA !== countB && (
@@ -541,6 +557,14 @@ function CompareBody({ left, leftName, right }: CompareBodyProps) {
                         {labels.changed}
                       </span>
                     )}
+                    {state === "textSame" && (
+                      <span
+                        data-testid={`pe-compare-text-same-${n}`}
+                        className="rounded-full bg-muted px-2 py-0.5"
+                      >
+                        {labels.noTextChange}
+                      </span>
+                    )}
                     {state === "same" && (
                       <span
                         data-testid={`pe-compare-same-${n}`}
@@ -566,11 +590,16 @@ function CompareBody({ left, leftName, right }: CompareBodyProps) {
                           index={index}
                           side={which}
                           scale={scale}
-                          zoom={zoom}
                           root={scroller}
                           differ={differ}
                           showDiff={showDiff}
                           highlights={highlightsFor(which, index)}
+                          pageLabel={format(
+                            which === "a" ? labels.pageOriginal : labels.pageCompared,
+                            {
+                              page: n,
+                            },
+                          )}
                           missingLabel={format(labels.noPage, { page: n })}
                         />
                       </div>
@@ -597,7 +626,9 @@ function CompareBody({ left, leftName, right }: CompareBodyProps) {
               <p data-testid="pe-compare-list-empty" className="p-3 text-xs text-muted-foreground">
                 {analysing
                   ? format(labels.analysing, { done: analysed, total })
-                  : labels.noTextChanges}
+                  : showDiff
+                    ? labels.noTextChanges
+                    : labels.noTextChangesVisual}
               </p>
             ) : (
               <ul>

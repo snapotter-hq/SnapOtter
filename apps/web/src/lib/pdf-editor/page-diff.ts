@@ -1,18 +1,16 @@
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { renderPage } from "./pdfjs-doc";
-import { DIFF_THRESHOLD } from "./pixel-diff";
+import { DIFF_THRESHOLD, diffScale } from "./pixel-diff";
 import { diffInWorker } from "./pixel-diff-client";
-import { CSS_UNITS } from "./viewport-math";
-
-/** Both pages are rasterised at this scale (96 dpi) regardless of the view zoom. */
-export const DIFF_SCALE = CSS_UNITS;
 
 const OVERLAY_CACHE = 8;
 
 export interface PageDiff {
-  /** Raster size in pixels at DIFF_SCALE: the larger of the two pages. */
+  /** Raster size in pixels at `scale`: the larger of the two pages. */
   width: number;
   height: number;
+  /** Raster pixels per page point (diffScale). */
+  scale: number;
   changed: number;
   overlay: Uint8ClampedArray;
 }
@@ -24,14 +22,9 @@ function offscreen(): HTMLCanvasElement {
   return canvas;
 }
 
-async function raster(proxy: PDFDocumentProxy, index: number): Promise<HTMLCanvasElement> {
-  const page = await proxy.getPage(index + 1);
+async function raster(page: PDFPageProxy, scale: number): Promise<HTMLCanvasElement> {
   const canvas = offscreen();
-  try {
-    await renderPage(page, { scale: DIFF_SCALE, canvas, devicePixelRatio: 1 });
-  } finally {
-    page.cleanup();
-  }
+  await renderPage(page, { scale, canvas, devicePixelRatio: 1 });
   return canvas;
 }
 
@@ -49,6 +42,29 @@ function pixelsOn(canvas: HTMLCanvasElement, width: number, height: number): Uin
   target.width = 0;
   target.height = 0;
   return data;
+}
+
+interface RasterPair {
+  pa: Uint8ClampedArray;
+  pb: Uint8ClampedArray;
+  width: number;
+  height: number;
+  scale: number;
+}
+
+/** Both pages at one shared scale, on white rasters of the same size. */
+async function rasterPair(a: PDFPageProxy, b: PDFPageProxy): Promise<RasterPair> {
+  const scale = diffScale([a.getViewport({ scale: 1 }), b.getViewport({ scale: 1 })]);
+  const [ca, cb] = await Promise.all([raster(a, scale), raster(b, scale)]);
+  const width = Math.max(ca.width, cb.width);
+  const height = Math.max(ca.height, cb.height);
+  const pa = pixelsOn(ca, width, height);
+  const pb = pixelsOn(cb, width, height);
+  for (const canvas of [ca, cb]) {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+  return { pa, pb, width, height, scale };
 }
 
 /**
@@ -84,17 +100,16 @@ export class PageDiffer {
     const cached = this.overlays.get(index);
     if (cached) return cached;
     if (this.closed) throw new DOMException("Aborted", "AbortError");
-    const [ca, cb] = await Promise.all([raster(this.a, index), raster(this.b, index)]);
-    const width = Math.max(ca.width, cb.width);
-    const height = Math.max(ca.height, cb.height);
-    const pa = pixelsOn(ca, width, height);
-    const pb = pixelsOn(cb, width, height);
-    for (const canvas of [ca, cb]) {
-      canvas.width = 0;
-      canvas.height = 0;
+    const pages = await Promise.all([this.a.getPage(index + 1), this.b.getPage(index + 1)]);
+    let pair: RasterPair;
+    try {
+      pair = await rasterPair(pages[0], pages[1]);
+    } finally {
+      for (const page of pages) page.cleanup();
     }
+    const { pa, pb, width, height, scale } = pair;
     const { overlay, changed } = await diffInWorker(pa, pb, DIFF_THRESHOLD);
-    const result = { width, height, changed, overlay };
+    const result = { width, height, scale, changed, overlay };
     if (this.closed) return result;
     this.overlays.set(index, result);
     if (this.overlays.size > OVERLAY_CACHE) {

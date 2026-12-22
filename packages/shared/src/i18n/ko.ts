@@ -8378,9 +8378,13 @@ export const ko: TranslationKeys = {
         "텍스트 변경 사항이 없습니다. 차이점을 켜면 시각적 변경 사항을 볼 수 있습니다.",
       analysing: "{total}페이지 중 {done}페이지 확인 중",
       summary: "{total}페이지 중 {changed}페이지 변경됨",
+      summaryText: "{total}페이지 중 {changed}페이지에 텍스트 변경 있음",
       page: "{page}페이지",
       changed: "변경됨",
       identical: "동일",
+      noTextChange: "텍스트 변경 없음",
+      pageOriginal: "{page}페이지, 원본",
+      pageCompared: "{page}페이지, 비교 대상",
       onlyHere: "이 페이지에 대응하는 페이지가 다른 PDF에 없습니다.",
       countMismatch:
         "PDF의 페이지 수는 {a}페이지와 {b}페이지입니다. 대응하는 페이지가 없으면 변경된 것으로 집계합니다.",

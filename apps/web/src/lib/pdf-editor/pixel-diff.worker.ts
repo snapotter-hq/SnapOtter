@@ -1,4 +1,4 @@
-import { diffPixels } from "./pixel-diff.js";
+import { diffPixels } from "./pixel-diff";
 
 export interface DiffRequest {
   id: number;

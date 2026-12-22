@@ -8511,9 +8511,13 @@ export const sv: TranslationKeys = {
         "Inga textändringar hittades. Slå på Skillnader för att se visuella ändringar.",
       analysing: "Kontrollerar sida {done} av {total}",
       summary: "{changed} av {total} sidor ändrade",
+      summaryText: "{changed} av {total} sidor har textändringar",
       page: "Sida {page}",
       changed: "Ändrad",
       identical: "Identisk",
+      noTextChange: "Inga textändringar",
+      pageOriginal: "Sida {page}, original",
+      pageCompared: "Sida {page}, jämförd",
       onlyHere: "Den här sidan saknar motsvarighet i den andra PDF-filen.",
       countMismatch:
         "PDF-filerna har {a} och {b} sidor. Sidor utan motsvarighet räknas som ändrade.",

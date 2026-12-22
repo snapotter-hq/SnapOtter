@@ -29,11 +29,12 @@ interface CompareCellProps {
   side: "a" | "b";
   /** CSS pixels per page point. */
   scale: number;
-  zoom: number;
   root: HTMLElement | null;
   differ: PageDiffer | null;
   showDiff: boolean;
   highlights: readonly Highlight[];
+  /** Accessible name of the page image, e.g. "Page 3, original". */
+  pageLabel: string;
   missingLabel: string;
 }
 
@@ -48,11 +49,11 @@ export function CompareCell({
   index,
   side,
   scale,
-  zoom,
   root,
   differ,
   showDiff,
   highlights,
+  pageLabel,
   missingLabel,
 }: CompareCellProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -60,7 +61,10 @@ export function CompareCell({
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const [near, setNear] = useState(false);
   const [rendered, setRendered] = useState(false);
-  const [overlaySize, setOverlaySize] = useState<{ w: number; h: number } | null>(null);
+  /** Overlay raster size and its pixels per page point. */
+  const [overlaySize, setOverlaySize] = useState<{ w: number; h: number; scale: number } | null>(
+    null,
+  );
   const present = proxy !== null && size !== null;
 
   useEffect(() => {
@@ -89,9 +93,11 @@ export function CompareCell({
       try {
         await renderPage(page, { scale, canvas, signal: controller.signal });
         setRendered(true);
-        releasePage(page);
       } catch (err) {
         if (!isAbortError(err)) throw err;
+      } finally {
+        // Aborted renders too: the page keeps its operator list and fonts until released.
+        releasePage(page);
       }
     })().catch(() => {});
     return () => controller.abort();
@@ -120,7 +126,7 @@ export function CompareCell({
           0,
           0,
         );
-        setOverlaySize({ w: diff.width, h: diff.height });
+        setOverlaySize({ w: diff.width, h: diff.height, scale: diff.scale });
       })
       .catch(() => {});
     return () => {
@@ -142,8 +148,14 @@ export function CompareCell({
     >
       {present ? (
         <>
-          <canvas ref={canvasRef} data-testid="pe-compare-canvas" className="block" />
-          {/* The overlay is drawn at 96 dpi, so one raster pixel is zoom view pixels. */}
+          <canvas
+            ref={canvasRef}
+            role="img"
+            aria-label={pageLabel}
+            data-testid="pe-compare-canvas"
+            className="block"
+          />
+          {/* The overlay raster has its own scale (96 dpi, less for large sheets). */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute start-0 top-0"
@@ -154,7 +166,10 @@ export function CompareCell({
               data-testid="pe-compare-overlay"
               style={
                 overlaySize
-                  ? { width: overlaySize.w * zoom, height: overlaySize.h * zoom }
+                  ? {
+                      width: (overlaySize.w * scale) / overlaySize.scale,
+                      height: (overlaySize.h * scale) / overlaySize.scale,
+                    }
                   : undefined
               }
             />

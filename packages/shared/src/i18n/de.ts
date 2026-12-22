@@ -8637,9 +8637,13 @@ export const de: TranslationKeys = {
         "Keine Textänderungen gefunden. Aktivieren Sie Unterschiede, um visuelle Änderungen zu sehen.",
       analysing: "Seiten {done} von {total} werden geprüft",
       summary: "{changed} von {total} Seiten geändert",
+      summaryText: "{changed} von {total} Seiten mit Textänderungen",
       page: "Seite {page}",
       changed: "Geändert",
       identical: "Identisch",
+      noTextChange: "Keine Textänderungen",
+      pageOriginal: "Seite {page}, Original",
+      pageCompared: "Seite {page}, Vergleich",
       onlyHere: "Diese Seite hat keine Entsprechung in der anderen PDF.",
       countMismatch:
         "Die PDFs haben {a} und {b} Seiten. Seiten ohne Entsprechung gelten als geändert.",
