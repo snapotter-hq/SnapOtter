@@ -483,3 +483,23 @@ export function removePages(doc: EditDocument, pageIds: readonly string[]): Comm
   };
   return createCommand("pages.remove", before, after);
 }
+
+/**
+ * Put `replacement` where page `pageId` is, as one step: the old page goes the
+ * way removePages takes it (its objects and the references to it), and the
+ * new one starts with no edits.
+ */
+export function replacePage(
+  doc: EditDocument,
+  pageId: string,
+  replacement: PageRef,
+): Command | null {
+  const at = doc.pages.findIndex((page) => page.id === pageId);
+  if (at < 0) return null;
+  const inserted = insertPages(doc, [replacement], at + 1, "pages.replace");
+  if (!inserted) return null;
+  const withNew = inserted.apply(doc);
+  const removed = removePages(withNew, [pageId]);
+  if (!removed) return null;
+  return createCommand("pages.replace", { ...removed.before, pages: doc.pages }, removed.after);
+}

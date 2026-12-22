@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api";
 import { currentTranslations } from "@/lib/current-translations";
 import { uploadEditorAsset } from "@/lib/pdf-editor/assets";
 import { newId } from "@/lib/pdf-editor/ids";
+import { inspectForRef } from "@/lib/pdf-editor/inspect-pages";
 import { placePicture } from "@/lib/pdf-editor/placement";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import type { PageGeometry } from "./page-geometry-context";
@@ -35,7 +36,7 @@ export function isPlaceableImage(file: Blob): boolean {
   return file.type.startsWith("image/") || isSvg(file);
 }
 
-async function decode(blob: Blob): Promise<HTMLImageElement> {
+export async function decodeImage(blob: Blob): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(blob);
   try {
     const img = new Image();
@@ -68,7 +69,7 @@ function baseName(blob: Blob): string {
 }
 
 /** Natural size of a picture in pixels, read as points (1 px = 1 pt). */
-function naturalSize(img: HTMLImageElement): { width: number; height: number } {
+export function naturalSize(img: HTMLImageElement): { width: number; height: number } {
   return { width: img.naturalWidth || 300, height: img.naturalHeight || 150 };
 }
 
@@ -101,7 +102,7 @@ export function pageBox(pageId: string): Rect | null {
   const ref = state.doc.pages.find((page) => page.id === pageId);
   if (!ref) return null;
   if (ref.kind !== "source") return { x0: 0, y0: 0, x1: ref.width, y1: ref.height };
-  const inspected = ref.source === "base" ? state.inspect.pages.get(ref.index) : undefined;
+  const inspected = inspectForRef(ref, state.inspect.pages);
   return inspected?.rect ?? { x0: 0, y0: 0, x1: 612, y1: 792 };
 }
 
@@ -136,7 +137,7 @@ export async function placeImageObject(
   const page = pageBox(pageId);
   if (!session || !pageRef || !page) return null;
   try {
-    const img = await decode(blob);
+    const img = await decodeImage(blob);
     const center = point ?? rectCenterOf(page);
     const shift = options.offset ?? 0;
     const placed = placePicture(
@@ -182,7 +183,7 @@ export async function replaceImageObject(objectId: string, blob: Blob): Promise<
   const object = state.doc.objects.find((o) => o.id === objectId);
   if (!state.session || object?.type !== "image") return false;
   try {
-    const img = await decode(blob);
+    const img = await decodeImage(blob);
     const file = await uploadableImage(blob, img, {
       width: object.rect.x1 - object.rect.x0,
       height: object.rect.y1 - object.rect.y0,

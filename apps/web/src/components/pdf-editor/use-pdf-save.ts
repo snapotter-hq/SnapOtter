@@ -12,6 +12,7 @@ import {
   remapAssetIds,
 } from "@/lib/pdf-editor/assets";
 import { pdfEditorErrorMessage } from "@/lib/pdf-editor/error-messages";
+import { extractDocument } from "@/lib/pdf-editor/page-ops";
 import { isSessionGone, withSessionRecovery } from "@/lib/pdf-editor/session-recovery";
 import { type DigitalSignature, withDigitalSignature } from "@/lib/pdf-editor/signing";
 import { saveResultToFiles } from "@/lib/save-result-to-files";
@@ -33,6 +34,11 @@ export interface SaveOptions {
    * only: the store's document, its history and drafts never hold it.
    */
   digitalSignature?: DigitalSignature;
+  /**
+   * Download only these pages (an extract): the edits on them go along, the
+   * document itself stays as it is and still counts as unsaved.
+   */
+  pageIds?: readonly string[];
 }
 
 export type SaveOutcome =
@@ -117,9 +123,12 @@ export function usePdfSave() {
       const controller = new AbortController();
       abortRef.current = controller;
       const doc = store.doc;
+      const extract = options.pageIds ? extractDocument(doc, options.pageIds) : null;
+      if (options.pageIds && !extract) return cancelled;
+      const picked = extract ?? doc;
       const sent = options.digitalSignature
-        ? withDigitalSignature(doc, options.digitalSignature)
-        : doc;
+        ? withDigitalSignature(picked, options.digitalSignature)
+        : picked;
       const filename = editedFilename(session.filename);
       // Saving to the library versions the file the PDF was opened from: the
       // server's "overwrite" mode adds a linked new version (the old one stays
@@ -127,7 +136,7 @@ export function usePdfSave() {
       const libraryFileId = action === "library" ? session.fileId : null;
       store.setSaving(true);
       setProgress({ action, percent: null });
-      const retry = { label: labels.retry, onClick: () => void run(action) };
+      const retry = { label: labels.retry, onClick: () => void run(action, options) };
 
       let result: ApplyResult;
       try {
@@ -216,7 +225,7 @@ export function usePdfSave() {
       }
       const now = usePdfEditorStore.getState();
       // The document may have changed while the save ran; only what was sent is saved.
-      if (delivered && now.doc === doc) now.markSaved(lastSave);
+      if (delivered && !extract && now.doc === doc) now.markSaved(lastSave);
       return { status: "saved", result, filename };
     },
     [],
