@@ -1,4 +1,11 @@
-import type { PageRef, Point, Rect } from "@snapotter/shared";
+import {
+  type EditObject,
+  type PageRef,
+  type Point,
+  type Rect,
+  rectsIntersect,
+} from "@snapotter/shared";
+import { objectBounds } from "./hit-test";
 
 /*
  * Crop math for the PDF editor, all pure.
@@ -219,6 +226,41 @@ export function unitToPt(value: number, unit: CropUnit): number {
 
 interface BoundsLike {
   get(source: string): { pages: ReadonlyArray<{ view: readonly number[] }> } | undefined;
+}
+
+/** False while a source page's size is still the 612 x 792 stand-in (its document has not loaded). */
+export function hasKnownPageSize(ref: PageRef, documents: BoundsLike): boolean {
+  if (ref.kind !== "source") return true;
+  return documents.get(ref.source)?.pages[ref.index]?.view !== undefined;
+}
+
+/**
+ * Objects that sit wholly outside the visible crop: still in the document and
+ * saved, but not shown.
+ */
+export function countObjectsOutside(objects: readonly EditObject[], visible: Rect): number {
+  let count = 0;
+  for (const object of objects) {
+    const bounds = objectBounds(object);
+    if (bounds && !rectsIntersect(bounds, visible)) count++;
+  }
+  return count;
+}
+
+/** Whether a U-space box touches the visible crop. */
+export function touchesCrop(box: Rect, cropBox: Rect | null, size: PageDims): boolean {
+  return !cropBox || rectsIntersect(box, visibleRect(cropBox, size));
+}
+
+/** Where the displayed crop's top-left sits in the whole page as displayed, in points. */
+export function displayOrigin(
+  visible: Rect | null,
+  size: PageDims,
+  rotation: Rotation,
+): { x: number; y: number } {
+  if (!visible) return { x: 0, y: 0 };
+  const frame = rectToDisplayFrame(visible, size, rotation);
+  return { x: frame.x0, y: frame.y0 };
 }
 
 /** A page's unrotated size in points, as the editor displays it. */

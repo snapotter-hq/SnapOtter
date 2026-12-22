@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
-import { unrotatedPageSize, visibleRect } from "@/lib/pdf-editor/crop";
+import { displayOrigin, unrotatedPageSize, visibleRect } from "@/lib/pdf-editor/crop";
 import { displayRotation } from "@/lib/pdf-editor/page-geometry";
 import {
   anchorAt,
@@ -122,6 +122,15 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
   const pendingScrollRef = useRef<PendingScroll | null>(null);
   const fitModeRef = useRef<FitMode | "auto" | null>("auto");
   const prevLayoutRef = useRef<ViewportLayout | null>(null);
+  const prevCropsRef = useRef(crops);
+  const prevCroppingRef = useRef(tool === "crop");
+  // Latest page data for the layout effect, which must not re-run when only these change.
+  const pagesRef = useRef(pages);
+  pagesRef.current = pages;
+  const documentsRef = useRef(documents);
+  documentsRef.current = documents;
+  const rotationsRef = useRef(rotations);
+  rotationsRef.current = rotations;
 
   const basePageCount = documents.get("base")?.pages.length ?? 0;
   const requestInspect = useLazyInspect(sessionId, basePageCount);
@@ -196,6 +205,10 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
     const el = containerRef.current;
     const prev = prevLayoutRef.current;
     prevLayoutRef.current = layout;
+    const prevCrops = prevCropsRef.current;
+    prevCropsRef.current = crops;
+    const cropToggled = prevCroppingRef.current !== (tool === "crop");
+    prevCroppingRef.current = tool === "crop";
     if (!el) return;
     const pending = pendingScrollRef.current;
     pendingScrollRef.current = null;
@@ -209,6 +222,25 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
         el.scrollTop = Math.max(0, box.top - gap);
         el.scrollLeft = Math.max(0, (layout.width - el.clientWidth) / 2);
       }
+    } else if (cropToggled && prev && prev.pages.length === layout.pages.length) {
+      // The crop tool shows whole pages and every other tool the cropped ones:
+      // keep the content at the top of the view still across the swap.
+      const anchor = anchorAt(prev, el.scrollLeft, el.scrollTop, 0, 0);
+      const ref = pagesRef.current[anchor.pageIndex];
+      if (ref) {
+        const size = unrotatedPageSize(ref, documentsRef.current);
+        const rotation = rotationsRef.current[anchor.pageIndex];
+        const before = displayOrigin(prevCrops[anchor.pageIndex], size, rotation);
+        const after = displayOrigin(crops[anchor.pageIndex], size, rotation);
+        const next = scrollForAnchor(
+          layout,
+          { ...anchor, x: anchor.x + before.x - after.x, y: anchor.y + before.y - after.y },
+          0,
+          0,
+        );
+        el.scrollTop = Math.max(0, next.top);
+        el.scrollLeft = Math.max(0, next.left);
+      }
     } else if (prev && prev.pages.length === layout.pages.length && prev.width !== layout.width) {
       // A resize recentres pages; hold the top-left document point.
       const anchor = anchorAt(prev, el.scrollLeft, el.scrollTop, 0, 0);
@@ -216,7 +248,7 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
       el.scrollLeft = Math.max(0, next.left);
     }
     setCurrentPage(currentPageIndex(layout, el.scrollTop, el.clientHeight));
-  }, [layout, gap, setCurrentPage]);
+  }, [layout, gap, setCurrentPage, crops, tool]);
 
   // Fit on first layout, and again on resize while a fit mode is active.
   // biome-ignore lint/correctness/useExhaustiveDependencies: a height change must refit "page" mode; fitTo reads it from a ref
