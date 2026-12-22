@@ -214,7 +214,10 @@ export const routes: RouteObject[] = [
       { path: "/pdf-editor", element: <PdfEditorPage /> },
       // The edit-pdf tool card lands here; the editor is its own surface, so
       // skip the tool page that would only link to it.
-      { path: "/pdf/edit-pdf", element: <Navigate to="/pdf-editor" replace /> },
+      {
+        path: "/pdf/edit-pdf",
+        element: <Navigate to="/pdf-editor" replace state={{ pdfEditorSource: "tool" }} />,
+      },
       // Section URLs mirror the tool URL shape (/image, /image/resize), but
       // the tool list is the home page's filtered view. Send each section
       // there so the URL opens that filter instead of the 404 route (#4432).
