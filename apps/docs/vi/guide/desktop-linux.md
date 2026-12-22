@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: 0b54276624d1
 i18n_provenance: machine
-i18n_output_hash: bd450485930c
+i18n_output_hash: 927db93a74a6
 i18n_hash_version: 2
 ---
 # SnapOtter cho Linux {#snapotter-for-linux}
@@ -48,7 +48,7 @@ Có ba cách cài đặt, và cả ba đều cho cùng một ứng dụng. `.deb
 
 ## Lần chạy đầu tiên {#first-run}
 
-Lần khởi động đầu tiên sẽ tải runtime của SnapOtter (khoảng 2,5 GB), kiểm tra chữ ký và checksum, rồi giải nén thành khoảng 7,5 GB. Hãy để trống khoảng 15 GB. Các lần khởi động sau mất vài giây và không cần mạng.
+Lần khởi động đầu tiên sẽ tải runtime của SnapOtter (khoảng 2,7 GB), kiểm tra chữ ký và checksum, rồi giải nén thành khoảng 8,4 GB. Hãy để trống khoảng 16 GB. Các lần khởi động sau mất vài giây và không cần mạng.
 
 Ứng dụng kiểm tra phiên bản mới. Bạn có thể tắt việc này trong menu SnapOtter (xem [Cập nhật](#updates)).
 

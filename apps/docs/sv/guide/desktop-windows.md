@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: b3218808959d
 i18n_provenance: human
 i18n_output_hash: 1f951cc74a0c
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ SnapOtters skrivbordsapp kör samma verktyg som Docker-avbilden på din egen dat
 - Windows 11, eller Windows 10 version 2004 (build 19041) eller senare, på en x64-dator. Windows on Arm stöds inte ännu.
 - WSL 2. Om det inte är installerat erbjuder SnapOtter att installera det åt dig (se [Första start](#first-run)).
 - Maskinvaruvirtualisering påslagen (Intel VT-x eller AMD-V). De flesta datorer har den redan på.
-- Cirka 15 GB ledigt diskutrymme för den första konfigurationen: en nedladdning på 2 GB, de 7 GB den packas upp till och 5 GB arbetsutrymme.
+- Cirka 16 GB ledigt diskutrymme för den första konfigurationen: en nedladdning på 2,7 GB, de 8,4 GB den packas upp till och 5 GB arbetsutrymme.
 - 8 GB RAM eller mer. Textigenkänning (OCR) och AI-verktygen kräver att WSL har minst 4,5 GB.
 
 ## Installera {#install}
@@ -37,7 +37,7 @@ Jämför resultatet med raden för den filen i `SHA256SUMS`. Kontrollsummefilen 
 
 ## Första start {#first-run}
 
-Vid första starten kontrolleras din dator, sedan laddas SnapOtters körmiljö ned (cirka 2 GB), signatur och kontrollsumma kontrolleras och den packas upp. På vår testbärbara (en Intel Core i7-8550U med 16 GB RAM) tog hela första starten cirka 4 minuter på ett snabbt lokalt nätverk. Din nedladdningshastighet avgör det mesta av tiden.
+Vid första starten kontrolleras din dator, sedan laddas SnapOtters körmiljö ned (cirka 2,7 GB), signatur och kontrollsumma kontrolleras och den packas upp. På vår testbärbara (en Intel Core i7-8550U med 16 GB RAM) tog hela första starten cirka 4 minuter på ett snabbt lokalt nätverk. Din nedladdningshastighet avgör det mesta av tiden.
 
 Appen söker efter nya versioner. Du kan stänga av det i SnapOtter-menyn (se [Uppdateringar](#updates)).
 

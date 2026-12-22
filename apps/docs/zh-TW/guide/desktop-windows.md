@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: b3218808959d
 i18n_provenance: human
 i18n_output_hash: ad4a2c7f81a4
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ SnapOtter 桌面應用程式在你自己的電腦上執行與 Docker 映像檔�
 - x64 電腦上的 Windows 11，或 Windows 10 version 2004（build 19041）及更高版本。暫不支援 Arm 版 Windows。
 - WSL 2。如果尚未安裝，SnapOtter 會主動提出替你安裝（參見[首次執行](#first-run)）。
 - 已開啟硬體虛擬化（Intel VT-x 或 AMD-V）。大多數電腦預設已開啟。
-- 首次設定需要約 15 GB 的可用磁碟空間：2 GB 的下載、解壓縮後的 7 GB，以及 5 GB 的工作空間。
+- 首次設定需要約 16 GB 的可用磁碟空間：2.7 GB 的下載、解壓縮後的 8.4 GB，以及 5 GB 的工作空間。
 - 8 GB 或更多記憶體。文字辨識（OCR）和 AI 工具要求 WSL 至少有 4.5 GB。
 
 ## 安裝 {#install}
@@ -37,7 +37,7 @@ SnapOtter 桌面應用程式在你自己的電腦上執行與 Docker 映像檔�
 
 ## 首次執行 {#first-run}
 
-首次啟動會先檢查你的電腦，然後下載 SnapOtter 的執行階段（約 2 GB），驗證其簽章和檢查碼，並解壓縮。在我們的測試筆記型電腦（Intel Core i7-8550U，16 GB 記憶體）上，在高速區域網路下整個首次執行用了約 4 分鐘。其中大部分時間取決於你的下載速度。
+首次啟動會先檢查你的電腦，然後下載 SnapOtter 的執行階段（約 2.7 GB），驗證其簽章和檢查碼，並解壓縮。在我們的測試筆記型電腦（Intel Core i7-8550U，16 GB 記憶體）上，在高速區域網路下整個首次執行用了約 4 分鐘。其中大部分時間取決於你的下載速度。
 
 應用程式會檢查新版本。你可以在 SnapOtter 選單中關閉它（參見[更新](#updates)）。
 
