@@ -8212,7 +8212,6 @@ export const hi: TranslationKeys = {
       discard: "छोड़ें",
     },
     pageMarks: {
-      menu: "पेज चिह्न",
       headerFooter: "हेडर और फ़ुटर",
       bates: "बेट्स क्रमांकन",
       watermark: "वॉटरमार्क",

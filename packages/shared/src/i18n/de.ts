@@ -8690,7 +8690,6 @@ export const de: TranslationKeys = {
       discard: "Verwerfen",
     },
     pageMarks: {
-      menu: "Seitenmarkierungen",
       headerFooter: "Kopf- und Fußzeile",
       bates: "Bates-Nummerierung",
       watermark: "Wasserzeichen",

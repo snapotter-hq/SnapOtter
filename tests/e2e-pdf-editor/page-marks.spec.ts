@@ -33,8 +33,8 @@ async function openFixture(page: Page, pages: FixturePage[]) {
 }
 
 async function openMark(page: Page, kind: "headerFooter" | "bates" | "watermark") {
-  await page.getByTestId("pe-page-marks-menu").click();
-  await page.getByTestId(`pe-page-marks-${kind}`).click();
+  await page.getByTestId("pe-document-menu-toggle").click();
+  await page.getByTestId(`pe-document-menu-${kind}`).click();
 }
 
 interface DictLine {

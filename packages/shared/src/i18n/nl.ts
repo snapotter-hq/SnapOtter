@@ -8628,7 +8628,6 @@ export const nl: TranslationKeys = {
       discard: "Verwerpen",
     },
     pageMarks: {
-      menu: "Paginamarkeringen",
       headerFooter: "Koptekst en voettekst",
       bates: "Bates-nummering",
       watermark: "Watermerk",

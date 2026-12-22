@@ -8532,7 +8532,6 @@ export const ar: TranslationKeys = {
       discard: "تجاهل",
     },
     pageMarks: {
-      menu: "علامات الصفحات",
       headerFooter: "الرأس والتذييل",
       bates: "ترقيم بيتس",
       watermark: "علامة مائية",

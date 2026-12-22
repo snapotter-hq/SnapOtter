@@ -8515,7 +8515,6 @@ export const ja: TranslationKeys = {
       discard: "破棄",
     },
     pageMarks: {
-      menu: "ページのマーク",
       headerFooter: "ヘッダーとフッター",
       bates: "ベイツ番号",
       watermark: "透かし",

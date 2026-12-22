@@ -8446,7 +8446,6 @@ export const en = {
       discard: "Discard",
     },
     pageMarks: {
-      menu: "Page marks",
       headerFooter: "Header and footer",
       bates: "Bates numbering",
       watermark: "Watermark",

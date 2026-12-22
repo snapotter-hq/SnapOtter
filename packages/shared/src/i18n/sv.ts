@@ -8564,7 +8564,6 @@ export const sv: TranslationKeys = {
       discard: "Kasta",
     },
     pageMarks: {
-      menu: "Sidmarkeringar",
       headerFooter: "Sidhuvud och sidfot",
       bates: "Bates-numrering",
       watermark: "Vattenstämpel",

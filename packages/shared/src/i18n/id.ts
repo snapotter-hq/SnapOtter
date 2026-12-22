@@ -8564,7 +8564,6 @@ export const id: TranslationKeys = {
       discard: "Buang",
     },
     pageMarks: {
-      menu: "Tanda halaman",
       headerFooter: "Header dan footer",
       bates: "Penomoran Bates",
       watermark: "Watermark",

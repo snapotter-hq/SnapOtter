@@ -8303,7 +8303,6 @@ export const th: TranslationKeys = {
       discard: "ทิ้ง",
     },
     pageMarks: {
-      menu: "เครื่องหมายบนหน้า",
       headerFooter: "ส่วนหัวและส่วนท้าย",
       bates: "การใส่หมายเลขเบตส์",
       watermark: "ลายน้ำ",

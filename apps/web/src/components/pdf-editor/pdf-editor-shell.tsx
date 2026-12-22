@@ -23,7 +23,6 @@ import { MeasureScaleDialog } from "./measure-scale-dialog";
 import { type MobileSheet, MobileToolBar } from "./mobile-tool-bar";
 import { MobileTopBar } from "./mobile-top-bar";
 import { ObjectContextMenu } from "./object-context-menu";
-import { PageMarkDialogs } from "./page-marks-menu";
 import { useEditorPaste } from "./paste";
 import { PdfEditorTopBar } from "./pdf-editor-top-bar";
 import { PropertiesPanel } from "./properties-panel";
@@ -185,7 +184,6 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <SignedCopyOpenConfirm />
         <RedactionSaveWarning />
         <CompareView />
-        <PageMarkDialogs />
       </div>
     );
   }
@@ -231,7 +229,6 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <SignedCopyOpenConfirm />
       <RedactionSaveWarning />
       <CompareView />
-      <PageMarkDialogs />
     </div>
   );
 }

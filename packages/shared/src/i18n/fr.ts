@@ -8659,7 +8659,6 @@ export const fr: TranslationKeys = {
       discard: "Abandonner",
     },
     pageMarks: {
-      menu: "Marques de page",
       headerFooter: "En-tête et pied de page",
       bates: "Numérotation Bates",
       watermark: "Filigrane",

@@ -8017,7 +8017,6 @@ export const zhCN: TranslationKeys = {
       discard: "放弃",
     },
     pageMarks: {
-      menu: "页面标记",
       headerFooter: "页眉和页脚",
       bates: "贝茨编号",
       watermark: "水印",

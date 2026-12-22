@@ -8572,7 +8572,6 @@ export const tr: TranslationKeys = {
       discard: "Vazgeç",
     },
     pageMarks: {
-      menu: "Sayfa işaretleri",
       headerFooter: "Üst bilgi ve alt bilgi",
       bates: "Bates numaralandırma",
       watermark: "Filigran",

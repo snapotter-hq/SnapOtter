@@ -8026,7 +8026,6 @@ export const zhTW: TranslationKeys = {
       discard: "捨棄",
     },
     pageMarks: {
-      menu: "頁面標記",
       headerFooter: "頁首和頁尾",
       bates: "貝茲編號",
       watermark: "浮水印",

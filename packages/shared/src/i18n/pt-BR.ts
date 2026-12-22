@@ -8613,7 +8613,6 @@ export const ptBR: TranslationKeys = {
       discard: "Descartar",
     },
     pageMarks: {
-      menu: "Marcas de página",
       headerFooter: "Cabeçalho e rodapé",
       bates: "Numeração Bates",
       watermark: "Marca d'água",

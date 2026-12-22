@@ -8647,7 +8647,6 @@ export const pl: TranslationKeys = {
       discard: "Odrzuć",
     },
     pageMarks: {
-      menu: "Znaczniki stron",
       headerFooter: "Nagłówek i stopka",
       bates: "Numeracja Batesa",
       watermark: "Znak wodny",

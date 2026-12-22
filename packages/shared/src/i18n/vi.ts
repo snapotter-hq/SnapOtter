@@ -8517,7 +8517,6 @@ export const vi: TranslationKeys = {
       discard: "Bỏ",
     },
     pageMarks: {
-      menu: "Dấu trang",
       headerFooter: "Đầu trang và chân trang",
       bates: "Đánh số Bates",
       watermark: "Hình mờ",

@@ -8646,7 +8646,6 @@ export const ru: TranslationKeys = {
       discard: "Отменить",
     },
     pageMarks: {
-      menu: "Метки на страницах",
       headerFooter: "Колонтитулы",
       bates: "Нумерация Бейтса",
       watermark: "Водяной знак",

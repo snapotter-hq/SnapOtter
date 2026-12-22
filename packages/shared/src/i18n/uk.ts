@@ -8634,7 +8634,6 @@ export const uk: TranslationKeys = {
       discard: "Скасувати",
     },
     pageMarks: {
-      menu: "Позначки на сторінках",
       headerFooter: "Колонтитули",
       bates: "Нумерація Бейтса",
       watermark: "Водяний знак",

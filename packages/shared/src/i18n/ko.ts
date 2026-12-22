@@ -8431,7 +8431,6 @@ export const ko: TranslationKeys = {
       discard: "버리기",
     },
     pageMarks: {
-      menu: "페이지 표시",
       headerFooter: "머리글 및 바닥글",
       bates: "베이츠 번호",
       watermark: "워터마크",

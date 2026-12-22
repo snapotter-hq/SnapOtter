@@ -19,7 +19,6 @@ import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { useCompareUi } from "./compare-store";
 import { DocumentMenu } from "./document-menu";
 import type { ViewportHandle } from "./document-viewport";
-import { PageMarksMenu } from "./page-marks-menu";
 import { ZoomControls } from "./zoom-controls";
 
 interface BarButtonProps {
@@ -158,7 +157,6 @@ export function PdfEditorTopBar({ viewport, onClose, actions }: PdfEditorTopBarP
         <GitCompare size={16} />
       </BarButton>
       <div className="flex-1" />
-      <PageMarksMenu />
       <DocumentMenu />
       {actions}
       <BarButton
