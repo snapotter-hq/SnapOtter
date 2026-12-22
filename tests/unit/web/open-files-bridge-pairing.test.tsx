@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, cleanup, render } from "@testing-library/react";
+import { type ComponentProps, useState } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -37,6 +38,20 @@ class FakeDataTransfer {
   get types() {
     return this.files.length ? ["Files"] : [];
   }
+}
+
+/** A tool page shows its dropzone only while it has no files. */
+function EmptyToolPage({ onFiles, ...props }: ComponentProps<typeof Dropzone>) {
+  const [empty, setEmpty] = useState(true);
+  return empty ? (
+    <Dropzone
+      {...props}
+      onFiles={(files) => {
+        onFiles?.(files);
+        setEmpty(false);
+      }}
+    />
+  ) : null;
 }
 
 function loadPageAs(generation: "current" | "r1") {
@@ -91,7 +106,7 @@ describe.each(["current", "r1"] as const)("an opened file in the %s web UI", (ge
   it("is added to a tool page exactly once", async () => {
     loadPageAs(generation);
     const onFiles = vi.fn();
-    render(<Dropzone onFiles={onFiles} />);
+    render(<EmptyToolPage onFiles={onFiles} />);
     expect(await openFile("photo.png", "image/png")).toEqual(ACCEPTED_ONCE);
     expect(onFiles).toHaveBeenCalledTimes(1);
     expect(onFiles.mock.calls[0][0].map((f: File) => f.name)).toEqual(["photo.png"]);
@@ -113,7 +128,9 @@ describe("a file the page turns down", () => {
   it("shows the error in the current web UI and is not dropped again", async () => {
     loadPageAs("current");
     const onFiles = vi.fn();
-    render(<Dropzone onFiles={onFiles} fileFilter={(file) => file.type.startsWith("image/")} />);
+    render(
+      <EmptyToolPage onFiles={onFiles} fileFilter={(file) => file.type.startsWith("image/")} />,
+    );
     expect(await openFile("notes.pdf", "application/pdf")).toEqual({
       drops: 1,
       outcome: "#open-test-error",
@@ -125,7 +142,9 @@ describe("a file the page turns down", () => {
   it("is not reported as opened when a handler of the current web UI forgets to mark it", async () => {
     loadPageAs("current");
     ui.marksDrops = false;
-    render(<Dropzone onFiles={vi.fn()} fileFilter={(file) => file.type.startsWith("image/")} />);
+    render(
+      <EmptyToolPage onFiles={vi.fn()} fileFilter={(file) => file.type.startsWith("image/")} />,
+    );
     expect(await openFile("notes.pdf", "application/pdf")).toMatchObject({
       outcome: "#open-test-error",
       error: "Couldn't open the file",
