@@ -29,8 +29,9 @@ name: Desktop release
 # version.
 #
 # Jobs pass files as workflow artifacts. The repo is public, so a logged-in
-# GitHub user can download them while they last: a day for a dry run, and long
-# enough to test staging when it's a release.
+# GitHub user can download them while they last: a day for a dry run, which is
+# how testers get them. `cleanup` deletes an upload's once it's published; a
+# failed or rejected one keeps them for a rerun (RELEASE.md has the command).
 
 on:
   workflow_dispatch:
@@ -606,3 +607,45 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$ref" -f sha="$GITHUB_SHA" > /dev/null \
             || { echo "::error::$VERSION is live but has no tag. Create it: git push origin $GITHUB_SHA:$ref"; exit 1; }
           echo "tagged $GITHUB_SHA as desktop-v$VERSION"
+
+  # Not before the upload the run was asked for has worked: a rerun of a failed
+  # or rejected publish needs these files. always() because skipped jobs above
+  # would skip this one too; the results decide.
+  cleanup:
+    name: Delete this run's installer artifacts
+    needs: [publish-staging, publish-production, tag]
+    if: >-
+      always() && (
+        (inputs.upload == 'staging' && needs.publish-staging.result == 'success') ||
+        (inputs.upload == 'production' && needs.publish-production.result == 'success')
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The release is out by now. A failure shows on this job, not on the run.
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - name: Delete them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          trap 'echo "::error::Installers of $VERSION may still be downloadable from this run. RELEASE.md has the command that deletes them."' ERR
+          set -E
+          artifacts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '.artifacts[] | "\(.id) \(.name)"')
+          failed=0
+          while read -r id name; do
+            case "$name" in
+              desktop-*-"$VERSION") ;;
+              *) continue ;;
+            esac
+            if gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; then
+              echo "deleted $name"
+            else
+              echo "::error::could not delete $name"
+              failed=1
+            fi
+          done <<< "$artifacts"
+          [ "$failed" = 0 ]

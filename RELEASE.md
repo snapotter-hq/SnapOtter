@@ -137,7 +137,17 @@ The macOS, Windows and Linux apps have their own version, tag (`desktop-vX.Y.Z`)
 5. **Install from staging** on each OS and open a file in each. An installed app checks production for updates, so staging tests the installers and the apt repo, not the update button.
 6. **Approve production.** It ships the files staging serves, not a rebuild. `latest.json`, which is what offers the update, moves last. The tag is created afterwards.
 
-If a publish job fails partway, use **Re-run failed jobs**. It carries on with the same files. **Re-run all jobs** builds different ones, and production refuses those for a version it has already seen. The files are kept for 14 days; after that, start again with a higher version. While a run waits for approval, other desktop releases queue behind it.
+If a publish job fails partway, use **Re-run failed jobs**. It carries on with the same files. **Re-run all jobs** builds different ones, and production refuses those for a version it has already seen. The files are kept for 14 days, or until you delete them; after that, start again with a higher version. While a run waits for approval, other desktop releases queue behind it.
+
+This repo is public, so anyone signed in to GitHub can download a run's installers while its artifacts exist. A finished upload deletes them. A failed or rejected one keeps them for the re-run, so if you give up on it, delete them yourself:
+
+```bash
+RUN=<run id>
+gh api --paginate "repos/snapotter-hq/SnapOtter/actions/runs/$RUN/artifacts" --jq '.artifacts[].id' |
+  xargs -I{} gh api -X DELETE "repos/snapotter-hq/SnapOtter/actions/artifacts/{}"
+```
+
+A dry run (`upload=none`) keeps its installers for a day so testers can fetch them. The same command removes them sooner.
 
 `desktop-live-check.yml` downloads and verifies everything once a day and opens an issue when something is wrong.
 

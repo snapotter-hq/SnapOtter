@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
@@ -24,6 +26,7 @@ interface Job {
   "runs-on": string;
   environment?: string;
   permissions?: Record<string, string>;
+  "continue-on-error"?: boolean;
   outputs?: Record<string, string>;
   env?: Record<string, string>;
   // A job that calls a reusable workflow has none.
@@ -134,7 +137,7 @@ describe("desktop-release.yml", () => {
     }
     expect(secretsIn(wf.jobs.windows).every((s) => s.startsWith("AZURE_"))).toBe(true);
     expect(secretsIn(wf.jobs.macos).every((s) => s.startsWith("APPLE_"))).toBe(true);
-    for (const name of ["tooling", "prepare", "launcher", "linux", "assemble", "tag"]) {
+    for (const name of ["tooling", "prepare", "launcher", "linux", "assemble", "tag", "cleanup"]) {
       expect(secretsIn(wf.jobs[name]), name).toEqual([]);
       expect(wf.jobs[name].environment, name).toBeUndefined();
     }
@@ -310,5 +313,94 @@ describe("desktop-release.yml", () => {
     delete retention[`desktop-signed-${version}`];
     delete retention[`desktop-release-${version}`];
     expect(new Set(Object.values(retention))).toEqual(new Set([1]));
+  });
+
+  it("deletes the installers only after the upload the run was asked for has worked", () => {
+    const job = wf.jobs.cleanup;
+    const cleans = (upload: string, staging: string, production: string) => {
+      const expression = (job.if ?? "")
+        .replaceAll("needs.publish-staging.result", JSON.stringify(staging))
+        .replaceAll("needs.publish-production.result", JSON.stringify(production))
+        .replaceAll("inputs.upload", JSON.stringify(upload))
+        .replaceAll("always()", "true");
+      return new Function(`return ${expression}`)();
+    };
+    expect(cleans("staging", "success", "skipped")).toBe(true);
+    expect(cleans("production", "success", "success")).toBe(true);
+    // A rejected approval is a failure, and an unanswered one a cancellation.
+    for (const result of ["failure", "cancelled", "skipped"]) {
+      expect(cleans("staging", result, "skipped"), result).toBe(false);
+      expect(cleans("production", "success", result), result).toBe(false);
+      expect(cleans("production", result, "skipped"), result).toBe(false);
+    }
+    expect(cleans("none", "skipped", "skipped")).toBe(false);
+  });
+
+  it("runs the deletion last, and it alone may delete, without failing a finished release", () => {
+    const { cleanup } = wf.jobs;
+    // Every job after the first upload may still need the files.
+    expect(cleanup.needs).toEqual(
+      expect.arrayContaining(
+        jobs
+          .filter(([, job]) => [job.needs].flat().some((n) => n?.startsWith("publish-")))
+          .map(([name]) => name)
+          .filter((name) => name !== "cleanup"),
+      ),
+    );
+    for (const [name, job] of jobs) {
+      expect([job.needs].flat(), name).not.toContain("cleanup");
+      if (name !== "cleanup") expect(job.permissions?.actions, name).toBeUndefined();
+    }
+    expect(cleanup.permissions).toEqual({ actions: "write" });
+    expect(cleanup["continue-on-error"]).toBe(true);
+  });
+
+  it("deletes this run's installers and nothing else, and says so when it can't", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "so-cleanup-"));
+    const log = path.join(dir, "log");
+    // Lists four artifacts, whatever run is asked for, and refuses id $REFUSE.
+    writeFileSync(
+      path.join(dir, "gh"),
+      `#!/bin/sh
+echo "$*" >> "${log}"
+case "$*" in
+  *DELETE*) case "$*" in *"/$REFUSE") exit 1 ;; esac ;;
+  *) [ "$REFUSE" != list ] || exit 1
+     printf '%s\\n' "1 desktop-release-2.4.0" "2 desktop-signed-2.4.0" "3 test-report" "4 desktop-macos-2.4.0" ;;
+esac
+`,
+      { mode: 0o755 },
+    );
+    const clean = (refuse: string) => {
+      writeFileSync(log, "");
+      const res = spawnSync("bash", ["-e", "-c", stepsOf("cleanup")[0].run ?? ""], {
+        encoding: "utf8",
+        env: {
+          PATH: `${dir}:${process.env.PATH}`,
+          GITHUB_REPOSITORY: "o/r",
+          GITHUB_RUN_ID: "77",
+          VERSION: "2.4.0",
+          REFUSE: refuse,
+        },
+      });
+      return { ...res, calls: readFileSync(log, "utf8").trim().split("\n") };
+    };
+    try {
+      const done = clean("none");
+      expect(done.status, done.stderr).toBe(0);
+      expect(done.calls[0]).toContain("repos/o/r/actions/runs/77/artifacts");
+      expect(done.calls.slice(1)).toEqual(
+        [1, 2, 4].map((id) => `api -X DELETE repos/o/r/actions/artifacts/${id}`),
+      );
+      const partly = clean("1");
+      expect(partly.status).not.toBe(0);
+      expect(partly.stdout).toContain("::error::could not delete desktop-release-2.4.0");
+      expect(partly.calls).toHaveLength(4);
+      const blind = clean("list");
+      expect(blind.status).not.toBe(0);
+      expect(blind.stdout).toContain("::error::Installers of 2.4.0 may still be downloadable");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

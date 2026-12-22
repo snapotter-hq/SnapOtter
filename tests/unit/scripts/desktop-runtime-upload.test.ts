@@ -105,7 +105,13 @@ afterAll(() => buckets.stop());
 function publish(dir: string, bucket: Bucket, env: Record<string, string> = {}) {
   return spawnSync("python3", ["-I", UPLOAD, dir], {
     encoding: "utf8",
-    env: { PATH: process.env.PATH ?? "", ...bucket.env, ...env },
+    // HOME because a version manager's python3 shim looks itself up there.
+    env: {
+      PATH: process.env.PATH ?? "",
+      HOME: process.env.HOME ?? "",
+      ...bucket.env,
+      ...env,
+    },
   });
 }
 
