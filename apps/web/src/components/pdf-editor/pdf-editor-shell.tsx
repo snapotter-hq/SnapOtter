@@ -9,8 +9,10 @@ import { CropPrompt } from "./crop-prompt";
 import { DocumentViewport, type ViewportHandle } from "./document-viewport";
 import { FindReplaceDialog } from "./find-replace-dialog";
 import { ImageInsertInput } from "./image-insert-input";
+import { InitialsDialog } from "./initials-dialog";
 import { LeftPanel } from "./left-panel";
 import { LinkDialog } from "./link-dialog";
+import { MeasureScaleDialog } from "./measure-scale-dialog";
 import { type MobileSheet, MobileToolBar } from "./mobile-tool-bar";
 import { MobileTopBar } from "./mobile-top-bar";
 import { ObjectContextMenu } from "./object-context-menu";
@@ -23,6 +25,7 @@ import { SelectionAnnouncer } from "./selection-announcer";
 import { SelectionPopover, useMarkupToolSelection } from "./selection-popover";
 import { StatusBar } from "./status-bar";
 import { ToolRail } from "./tool-rail";
+import { useDrawShortcuts } from "./use-draw-shortcuts";
 import { useSelectionShortcuts } from "./use-selection-shortcuts";
 import { useTextSearch } from "./use-text-search";
 import "./pdf-editor.css";
@@ -109,6 +112,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
   const setPanels = usePdfEditorStore((s) => s.setPanels);
   const [sheet, setSheet] = useState<MobileSheet>(null);
   useHistoryShortcuts();
+  useDrawShortcuts();
   useSelectionShortcuts();
   useEditorPaste();
   useTextSearch();
@@ -144,6 +148,8 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <SelectionAnnouncer />
         <ImageInsertInput />
         <LinkDialog />
+        <MeasureScaleDialog />
+        <InitialsDialog />
       </div>
     );
   }
@@ -178,6 +184,8 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <SelectionAnnouncer />
       <ImageInsertInput />
       <LinkDialog />
+      <MeasureScaleDialog />
+      <InitialsDialog />
     </div>
   );
 }

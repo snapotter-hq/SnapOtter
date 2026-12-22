@@ -8573,5 +8573,97 @@ export const nl: TranslationKeys = {
         other: "Annotatie",
       },
     },
+    ink: {
+      toolHint:
+        "Teken op de pagina. Streken die kort na elkaar komen, vormen samen één tekening. Pendruk wordt genegeerd.",
+      pen: "Pen",
+      highlighter: "Markeerstift",
+      preset: "Pentype",
+      color: "Kleur",
+      width: "Dikte",
+    },
+    eraser: {
+      toolHint:
+        "Sleep over een getekende lijn om die te verwijderen. Een hele streek verdwijnt in één keer.",
+    },
+    shape: {
+      kind: "Vorm",
+      kinds: {
+        rect: "Rechthoek",
+        ellipse: "Ellips",
+        line: "Lijn",
+        arrow: "Pijl",
+        polyline: "Reeks lijnen",
+        polygon: "Veelhoek",
+        cloud: "Wolk",
+      },
+      dragHint:
+        "Sleep op de pagina om te tekenen. Houd Shift ingedrukt voor een vierkant, een cirkel of een lijn van 45°.",
+      pointHint:
+        "Klik om punten toe te voegen. Dubbelklik of druk op Enter om af te ronden, Backspace verwijdert het laatste punt, Escape annuleert.",
+      stroke: "Lijnkleur",
+      fill: "Vulling",
+      width: "Lijndikte",
+      dash: "Lijnstijl",
+      dashes: {
+        solid: "Doorgetrokken",
+        dashed: "Gestreept",
+        dotted: "Gestippeld",
+      },
+    },
+    stamp: {
+      toolHint:
+        "Kies een stempel en klik op de pagina om hem te plaatsen, of sleep om het formaat te bepalen.",
+      presets: "Standaardstempels",
+      custom: "Eigen stempel",
+      textLabel: "Stempeltekst",
+      textPlaceholder: "Je tekst",
+      color: "Kleur",
+      image: "Afbeeldingsstempel",
+      choosePicture: "Kies een afbeelding",
+      pictureReady: "Afbeelding klaar: {name}",
+      pictureFailed: "Die afbeelding kon niet als stempel worden gebruikt.",
+      quick: "Snelle stempels",
+      date: "Datum van vandaag",
+      initials: "Initialen",
+      selected: "Geselecteerde stempel",
+      rotate: "90° draaien",
+      initialsTitle: "Teken je initialen",
+      initialsDescription:
+        "Ze worden in deze browser opgeslagen en de volgende keer weer gebruikt.",
+    },
+    measure: {
+      kind: "Meting",
+      kinds: {
+        distance: "Afstand",
+        perimeter: "Omtrek",
+        area: "Oppervlakte",
+      },
+      dragHint:
+        "Sleep over de pagina om een afstand te meten, of klik meerdere punten aan en rond af met een dubbelklik of Enter.",
+      pointHint:
+        "Klik om punten toe te voegen. Dubbelklik of druk op Enter om af te ronden, Backspace verwijdert het laatste punt, Escape annuleert.",
+      color: "Kleur",
+      width: "Lijndikte",
+      value: "Waarde",
+      scale: "Schaal",
+      noScale: "Nog niet ingesteld",
+      scaleValue: "{page} op de pagina = {real}",
+      setScale: "Schaal instellen",
+      calibrating: "Sleep langs iets met een bekende lengte op de pagina.",
+      cancelCalibration: "Annuleren",
+      dialog: {
+        title: "Meetschaal instellen",
+        description: "Geef aan hoe lang iets op de pagina in het echt is.",
+        pageLength: "Lengte op de pagina",
+        realLength: "Werkelijke lengte",
+        unit: "Eenheid",
+        drawLine: "Teken een lijn met een bekende lengte",
+        drawnLine: "Getekende lijn: {length} pt",
+        invalid: "Voer twee lengtes in die groter zijn dan nul.",
+        save: "Schaal instellen",
+        cancel: "Annuleren",
+      },
+    },
   },
 } as const;

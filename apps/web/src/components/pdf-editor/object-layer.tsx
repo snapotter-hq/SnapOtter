@@ -13,6 +13,7 @@ import {
   selectObjectsByPage,
   usePdfEditorStore,
 } from "@/stores/pdf-editor-store";
+import { useDrawStore } from "./draw-store";
 import { EditTextLayer } from "./edit-text-layer";
 import { activeObjectId, useEditingStore } from "./editing-store";
 import { ExistingLinks } from "./objects/link-object";
@@ -193,6 +194,10 @@ export function ObjectLayer() {
     s.previewPageId === geometry.pageId ? s.preview : null,
   );
 
+  // The figure a drawing tool is drawing on this page, not yet an object.
+  const draft = useDrawStore((s) => (s.draft?.pageId === geometry.pageId ? s.draft : null));
+  const DraftRenderer = draft ? objectRenderer(draft.type) : null;
+
   const objects = useMemo(
     () => (preview ? stored.map((object) => preview.get(object.id) ?? object) : stored),
     [stored, preview],
@@ -232,6 +237,11 @@ export function ObjectLayer() {
             selected={selectedSet.has(object.id)}
           />
         ))}
+        {draft && DraftRenderer && (
+          <div data-testid="pe-draft" data-object-type={draft.type} className="contents">
+            <DraftRenderer object={draft} geometry={geometry} selected={false} />
+          </div>
+        )}
         {linkTool && <ExistingLinks geometry={geometry} />}
         {editTextTool && <EditTextLayer />}
       </div>

@@ -6,9 +6,13 @@ import type { PageGeometry } from "../page-geometry-context";
 import { startEditingTextEdit } from "../text-edit-actions";
 import { GenericObject } from "./generic-object";
 import { ImageObject } from "./image-object";
+import { InkObject } from "./ink-object";
 import { LinkObject } from "./link-object";
 import { MarkupObjectView } from "./markup-object";
+import { MeasureObject } from "./measure-object";
 import { NoteObject } from "./note-object";
+import { ShapeObject } from "./shape-object";
+import { StampObject } from "./stamp-object";
 import { TextBoxObject } from "./text-box-object";
 import { TextEditObject } from "./text-edit-object";
 import { WhiteoutObject } from "./whiteout-object";
@@ -53,6 +57,10 @@ export const OBJECT_RENDERERS: Partial<Record<EditObjectType, ComponentType<Obje
     link: LinkObject,
     markup: MarkupObjectView,
     note: NoteObject,
+    ink: InkObject,
+    shape: ShapeObject,
+    stamp: StampObject,
+    measure: MeasureObject,
   };
 
 export function objectRenderer(type: EditObjectType): ComponentType<ObjectRendererProps> {
@@ -72,4 +80,8 @@ export const OBJECT_ACTIVATORS: Partial<Record<EditObjectType, (object: EditObje
     useEditingStore.getState().openLinkDialog({ mode: "edit", objectId: object.id }),
   note: (object) => useCommentStore.getState().openPopup(object.id),
   markup: (object) => useCommentStore.getState().openPopup(object.id),
+  ink: (object) => useCommentStore.getState().openPopup(object.id),
+  shape: (object) => useCommentStore.getState().openPopup(object.id),
+  stamp: (object) => useCommentStore.getState().openPopup(object.id),
+  measure: (object) => useCommentStore.getState().openPopup(object.id),
 };

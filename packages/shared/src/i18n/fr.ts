@@ -8604,5 +8604,97 @@ export const fr: TranslationKeys = {
         other: "Annotation",
       },
     },
+    ink: {
+      toolHint:
+        "Dessinez sur la page. Les traits tracés à peu d'intervalle forment un seul dessin. La pression du stylet est ignorée.",
+      pen: "Stylo",
+      highlighter: "Surligneur",
+      preset: "Type de stylo",
+      color: "Couleur",
+      width: "Épaisseur",
+    },
+    eraser: {
+      toolHint:
+        "Faites glisser sur un trait dessiné pour le supprimer. Un trait entier disparaît d'un coup.",
+    },
+    shape: {
+      kind: "Forme",
+      kinds: {
+        rect: "Rectangle",
+        ellipse: "Ellipse",
+        line: "Ligne",
+        arrow: "Flèche",
+        polyline: "Polyligne",
+        polygon: "Polygone",
+        cloud: "Nuage",
+      },
+      dragHint:
+        "Faites glisser sur la page pour dessiner. Maintenez Shift pour obtenir un carré, un cercle ou une ligne à 45°.",
+      pointHint:
+        "Cliquez pour ajouter des points. Double-cliquez ou appuyez sur Enter pour terminer, Backspace supprime le dernier point et Escape annule.",
+      stroke: "Couleur du trait",
+      fill: "Remplissage",
+      width: "Épaisseur du trait",
+      dash: "Style du trait",
+      dashes: {
+        solid: "Continu",
+        dashed: "Tirets",
+        dotted: "Pointillés",
+      },
+    },
+    stamp: {
+      toolHint:
+        "Choisissez un tampon, puis cliquez sur la page pour le placer, ou faites glisser pour définir sa taille.",
+      presets: "Tampons standard",
+      custom: "Tampon personnalisé",
+      textLabel: "Texte du tampon",
+      textPlaceholder: "Votre texte",
+      color: "Couleur",
+      image: "Tampon image",
+      choosePicture: "Choisir une image",
+      pictureReady: "Image prête : {name}",
+      pictureFailed: "Cette image n'a pas pu servir de tampon.",
+      quick: "Tampons rapides",
+      date: "Date du jour",
+      initials: "Initiales",
+      selected: "Tampon sélectionné",
+      rotate: "Pivoter de 90°",
+      initialsTitle: "Dessinez vos initiales",
+      initialsDescription:
+        "Elles sont enregistrées dans ce navigateur et réutilisées la prochaine fois.",
+    },
+    measure: {
+      kind: "Mesure",
+      kinds: {
+        distance: "Distance",
+        perimeter: "Périmètre",
+        area: "Aire",
+      },
+      dragHint:
+        "Faites glisser sur la page pour mesurer une distance, ou cliquez sur des points et terminez par un double-clic ou Enter.",
+      pointHint:
+        "Cliquez pour ajouter des points. Double-cliquez ou appuyez sur Enter pour terminer, Backspace supprime le dernier point et Escape annule.",
+      color: "Couleur",
+      width: "Épaisseur du trait",
+      value: "Valeur",
+      scale: "Échelle",
+      noScale: "Pas encore définie",
+      scaleValue: "{page} sur la page = {real}",
+      setScale: "Définir l'échelle",
+      calibrating: "Faites glisser le long d'un élément de longueur connue sur la page.",
+      cancelCalibration: "Annuler",
+      dialog: {
+        title: "Définir l'échelle de mesure",
+        description: "Indiquez la longueur réelle d'un élément de la page.",
+        pageLength: "Longueur sur la page",
+        realLength: "Longueur réelle",
+        unit: "Unité",
+        drawLine: "Tracer une ligne de longueur connue",
+        drawnLine: "Ligne tracée : {length} pt",
+        invalid: "Saisissez deux longueurs supérieures à zéro.",
+        save: "Définir l'échelle",
+        cancel: "Annuler",
+      },
+    },
   },
 } as const;

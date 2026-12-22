@@ -7,6 +7,7 @@ import {
   emptyEditDocument,
   type InspectDocument,
   type InspectPage,
+  type MeasureScale,
   type PageRef,
   type Rect,
 } from "@snapotter/shared";
@@ -130,6 +131,11 @@ interface PdfEditorState {
    * View state, not document state: never undone or saved.
    */
   pageBounds: ReadonlyMap<string, Rect>;
+  /**
+   * The measuring scale of this document, set in the scale dialog. A view
+   * setting like zoom: never undone or saved, but copied into every measurement.
+   */
+  measureScale: MeasureScale | null;
 
   openSession: (input: {
     session: PdfEditorSession;
@@ -186,6 +192,7 @@ interface PdfEditorState {
   setLastSave: (save: PdfEditorLastSave) => void;
   setWarningsOpen: (open: boolean) => void;
   setPageBounds: (pageId: string, bounds: Rect) => void;
+  setMeasureScale: (scale: MeasureScale | null) => void;
 }
 
 // Held outside zustand state: it is mutable and nothing renders from it directly.
@@ -220,6 +227,7 @@ function freshState() {
     lastSave: null as PdfEditorLastSave | null,
     warningsOpen: false,
     pageBounds: new Map<string, Rect>() as ReadonlyMap<string, Rect>,
+    measureScale: null as MeasureScale | null,
   };
 }
 
@@ -378,6 +386,7 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
     },
     setLastSave: (lastSave) => set({ lastSave }),
     setWarningsOpen: (warningsOpen) => set({ warningsOpen }),
+    setMeasureScale: (measureScale) => set({ measureScale }),
     setPageBounds: (pageId, bounds) =>
       set((state) => {
         const current = state.pageBounds.get(pageId);

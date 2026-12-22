@@ -6,5 +6,10 @@ import "./whiteout-tool";
 import "./link-tool";
 import "./crop-tool";
 import "./note-tool";
+import "./ink-tool";
+import "./eraser-tool";
+import "./shape-tool";
+import "./stamp-tool";
+import "./measure-tool";
 
 export * from "./tool-handlers";

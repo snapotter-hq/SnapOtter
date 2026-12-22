@@ -8635,5 +8635,97 @@ export const de: TranslationKeys = {
         other: "Kommentar",
       },
     },
+    ink: {
+      toolHint:
+        "Zeichnen Sie auf der Seite. Striche, die kurz nacheinander entstehen, werden zu einer Zeichnung verbunden. Der Stiftdruck wird ignoriert.",
+      pen: "Stift",
+      highlighter: "Textmarker",
+      preset: "Stiftart",
+      color: "Farbe",
+      width: "Stärke",
+    },
+    eraser: {
+      toolHint:
+        "Ziehen Sie über eine gezeichnete Linie, um sie zu entfernen. Ein ganzer Strich verschwindet auf einmal.",
+    },
+    shape: {
+      kind: "Form",
+      kinds: {
+        rect: "Rechteck",
+        ellipse: "Ellipse",
+        line: "Linie",
+        arrow: "Pfeil",
+        polyline: "Linienzug",
+        polygon: "Polygon",
+        cloud: "Wolke",
+      },
+      dragHint:
+        "Ziehen Sie auf der Seite, um zu zeichnen. Mit gedrückter Shift-Taste entsteht ein Quadrat, ein Kreis oder eine Linie im 45°-Winkel.",
+      pointHint:
+        "Klicken Sie, um Punkte zu setzen. Doppelklick oder Enter beendet, Backspace entfernt den letzten Punkt, Escape bricht ab.",
+      stroke: "Linienfarbe",
+      fill: "Füllung",
+      width: "Linienstärke",
+      dash: "Linienart",
+      dashes: {
+        solid: "Durchgezogen",
+        dashed: "Gestrichelt",
+        dotted: "Gepunktet",
+      },
+    },
+    stamp: {
+      toolHint:
+        "Wählen Sie einen Stempel und klicken Sie dann auf die Seite, um ihn zu setzen, oder ziehen Sie, um die Größe festzulegen.",
+      presets: "Standardstempel",
+      custom: "Eigener Stempel",
+      textLabel: "Stempeltext",
+      textPlaceholder: "Ihr Text",
+      color: "Farbe",
+      image: "Bildstempel",
+      choosePicture: "Bild auswählen",
+      pictureReady: "Bild bereit: {name}",
+      pictureFailed: "Dieses Bild konnte nicht als Stempel verwendet werden.",
+      quick: "Schnellstempel",
+      date: "Heutiges Datum",
+      initials: "Initialen",
+      selected: "Ausgewählter Stempel",
+      rotate: "Um 90° drehen",
+      initialsTitle: "Zeichnen Sie Ihre Initialen",
+      initialsDescription:
+        "Sie werden in diesem Browser gespeichert und beim nächsten Mal verwendet.",
+    },
+    measure: {
+      kind: "Messung",
+      kinds: {
+        distance: "Abstand",
+        perimeter: "Umfang",
+        area: "Fläche",
+      },
+      dragHint:
+        "Ziehen Sie über die Seite, um einen Abstand zu messen, oder klicken Sie Punkte an und beenden Sie mit Doppelklick oder Enter.",
+      pointHint:
+        "Klicken Sie, um Punkte zu setzen. Doppelklick oder Enter beendet, Backspace entfernt den letzten Punkt, Escape bricht ab.",
+      color: "Farbe",
+      width: "Linienstärke",
+      value: "Wert",
+      scale: "Maßstab",
+      noScale: "Noch nicht festgelegt",
+      scaleValue: "{page} auf der Seite = {real}",
+      setScale: "Maßstab festlegen",
+      calibrating: "Ziehen Sie entlang einer Strecke mit bekannter Länge auf der Seite.",
+      cancelCalibration: "Abbrechen",
+      dialog: {
+        title: "Messmaßstab festlegen",
+        description: "Geben Sie an, wie lang etwas auf der Seite in Wirklichkeit ist.",
+        pageLength: "Länge auf der Seite",
+        realLength: "Länge in Wirklichkeit",
+        unit: "Einheit",
+        drawLine: "Linie bekannter Länge zeichnen",
+        drawnLine: "Gezeichnete Linie: {length} pt",
+        invalid: "Geben Sie zwei Längen größer als null ein.",
+        save: "Maßstab festlegen",
+        cancel: "Abbrechen",
+      },
+    },
   },
 } as const;

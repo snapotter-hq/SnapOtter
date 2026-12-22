@@ -1,14 +1,30 @@
 import type { EditObject } from "@snapotter/shared";
-import { useMemo } from "react";
+import { type ComponentType, useMemo } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { isMarkupSubtype } from "@/lib/pdf-editor/markup";
 import { cn } from "@/lib/utils";
-import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { type PdfEditorToolId, usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { CropProperties } from "./properties/crop-properties";
+import {
+  EraserToolProperties,
+  InkToolProperties,
+  MeasureToolProperties,
+  ShapeToolProperties,
+  StampToolProperties,
+} from "./properties/draw-tool-properties";
 import { MarkupToolProperties } from "./properties/markup-properties";
 import { NoteToolProperties } from "./properties/note-properties";
 import { PROPERTY_SECTIONS, propertySectionKey } from "./properties/registry";
 import { SelectionSummary } from "./properties/selection-summary";
+
+/** The drawing tools' options panels: the look of the next object. */
+const DRAW_TOOL_PANELS: Partial<Record<PdfEditorToolId, ComponentType>> = {
+  ink: InkToolProperties,
+  eraser: EraserToolProperties,
+  shape: ShapeToolProperties,
+  stamp: StampToolProperties,
+  measure: MeasureToolProperties,
+};
 
 /** The right column (or phone sheet): the section registered for the selection. */
 export function PropertiesPanel({ className }: { className?: string }) {
@@ -24,11 +40,16 @@ export function PropertiesPanel({ className }: { className?: string }) {
   const cropping = tool === "crop";
   const key = propertySectionKey(selected);
   // With nothing selected, a markup or note tool shows the style its next object gets.
+  // A drawing tool's options show whatever is selected: they set the next object,
+  // and the select tool edits the objects already drawn.
+  const DrawPanel = DRAW_TOOL_PANELS[tool];
   const toolStyle =
     selected.length === 0 && isMarkupSubtype(tool) ? (
       <MarkupToolProperties subtype={tool} />
     ) : selected.length === 0 && tool === "note" ? (
       <NoteToolProperties />
+    ) : DrawPanel ? (
+      <DrawPanel />
     ) : null;
   const Section = cropping ? CropProperties : (PROPERTY_SECTIONS[key] ?? SelectionSummary);
 

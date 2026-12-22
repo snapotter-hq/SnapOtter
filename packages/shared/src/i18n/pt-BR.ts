@@ -8557,6 +8557,97 @@ export const ptBR: TranslationKeys = {
         other: "Anotação",
       },
     },
+    ink: {
+      toolHint:
+        "Desenhe na página. Traços feitos com pouco intervalo se unem em um único desenho. A pressão da caneta é ignorada.",
+      pen: "Caneta",
+      highlighter: "Marca-texto",
+      preset: "Tipo de caneta",
+      color: "Cor",
+      width: "Espessura",
+    },
+    eraser: {
+      toolHint:
+        "Arraste sobre uma linha desenhada para removê-la. O traço inteiro é apagado de uma vez.",
+    },
+    shape: {
+      kind: "Forma",
+      kinds: {
+        rect: "Retângulo",
+        ellipse: "Elipse",
+        line: "Linha",
+        arrow: "Seta",
+        polyline: "Polilinha",
+        polygon: "Polígono",
+        cloud: "Nuvem",
+      },
+      dragHint:
+        "Arraste na página para desenhar. Segure Shift para obter um quadrado, um círculo ou uma linha de 45°.",
+      pointHint:
+        "Clique para adicionar pontos. Clique duas vezes ou pressione Enter para concluir, Backspace remove o último ponto e Escape cancela.",
+      stroke: "Cor da linha",
+      fill: "Preenchimento",
+      width: "Espessura da linha",
+      dash: "Estilo da linha",
+      dashes: {
+        solid: "Contínua",
+        dashed: "Tracejada",
+        dotted: "Pontilhada",
+      },
+    },
+    stamp: {
+      toolHint:
+        "Escolha um carimbo e clique na página para posicioná-lo ou arraste para definir o tamanho.",
+      presets: "Carimbos padrão",
+      custom: "Carimbo personalizado",
+      textLabel: "Texto do carimbo",
+      textPlaceholder: "Seu texto",
+      color: "Cor",
+      image: "Carimbo de imagem",
+      choosePicture: "Escolher uma imagem",
+      pictureReady: "Imagem pronta: {name}",
+      pictureFailed: "Não foi possível usar essa imagem como carimbo.",
+      quick: "Carimbos rápidos",
+      date: "Data de hoje",
+      initials: "Iniciais",
+      selected: "Carimbo selecionado",
+      rotate: "Girar 90°",
+      initialsTitle: "Desenhe suas iniciais",
+      initialsDescription: "Elas ficam salvas neste navegador e serão usadas da próxima vez.",
+    },
+    measure: {
+      kind: "Medição",
+      kinds: {
+        distance: "Distância",
+        perimeter: "Perímetro",
+        area: "Área",
+      },
+      dragHint:
+        "Arraste na página para medir uma distância ou clique em pontos e conclua com um clique duplo ou Enter.",
+      pointHint:
+        "Clique para adicionar pontos. Clique duas vezes ou pressione Enter para concluir, Backspace remove o último ponto e Escape cancela.",
+      color: "Cor",
+      width: "Espessura da linha",
+      value: "Valor",
+      scale: "Escala",
+      noScale: "Ainda não definida",
+      scaleValue: "{page} na página = {real}",
+      setScale: "Definir escala",
+      calibrating: "Arraste ao longo de algo de comprimento conhecido na página.",
+      cancelCalibration: "Cancelar",
+      dialog: {
+        title: "Definir a escala de medição",
+        description: "Informe quanto algo na página mede na vida real.",
+        pageLength: "Comprimento na página",
+        realLength: "Comprimento na vida real",
+        unit: "Unidade",
+        drawLine: "Desenhe uma linha de comprimento conhecido",
+        drawnLine: "Linha desenhada: {length} pt",
+        invalid: "Informe dois comprimentos maiores que zero.",
+        save: "Definir escala",
+        cancel: "Cancelar",
+      },
+    },
   },
 } as const;
 
