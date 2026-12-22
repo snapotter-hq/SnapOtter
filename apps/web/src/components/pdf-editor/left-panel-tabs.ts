@@ -22,8 +22,11 @@ import { SearchPanel } from "./panels/search-panel";
 import { SignaturesPanel } from "./panels/signatures-panel";
 
 export interface LeftPanelTabProps {
-  /** Scroll the viewport to a page by its position in doc.pages (closes the phone sheet). */
-  onSelectPage: (index: number) => void;
+  /**
+   * Scroll the viewport to a page by its position in doc.pages (closes the
+   * phone sheet); `y` is a U-space point down that page to bring to the top.
+   */
+  onSelectPage: (index: number, y?: number) => void;
 }
 
 export interface LeftPanelTab {

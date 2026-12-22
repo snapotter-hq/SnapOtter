@@ -11,7 +11,7 @@ interface LeftPanelProps {
   onTabChange: (id: PdfEditorLeftPanel) => void;
   onClose: () => void;
   /** Jump to a page by its position in doc.pages. */
-  onSelectPage: (index: number) => void;
+  onSelectPage: (index: number, y?: number) => void;
   className?: string;
 }
 

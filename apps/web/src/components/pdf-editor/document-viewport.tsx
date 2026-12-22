@@ -41,7 +41,8 @@ export interface ViewportHandle {
   zoomTo: (zoom: number, at?: { clientX: number; clientY: number }) => void;
   zoomStep: (direction: 1 | -1) => void;
   fit: (mode: FitMode) => void;
-  goToPage: (index: number) => void;
+  /** Scroll a page to the top; `y` (U-space points down the page) brings that point to the top instead. */
+  goToPage: (index: number, y?: number) => void;
 }
 
 const OVERSCAN = 1;
@@ -165,11 +166,15 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
   );
 
   const goToPage = useCallback(
-    (index: number) => {
+    (index: number, y?: number) => {
       const el = containerRef.current;
       const box = layoutRef.current.pages[index];
       if (!el || !box) return;
-      el.scrollTop = Math.max(0, box.top - gap);
+      // A point down the page is only a straight offset on an upright page.
+      const upright = rotationsRef.current[index] === 0;
+      const offset =
+        y !== undefined && upright && y > 0 ? Math.min(y * zoomRef.current, box.height) : 0;
+      el.scrollTop = Math.max(0, box.top - gap + offset);
       setCurrentPage(index);
     },
     [gap, setCurrentPage],

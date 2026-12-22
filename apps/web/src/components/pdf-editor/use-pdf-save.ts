@@ -12,6 +12,7 @@ import {
   remapAssetIds,
 } from "@/lib/pdf-editor/assets";
 import { pdfEditorErrorMessage } from "@/lib/pdf-editor/error-messages";
+import { withoutDeadPageRefs } from "@/lib/pdf-editor/outline";
 import { isSessionGone, withSessionRecovery } from "@/lib/pdf-editor/session-recovery";
 import { type DigitalSignature, withDigitalSignature } from "@/lib/pdf-editor/signing";
 import { saveResultToFiles } from "@/lib/save-result-to-files";
@@ -129,7 +130,7 @@ export function usePdfSave() {
       const labels = tRef.current.pdfEditor.save;
       const controller = new AbortController();
       abortRef.current = controller;
-      const doc = store.doc;
+      const doc = withoutDeadPageRefs(store.doc);
       const sent = options.digitalSignature
         ? withDigitalSignature(doc, options.digitalSignature)
         : doc;

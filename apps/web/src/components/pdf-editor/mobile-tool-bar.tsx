@@ -168,8 +168,8 @@ export function MobileToolBar({ viewport, sheet, onSheetChange }: MobileToolBarP
           active={activeTab}
           onTabChange={(id) => setPanels({ left: id })}
           onClose={() => onSheetChange(null)}
-          onSelectPage={(index) => {
-            viewport.current?.goToPage(index);
+          onSelectPage={(index, y) => {
+            viewport.current?.goToPage(index, y);
             onSheetChange(null);
           }}
           className="-mx-4 h-[80dvh] bg-background"

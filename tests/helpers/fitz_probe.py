@@ -14,7 +14,10 @@
           widget {name, value}, image count per page and "imageRects" (image bboxes, unrotated), links as {rect, uri, page} (page is the
           0-based target). cropbox and mediabox are [x0,y0,x1,y1] in the unrotated y-down
           frame, rect is the displayed (rotated) page rectangle. Also "metadata"
-          (PyMuPDF doc.metadata) and "toc" (doc.get_toc(): [level, title, page]).
+          (PyMuPDF doc.metadata) and "toc" (doc.get_toc(): [level, title, page]), "labels" (the page
+          labels as PyMuPDF reads them), "embfiles" ([{name, size, desc, text}]) and "ocgs" ([{name, on}]).
+          Build also takes "embfiles" ([{name, text, desc?}]), "ocgs" ([{name, on?}]) and per page
+          "rects" ([{rect, rgb, ocg?}]: a filled rectangle, in layer number `ocg` when given).
   textin  {"pdf","page","rect": [x0,y0,x1,y1]} -> text inside that box of the unrotated page.
   annots  {"pdf"} -> per page, every annotation: {xref, type, rect, contents, author, irt,
           state, icon, quads (markup quad bounding boxes), words (page words any quad
@@ -45,8 +48,12 @@ import fitz
 
 def build(op):
     doc = fitz.open()
+    ocgs = [doc.add_ocg(o["name"], on=o.get("on", True)) for o in op.get("ocgs") or []]
     for spec in op["pages"]:
         page = doc.new_page(width=spec.get("width", 595), height=spec.get("height", 842))
+        for r in spec.get("rects", []):
+            oc = ocgs[r["ocg"]] if r.get("ocg") is not None else 0
+            page.draw_rect(fitz.Rect(*r["rect"]), color=None, fill=[c / 255 for c in r["rgb"]], oc=oc)
         for w in spec.get("words", []):
             page.insert_text(
                 (w["x"], w["y"]), w["text"], fontsize=w.get("size", 24), fontname=w.get("font", "helv")
@@ -78,6 +85,8 @@ def build(op):
         doc.set_metadata(op["metadata"])
     if op.get("toc"):
         doc.set_toc(op["toc"])
+    for item in op.get("embfiles") or []:
+        doc.embfile_add(item["name"], item["text"].encode(), filename=item["name"], desc=item.get("desc", ""))
     doc.save(op["out"])
     return {"ok": True}
 
@@ -337,7 +346,18 @@ def pdf(op):
                 ],
             }
         )
-    return {"needsPass": needs_pass, "pages": pages, "metadata": doc.metadata, "toc": doc.get_toc()}
+    return {
+        "needsPass": needs_pass,
+        "pages": pages,
+        "metadata": doc.metadata,
+        "toc": doc.get_toc(),
+        "labels": [page.get_label() for page in doc],
+        "embfiles": [
+            {"name": n, "size": doc.embfile_info(n).get("size"), "desc": doc.embfile_info(n).get("description"), "text": doc.embfile_get(n).decode("utf8", "replace")}
+            for n in doc.embfile_names()
+        ],
+        "ocgs": [{"name": o.get("name"), "on": bool(o.get("on"))} for o in (doc.get_ocgs() or {}).values()],
+    }
 
 
 def textin(op):

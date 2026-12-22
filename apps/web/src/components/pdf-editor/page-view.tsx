@@ -13,6 +13,7 @@ import { format } from "@/lib/format";
 import { isAbortError } from "@/lib/pdf-editor/api";
 import { getAssetBlob } from "@/lib/pdf-editor/assets";
 import { countObjectsOutside } from "@/lib/pdf-editor/crop";
+import { layerConfig } from "@/lib/pdf-editor/layers";
 import {
   fallbackPageTransform,
   overlayMatrices,
@@ -31,6 +32,7 @@ import { selectObjectsByPage, usePdfEditorStore } from "@/stores/pdf-editor-stor
 import { CropOverlay } from "./crop-overlay";
 import { FormLayer } from "./form-layer";
 import { imageDropHandlers } from "./image-insert";
+import { useLayersStore } from "./layers-store";
 import { ObjectLayer } from "./object-layer";
 import { BlendFrameProvider, MarkupBlendLayer } from "./objects/markup-object";
 import { CANVAS_RENDERED_EVENT } from "./objects/text-edit-object";
@@ -102,6 +104,7 @@ export const PageView = memo(function PageView({
   const viewRef = useRef({ scale, rotation });
   viewRef.current = { scale, rotation };
 
+  const layersVersion = useLayersStore((s) => s.version);
   const sourceIndex = pageRef.kind === "source" ? pageRef.index : -1;
   const sourceInfo = pdf && sourceIndex >= 0 ? pdf.pages[sourceIndex] : undefined;
 
@@ -163,6 +166,8 @@ export const PageView = memo(function PageView({
           rotation,
           canvas,
           signal: controller.signal,
+          optionalContentConfigPromise:
+            layersVersion > 0 && pdf ? layerConfig(pdf.proxy) : undefined,
         });
         // Draw into a fresh canvas and swap it in, so a zoom shows the old
         // bitmap stretched until the sharp one is ready instead of a blank page.
@@ -185,7 +190,7 @@ export const PageView = memo(function PageView({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [page, scale, rotation]);
+  }, [page, scale, rotation, pdf, layersVersion]);
 
   // An image page draws its asset the way the server will place it.
   const imageWidth = pageRef.kind === "image" ? pageRef.width : 0;

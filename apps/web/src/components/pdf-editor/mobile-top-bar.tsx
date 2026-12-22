@@ -5,6 +5,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { normalizeRotation } from "@/lib/pdf-editor/viewport-math";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { useCompareUi } from "./compare-store";
+import { DocumentMenu } from "./document-menu";
 import { PageMarksMenu } from "./page-marks-menu";
 
 function TouchButton({
@@ -38,9 +39,11 @@ function TouchButton({
 interface MobileTopBarProps {
   onClose: () => void;
   actions?: ReactNode;
+  /** Show the panels sheet, for the document menu's panel entries. */
+  onOpenPanels?: () => void;
 }
 
-export function MobileTopBar({ onClose, actions }: MobileTopBarProps) {
+export function MobileTopBar({ onClose, actions, onOpenPanels }: MobileTopBarProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const filename = usePdfEditorStore((s) => s.session?.filename ?? "");
@@ -97,6 +100,7 @@ export function MobileTopBar({ onClose, actions }: MobileTopBarProps) {
         <GitCompare size={19} />
       </TouchButton>
       <PageMarksMenu compact />
+      <DocumentMenu compact onOpenPanels={onOpenPanels} />
       {actions}
       <TouchButton testId="pe-topbar-close" label={t.pdfEditor.toolbar.close} onClick={onClose}>
         <X size={20} />
