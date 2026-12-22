@@ -2,7 +2,9 @@ name: Deploy Docs to Cloudflare Pages
 
 # Publishes docs.snapotter.com from the latest published release tag rather than
 # main (#1034), so container settings merged between releases or waiting on the
-# publish-images gate never go live ahead of snapotter/snapotter:latest.
+# publish-images gate never go live ahead of snapotter/snapotter:latest. The one
+# exception is the desktop guides, which ship on their own schedule: see
+# scripts/overlay-desktop-docs.mjs (#6715).
 # publish-release in release.yml flips the draft release with GITHUB_TOKEN,
 # which suppresses downstream `release` workflow triggers, so workflow_run on
 # Release covers automated releases while `release` covers manual publishes.
@@ -73,6 +75,20 @@ jobs:
           ref: ${{ steps.release.outputs.ref }}
 
       - uses: ./.github/actions/setup
+
+      # Does nothing until DESKTOP_RELEASED is true on main, or once the tag has
+      # the desktop guides itself. The script runs from outside the checkout so
+      # that it can verify the checkout differs from the tag only as allowed.
+      # Main only: a dispatch from another branch must not publish its pages.
+      - name: Add the desktop guides from main
+        if: github.ref == 'refs/heads/main'
+        env:
+          WORKFLOW_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "${WORKFLOW_SHA}"
+          git show "${WORKFLOW_SHA}:scripts/overlay-desktop-docs.mjs" > "${RUNNER_TEMP}/overlay-desktop-docs.mjs"
+          node "${RUNNER_TEMP}/overlay-desktop-docs.mjs" --source "${WORKFLOW_SHA}" --root "${GITHUB_WORKSPACE}"
 
       - name: Build Docs
         run: pnpm --filter @snapotter/docs docs:build
