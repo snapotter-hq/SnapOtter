@@ -18,8 +18,8 @@ function blockBounds(source) {
   return { start, bodyStart: start + open[0].length, end: end + "\n  },\n".length };
 }
 
-// Tokens inside the block: strings (with escapes), identifiers or quoted keys, braces.
-const TOKEN = /"(?:[^"\\]|\\.)*"|[A-Za-z_$][\w$]*|[{}:,]/g;
+// Tokens inside the block: strings (either quote, with escapes), identifiers or quoted keys, braces.
+const TOKEN = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[A-Za-z_$][\w$]*|[{}:,]/g;
 
 function parseBlock(body) {
   const tokens = body.match(TOKEN) ?? [];
