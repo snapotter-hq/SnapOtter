@@ -1,5 +1,11 @@
 import { applyMatrix, type Point } from "@snapotter/shared";
-import { INK_SIMPLIFY_TOLERANCE, inkStyle, simplifyRdp } from "@/lib/pdf-editor/draw";
+import {
+  decimateByScreenDistance,
+  INK_LIVE_STEP_PX,
+  INK_SIMPLIFY_TOLERANCE,
+  inkStyle,
+  simplifyRdp,
+} from "@/lib/pdf-editor/draw";
 import { inkObject } from "@/lib/pdf-editor/draw-objects";
 import { newId } from "@/lib/pdf-editor/ids";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
@@ -18,8 +24,8 @@ import { registerToolHandler, type ToolPointerContext } from "./tool-handlers";
 
 /** Pause after a stroke that ends the session. */
 export const INK_SESSION_IDLE_MS = 1500;
-/** Strokes closer than this to the last point, in points, add no information. */
-const MIN_STEP = 0.2;
+/** Screen pixels under which a live point is not kept at all (finer than a pixel is noise). */
+const NOISE_PX = 0.5;
 /** The schema's limits for one stroke and one ink object. */
 const MAX_STROKE_POINTS = 5000;
 const MAX_STROKES = 500;
@@ -84,15 +90,31 @@ function pointsOf(ctx: ToolPointerContext, current: Stroke): Point[] {
 }
 
 function addPoints(current: Stroke, points: Point[]): void {
+  const min = NOISE_PX / current.geometry.scale;
   for (const p of points) {
     const last = current.points[current.points.length - 1];
-    if (last && Math.hypot(p.x - last.x, p.y - last.y) < MIN_STEP) continue;
+    if (last && Math.hypot(p.x - last.x, p.y - last.y) < min) continue;
     current.points.push(p);
   }
 }
 
+// A pointer reports faster than the screen refreshes: draw once per frame.
+let frame = 0;
+function scheduleDraft(): void {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    if (stroke) showStroke(stroke);
+  });
+}
+function stopDraft(): void {
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+}
+
 function finishStroke(current: Stroke): void {
-  let simplified = simplifyRdp(current.points, INK_SIMPLIFY_TOLERANCE);
+  const live = decimateByScreenDistance(current.points, current.geometry.scale, INK_LIVE_STEP_PX);
+  let simplified = simplifyRdp(live, INK_SIMPLIFY_TOLERANCE);
   if (simplified.length > MAX_STROKE_POINTS) {
     const step = Math.ceil(simplified.length / MAX_STROKE_POINTS);
     simplified = simplified.filter((_, i) => i % step === 0 || i === simplified.length - 1);
@@ -128,6 +150,7 @@ function finishStroke(current: Stroke): void {
 
 function discardStroke(): boolean {
   if (!stroke) return false;
+  stopDraft();
   stroke = null;
   useDrawStore.getState().setDraft(null);
   return true;
@@ -148,12 +171,13 @@ registerToolHandler("ink", {
     const current = stroke;
     if (!current || current.pointerId !== ctx.event.pointerId) return;
     addPoints(current, pointsOf(ctx, current));
-    showStroke(current);
+    scheduleDraft();
   },
   onPointerUp: (ctx) => {
     const current = stroke;
     if (!current || current.pointerId !== ctx.event.pointerId) return;
     addPoints(current, pointsOf(ctx, current));
+    stopDraft();
     stroke = null;
     useDrawStore.getState().setDraft(null);
     finishStroke(current);
