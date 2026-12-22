@@ -435,6 +435,24 @@ describe("form field names and fonts", () => {
     expect(parse({ textColor: "red" }).success).toBe(false);
   });
 
+  it("takes choice options as strings or value/label pairs", () => {
+    const parse = (options: unknown) =>
+      editObjectSchema.safeParse({
+        ...base,
+        id: "c",
+        type: "formField",
+        fieldType: "combo",
+        name: "country",
+        rect,
+        options,
+      });
+    const mixed = ["ca", { value: "us", label: "United States" }];
+    const ok = parse(mixed);
+    expect(ok.success && ok.data.type === "formField" && ok.data.options).toEqual(mixed);
+    expect(parse([{ value: "us" }]).success).toBe(false);
+    expect(parse([{ value: "x".repeat(501), label: "x" }]).success).toBe(false);
+  });
+
   it("accepts dotted hierarchical names", () => {
     expect(field("form.section.name").success).toBe(true);
   });

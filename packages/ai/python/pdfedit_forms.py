@@ -235,7 +235,7 @@ def _new_widget(fitz, obj, rotation=0):
         if obj.get("defaultValue"):
             widget.field_value = obj["defaultValue"]
     elif kind in ("combo", "list"):
-        widget.choice_values = list(obj.get("options") or [])
+        widget.choice_values = _choice_entries(obj.get("options") or [])
         widget.text_fontsize = float(obj.get("fontSize") or 0)
         default = obj.get("defaultValue")
         if default:
@@ -243,6 +243,24 @@ def _new_widget(fitz, obj, rotation=0):
     elif kind == "button":
         widget.button_caption = obj.get("buttonLabel") or ""
     return widget
+
+
+def _choice_entries(options):
+    """/Opt entries: a plain string when the label is the export value, else an
+    [export, display] pair, which viewers show by its label and store by export."""
+    entries = []
+    for option in options:
+        if isinstance(option, dict):
+            value, label = str(option["value"]), str(option.get("label", option["value"]))
+            entries.append(value if label == value else [value, label])
+        else:
+            entries.append(str(option))
+    return entries
+
+
+def _choice_export(choice):
+    """The export value of a Widget.choice_values entry (a string or a pair)."""
+    return str(choice[0]) if isinstance(choice, (list, tuple)) else str(choice)
 
 
 def _set_default(doc, xref, value):
@@ -596,7 +614,7 @@ def _fill_choice(doc, widget, kind, value, name, warnings):
     widget.update()
     multi = bool(widget.field_flags & FLAG_MULTISELECT)
     if kind == "list" and multi and len(values) > 1:
-        options = [str(c) for c in (widget.choice_values or [])]
+        options = [_choice_export(c) for c in (widget.choice_values or [])]
         picked = sorted(options.index(v) for v in values if v in options)
         arr = "[" + "".join(_pdf_string(v) for v in values) + "]"
         doc.xref_set_key(widget.xref, "V", arr)

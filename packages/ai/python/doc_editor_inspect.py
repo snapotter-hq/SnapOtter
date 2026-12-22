@@ -308,6 +308,14 @@ def font_family(doc, widget):
     return "helv"
 
 
+def mk_rotation(doc, xref):
+    """/MK /R: how far the widget's content is turned counterclockwise (0, 90, 180 or 270)."""
+    kind, value = doc.xref_get_key(xref, "MK/R")
+    if kind != "int":
+        return 0
+    return (round(int(value) / 90) * 90) % 360
+
+
 def inspect_widgets(page):
     result = []
     for widget in page.widgets() or []:
@@ -339,6 +347,7 @@ def inspect_widgets(page):
                 "editable": kind == "combo" and bool(flags & FLAG_EDIT),
                 "alignment": _ALIGNMENTS[min(max(inherited_int(page.parent, widget, "Q"), 0), 2)],
                 "fontFamily": font_family(page.parent, widget),
+                "rotation": mk_rotation(page.parent, widget.xref),
             }
         )
     return result

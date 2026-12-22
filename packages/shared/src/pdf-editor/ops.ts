@@ -324,7 +324,14 @@ const formFieldSchema = z.object({
   required: z.boolean().default(false),
   readOnly: z.boolean().default(false),
   defaultValue: text(10_000).default(""),
-  options: z.array(text(500)).max(500).default([]),
+  /**
+   * Choices of a combo or list box: a string when the shown label is the
+   * export value, or {value, label} written as an [export, display] /Opt pair.
+   */
+  options: z
+    .array(z.union([text(500), z.object({ value: text(500), label: text(500) })]))
+    .max(500)
+    .default([]),
   exportValue: text(200).default("Yes"),
   multiline: z.boolean().default(false),
   maxLength: z.number().int().min(0).max(100_000).default(0),

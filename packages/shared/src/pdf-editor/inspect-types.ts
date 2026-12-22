@@ -70,6 +70,8 @@ export interface InspectWidget {
   alignment?: "left" | "center" | "right";
   /** Base-14 family named by /DA; anything else reads as "helv". */
   fontFamily?: "helv" | "tiro" | "cour";
+  /** /MK /R: how far the field's content is turned counterclockwise on the unrotated page. */
+  rotation?: 0 | 90 | 180 | 270;
 }
 
 export interface InspectAnnot {

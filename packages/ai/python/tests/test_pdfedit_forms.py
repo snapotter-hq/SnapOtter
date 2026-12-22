@@ -779,3 +779,46 @@ def test_delete_one_radio_kid_keeps_the_group_until_the_last(tmp_path):
     assert [w.field_name for w in doc[0].widgets()] == ["ok"]
     assert doc.xref_get_key(doc.pdf_catalog(), "AcroForm/Fields")[1].count("0 R") == 1
     qpdf_clean(path)
+
+
+def test_choice_options_with_labels_write_export_display_pairs(tmp_path):
+    doc = fitz.open(make_pdf(tmp_path))
+    options = [
+        {"value": "us", "label": "United States"},
+        "ca",
+        {"value": "uk", "label": "uk"},
+    ]
+    objs = [
+        field("combo", "country", options=options, defaultValue="us"),
+        field(
+            "list", "pick", options=options, multiSelect=True, rect={**RECT, "y0": 340, "y1": 380}
+        ),
+    ]
+    warnings = []
+    create_fields(doc[0], objs, warnings)
+    assert warnings == []
+    path, doc = reopen(doc, tmp_path)
+    w = {x.field_name: x for x in doc[0].widgets()}
+    for name in ("country", "pick"):
+        assert doc.xref_get_key(w[name].xref, "Opt")[1] == "[[(us)(United States)](ca)(uk)]"
+    assert w["country"].field_value == "us"
+    out = inspect_widgets(path)
+    assert out["country"]["options"] == [
+        {"value": "us", "label": "United States"},
+        {"value": "ca", "label": "ca"},
+        {"value": "uk", "label": "uk"},
+    ]
+    assert out["country"]["value"] == "us"
+    fill_values(doc, {"pick": ["us", "uk"]}, [])
+    pick = next(x for x in doc[0].widgets() if x.field_name == "pick")
+    assert doc.xref_get_key(pick.xref, "I")[1] == "[0 2]"
+    assert doc.xref_get_key(pick.xref, "V")[1] == "[(us)(uk)]"
+
+
+@pytest.mark.parametrize("rotation", [0, 90, 180, 270])
+def test_inspect_reports_the_widget_rotation(tmp_path, rotation):
+    doc = fitz.open(make_pdf(tmp_path))
+    create_fields(doc[0], [field("text", "turned")], [], rotation=rotation)
+    doc[0].set_rotation(rotation)
+    path, _doc = reopen(doc, tmp_path)
+    assert inspect_widgets(path)["turned"]["rotation"] == rotation
