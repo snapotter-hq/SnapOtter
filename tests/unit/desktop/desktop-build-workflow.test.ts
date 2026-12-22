@@ -66,14 +66,16 @@ describe("desktop-build.yml", () => {
     );
   });
 
-  it("uses only checkout, cache and this repo's own actions, each third-party one pinned to a commit", () => {
+  it("uses only checkout, setup, cache and this repo's own actions, each third-party one pinned to a commit", () => {
     for (const step of steps) {
       if (!step.uses) continue;
       if (step.uses.startsWith("./")) {
         expect(step.uses).toMatch(/^\.\/\.github\/actions\//u);
         continue;
       }
-      expect(step.uses).toMatch(/^actions\/(checkout|cache)@[0-9a-f]{40}$/u);
+      expect(step.uses).toMatch(
+        /^actions\/(checkout|setup-node|setup-python|cache)@[0-9a-f]{40}$/u,
+      );
     }
   });
 
@@ -107,7 +109,10 @@ describe("desktop-build.yml", () => {
   });
 
   it("keys the cargo cache by runner image so Ubuntu 22.04 and 24.04 never share target artifacts", () => {
-    const linux = Object.entries(wf.jobs).filter(([, job]) => job["runs-on"].startsWith("ubuntu-"));
+    const linux = Object.entries(wf.jobs).filter(
+      ([, job]) =>
+        job["runs-on"].startsWith("ubuntu-") && job.steps.some((s) => s.run?.includes("cargo")),
+    );
     expect(linux.length).toBeGreaterThanOrEqual(2);
     const prefixes = new Set<string>();
     for (const [name, job] of linux) {

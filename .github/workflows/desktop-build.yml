@@ -22,6 +22,10 @@ on:
       - "packages/shared/src/i18n/**"
       - "scripts/desktop/**"
       - ".github/workflows/desktop-build.yml"
+      - ".github/workflows/desktop-live-check.yml"
+      - ".github/workflows/desktop-pull.yml"
+      - ".github/workflows/desktop-release.yml"
+      - ".github/workflows/desktop-runtime.yml"
   schedule:
     - cron: "41 4 * * *"
   workflow_dispatch: {}
@@ -34,6 +38,23 @@ permissions:
   contents: read
 
 jobs:
+  publish-rehearsal:
+    name: Publish scripts against a local bucket
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install the lockfile's Tauri signer
+        run: npm ci --prefix docker/desktop/signer --ignore-scripts --no-audit --no-fund
+      - name: Publish, resume, prune and pull on a local bucket
+        run: node scripts/desktop/rehearse-publish.mjs
+
   linux-shell:
     name: Linux shell (Rust tests, .deb, AppImage)
     # Ubuntu 22.04's glibc 2.35 is the oldest target; Ubuntu 24.04's bwrap and

@@ -47,33 +47,11 @@ for pkg in "${PACKAGES[@]}"; do
   fi
 done
 
-# The desktop shell ships its own version: tauri.conf.json names the installers,
-# and Cargo.toml plus its lockfile entry must agree with it. Only the [package]
-# version line changes, never a dependency's.
-TAURI_DIR="$ROOT/apps/desktop/src-tauri"
-if [ -d "$TAURI_DIR" ]; then
-  node -e "
-    const fs = require('fs');
-    const conf = '$TAURI_DIR/tauri.conf.json';
-    const json = JSON.parse(fs.readFileSync(conf, 'utf8'));
-    json.version = '$VERSION';
-    fs.writeFileSync(conf, JSON.stringify(json, null, 2) + '\\n');
-    const bump = (file, header) => {
-      const lines = fs.readFileSync(file, 'utf8').split('\\n');
-      let inScope = false;
-      for (let i = 0; i < lines.length; i++) {
-        if (header(lines[i])) inScope = true;
-        else if (inScope && /^version = /.test(lines[i])) {
-          lines[i] = 'version = \"$VERSION\"';
-          break;
-        }
-      }
-      fs.writeFileSync(file, lines.join('\\n'));
-    };
-    bump('$TAURI_DIR/Cargo.toml', (l) => l === '[package]');
-    bump('$TAURI_DIR/Cargo.lock', (l) => l === 'name = \"snapotter-desktop\"');
-  "
-  echo "  Updated apps/desktop/src-tauri (tauri.conf.json, Cargo.toml, Cargo.lock) -> $VERSION"
+# The desktop shell ships its own version in tauri.conf.json, Cargo.toml and
+# Cargo.lock. A desktop-only release can put it ahead of the server's, and it
+# never goes back down: installed apps refuse a lower version.
+if [ -d "$ROOT/apps/desktop/src-tauri" ]; then
+  node "$ROOT/scripts/desktop/set-version.mjs" "$VERSION" --at-least
 fi
 
 # Update APP_VERSION in shared constants

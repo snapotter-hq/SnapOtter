@@ -216,6 +216,29 @@ export async function download(url, dest, size, sha256, log = console.log) {
   renameSync(part, dest);
 }
 
+/**
+ * The manifest of runtime `rv` under `base`, once its signature, its shape and
+ * its version hold and `shell` (when given) is new enough to install it.
+ */
+export async function fetchManifest({ base, rv, keys, shell }) {
+  if (!RUNTIME_VERSION.test(rv)) throw new Error(`not a runtime version: ${rv}`);
+  const manifestBytes = await readSource(base, rv, MANIFEST_FILE);
+  const signature = (await readSource(base, rv, `${MANIFEST_FILE}.sig`)).toString("utf8");
+  const { keyId } = verifySignature(manifestBytes, signature, keys);
+  console.log(`signature ok (key ${keyId})`);
+  const manifest = JSON.parse(manifestBytes.toString("utf8"));
+  const errors = validateManifest(manifest);
+  if (manifest.runtime_version !== rv) {
+    errors.push(`the manifest is for ${manifest.runtime_version}, not ${rv}`);
+  }
+  if (errors.length === 0 && shell && compareSemver(manifest.min_shell_version, shell) > 0) {
+    errors.push(`the runtime needs shell ${manifest.min_shell_version} or later, not ${shell}`);
+  }
+  if (errors.length > 0) throw new Error(errors.join("\n"));
+  console.log(`manifest ok: ${rv}, ${manifest.artifacts.length} artifacts`);
+  return { manifest, keyId };
+}
+
 async function main(argv) {
   const { values } = parseArgs({
     args: argv,
@@ -237,27 +260,12 @@ async function main(argv) {
   }
   const base = values.base.replace(/\/+$/, "");
   const rv = values["runtime-version"];
-  if (!RUNTIME_VERSION.test(rv)) throw new Error(`not a runtime version: ${rv}`);
   const keys = [
     ...(values.pubkey ?? []),
     ...(values["pubkey-file"] ?? []).map((file) => readFileSync(file, "utf8")),
   ].map(parsePublicKey);
   if (keys.length === 0) throw new Error("give at least one --pubkey or --pubkey-file");
-  const manifestBytes = await readSource(base, rv, MANIFEST_FILE);
-  const signature = (await readSource(base, rv, `${MANIFEST_FILE}.sig`)).toString("utf8");
-  const { keyId } = verifySignature(manifestBytes, signature, keys);
-  console.log(`signature ok (key ${keyId})`);
-  const manifest = JSON.parse(manifestBytes.toString("utf8"));
-  const errors = validateManifest(manifest);
-  if (manifest.runtime_version !== rv) {
-    errors.push(`the manifest is for ${manifest.runtime_version}, not ${rv}`);
-  }
-  const shell = values["shell-version"];
-  if (errors.length === 0 && shell && compareSemver(manifest.min_shell_version, shell) > 0) {
-    errors.push(`the runtime needs shell ${manifest.min_shell_version} or later, not ${shell}`);
-  }
-  if (errors.length > 0) throw new Error(errors.join("\n"));
-  console.log(`manifest ok: ${rv}, ${manifest.artifacts.length} artifacts`);
+  const { manifest } = await fetchManifest({ base, rv, keys, shell: values["shell-version"] });
   if (!values.platform) {
     console.log("artifacts not checked: give --platform (and --download for an http(s) --base)");
     return;
