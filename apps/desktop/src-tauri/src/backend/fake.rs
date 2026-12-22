@@ -287,11 +287,11 @@ impl Backend for FakeBackend {
     fn backup_data(&self, cancelled: &dyn Fn() -> bool) -> Result<(), BackendError> {
         self.note("backup".into());
         let _ = std::fs::remove_file(Self::backup(&self.root));
-        while self.backup_hangs {
-            if cancelled() {
-                return Err(BackendError::new("cancelled", "fake"));
+        if self.backup_hangs {
+            while !cancelled() {
+                std::thread::sleep(Duration::from_millis(5));
             }
-            std::thread::sleep(Duration::from_millis(5));
+            return Err(BackendError::new("cancelled", "fake"));
         }
         if let Some(code) = *self.backup_error.lock().unwrap() {
             return Err(BackendError::new(code, "fake"));
