@@ -7,12 +7,15 @@ import { CommentPopup } from "./comment-popup";
 import { useCommentStore } from "./comment-store";
 import { useCommentAuthorSync } from "./comment-thread";
 import { CropPrompt } from "./crop-prompt";
+import { DocumentDialogs } from "./document-dialogs";
+import { useDocumentUi } from "./document-ui-store";
 import { DocumentViewport, type ViewportHandle } from "./document-viewport";
 import { FindReplaceDialog } from "./find-replace-dialog";
 import { FormFieldDialog } from "./form-field-dialog";
 import { FormsBanner } from "./forms-banner";
 import { ImageInsertInput } from "./image-insert-input";
 import { InitialsDialog } from "./initials-dialog";
+import { useLayersStore } from "./layers-store";
 import { LeftPanel } from "./left-panel";
 import { LinkDialog } from "./link-dialog";
 import { MeasureScaleDialog } from "./measure-scale-dialog";
@@ -132,6 +135,13 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
   useCommentAuthorSync();
   useEffect(() => () => useCommentStore.getState().reset(), []);
   useEffect(() => () => useSignUi.getState().reset(), []);
+  useEffect(
+    () => () => {
+      useDocumentUi.getState().reset();
+      useLayersStore.getState().reset();
+    },
+    [],
+  );
   useEffect(() => () => useRedactionUi.getState().reset(), []);
   useSearchShortcuts(() => {
     setPanels({ left: "search" });
@@ -146,7 +156,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
   if (isMobile) {
     return (
       <div data-testid="pe-shell" data-layout="mobile" className="flex min-h-0 flex-1 flex-col">
-        <MobileTopBar onClose={onClose} actions={actions} />
+        <MobileTopBar onClose={onClose} actions={actions} onOpenPanels={() => setSheet("panels")} />
         {banner}
         <FormsBanner />
         <div className="relative min-h-0 flex-1 bg-muted/40">
@@ -163,6 +173,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <SelectionAnnouncer />
         <ImageInsertInput />
         <LinkDialog />
+        <DocumentDialogs />
         <MeasureScaleDialog />
         <InitialsDialog />
         <FormFieldDialog />
@@ -187,7 +198,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
             active={panels.left}
             onTabChange={(id) => setPanels({ left: id })}
             onClose={() => setPanels({ left: null })}
-            onSelectPage={(index) => viewportRef.current?.goToPage(index)}
+            onSelectPage={(index, y) => viewportRef.current?.goToPage(index, y)}
             className="w-60 shrink-0 border-e border-border"
           />
         )}
@@ -206,6 +217,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <SelectionAnnouncer />
       <ImageInsertInput />
       <LinkDialog />
+      <DocumentDialogs />
       <MeasureScaleDialog />
       <InitialsDialog />
       <FormFieldDialog />

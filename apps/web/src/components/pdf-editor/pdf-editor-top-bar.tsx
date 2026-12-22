@@ -6,6 +6,7 @@ import { formatShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { normalizeRotation } from "@/lib/pdf-editor/viewport-math";
 import { cn } from "@/lib/utils";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { DocumentMenu } from "./document-menu";
 import type { ViewportHandle } from "./document-viewport";
 import { ZoomControls } from "./zoom-controls";
 
@@ -141,6 +142,7 @@ export function PdfEditorTopBar({ viewport, onClose, actions }: PdfEditorTopBarP
         <RotateCw size={16} />
       </BarButton>
       <div className="flex-1" />
+      <DocumentMenu />
       {actions}
       <BarButton
         testId="pe-topbar-properties-toggle"
