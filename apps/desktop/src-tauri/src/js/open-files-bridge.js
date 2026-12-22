@@ -10,6 +10,11 @@
   // whether to take the files. preventDefault() alone is not acceptance:
   // handlers call it before checking whether intake is allowed.
   const DROP_RESULT_PROPERTY = "snapotterOpenDropResult";
+  // The page comes from the runtime, which can be older than this shell.
+  // Runtimes up to 2.4.0-r1 never mark a drop and don't carry this meta tag;
+  // there preventDefault() is the only sign that a handler took the drop.
+  // Waiting for a mark would add the same files again on every retry.
+  const marksDrops = document.querySelector('meta[name="snapotter-drop-result"]') !== null;
   let signaled = false;
   const signal = (ok) => {
     if (signaled) return;
@@ -111,6 +116,7 @@
       const result = dropEvent?.[DROP_RESULT_PROPERTY];
       if (result === "accepted") return "ok";
       if (result === "rejected") rejected = true;
+      else if (!marksDrops && dropEvent?.defaultPrevented) return "ok";
     }
     // A target may have no mounted handler yet; retry until one exists. If a
     // mounted handler explicitly turned the files down, stop and show why.

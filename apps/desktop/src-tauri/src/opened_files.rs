@@ -968,7 +968,7 @@ mod tests {
         assert!(js.contains("home-dropzone"));
         assert!(js.contains("DataTransfer"));
         assert!(js.contains("snapotterOpenDropResult"));
-        assert!(!js.contains("defaultPrevented"), "{js}");
+        assert!(js.contains("snapotter-drop-result"), "{js}");
         assert!(!js.contains('\u{2028}'), "raw U+2028 in script");
         assert!(!js.contains('\u{2029}'), "raw U+2029 in script");
         assert!(js.contains("\\u2028"), "{js}");
