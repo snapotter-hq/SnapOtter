@@ -22,6 +22,7 @@ import re
 
 from pdfedit_common import (
     InputError,
+    choice_options,
     decode_name,
     hex_to_rgb,
     load_fitz,
@@ -251,7 +252,10 @@ def _choice_entries(options):
     entries = []
     for option in options:
         if isinstance(option, dict):
-            value, label = str(option["value"]), str(option.get("label", option["value"]))
+            value, label = (
+                str(option["value"]),
+                str(option.get("label", option["value"])),
+            )
             entries.append(value if label == value else [value, label])
         else:
             entries.append(str(option))
@@ -597,6 +601,14 @@ def _fill_text(widget, value, name, warnings):
     return True
 
 
+def _display_label(doc, widget, export):
+    """The label of `export` when it differs from the export value, else None."""
+    for option in choice_options(doc, widget.xref):
+        if option["value"] == export:
+            return option["label"] if option["label"] != export else None
+    return None
+
+
 def _fill_choice(doc, widget, kind, value, name, warnings):
     if isinstance(value, bool):
         warnings.append(
@@ -610,8 +622,15 @@ def _fill_choice(doc, widget, kind, value, name, warnings):
     )
     # A value outside the options is written as is: PyMuPDF and viewers accept it
     # for editable combos and show it unselected otherwise.
-    widget.field_value = values[0] if values else ""
+    label = (
+        _display_label(doc, widget, values[0]) if kind == "combo" and values else None
+    )
+    # PyMuPDF draws a combo's /V text as is, so the appearance is built from the
+    # display label and /V is put back to the export value afterwards.
+    widget.field_value = label if label is not None else (values[0] if values else "")
     widget.update()
+    if label is not None:
+        doc.xref_set_key(widget.xref, "V", _pdf_string(values[0]))
     multi = bool(widget.field_flags & FLAG_MULTISELECT)
     if kind == "list" and multi and len(values) > 1:
         options = [_choice_export(c) for c in (widget.choice_values or [])]

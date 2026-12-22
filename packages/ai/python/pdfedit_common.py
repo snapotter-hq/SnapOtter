@@ -34,8 +34,44 @@ def load_fitz():
 def decode_name(raw):
     """A PDF name with its #XX escapes decoded (UTF-8). PyMuPDF returns button
     state names undecoded."""
-    data = re.sub(rb"#([0-9A-Fa-f]{2})", lambda m: bytes([int(m.group(1), 16)]), raw.encode("utf-8"))
+    data = re.sub(
+        rb"#([0-9A-Fa-f]{2})",
+        lambda m: bytes([int(m.group(1), 16)]),
+        raw.encode("utf-8"),
+    )
     return data.decode("utf-8", errors="replace")
+
+
+def choice_options(doc, xref):
+    """The /Opt entries of a choice field as [{"value", "label"}]. An entry is
+    either a string (export and display alike) or an [export, display] pair;
+    /Opt is inheritable. Widget.choice_values flattens a pair into the text of
+    a Python tuple, so the object is read directly."""
+    fitz = load_fitz()
+    mupdf = fitz.mupdf
+    pdf = fitz._as_pdf_document(doc)
+    for _ in range(32):
+        obj = mupdf.pdf_load_object(pdf, xref)
+        opt = mupdf.pdf_dict_gets(obj, "Opt")
+        if opt.m_internal and mupdf.pdf_is_array(opt):
+            return [
+                _option_entry(mupdf, mupdf.pdf_array_get(opt, i))
+                for i in range(mupdf.pdf_array_len(opt))
+            ]
+        parent = mupdf.pdf_dict_gets(obj, "Parent")
+        if not parent.m_internal:
+            break
+        xref = mupdf.pdf_to_num(parent)
+    return []
+
+
+def _option_entry(mupdf, entry):
+    if mupdf.pdf_is_array(entry):
+        export = mupdf.pdf_to_text_string(mupdf.pdf_array_get(entry, 0))
+        label = mupdf.pdf_to_text_string(mupdf.pdf_array_get(entry, 1))
+        return {"value": export, "label": label}
+    text = mupdf.pdf_to_text_string(entry)
+    return {"value": text, "label": text}
 
 
 def hex_to_rgb(value):

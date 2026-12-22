@@ -15,6 +15,7 @@ import sys
 
 from pdfedit_common import (
     InputError,
+    choice_options,
     decode_name,
     int_to_hex,
     load_fitz,
@@ -241,36 +242,6 @@ def widget_value(widget, kind, on_state):
     return "" if value in (None, False) else str(value)
 
 
-def widget_options(doc, widget):
-    """The /Opt entries of a choice field as [{"value", "label"}]. An entry is
-    either a string (export and display alike) or an [export, display] pair;
-    /Opt is inheritable. Widget.choice_values flattens a pair into the text of
-    a Python tuple, so the object is read directly."""
-    fitz = load_fitz()
-    mupdf = fitz.mupdf
-    pdf = fitz._as_pdf_document(doc)
-    xref = widget.xref
-    for _ in range(32):
-        obj = mupdf.pdf_load_object(pdf, xref)
-        opt = mupdf.pdf_dict_gets(obj, "Opt")
-        if opt.m_internal and mupdf.pdf_is_array(opt):
-            return [_option_entry(mupdf, mupdf.pdf_array_get(opt, i)) for i in range(mupdf.pdf_array_len(opt))]
-        parent = mupdf.pdf_dict_gets(obj, "Parent")
-        if not parent.m_internal:
-            break
-        xref = mupdf.pdf_to_num(parent)
-    return []
-
-
-def _option_entry(mupdf, entry):
-    if mupdf.pdf_is_array(entry):
-        export = mupdf.pdf_to_text_string(mupdf.pdf_array_get(entry, 0))
-        label = mupdf.pdf_to_text_string(mupdf.pdf_array_get(entry, 1))
-        return {"value": export, "label": label}
-    text = mupdf.pdf_to_text_string(entry)
-    return {"value": text, "label": text}
-
-
 _ALIGNMENTS = ("left", "center", "right")
 
 
@@ -324,7 +295,7 @@ def inspect_widgets(page):
         if isinstance(on_state, str):
             on_state = decode_name(on_state)
         flags = widget.field_flags or 0
-        options = widget_options(page.parent, widget) if kind in ("combo", "list") else []
+        options = choice_options(page.parent, widget.xref) if kind in ("combo", "list") else []
         result.append(
             {
                 "xref": widget.xref,

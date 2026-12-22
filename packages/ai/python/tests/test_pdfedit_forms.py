@@ -791,7 +791,11 @@ def test_choice_options_with_labels_write_export_display_pairs(tmp_path):
     objs = [
         field("combo", "country", options=options, defaultValue="us"),
         field(
-            "list", "pick", options=options, multiSelect=True, rect={**RECT, "y0": 340, "y1": 380}
+            "list",
+            "pick",
+            options=options,
+            multiSelect=True,
+            rect={**RECT, "y0": 340, "y1": 380},
         ),
     ]
     warnings = []
@@ -800,7 +804,10 @@ def test_choice_options_with_labels_write_export_display_pairs(tmp_path):
     path, doc = reopen(doc, tmp_path)
     w = {x.field_name: x for x in doc[0].widgets()}
     for name in ("country", "pick"):
-        assert doc.xref_get_key(w[name].xref, "Opt")[1] == "[[(us)(United States)](ca)(uk)]"
+        assert (
+            doc.xref_get_key(w[name].xref, "Opt")[1]
+            == "[[(us)(United States)](ca)(uk)]"
+        )
     assert w["country"].field_value == "us"
     out = inspect_widgets(path)
     assert out["country"]["options"] == [
@@ -822,3 +829,63 @@ def test_inspect_reports_the_widget_rotation(tmp_path, rotation):
     doc[0].set_rotation(rotation)
     path, _doc = reopen(doc, tmp_path)
     assert inspect_widgets(path)["turned"]["rotation"] == rotation
+
+
+def _pair_choice_pdf(tmp_path):
+    doc = fitz.open(make_pdf(tmp_path))
+    page = doc[0]
+    for i, (kind, name) in enumerate(
+        (
+            (fitz.PDF_WIDGET_TYPE_COMBOBOX, "country"),
+            (fitz.PDF_WIDGET_TYPE_LISTBOX, "many"),
+        )
+    ):
+        w = fitz.Widget()
+        w.field_type = kind
+        w.field_name = name
+        w.rect = fitz.Rect(72, 100 + 80 * i, 260, 130 + 80 * i)
+        w.choice_values = ["a", "b"]
+        page.add_widget(w)
+    for w in page.widgets():
+        doc.xref_set_key(w.xref, "Opt", "[[(us)(United States)][(fr)(France)]]")
+    path = os.path.join(str(tmp_path), "pairs.pdf")
+    doc.save(path)
+    return path
+
+
+def test_combo_appearance_shows_the_label_and_keeps_the_export_value(tmp_path):
+    doc = fitz.open(_pair_choice_pdf(tmp_path))
+    fill_values(doc, {"country": "us"}, [])
+    path, doc = reopen(doc, tmp_path)
+    combo = next(w for w in doc[0].widgets() if w.field_name == "country")
+    assert doc.xref_get_key(combo.xref, "V")[1] == "us"
+    ap = int(doc.xref_get_key(combo.xref, "AP/N")[1].split()[0])
+    stream = doc.xref_stream(ap)
+    assert b"(United States)" in stream and b"(us)" not in stream
+    baked = fitz.open(path)
+    baked.bake(annots=True, widgets=True)
+    assert "United States" in baked[0].get_text()
+    assert pdfjs_values(path)["country"] in ("us", ["us"])
+    assert inspect_widgets(path)["country"]["value"] == "us"
+    qpdf_clean(path)
+
+
+def test_choice_without_a_distinct_label_and_lists_are_unchanged(tmp_path):
+    doc = fitz.open(_pair_choice_pdf(tmp_path))
+    fill_values(doc, {"country": "fr", "many": ["us", "fr"]}, [])
+    path, doc = reopen(doc, tmp_path)
+    widgets_by_name = {w.field_name: w for w in doc[0].widgets()}
+    assert doc.xref_get_key(widgets_by_name["country"].xref, "V")[1] == "fr"
+    lst = widgets_by_name["many"]
+    ap = int(doc.xref_get_key(lst.xref, "AP/N")[1].split()[0])
+    stream = doc.xref_stream(ap)
+    assert b"(United States)" in stream and b"(France)" in stream
+    assert inspect_widgets(path)["many"]["value"] == ["us"]
+    # an export value outside /Opt is written as given
+    fill_values(doc, {"country": "zz"}, [])
+    assert (
+        doc.xref_get_key(
+            next(w for w in doc[0].widgets() if w.field_name == "country").xref, "V"
+        )[1]
+        == "zz"
+    )
