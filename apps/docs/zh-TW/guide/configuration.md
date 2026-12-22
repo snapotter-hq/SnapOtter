@@ -1,6 +1,6 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: 6d3b25b431d1
 i18n_provenance: human
 i18n_output_hash: ea8474b1a7a6
 i18n_hash_version: 2
@@ -111,6 +111,7 @@ i18n_hash_version: 2
 | `MAX_OCR_PDF_PAGES` | `50` | PDF OCR 請求最多可選取的頁數。超過此限制的選擇會收到標明限制的 `400`。設為 0 可取消頁數限制；輸出位元組上限與作業期限仍然適用。 |
 | `MAX_CPU_UPSCALE_MP` | `4` | 在沒有 GPU 的主機上，AI 放大接受的最大輸入，單位為百萬像素。放大後的輸出也被限制在該值的 16 倍以內（預設 64 MP），因此較高的放大倍率會進一步降低輸入上限。較大的圖片會先縮小到合適尺寸再放大；如果縮小後結果不會比原圖更大，則該請求會被拒絕。Lanczos 會略過輸入上限，但不會略過輸出上限。設為 0 表示不設上限，這需要大量記憶體：RealESRGAN 內部一律會建立一個 4x 緩衝區。 |
 | `MAX_WORKSPACE_SIZE_GB` | `0`（無限制） | 工作區中上傳檔案與已儲存結果的總大小上限，單位為 GB。超過後，上傳與工具請求會收到 503，直到檔案在 `FILE_MAX_AGE_HOURS` 之後過期。設為 0 表示無限制；當磁碟可用空間不足 0.5 GB 時，本機儲存仍會以 503 拒絕寫入。已發佈的映像檔預設為 `0`；從原始碼建置則從 10 開始。 |
+| `MAX_WORKSPACE_PER_USER_GB` | `0`（無限制） | 單一已登入使用者在該工作區中的份額，單位為 GB。計入該使用者已儲存的上傳檔案與結果，再加上新請求的大小。超出的使用者在上傳與發出工具請求時會收到帶有代碼 `user-workspace-cap` 的 429，直到其較早的檔案過期；其他使用者不受影響。已在執行的任務仍會儲存結果。不適用於 S3 儲存。 |
 | `MAX_WORKER_THREADS` | `0`（自動） | 圖片處理的工作執行緒數量上限。設為 0 會依可用的 CPU 核心數自動偵測。 |
 | `PROCESSING_TIMEOUT_S` | `0`（不設限） | 每次呼叫執行 AI 工具的 Python sidecar 時的逾時時間，單位為秒。設為 0 表示不逾時。它不會限制圖片、PDF 或媒體工作；這些由 `JOB_TIMEOUT_FAST_S` 與 `JOB_TIMEOUT_LONG_S` 負責。 |
 | `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Python AI sidecar 與精準 OCR 執行階段閒置多少秒後會結束並釋放記憶體（暖機後分別約 1.3 GB 與 0.7 GB）。文件工具所用的 Python 程序採用相同的時間窗。各程序都會在下一個請求時重新啟動，因此閒置結束後的第一次呼叫需要負擔數秒的函式庫啟動成本。設為 0 可讓它們持續執行。預設值與 `AI_SESSION_IDLE_TIMEOUT` 相同，因此已載入的模型不會早於該設定所指定的時間被卸除。若您調高 `AI_SESSION_IDLE_TIMEOUT`，請將此值調高至相同數值。 |
