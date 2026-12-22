@@ -1,6 +1,7 @@
 name: Linux test open files
 
-# Temporary: checks "Open with" on throwaway VMs. Never merged.
+# Temporary: checks "Open with" on throwaway VMs. Never merged. Packages pass
+# between jobs through the cache only: an artifact here would be public.
 on:
   push:
     branches: [linux-test/ci-open]
@@ -39,11 +40,6 @@ jobs:
           bash apps/desktop/scripts/build-bwrap-compatible.sh "$RUNNER_TEMP/bwrap"
           BWRAP_SOURCE="$RUNNER_TEMP/bwrap" bash apps/desktop/scripts/build-linux.sh
           mkdir -p pr-out && cp apps/desktop/dist-linux/* pr-out/
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: pr-packages
-          path: pr-out
-          retention-days: 1
 
   open:
     needs: build
@@ -65,6 +61,12 @@ jobs:
         with:
           path: ~/.cargo/bin/tauri-driver
           key: linux-test-tauri-driver-ubuntu-24.04
+      - if: matrix.which == 'pr'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: pr-out
+          key: linux-test-pr-${{ env.PR_SHA }}
+          fail-on-cache-miss: true
       - name: Tools
         run: |
           set -eux
@@ -72,7 +74,7 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver policykit-1 >/dev/null
           [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
           mkdir -p ~/lt "$RUNNER_TEMP/dist"
-          if [ "$WHICH" = pr ]; then gh run download "$GITHUB_RUN_ID" -n pr-packages -D "$RUNNER_TEMP/dist"
+          if [ "$WHICH" = pr ]; then cp pr-out/* "$RUNNER_TEMP/dist/"
           else gh run download 50956444343 -n desktop-linux-2.4.0 -D "$RUNNER_TEMP/dist"; fi
       - name: Open files
         run: PATH="$HOME/.cargo/bin:$PATH" bash apps/desktop/e2e/linux-scratch/open.sh "$WHICH" "$RUNNER_TEMP/dist"
