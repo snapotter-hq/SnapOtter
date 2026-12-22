@@ -8892,5 +8892,47 @@ export const nl: TranslationKeys = {
       body: "Bij opslaan wordt het bestand herschreven, waardoor de bestaande digitale handtekeningen niet meer geldig zijn.",
       confirm: "Toch opslaan",
     },
+    redact: {
+      modeLabel: "Markeren via",
+      modeArea: "Een gebied tekenen",
+      modeText: "Tekst selecteren",
+      areaHint:
+        "Sleep over een willekeurig onderdeel van een pagina om het te markeren voor redactie.",
+      textHint: "Selecteer tekst op een pagina om die te markeren voor redactie.",
+      fill: "Vulkleur",
+      overlay: "Overlaytekst",
+      overlayPlaceholder: "Bijvoorbeeld: GEREDIGEERD",
+      overlayHint:
+        "Wordt in het opgeslagen bestand op het vak gedrukt. Laat leeg voor een effen vak.",
+      preview: "Redacties bekijken",
+      explainer:
+        "Redactie wordt permanent toegepast wanneer je opslaat. De tekst, afbeeldingen en annotaties onder elke markering worden uit het opgeslagen bestand verwijderd en zijn daaruit niet te herstellen.",
+      markNote:
+        "Gemarkeerd, nog niet toegepast. Bij opslaan wordt alles onder deze markering verwijderd.",
+      scrubMetadata: "Ook documentmetadata verwijderen",
+      scrubHint:
+        "Wist de titel, auteur, het onderwerp en de trefwoorden van het opgeslagen bestand.",
+      empty:
+        "Er is nog niets gemarkeerd. Gebruik de tool Redigeren, of Alle treffers redigeren bij Zoeken.",
+      marksTitle: "Gemarkeerde gebieden",
+      page: "Pagina {page}",
+      mark: "Markering {n}",
+      boxes: "Vakken: {count}",
+      jump: "Deze markering tonen",
+      remove: "Deze markering verwijderen",
+      searchTitle: "Bij opslaan geredigeerd via zoeken",
+      searchItem: "'{query}'",
+      searchCount: "Gevonden treffers: {count}",
+      searchCounting: "Treffers tellen",
+      removeSearch: "Deze zoekredactie annuleren",
+      redactAll: "Alle treffers redigeren",
+      redactAllAdded: "Elke treffer voor '{query}' wordt geredigeerd bij het opslaan.",
+      redactAllDuplicate: "Deze treffers zijn al gemarkeerd voor redactie.",
+      redactHit: "Deze treffer redigeren",
+      confirmTitle: "Opslaan met redacties?",
+      confirmBody:
+        "Redacties verwijderen inhoud permanent uit het opgeslagen bestand. Gemarkeerde gebieden: {marks}. Zoekredacties: {searches}. De tekst, afbeeldingen en annotaties eronder worden verwijderd.",
+      confirmAction: "Opslaan en redigeren",
+    },
   },
 } as const;
