@@ -11,6 +11,7 @@ import {
   probeDownloaded,
   probePython,
   saveAndDownload,
+  selectTool,
   test,
   waitForPageRendered,
 } from "./helpers";
@@ -261,6 +262,55 @@ test.describe("header, footer, Bates and watermark", () => {
     expect(markBox.x + markBox.width).toBeGreaterThan(pageBox.x + pageBox.width * 0.85);
     expect(markBox.x).toBeGreaterThanOrEqual(pageBox.x - 1);
     expect(markBox.y).toBeGreaterThanOrEqual(pageBox.y - 1);
+  });
+
+  test("a header on a cropped page sits where the preview shows it", async ({
+    pdfEditorPage: page,
+  }) => {
+    await openFixture(page, [body("Cropped")]);
+    await selectTool(page, "crop");
+    await page.getByTestId("pe-crop-unit-pt").click();
+    // Crop (100, 150, 500, 650) of the 595 x 842 page.
+    for (const [edge, value] of [
+      ["left", 100],
+      ["top", 150],
+      ["right", 95],
+      ["bottom", 192],
+    ] as const) {
+      await page.getByTestId(`pe-crop-margin-${edge}`).fill(String(value));
+    }
+    await page.getByTestId("pe-crop-apply").click();
+    await expect(page.getByTestId("pe-crop-rect").first()).toHaveAttribute("data-draft", "false");
+    await selectTool(page, "select");
+
+    await openMark(page, "headerFooter");
+    await page.getByTestId("pe-hf-header-left").fill("CROPHDR");
+    await page.getByTestId("pe-hf-footer-right").fill("");
+    await page.getByTestId("pe-hf-dialog-apply").click();
+
+    const pageBox = await pageLocator(page, 1).boundingBox();
+    const markBox = await pageLocator(page, 1)
+      .getByTestId("pe-header-footer-preview")
+      .boundingBox();
+    if (!pageBox || !markBox) throw new Error("no boxes");
+    const scale = pageBox.width / 400;
+    expect(pageBox.height / scale).toBeCloseTo(500, 0);
+    const preview = {
+      x: (markBox.x - pageBox.x) / scale,
+      y: (markBox.y - pageBox.y) / scale,
+      width: markBox.width / scale,
+    };
+    // The margin is measured from the visible (cropped) page.
+    expect(preview.x).toBeCloseTo(24, 0);
+    expect(preview.y).toBeCloseTo(24, 0);
+    expect(preview.width).toBeCloseTo(400 - 48, 0);
+
+    const out = await saveAndDownload(page);
+    const line = pageLines(out, 0).find((l) => l.text.includes("CROPHDR"));
+    if (!line) throw new Error("header line not in the file");
+    // MuPDF reports text from the top-left of the saved crop box.
+    expect(Math.abs(line.bbox[0] - preview.x)).toBeLessThan(3);
+    expect(Math.abs(line.bbox[1] - preview.y)).toBeLessThan(6);
   });
 
   test("the phone adds a footer from the top bar @mobile", async ({ pdfEditorPage: page }) => {

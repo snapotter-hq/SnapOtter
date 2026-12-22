@@ -1,4 +1,4 @@
-import type { DocumentOps } from "@snapotter/shared";
+import type { DocumentOps, Matrix, Rect } from "@snapotter/shared";
 
 /*
  * Header, footer, Bates numbers and watermarks as the server places them
@@ -80,6 +80,27 @@ export function resolveTitle(ops: Pick<DocumentOps, "metadata">, fileTitle: stri
 /** A page's size as displayed (the page's own /Rotate applied). */
 export function displayedSize(width: number, height: number, rotate: number): Size {
   return rotate === 90 || rotate === 270 ? { width: height, height: width } : { width, height };
+}
+
+/**
+ * The frame the marks are laid out in: the visible page box (the user crop,
+ * which the server applies before it draws them) turned by the page's own
+ * /Rotate. `toU` maps a point in that frame to U-space.
+ */
+export function marksFrame(box: Rect, rotate: number): { size: Size; toU: Matrix } {
+  const w = box.x1 - box.x0;
+  const h = box.y1 - box.y0;
+  const turn = (((rotate % 360) + 360) % 360) as 0 | 90 | 180 | 270;
+  const size = displayedSize(w, h, turn);
+  const toU: Matrix =
+    turn === 90
+      ? [0, -1, 1, 0, box.x0, box.y0 + h]
+      : turn === 180
+        ? [-1, 0, 0, -1, box.x0 + w, box.y0 + h]
+        : turn === 270
+          ? [0, 1, -1, 0, box.x0 + w, box.y0]
+          : [1, 0, 0, 1, box.x0, box.y0];
+  return { size, toU };
 }
 
 function lineBox(size: number): number {

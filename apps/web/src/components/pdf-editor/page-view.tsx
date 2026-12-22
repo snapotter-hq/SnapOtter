@@ -316,7 +316,7 @@ export const PageView = memo(function PageView({
         >
           <div ref={canvasHostRef} className="absolute inset-0 z-0" />
           <div ref={textHostRef} data-testid="pe-page-text" />
-          <PageMarksLayer pageRotate={pageRef.rotate} />
+          <PageMarksLayer pageRef={pageRef} />
           <SearchLayer />
           <RedactSearchLayer />
           <FormLayer pageRef={pageRef} />

@@ -1,12 +1,16 @@
+import { multiply, type PageRef } from "@snapotter/shared";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { assetObjectUrl } from "@/lib/pdf-editor/assets";
+import { visibleRect } from "@/lib/pdf-editor/crop";
 import type { PreviewFontCss } from "@/lib/pdf-editor/fonts";
+import { pageBoundsU } from "@/lib/pdf-editor/page-geometry";
 import {
   type BatesSpec,
   batesItem,
   batesLabel,
   type HeaderFooterSpec,
   headerFooterItems,
+  marksFrame,
   resolveTitle,
   type Size,
   selectedPages,
@@ -170,30 +174,17 @@ function WatermarkInstances({ spec, view }: { spec: WatermarkSpec; view: Size })
   );
 }
 
-/** Frame turning the layout (the page's own rotation) by the view rotation. */
-function frameTransform(viewRotation: number, layout: Size, scale: number): string {
-  const w = layout.width * scale;
-  const h = layout.height * scale;
-  const place =
-    viewRotation === 90
-      ? `translate(${h}px, 0) rotate(90deg)`
-      : viewRotation === 180
-        ? `translate(${w}px, ${h}px) rotate(180deg)`
-        : viewRotation === 270
-          ? `translate(0, ${w}px) rotate(270deg)`
-          : "";
-  return `${place} scale(${scale})`.trim();
-}
-
 /**
  * Live preview of the header and footer, Bates number and watermark on one
  * page, drawn from the document ops (or the open dialog's draft). It is laid
- * out in the page's displayed frame, in points, the way the server places the
- * marks, so rotated pages read upright. Under-the-content watermarks are
+ * out the way the server places the marks: in points, in the visible page box
+ * (the crop, which the server applies first) turned by the page's /Rotate, so
+ * rotated pages read upright. The crop tool shows the whole page, but the
+ * marks still follow the crop that will be saved. Under-the-content watermarks are
  * multiplied onto the page, which shows them through white paper and leaves
  * dark content on top.
  */
-export function PageMarksLayer({ pageRotate }: { pageRotate: number }) {
+export function PageMarksLayer({ pageRef }: { pageRef: PageRef }) {
   const geometry = usePageGeometry();
   const ops = usePdfEditorStore((s) => s.doc.document);
   const total = usePdfEditorStore((s) => s.doc.pages.length);
@@ -211,11 +202,12 @@ export function PageMarksLayer({ pageRotate }: { pageRotate: number }) {
 
   if (!headerFooter && !bates && !watermark) return null;
 
-  const viewRotation = (((geometry.rotation - pageRotate) % 360) + 360) % 360;
-  const rotatedView = viewRotation === 90 || viewRotation === 270;
-  const frameW = (rotatedView ? geometry.height : geometry.width) / geometry.scale;
-  const frameH = (rotatedView ? geometry.width : geometry.height) / geometry.scale;
-  const layout: Size = { width: frameW, height: frameH };
+  const full = pageBoundsU(geometry.viewportToU, geometry.width, geometry.height);
+  const box = visibleRect(pageRef.cropBox, {
+    width: full.x1 - full.x0,
+    height: full.y1 - full.y0,
+  });
+  const { size: layout, toU } = marksFrame(box, pageRef.rotate);
   const index = geometry.pageIndex;
   const title = resolveTitle(ops, fileTitle);
 
@@ -236,7 +228,7 @@ export function PageMarksLayer({ pageRotate }: { pageRotate: number }) {
     width: layout.width,
     height: layout.height,
     transformOrigin: "0 0",
-    transform: frameTransform(viewRotation, layout, geometry.scale),
+    transform: `matrix(${multiply(toU, geometry.uToViewport).join(",")})`,
   };
 
   return (

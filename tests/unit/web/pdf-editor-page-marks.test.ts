@@ -4,6 +4,7 @@ import {
   batesLabel,
   fillTokens,
   headerFooterItems,
+  marksFrame,
   parsePageRange,
   resolveTitle,
   selectedPages,
@@ -219,5 +220,32 @@ describe("parsePageRange", () => {
     expect(parsePageRange("4", "2", 5)).toBeNull();
     expect(parsePageRange("0", "2", 5)).toBeNull();
     expect(parsePageRange("1", "6", 5)).toBeNull();
+  });
+});
+
+describe("marksFrame", () => {
+  const apply = (m: number[], x: number, y: number) => ({
+    x: m[0] * x + m[2] * y + m[4],
+    y: m[1] * x + m[3] * y + m[5],
+  });
+  const crop = { x0: 100, y0: 150, x1: 500, y1: 650 };
+
+  it("lays out in the crop box, not the whole page", () => {
+    const { size, toU } = marksFrame(crop, 0);
+    expect(size).toEqual({ width: 400, height: 500 });
+    expect(apply(toU, 24, 24)).toEqual({ x: 124, y: 174 });
+  });
+
+  it("turns the frame with the page's own rotation", () => {
+    const r90 = marksFrame(crop, 90);
+    expect(r90.size).toEqual({ width: 500, height: 400 });
+    // Displayed top-left of a page turned 90 degrees clockwise is the unrotated bottom-left.
+    expect(apply(r90.toU, 0, 0)).toEqual({ x: 100, y: 650 });
+    expect(apply(r90.toU, 500, 0)).toEqual({ x: 100, y: 150 });
+    const r180 = marksFrame(crop, 180);
+    expect(apply(r180.toU, 0, 0)).toEqual({ x: 500, y: 650 });
+    const r270 = marksFrame(crop, -90);
+    expect(r270.size).toEqual({ width: 500, height: 400 });
+    expect(apply(r270.toU, 0, 0)).toEqual({ x: 500, y: 150 });
   });
 });
