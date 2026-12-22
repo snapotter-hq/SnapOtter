@@ -64,6 +64,10 @@ socket2 = "0.6"
 libc = "0.2"
 signal-hook = "0.3"
 
+# The version and features tauri-plugin-dialog uses, for reset_dialog.rs.
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rfd = { version = "0.17", default-features = false, features = ["common-controls-v6"] }
+
 [target.'cfg(target_os = "macos")'.dependencies]
 dispatch2 = "0.3.1"
 
