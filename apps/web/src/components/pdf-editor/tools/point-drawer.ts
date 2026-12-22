@@ -162,9 +162,11 @@ export function createPointDrawer(options: PointDrawerOptions): PointDrawer {
         finishWith(current.points);
         return;
       }
+      // A press that was dragged still places its vertex where it was pressed.
+      const placed = drag.moved ? drag.down : end;
       const previous = current.points[current.points.length - 1];
-      if (!previous || Math.hypot(previous.x - end.x, previous.y - end.y) >= SAME_POINT) {
-        current.points = [...current.points, end];
+      if (!previous || Math.hypot(previous.x - placed.x, previous.y - placed.y) >= SAME_POINT) {
+        current.points = [...current.points, placed];
       }
       current.lastUp = { at: now, viewport: ctx.viewportPoint };
       current.hover = null;

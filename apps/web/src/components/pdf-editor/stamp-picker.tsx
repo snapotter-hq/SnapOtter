@@ -7,7 +7,6 @@ import { format } from "@/lib/format";
 import { uploadEditorAsset } from "@/lib/pdf-editor/assets";
 import {
   DEFAULT_STAMP_TEXT_COLOR,
-  STAMP_ARTWORK,
   STAMP_CHOICE_OPTION,
   STAMP_TEXT_COLORS,
   type StampChoice,
@@ -87,8 +86,8 @@ export function StampPicker() {
                 key={name}
                 type="button"
                 aria-pressed={pressed}
-                aria-label={STAMP_ARTWORK[name].join(" ")}
-                title={STAMP_ARTWORK[name].join(" ")}
+                aria-label={labels.presetNames[name]}
+                title={labels.presetNames[name]}
                 data-testid={`pe-stamp-preset-${name}`}
                 onClick={() => choose({ kind: "preset", name })}
                 className={cn(
