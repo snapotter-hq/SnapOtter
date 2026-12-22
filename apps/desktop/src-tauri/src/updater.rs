@@ -23,7 +23,8 @@
 //! - A new version shows as a card over the page (update_pill.rs), not as a
 //!   dialog: update, then the download's progress, then restart. Later puts
 //!   the card away until the next launch or the next version, and the menu's
-//!   check item brings it back. Only answers to a manual check and the
+//!   check item brings it back. During a download it only puts the card away:
+//!   the download goes on and the card returns when it is done. Only answers to a manual check and the
 //!   questions around a restart are dialogs.
 //! - Nothing downloads or installs without a press of the card's button, and
 //!   if the runtime is busy the user is asked again before the restart. The
@@ -471,6 +472,8 @@ fn download_card(n: &NativeStrings, done: u64, total: Option<u64>) -> Card {
         progress: total.map_or(Progress::Busy, |total| {
             Progress::Value((done as f64 / total as f64).min(1.0))
         }),
+        // Puts the card away; the download goes on (update_pill.rs).
+        later: Some(n.update.later.clone()),
         ..Card::default()
     }
 }
@@ -1569,12 +1572,12 @@ mod tests {
     }
 
     #[test]
-    fn the_download_card_shows_real_progress_and_no_buttons() {
+    fn the_download_card_shows_real_progress_and_can_be_put_away() {
         let n = NativeStrings::english();
         let card = download_card(&n, 24_000_000, Some(96_000_000));
         assert_eq!(card.detail.as_deref(), Some("24 MB of 96 MB"));
         assert_eq!(card.progress, Progress::Value(0.25));
-        assert_eq!((card.primary, card.later), (None, None));
+        assert_eq!((card.primary, card.later.as_deref()), (None, Some("Later")));
         // A server that sends more than it said never passes 100%.
         assert_eq!(download_card(&n, 9, Some(3)).progress, Progress::Value(1.0));
         for unknown in [None, Some(0)] {

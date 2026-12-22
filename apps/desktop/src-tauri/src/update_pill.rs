@@ -93,7 +93,17 @@ pub enum Theme {
 #[derive(Default)]
 struct Slot {
     card: Option<(&'static str, Render)>,
+    /// The user put this card away while its work goes on. The next kind of
+    /// card shows again.
+    aside: bool,
     on_click: Option<OnClick>,
+}
+
+/// What a press comes to.
+enum Press {
+    Tell(OnClick, Click),
+    /// The card was put away; nobody needs to hear about it.
+    Aside,
 }
 
 #[derive(Default)]
@@ -114,21 +124,34 @@ impl Slots {
 
     fn showing(&mut self) -> Option<(Source, &'static str, Render)> {
         SOURCES.into_iter().find_map(|source| {
-            let (kind, render) = self.slot(source).card.as_ref()?;
+            let slot = self.slot(source);
+            let (kind, render) = slot.card.as_ref().filter(|_| !slot.aside)?;
             Some((source, *kind, render.clone()))
         })
     }
 
-    /// Who hears about a press, when the showing card has that button.
-    fn press(&mut self, action: Action, n: &NativeStrings) -> Option<(OnClick, Click)> {
+    fn put(&mut self, source: Source, kind: &'static str, render: Render) {
+        let slot = self.slot(source);
+        slot.aside &= slot.card.as_ref().is_some_and(|(k, _)| *k == kind);
+        slot.card = Some((kind, render));
+    }
+
+    /// What to do about a press, when the showing card has that button.
+    /// Later on a card with a progress bar only puts the card away: its owner
+    /// is busy with the work, and the work goes on.
+    fn press(&mut self, action: Action, n: &NativeStrings) -> Option<Press> {
         let (source, kind, render) = self.showing()?;
         let card = render(n);
         match action {
             Action::Primary => card.primary?,
             Action::Later => card.later?,
         };
-        let on_click = self.slot(source).on_click.clone()?;
-        Some((on_click, Click { action, kind }))
+        let slot = self.slot(source);
+        if action == Action::Later && card.progress != Progress::None {
+            slot.aside = true;
+            return Some(Press::Aside);
+        }
+        Some(Press::Tell(slot.on_click.clone()?, Click { action, kind }))
     }
 }
 
@@ -178,7 +201,7 @@ impl UpdatePill {
         kind: &'static str,
         render: impl Fn(&NativeStrings) -> Card + Send + Sync + 'static,
     ) {
-        self.0.lock().unwrap().slot(source).card = Some((kind, Arc::new(render)));
+        self.0.lock().unwrap().put(source, kind, Arc::new(render));
         self.draw(app);
     }
 
@@ -254,8 +277,14 @@ pub fn clicked(app: &AppHandle, url: &Url) -> bool {
     };
     if let Some(pill) = app.try_state::<UpdatePill>() {
         let press = pill.0.lock().unwrap().press(action, &strings(app));
-        if let Some((on_click, click)) = press {
-            on_click(click);
+        match press {
+            Some(Press::Tell(on_click, click)) => on_click(click),
+            // Off this thread: it is still answering the page's navigation.
+            Some(Press::Aside) => {
+                let app = app.clone();
+                std::thread::spawn(move || app.state::<UpdatePill>().draw(&app));
+            }
+            None => {}
         }
     }
     true
@@ -278,7 +307,7 @@ mod tests {
     }
 
     fn put(slots: &mut Slots, source: Source, kind: &'static str, c: Card) {
-        slots.slot(source).card = Some((kind, Arc::new(move |_| c.clone())));
+        slots.put(source, kind, Arc::new(move |_| c.clone()));
     }
 
     #[test]
@@ -312,7 +341,9 @@ mod tests {
         assert!(s.press(Action::Primary, &n).is_none(), "no such button");
 
         put(&mut s, Source::Shell, "ready", card("r", Some("Restart")));
-        let (f, click) = s.press(Action::Primary, &n).unwrap();
+        let Some(Press::Tell(f, click)) = s.press(Action::Primary, &n) else {
+            panic!("nobody heard the press");
+        };
         f(click);
         assert_eq!(
             rx.try_recv().unwrap(),
@@ -321,6 +352,27 @@ mod tests {
                 kind: "ready"
             }
         );
+    }
+
+    #[test]
+    fn a_running_card_put_away_stays_away_until_the_next_step() {
+        let n = NativeStrings::english();
+        let mut s = Slots::default();
+        // Nobody listens on purpose: the owner is busy and mustn't be told.
+        let running = || Card {
+            progress: Progress::Value(0.1),
+            ..card("d", None)
+        };
+        put(&mut s, Source::Shell, "downloading", running());
+        assert!(matches!(s.press(Action::Later, &n), Some(Press::Aside)));
+        assert!(s.showing().is_none());
+        assert!(s.press(Action::Later, &n).is_none(), "already away");
+        put(&mut s, Source::Shell, "downloading", running());
+        assert!(s.showing().is_none(), "progress doesn't bring it back");
+        put(&mut s, Source::Shell, "ready", card("r", Some("Restart")));
+        assert_eq!(s.showing().unwrap().1, "ready");
+        put(&mut s, Source::Shell, "downloading", running());
+        assert!(s.showing().is_some(), "a new download starts in view");
     }
 
     #[test]

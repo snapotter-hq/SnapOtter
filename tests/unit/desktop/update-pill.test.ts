@@ -25,7 +25,6 @@ const downloading = {
   detail: "12 MB of 96 MB",
   progress: 0.125,
   primary: null,
-  later: null,
 };
 
 let systemDark = false;
@@ -151,6 +150,9 @@ describe("the update card", () => {
     expect(bar.getAttribute("aria-label")).toBe("Downloading Update…");
     expect(must(".amount").textContent).toBe("12 MB of 96 MB");
     expect(must('[role="status"]').textContent).toBe("Downloading Update…");
+    expect(button("primary").hidden).toBe(true);
+    expect(button("later").hidden).toBe(false);
+    render({ ...downloading, kind: "installing", later: null });
     expect(must(".actions").hidden).toBe(true);
   });
 
