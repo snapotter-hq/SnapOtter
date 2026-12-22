@@ -414,7 +414,21 @@ def _add_shape(page, obj):
         opacity=float(obj.get("opacity", 1)),
         clouds=clouds,
     )
+    if shape in ("rect", "ellipse"):
+        _fit_box(annot, rect(obj["rect"]))
     return annot
+
+
+def _fit_box(annot, box):
+    """Make a Square or Circle's /Rect inset by its /RD equal `box`.
+
+    add_rect_annot keeps the /Rect it made for the default 1 pt border while
+    /RD follows the final width, so the shape would sit off the box asked
+    for. Readers (and the editor, reading an existing shape back) take /Rect
+    minus /RD as the shape; set_rect after styling grows /Rect from the box
+    by /RD, which is that."""
+    annot.set_rect(box)
+    annot.update()
 
 
 def _stamp_text_png(text, color, box):

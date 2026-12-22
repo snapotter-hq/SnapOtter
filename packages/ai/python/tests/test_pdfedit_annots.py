@@ -1222,3 +1222,24 @@ def test_cloud_intensity(tmp_path):
     saved = _reopened(doc)
     intensity = {n: annot_of(saved, x).border["clouds"] for n, x in xrefs.items()}
     assert intensity == {"default": 2, "one": 1, "two": 2}
+
+
+@pytest.mark.parametrize("shape", ["rect", "ellipse"])
+@pytest.mark.parametrize("width", [0, 1, 4, 10])
+def test_box_shapes_keep_their_box_inside_rd(tmp_path, shape, width):
+    # The editor reads a Square or Circle back as /Rect inset by /RD, so that
+    # must be the box it asked for, whatever the border width: otherwise each
+    # recolour of an existing shape would grow or shrink it.
+    doc, page = open_page(tmp_path)
+    made = add(
+        page,
+        {"type": "shape", "shape": shape, "rect": r(100, 200, 200, 260), "color": "#ff0000", "width": width},
+    )
+    saved = fitz.open(stream=doc.tobytes())
+    spage = saved[0]
+    x0, y0, x1, y1 = annot_of(spage, made["xref"]).rect
+    left, top, right, bottom = (
+        float(v) for v in saved.xref_get_key(made["xref"], "RD")[1].strip("[]").split()
+    )
+    inner = (x0 + left, y0 + top, x1 - right, y1 - bottom)
+    assert all(abs(a - b) < 0.01 for a, b in zip(inner, (100, 200, 200, 260))), inner
