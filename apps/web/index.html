@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>SnapOtter</title>
     <meta name="description" content="Open-source, self-hosted file processing platform" />
+    <!-- Tells the desktop shell's open-files bridge that drop handlers mark their
+         result (src/lib/drop-result.ts). Runtimes without it get the old check. -->
+    <meta name="snapotter-drop-result" content="1" />
     <meta name="theme-color" content="#E07832" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />

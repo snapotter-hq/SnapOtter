@@ -30,6 +30,20 @@ function markDropResult(event: Event, result: "accepted" | "rejected") {
   (event as unknown as Record<string, unknown>)[DROP_RESULT_PROPERTY] = result;
 }
 
+/** What a page does with files it takes: it lists them. */
+function listFiles(zone: Element, event: Event) {
+  const files = (event as unknown as FakeDragEvent).dataTransfer.files;
+  zone.replaceChildren(
+    ...files.map((file) => {
+      const row = document.createElement("span");
+      row.textContent = file.name;
+      return row;
+    }),
+  );
+}
+
+const settled = () => vi.waitFor(() => expect(hash()).not.toBe(""));
+
 function runBridge(
   files: { jobId: string; name: string }[],
   message = "Couldn't open the file",
@@ -68,6 +82,7 @@ describe("the open-files bridge script", () => {
       '<section data-testid="home-dropzone"></section><input data-search-input />';
   });
   afterEach(() => {
+    document.head.innerHTML = "";
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -102,6 +117,7 @@ describe("the open-files bridge script", () => {
         if (type === "drop") {
           event.preventDefault();
           markDropResult(event, "accepted");
+          listFiles(zone, event);
         }
         seen.push(type);
         if (type === "drop") dropped = (event as unknown as FakeDragEvent).dataTransfer.files;
@@ -114,6 +130,7 @@ describe("the open-files bridge script", () => {
       { jobId: "job-2", name: "b.pdf" },
     ]);
     await done;
+    await settled();
 
     expect(fetched).toEqual(["/api/v1/download/job-1/a%20b.png", "/api/v1/download/job-2/b.pdf"]);
     expect(seen).toEqual(["dragenter", "dragover", "drop"]);
@@ -139,6 +156,7 @@ describe("the open-files bridge script", () => {
       zone.addEventListener("drop", (event) => {
         event.preventDefault();
         markDropResult(event, "accepted");
+        listFiles(zone, event);
         dropped = (event as unknown as FakeDragEvent).dataTransfer.files;
         resolve();
       }),
@@ -151,6 +169,7 @@ describe("the open-files bridge script", () => {
       "Could not open",
     );
     await done;
+    await settled();
     expect(dropped.map((f) => f.name)).toEqual(["kept.png"]);
     expect(hash()).toBe(`${MARKER}-ok`);
     const banner = await waitForBanner();
@@ -181,6 +200,7 @@ describe("the open-files bridge script", () => {
     });
     runBridge([{ jobId: "job-3", name: "x.png" }]);
     await done;
+    await settled();
     expect(bubbles).toBe(true);
     expect(dropped.map((f) => f.name)).toEqual(["x.png"]);
     expect(hash()).toBe(`${MARKER}-ok`);
@@ -225,6 +245,7 @@ describe("the open-files bridge script", () => {
         zone.addEventListener("drop", (event) => {
           event.preventDefault();
           markDropResult(event, "accepted");
+          listFiles(zone, event);
           resolve((event as unknown as FakeDragEvent).dataTransfer.files.map((f) => f.name));
         });
       });
@@ -237,6 +258,7 @@ describe("the open-files bridge script", () => {
     );
     runBridge([{ jobId: "job-4", name: "x.png" }]);
     expect(await dropped).toEqual(["x.png"]);
+    await settled();
     expect(cleared).toBe(true);
   });
 
@@ -253,7 +275,8 @@ describe("the open-files bridge script", () => {
     expect(hash()).toBe(`${MARKER}-error`);
   });
 
-  it("does not treat preventDefault without an acceptance signal as success", async () => {
+  it("does not treat preventDefault without an acceptance signal as success on a page that marks drops", async () => {
+    document.head.innerHTML = '<meta name="snapotter-drop-result" content="1" />';
     vi.stubGlobal("setTimeout", (fn: () => void, ms = 0) => {
       if (ms < 1000) fn();
       return 0;
@@ -275,6 +298,53 @@ describe("the open-files bridge script", () => {
     const box = await banner;
     expect(box.textContent).toBe("Couldn't open the file");
     expect(drops).toBeGreaterThan(0);
+    expect(hash()).toBe(`${MARKER}-error`);
+  });
+
+  it("drops the files again when the page took them and then lost them", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () => new Response("x", { status: 200, headers: { "content-type": "image/png" } }),
+      ),
+    );
+    const zone = document.querySelector('[data-testid="home-dropzone"]') as HTMLElement;
+    let drops = 0;
+    zone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      markDropResult(event, "accepted");
+      drops += 1;
+      if (drops > 1) listFiles(zone, event);
+    });
+    runBridge([{ jobId: "job-9", name: "x.png" }]);
+    await settled();
+    expect(drops).toBe(2);
+    expect(hash()).toBe(`${MARKER}-ok`);
+    expect(document.getElementById("snapotter-open-error")).toBeNull();
+  });
+
+  it("reports an error, after a few drops only, when the page never keeps the files", async () => {
+    const realSetTimeout = globalThis.setTimeout;
+    vi.stubGlobal("setTimeout", (fn: () => void, ms = 0) =>
+      realSetTimeout(fn, ms === 100 ? 0 : ms),
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () => new Response("x", { status: 200, headers: { "content-type": "image/png" } }),
+      ),
+    );
+    const zone = document.querySelector('[data-testid="home-dropzone"]') as HTMLElement;
+    let drops = 0;
+    zone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      markDropResult(event, "accepted");
+      drops += 1;
+    });
+    const banner = waitForBanner();
+    runBridge([{ jobId: "job-10", name: "x.png" }], "Couldn't open the file");
+    expect((await banner).textContent).toBe("Couldn't open the file");
+    expect(drops).toBe(5);
     expect(hash()).toBe(`${MARKER}-error`);
   });
 
