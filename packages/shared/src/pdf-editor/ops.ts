@@ -338,6 +338,18 @@ const formFieldSchema = z.object({
       z.object({ kind: z.literal("url"), url: urlSchema }),
     ])
     .default({ kind: "none" }),
+  /** Text field that hides what is typed (Ff bit 14). */
+  password: z.boolean().optional(),
+  /** Text color of the typed value; absent keeps black. */
+  textColor: colorSchema.optional(),
+  /** List box that allows several picks (Ff bit 22). */
+  multiSelect: z.boolean().optional(),
+  /** Combo box that also takes typed text (Ff bit 19). */
+  editable: z.boolean().optional(),
+  /** Text alignment, written as /Q 0, 1 or 2. */
+  alignment: z.enum(["left", "center", "right"]).optional(),
+  /** Base-14 family of the typed value: Helvetica, Times or Courier. */
+  fontFamily: z.enum(["helv", "tiro", "cour"]).optional(),
   /** Replace an existing widget by xref (edit = delete + recreate with the same name). */
   replacesXref: z.number().int().positive().optional(),
 });

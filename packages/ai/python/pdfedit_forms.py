@@ -20,12 +20,22 @@ temporarily on its own.
 
 import re
 
-from pdfedit_common import InputError, decode_name, load_fitz, rect, require_unrotated, warning
+from pdfedit_common import (
+    InputError,
+    decode_name,
+    hex_to_rgb,
+    load_fitz,
+    rect,
+    require_unrotated,
+    warning,
+)
 
 FLAG_READONLY = 1
 FLAG_REQUIRED = 2
 FLAG_MULTILINE = 4096
 FLAG_COMB = 1 << 24
+FLAG_PASSWORD = 1 << 13
+FLAG_EDIT = 1 << 18
 FLAG_MULTISELECT = 1 << 21
 FLAG_RADIO_GROUP = (1 << 15) | (1 << 14)  # Radio + NoToggleToOff, as Acrobat writes it
 _TRUTHY = {"true", "on", "yes", "1"}
@@ -175,7 +185,18 @@ def _field_flags(fitz, obj):
             flags |= FLAG_MULTILINE
         if obj.get("comb") and int(obj.get("maxLength") or 0) > 0:
             flags |= FLAG_COMB
+        if obj.get("password"):
+            flags |= FLAG_PASSWORD
+    elif kind == "combo" and obj.get("editable"):
+        flags |= FLAG_EDIT
+    elif kind == "list" and obj.get("multiSelect"):
+        flags |= FLAG_MULTISELECT
     return flags
+
+
+_FONTS = {"helv": "Helv", "tiro": "TiRo", "cour": "Cour"}
+_ALIGNMENT = {"left": 0, "center": 1, "right": 2}
+_TEXT_KINDS = ("text", "combo", "list")
 
 
 _WIDGET_TYPES = {
@@ -200,6 +221,10 @@ def _new_widget(fitz, obj):
     if kind in ("checkbox", "radio"):
         # PyMuPDF rejects a button added while its value is unset or already on.
         widget.field_value = False
+    if kind in (*_TEXT_KINDS, "button"):
+        if obj.get("textColor"):
+            widget.text_color = hex_to_rgb(obj["textColor"])
+        widget.text_font = _FONTS.get(obj.get("fontFamily") or "helv", "Helv")
     if kind == "text":
         widget.text_maxlen = int(obj.get("maxLength") or 0)
         widget.text_fontsize = float(obj.get("fontSize") or 0)
@@ -250,6 +275,8 @@ def _create_single(fitz, page, obj):
     annot = page.add_widget(_new_widget(fitz, obj))
     doc = page.parent
     xref = annot.xref
+    if kind in _TEXT_KINDS:
+        _align(page, xref, obj.get("alignment"))
     if kind == "checkbox":
         export = obj.get("exportValue") or "Yes"
         _rename_on_state(doc, xref, export)
@@ -262,6 +289,18 @@ def _create_single(fitz, page, obj):
     elif kind in ("text", "combo", "list"):
         _set_default(doc, xref, obj.get("defaultValue"))
     return xref
+
+
+def _align(page, xref, alignment):
+    """/Q, then the appearance is rebuilt because MuPDF reads it when drawing the text."""
+    quad = _ALIGNMENT.get(alignment or "left", 0)
+    if quad == 0:
+        return
+    page.parent.xref_set_key(xref, "Q", str(quad))
+    for widget in page.widgets():
+        if widget.xref == xref:
+            widget.update()
+            return
 
 
 def _check_export(value):

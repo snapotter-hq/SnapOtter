@@ -66,6 +66,10 @@ export interface InspectWidget {
   multiSelect?: boolean;
   /** Combo box that also takes typed text (Ff bit 19). Absent from older inspect results. */
   editable?: boolean;
+  /** /Q: how the value is aligned in the field. */
+  alignment?: "left" | "center" | "right";
+  /** Base-14 family named by /DA; anything else reads as "helv". */
+  fontFamily?: "helv" | "tiro" | "cour";
 }
 
 export interface InspectAnnot {

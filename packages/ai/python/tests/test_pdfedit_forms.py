@@ -531,3 +531,64 @@ def test_replacing_a_nested_field_under_an_indirect_acroform(tmp_path):
     kind, value = doc.xref_get_key(doc.pdf_catalog(), "AcroForm/Fields")
     assert kind == "array" and value.count("0 R") == 1
     qpdf_clean(path)
+
+
+def test_text_style_options_are_written_and_read_back(tmp_path):
+    doc = fitz.open(make_pdf(tmp_path))
+    create_fields(
+        doc[0],
+        [
+            field("text", "secret", password=True, textColor="#ff0000", fontFamily="cour"),
+            field("text", "mid", alignment="center", fontFamily="tiro", defaultValue="x"),
+            field("text", "right", alignment="right"),
+            field("combo", "ed", options=["a", "b"], editable=True, textColor="#0000ff"),
+            field("combo", "fixed", options=["a", "b"]),
+            field("list", "many", options=["a", "b", "c"], multiSelect=True),
+            field("list", "one", options=["a", "b", "c"]),
+        ],
+        [],
+    )
+    path, doc = reopen(doc, tmp_path)
+    w = widgets(doc)
+    assert w["secret"].field_flags & (1 << 13)
+    assert not w["mid"].field_flags & (1 << 13)
+    assert w["ed"].field_flags & (1 << 18) and not w["fixed"].field_flags & (1 << 18)
+    assert w["many"].field_flags & (1 << 21) and not w["one"].field_flags & (1 << 21)
+    assert tuple(round(c, 2) for c in w["secret"].text_color) == (1.0, 0.0, 0.0)
+    assert [doc.xref_get_key(w[n].xref, "Q")[1] for n in ("secret", "mid", "right")] == [
+        "null",
+        "1",
+        "2",
+    ]
+    out = inspect_widgets(path)
+    assert (out["secret"]["password"], out["secret"]["textColor"]) == (True, "#ff0000")
+    assert (out["secret"]["fontFamily"], out["secret"]["alignment"]) == ("cour", "left")
+    assert (out["mid"]["fontFamily"], out["mid"]["alignment"]) == ("tiro", "center")
+    assert out["right"]["alignment"] == "right"
+    assert out["ed"]["editable"] is True and out["fixed"]["editable"] is False
+    assert out["many"]["multiSelect"] is True and out["one"]["multiSelect"] is False
+    qpdf_clean(path)
+
+
+def _ink_centroid_x(page, rect):
+    pix = page.get_pixmap(clip=rect, dpi=144, colorspace=fitz.csGRAY)
+    xs = [x for x in range(pix.width) for y in range(pix.height) if pix.pixel(x, y)[0] < 128]
+    return (sum(xs) / len(xs)) / pix.width if xs else None
+
+
+def test_alignment_moves_the_drawn_value(tmp_path):
+    doc = fitz.open(make_pdf(tmp_path))
+    wide = {**RECT, "x1": 400}
+    create_fields(
+        doc[0],
+        [
+            field("text", "l", defaultValue="Hi", rect={**wide, "y0": 100, "y1": 130}),
+            field("text", "c", defaultValue="Hi", alignment="center", rect={**wide, "y0": 200, "y1": 230}),
+            field("text", "r", defaultValue="Hi", alignment="right", rect={**wide, "y0": 300, "y1": 330}),
+        ],
+        [],
+    )
+    positions = [
+        _ink_centroid_x(doc[0], fitz.Rect(72, y, 400, y + 30)) for y in (100, 200, 300)
+    ]
+    assert positions[0] < 0.2 and 0.4 < positions[1] < 0.6 and positions[2] > 0.8

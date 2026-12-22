@@ -26,7 +26,7 @@ INSPECT_SPAN = {"id", "text", "bbox", "origin", "dir", "font", "invisible", "lin
 INSPECT_SPAN_FONT = {"name", "xref", "flags", "size", "color", "embedded", "ascender", "descender"}
 INSPECT_WIDGET = {
     "xref", "name", "fieldType", "rect", "value", "options", "onState", "required",
-    "readOnly", "multiline", "comb", "password", "maxLength", "fontSize", "textColor", "tooltip", "multiSelect", "editable",
+    "readOnly", "multiline", "comb", "password", "maxLength", "fontSize", "textColor", "tooltip", "multiSelect", "editable", "alignment", "fontFamily",
 }  # fmt: skip
 INSPECT_ANNOT = {
     "xref", "type", "rect", "color", "fill", "opacity", "width", "dash", "contents",

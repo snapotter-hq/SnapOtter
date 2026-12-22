@@ -405,6 +405,34 @@ describe("form field names and fonts", () => {
       rect,
     });
 
+  it("keeps the optional style fields and rejects bad values", () => {
+    const parse = (extra: Record<string, unknown>) =>
+      editObjectSchema.safeParse({
+        ...base,
+        id: "f",
+        type: "formField",
+        fieldType: "text",
+        name: "a",
+        rect,
+        ...extra,
+      });
+    const style = {
+      password: true,
+      textColor: "#112233",
+      multiSelect: true,
+      editable: true,
+      alignment: "center",
+      fontFamily: "cour",
+    };
+    const ok = parse(style);
+    expect(ok.success && ok.data).toMatchObject(style);
+    const bare = parse({});
+    expect(bare.success && "alignment" in bare.data).toBe(false);
+    expect(parse({ alignment: "justify" }).success).toBe(false);
+    expect(parse({ fontFamily: "comic" }).success).toBe(false);
+    expect(parse({ textColor: "red" }).success).toBe(false);
+  });
+
   it("accepts dotted hierarchical names", () => {
     expect(field("form.section.name").success).toBe(true);
   });

@@ -271,6 +271,43 @@ def _option_entry(mupdf, entry):
     return {"value": text, "label": text}
 
 
+_ALIGNMENTS = ("left", "center", "right")
+
+
+def inherited_int(doc, widget, key):
+    """An integer entry of the field, taken from the nearest ancestor that has it (0 when none)."""
+    fitz = load_fitz()
+    mupdf = fitz.mupdf
+    pdf = fitz._as_pdf_document(doc)
+    xref = widget.xref
+    for _ in range(32):
+        obj = mupdf.pdf_load_object(pdf, xref)
+        entry = mupdf.pdf_dict_gets(obj, key)
+        if entry.m_internal and mupdf.pdf_is_number(entry):
+            return mupdf.pdf_to_int(entry)
+        parent = mupdf.pdf_dict_gets(obj, "Parent")
+        if not parent.m_internal:
+            break
+        xref = mupdf.pdf_to_num(parent)
+    return 0
+
+
+def font_family(doc, widget):
+    """helv, tiro or cour from the /DA font: a standard resource name directly, or
+    the BaseFont of the /AcroForm /DR font the name points at."""
+    name = (widget.text_font or "").lstrip("/")
+    base = name
+    kind, value = doc.xref_get_key(doc.pdf_catalog(), f"AcroForm/DR/Font/{name}")
+    if kind == "xref":
+        base = doc.xref_get_key(int(value.split()[0]), "BaseFont")[1].lstrip("/")
+    lowered = base.lower()
+    if lowered.startswith(("tiro", "times")):
+        return "tiro"
+    if lowered.startswith("cour"):
+        return "cour"
+    return "helv"
+
+
 def inspect_widgets(page):
     result = []
     for widget in page.widgets() or []:
@@ -300,6 +337,8 @@ def inspect_widgets(page):
                 "tooltip": widget.field_label or "",
                 "multiSelect": kind == "list" and bool(flags & FLAG_MULTISELECT),
                 "editable": kind == "combo" and bool(flags & FLAG_EDIT),
+                "alignment": _ALIGNMENTS[min(max(inherited_int(page.parent, widget, "Q"), 0), 2)],
+                "fontFamily": font_family(page.parent, widget),
             }
         )
     return result
