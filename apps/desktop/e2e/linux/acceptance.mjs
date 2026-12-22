@@ -207,22 +207,34 @@ async function runTool(s, origin, path, files, submit, timeoutMs, prepare = asyn
   // and opens the native picker, which WebDriver can't drive). So the harness
   // loads the files into an input of its own, then drops them on the zone the
   // way a drag from the file manager does.
-  await waitFor("the dropzone", () => s.findOrNull("section.border-dashed"), 30_000);
+  const zone = "section.border-dashed";
+  await waitFor("the dropzone", () => s.findOrNull(zone), 30_000);
   await s.exec(
     "const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.id = 'acceptance-files'; document.body.appendChild(i);",
   );
   await s.sendKeys(await s.find("#acceptance-files"), files.join("\n"));
-  const dropped = await s.exec(
-    `const i = document.getElementById('acceptance-files');
-     const dt = new DataTransfer();
-     for (const f of i.files) dt.items.add(f);
-     i.remove();
-     document.querySelector('section.border-dashed')
-       .dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-     return dt.files.length;`,
-  );
-  if (dropped !== files.length)
-    throw new Error(`dropped ${dropped} of ${files.length} files on ${path}`);
+  // The page clears its files once as it mounts, so a drop that lands first is
+  // lost. The empty dropzone leaves the page when the files are held, so drop
+  // again only while it's still there.
+  for (let attempt = 1; ; attempt++) {
+    const dropped = await s.exec(
+      `const i = document.getElementById('acceptance-files');
+       const dt = new DataTransfer();
+       for (const f of i.files) dt.items.add(f);
+       document.querySelector('${zone}')
+         .dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+       return dt.files.length;`,
+    );
+    if (dropped !== files.length)
+      throw new Error(`dropped ${dropped} of ${files.length} files on ${path}`);
+    try {
+      await waitFor("the page to hold the files", async () => !(await s.findOrNull(zone)), 5000);
+      break;
+    } catch (e) {
+      if (attempt === 3) throw e;
+    }
+  }
+  await s.exec("document.getElementById('acceptance-files').remove();");
   await prepare();
   await waitFor(
     `${submit} enabled`,
