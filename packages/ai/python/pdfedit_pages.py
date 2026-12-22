@@ -379,7 +379,7 @@ def _copy_for_use(src, use, copies):
     return copies[key]
 
 
-def build_document(base_doc, sources, image_assets, page_refs):
+def build_document(base_doc, sources, image_assets, page_refs, apply_crops=True):
     """Assemble the output PDF.
 
     base_doc: the session PDF; sources: assetId -> opened fitz.Document of an
@@ -400,18 +400,22 @@ def build_document(base_doc, sources, image_assets, page_refs):
     destinations to the first copy of their target page, and appear in
     xref_map under their source xref.
 
+    With apply_crops=False the PageRef crop boxes are left for the caller to
+    apply (apply_crop_box) once the page's objects, which are placed in the
+    source page's own crop frame, are drawn.
+
     Source documents are modified while the build runs (field names, and
     insert_pdf drops the widgets' /P) and should not be saved afterwards.
     """
     out = load_fitz().open()
     try:
-        return _build_into(out, base_doc, sources, image_assets, page_refs)
+        return _build_into(out, base_doc, sources, image_assets, page_refs, apply_crops)
     except BaseException:
         out.close()
         raise
 
 
-def _build_into(out, base_doc, sources, image_assets, page_refs):
+def _build_into(out, base_doc, sources, image_assets, page_refs, apply_crops):
     page_map = {}
     origin = {}
     placeholders = {}
@@ -470,7 +474,7 @@ def _build_into(out, base_doc, sources, image_assets, page_refs):
     for index, r in enumerate(page_refs):
         page_map[r["id"]] = index
         page = out[index]
-        if r.get("cropBox"):
+        if apply_crops and r.get("cropBox"):
             apply_crop_box(page, r["cropBox"])
         page.set_rotation(int(r.get("rotate", 0)))
     return BuiltDocument(out, page_map, origin, xref_map, font_xref_map)

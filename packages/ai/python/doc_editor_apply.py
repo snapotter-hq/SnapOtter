@@ -14,9 +14,11 @@ Args (one JSON object in argv[1]):
   date: "YYYY-MM-DD", used for annotation dates and the {date} token.
 
 Order: build the page list; expand replace-all into span edits; per page, with
-/Rotate set to 0 and restored afterwards: text removals, redactions, text
-insertion, content (whiteout, images, text boxes, links), annotations, new form
-fields; then form values and field deletion; document ops; export scrub and
+/Rotate set to 0 and restored afterwards: text removals, redactions (on the
+whole MediaBox), text insertion, content (whiteout, images, text boxes,
+links), annotations, new form fields; then form values and field deletion;
+PageRef crop boxes; document ops; the document-wide redaction of search terms
+(annotations, links, fields, outline, attachments, metadata); export scrub and
 flatten; save. Encryption, linearization and certificate signing are done by
 the API afterwards (qpdf, pyHanko), so export.encrypt, export.linearize and
 export.digitalSignature are ignored here.
@@ -58,7 +60,7 @@ from pdfedit_docops import (
 )
 from pdfedit_fonts import FontResolver
 from pdfedit_forms import create_fields, delete_fields, delete_widget_by_xref, fill_values
-from pdfedit_pages import build_document
+from pdfedit_pages import apply_crop_box, build_document
 from pdfedit_redact import (
     apply_redactions,
     apply_text_edit_removals,
@@ -332,6 +334,7 @@ class _Context:
         self.date = date
         self.font_cache = {}
         self.warnings = []
+        self.redact_removed = 0
 
 
 def _apply_page(ctx, page, objects, search, hit_totals, rotation):
@@ -350,7 +353,8 @@ def _apply_page(ctx, page, objects, search, hit_totals, rotation):
     redactions = of("redaction")
     rects = []
     if redactions or search:
-        rects, hits = apply_redactions(page, redactions, [s for _i, s in search])
+        rects, hits, removed = apply_redactions(page, redactions, [s for _i, s in search])
+        ctx.redact_removed += removed
         for (i, _s), count in zip(search, hits, strict=True):
             hit_totals[i] += count
 
@@ -486,7 +490,7 @@ def _main(args):
         for asset_id in sorted(used):
             sources[asset_id], _ = open_document(fitz, source_paths[asset_id], None)
             opened.append(sources[asset_id])
-        built = build_document(base, sources, images, ops["pages"])
+        built = build_document(base, sources, images, ops["pages"], apply_crops=False)
         out, ctx.page_map, _, xref_map = built
         opened.append(out)
         result = _apply(ctx, base, out, ops, xref_map, built.font_xref_map, attachment_paths)
@@ -535,6 +539,14 @@ def _apply(ctx, base, out, ops, xref_map, font_xref_map, attachment_paths):
         read_only_filled = fill_values(out, doc_ops["formValues"], ctx.warnings)
     if doc_ops["deleteFields"]:
         delete_fields(out, doc_ops["deleteFields"], ctx.warnings)
+
+    # Crops last among the page steps: every object is placed in the source
+    # page's own crop frame (the inspect frame the web draws in), and the
+    # redaction pass must see the whole page. Document ops (header, footer,
+    # watermark) then fit the visible, cropped page.
+    for ref in ops["pages"]:
+        if ref.get("cropBox"):
+            apply_crop_box(out[page_map[ref["id"]]], ref["cropBox"])
 
     _set_rotations(out, [0] * out.page_count)
     try:

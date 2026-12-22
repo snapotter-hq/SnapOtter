@@ -1543,3 +1543,71 @@ def test_widget_delete_on_the_last_button_drops_the_group(tmp_path):
     )
     assert [w["name"] for w in inspect_pages(out)[0]["widgets"]] == ["ok"]
     qpdf_check(out)
+
+
+def crop_redaction_pdf(tmp_path):
+    """One page with its own CropBox [100 50 600 800] (mediabox frame): the
+    word OUTSIDEWORD sits left of it, USERCROPWORD inside it but outside the
+    user crop the test applies, and "Visible target" inside both."""
+    doc = fitz.open()
+    page = doc.new_page(width=600, height=800)
+    page.insert_text((20, 100), "OUTSIDEWORD", fontsize=12, fontname="helv")
+    page.insert_text((150, 700), "USERCROPWORD", fontsize=12, fontname="helv")
+    page.insert_text((200, 150), "Visible target here", fontsize=12, fontname="helv")
+    page.set_cropbox(fitz.Rect(100, 50, 600, 800))
+    path = os.path.join(str(tmp_path), "cropped.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def whole_page_text(path):
+    doc = fitz.open(path)
+    page = doc[0]
+    page.set_cropbox(page.mediabox)
+    return page.get_text()
+
+
+def test_redaction_ignores_crops_and_user_crops_still_apply(tmp_path):
+    base = crop_redaction_pdf(tmp_path)
+    pages = inspect_pages(base)
+    target = span_with(pages, 0, "Visible target")
+    # "target" in the inspect (original crop) frame, as the web sends it.
+    word = next(w for w in fitz.open(base)[0].get_text("words") if w[4] == "target")
+    ref = {**base_ref("p", 0), "cropBox": r(0, 0, 400, 500)}
+    ops = ops_doc(
+        [ref],
+        [{"id": "a", "pageId": "p", "type": "redaction", "rects": [r(*word[:4])],
+          "fill": "#000000", "overlayText": ""}],
+        document={
+            "redactSearch": [
+                {"query": q, "caseSensitive": False, "wholeWord": False, "pageIds": "all",
+                 "fill": "#000000"}
+                for q in ("OUTSIDEWORD", "USERCROPWORD")
+            ]
+        },
+    )
+    out = os.path.join(str(tmp_path), "out.pdf")
+    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    assert [w for w in result["warnings"] if w["code"] == "REDACT_NO_MATCH"] == []
+    text = whole_page_text(out)
+    assert "OUTSIDEWORD" not in text and "USERCROPWORD" not in text
+    assert "target" not in text and "Visible" in text and "here" in text
+    assert target["text"].startswith("Visible")
+    # The user crop is applied after the redaction pass, in the original frame.
+    assert fitz.open(out)[0].cropbox == fitz.Rect(100, 50, 500, 550)
+
+
+def test_objects_on_a_user_cropped_page_land_in_the_original_frame(tmp_path):
+    base = crop_redaction_pdf(tmp_path)
+    box = r(150, 300, 250, 340)
+    ref = {**base_ref("p", 0), "cropBox": r(50, 50, 400, 500)}
+    ops = ops_doc([ref], [{"id": "w", "pageId": "p", "type": "whiteout", "rect": box,
+                           "color": "#ff0000"}])
+    out = os.path.join(str(tmp_path), "out.pdf")
+    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    page = fitz.open(out)[0]
+    # The page now starts 50pt right and down: the box moved by the same amount.
+    pix = page.get_pixmap()
+    assert pix.pixel(150, 270) == (255, 0, 0)
+    assert pix.pixel(205, 325) != (255, 0, 0)

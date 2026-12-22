@@ -360,44 +360,103 @@ def _delete_overlapping(page, rects):
     annot_xrefs = [a.xref for a in page.annots() if touches(a.rect)]
     for xref in annot_xrefs:
         page.delete_annot(page.load_annot(xref))
-    for widget in [w for w in page.widgets() if touches(w.rect)]:
+    widgets = [w for w in page.widgets() if touches(w.rect)]
+    for widget in widgets:
         page.delete_widget(widget)
-    for link in [link for link in page.get_links() if touches(link["from"])]:
+    links = [link for link in page.get_links() if touches(link["from"])]
+    for link in links:
         page.delete_link(link)
+    return len(annot_xrefs) + len(widgets) + len(links)
+
+
+@contextmanager
+def _whole_media_box(page):
+    """Widen the CropBox to the MediaBox for the duration, yielding the shift
+    that turns a rect in the page's own U-space into the widened one.
+
+    Text outside the CropBox is invisible but still in the content stream, and
+    extraction (so search) only sees the CropBox, so the redaction pass must
+    look at the whole MediaBox. The original CropBox is restored afterwards."""
+    fitz = load_fitz()
+    crop = page.cropbox
+    mb = page.mediabox
+    media = fitz.Rect(mb.x0, 0, mb.x1, mb.height)
+    if crop == media:
+        yield fitz.Point(0, 0)
+        return
+    page.set_cropbox(media)
+    try:
+        yield crop.tl - media.tl
+    finally:
+        page.set_cropbox(crop)
+
+
+def _text_mark_bands(page, box):
+    """Removal bands for the characters a text-selection mark covers (their
+    centre inside the box), one per run on each line."""
+    fitz = load_fitz()
+    bands = []
+    for line in _raw_lines(page):
+        boxes = []
+        for span in line["spans"]:
+            for char in span["chars"]:
+                r = fitz.Rect(char["bbox"])
+                if box.contains((r.tl + r.br) / 2):
+                    boxes.append(r)
+        if boxes:
+            band = _run_band(boxes, _is_horizontal(line["dir"]))
+            if not band.is_empty:
+                bands.append(band)
+    return bands
 
 
 def apply_redactions(page, redaction_objects, search_specs):
     """True redaction of the page's redaction objects and search matches.
 
-    redaction_objects: redaction edit objects for this page (rects in U-space,
-    fill, overlayText). search_specs: documentOps.redactSearch entries that
-    target this page (query, caseSensitive, wholeWord, fill).
+    redaction_objects: redaction edit objects for this page (rects in the
+    page's U-space, fill, overlayText, source). search_specs:
+    documentOps.redactSearch entries that target this page (query,
+    caseSensitive, wholeWord, fill).
 
-    Under every redaction rect, text is removed, image pixels are blanked and
-    touched vector graphics are removed. Annotations, widgets and links that
-    overlap a rect are deleted. A drawn area removes every character it
-    touches; a search match removes exactly its own characters (through the
-    central band, see the module docstring) and then paints over the full
-    match box without removing more text, so lines around it survive.
+    The pass runs on the whole MediaBox, so text hidden outside the CropBox is
+    found and removed too. Under every redaction rect, text is removed, image
+    pixels are blanked and touched vector graphics are removed. Annotations,
+    widgets and links that overlap a rect are deleted. An area mark (source
+    "area", the default) removes every character it touches. A text mark
+    (source "text") and a search match remove exactly their own characters
+    (through the central band, see the module docstring) and then paint the
+    full box without removing more text, so lines around them survive.
     Unrelated pending Redact annotations on the page stay unapplied.
 
-    Returns (rects, hits): the redaction rects on this page (drawn areas, then
-    search match boxes, one per matched line) for filter_redacted_edits, and
-    the match count per search spec, for no_match_warnings once every page is
-    done.
+    Returns (rects, hits, removed): the redaction rects in the page's U-space
+    (areas, then text marks, then search match boxes, one per matched line)
+    for filter_redacted_edits; the match count per search spec, for
+    no_match_warnings once every page is done; and how many annotations,
+    widgets and links were deleted.
 
     Precondition: page.rotation == 0.
     """
     _assert_unrotated(page)
     fitz = load_fitz()
-    areas = []
+    with _whole_media_box(page) as shift:
+        rects, hits, removed = _redact(fitz, page, redaction_objects, search_specs, shift)
+    return [r - (shift.x, shift.y, shift.x, shift.y) for r in rects], hits, removed
+
+
+def _redact(fitz, page, redaction_objects, search_specs, shift):
+    offset = (shift.x, shift.y, shift.x, shift.y)
+    areas, bands, boxes, hits = [], [], [], []
     for obj in redaction_objects:
         fill = hex_to_rgb(obj.get("fill") or "#000000")
         overlay = obj.get("overlayText") or ""
         for r in obj["rects"]:
-            areas.append((rect(r), fill, overlay))
+            box = rect(r) + offset
+            if obj.get("source") == "text":
+                bands.extend(_text_mark_bands(page, box))
+                boxes.append((box, fill, overlay))
+            else:
+                areas.append((box, fill, overlay))
 
-    bands, boxes, hits = [], [], []
     for spec in search_specs:
         fill = hex_to_rgb(spec.get("fill") or "#000000")
         matches = find_text(
@@ -415,23 +474,26 @@ def apply_redactions(page, redaction_objects, search_specs):
                 band = _run_band([b for b, _ in group], _is_horizontal(group[0][1]))
                 if not band.is_empty:
                     bands.append(band)
-                boxes.append((box, fill))
+                boxes.append((box, fill, ""))
 
-    rects = [r for r, _, _ in areas] + [b for b, _ in boxes]
+    rects = [r for r, _, _ in areas] + [b for b, _, _ in boxes]
     if not rects:
-        return [], hits
-    _delete_overlapping(page, rects)
+        return [], hits, 0
+    removed = _delete_overlapping(page, rects)
+
+    def mark(box, fill, overlay):
+        page.add_redact_annot(
+            box,
+            text=overlay or None,
+            fontsize=max(4, min(11, box.height * 0.8)),
+            fill=fill,
+            text_color=_contrast(fill),
+            cross_out=False,
+        )
 
     with _held_out(page, {fitz.PDF_ANNOT_REDACT}):
         for r, fill, overlay in areas:
-            page.add_redact_annot(
-                r,
-                text=overlay or None,
-                fontsize=max(4, min(11, r.height * 0.8)),
-                fill=fill,
-                text_color=_contrast(fill),
-                cross_out=False,
-            )
+            mark(r, fill, overlay)
         for band in bands:
             page.add_redact_annot(band, fill=False, cross_out=False)
         page.apply_redactions(
@@ -440,14 +502,14 @@ def apply_redactions(page, redaction_objects, search_specs):
             text=fitz.PDF_REDACT_TEXT_REMOVE,
         )
         if boxes:
-            for box, fill in boxes:
-                page.add_redact_annot(box, fill=fill, cross_out=False)
+            for box, fill, overlay in boxes:
+                mark(box, fill, overlay)
             page.apply_redactions(
                 images=fitz.PDF_REDACT_IMAGE_PIXELS,
                 graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
                 text=fitz.PDF_REDACT_TEXT_NONE,
             )
-    return rects, hits
+    return rects, hits, removed
 
 
 def filter_redacted_edits(edits, rects):

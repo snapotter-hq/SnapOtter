@@ -247,7 +247,7 @@ def test_area_redaction_removes_text_and_image_pixels(tmp_path):
         "fill": "#000000",
         "overlayText": "",
     }
-    rects, _ = apply_redactions(page, [obj], [])
+    rects, _, _ = apply_redactions(page, [obj], [])
 
     assert rects == [hit]
     assert "SECRET" not in page.get_text()
@@ -307,14 +307,14 @@ def test_search_whole_word_and_case(tmp_path):
     page = doc.new_page()
     page.insert_text((72, 100), "art cart Art artist art.", fontsize=12, fontname="helv")
 
-    rects, _ = apply_redactions(page, [], [{"query": "art", "wholeWord": True, "fill": "#000000"}])
+    rects, _, _ = apply_redactions(page, [], [{"query": "art", "wholeWord": True, "fill": "#000000"}])
     assert len(rects) == 3
     # "art." is the whole word "art" followed by punctuation, which stays.
     assert page.get_text().split() == ["cart", "artist", "."]
 
     page = doc.new_page()
     page.insert_text((72, 100), "art cart Art artist art.", fontsize=12, fontname="helv")
-    rects, _ = apply_redactions(
+    rects, _, _ = apply_redactions(
         page, [], [{"query": "Art", "wholeWord": True, "caseSensitive": True, "fill": "#000000"}]
     )
     assert len(rects) == 1
@@ -326,7 +326,7 @@ def test_search_spans_line_breaks_and_extra_whitespace():
     page = doc.new_page()
     page.insert_text((72, 100), "Name: John", fontsize=12, fontname="helv")
     page.insert_text((72, 114), "Smith  lives here", fontsize=12, fontname="helv")
-    rects, _ = apply_redactions(page, [], [{"query": "john   smith", "fill": "#000000"}])
+    rects, _, _ = apply_redactions(page, [], [{"query": "john   smith", "fill": "#000000"}])
     assert len(rects) == 2
     assert page.get_text().split() == ["Name:", "lives", "here"]
 
@@ -351,7 +351,7 @@ def test_pending_redaction_annots_elsewhere_stay_pending(tmp_path):
 
 def test_no_redactions_is_a_no_op(tmp_path):
     doc, page = secret_page(tmp_path)
-    assert apply_redactions(page, [], [{"query": "absent", "fill": "#000000"}]) == ([], [0])
+    assert apply_redactions(page, [], [{"query": "absent", "fill": "#000000"}]) == ([], [0], 0)
     assert "SECRETWORD" in page.get_text()
 
 
@@ -385,7 +385,7 @@ def test_two_hundred_search_hits_apply_quickly():
             fontname="helv",
         )
     started = time.perf_counter()
-    rects, _ = apply_redactions(page, [], [{"query": "secret", "fill": "#000000"}])
+    rects, _, _ = apply_redactions(page, [], [{"query": "secret", "fill": "#000000"}])
     elapsed = time.perf_counter() - started
     assert len(rects) == 200
     assert "secret" not in page.get_text()
@@ -447,7 +447,7 @@ def test_case_insensitive_search_uses_full_case_folding(text, query):
     assert page.get_text().strip() == text
     matches = find_text(page, query, whole_word=True)
     assert len(matches) == 1
-    rects, hits = apply_redactions(page, [], [{"query": query, "wholeWord": True, "fill": "#000000"}])
+    rects, hits, _ = apply_redactions(page, [], [{"query": query, "wholeWord": True, "fill": "#000000"}])
     assert hits == [1]
     remaining = page.get_text().split()
     assert remaining[0] in ("Ort:", "Gehe")
@@ -465,7 +465,7 @@ def test_line_end_hyphenation_is_joined_and_the_hyphen_removed():
     page = doc.new_page()
     page.insert_text((72, 100), "This is confiden-", fontsize=12, fontname="helv")
     page.insert_text((72, 114), "tial material", fontsize=12, fontname="helv")
-    rects, hits = apply_redactions(
+    rects, hits, _ = apply_redactions(
         page, [], [{"query": "confidential", "wholeWord": True, "fill": "#000000"}]
     )
     assert hits == [1]
@@ -508,3 +508,91 @@ def test_match_ranges_index_the_original_text():
     assert match_ranges(text, "Invoice", case_sensitive=True) == [(8, 15)]
     assert [text[a:b] for a, b in match_ranges(text, "strasse")] == ["Straße", "STRASSE"]
     assert match_ranges(text, "straße invoice") == [(0, 15)]
+
+
+def cropped_page():
+    """A page whose CropBox hides its left part: "Visible target" sits inside
+    the crop and "HIDDENWORD" outside it (still in the content stream)."""
+    doc = fitz.open()
+    page = doc.new_page(width=600, height=800)
+    page.insert_text((40, 100), "HIDDENWORD", fontsize=12, fontname="helv")
+    page.insert_text((300, 100), "Visible target here", fontsize=12, fontname="helv")
+    page.set_cropbox(fitz.Rect(200, 50, 600, 800))
+    return doc, page
+
+
+def full_text(page):
+    """Text on the whole MediaBox, CropBox restored afterwards."""
+    crop = page.cropbox
+    page.set_cropbox(page.mediabox)
+    try:
+        return page.get_text()
+    finally:
+        page.set_cropbox(crop)
+
+
+def test_search_redacts_text_outside_the_crop_box():
+    _, page = cropped_page()
+    assert "HIDDENWORD" in full_text(page)
+    crop = page.cropbox
+    rects, hits, _ = apply_redactions(page, [], [{"query": "hiddenword", "fill": "#000000"}])
+    assert hits == [1]
+    assert "HIDDENWORD" not in full_text(page)
+    assert page.cropbox == crop
+    # Rects come back in the page's own (cropped) U-space: left of its origin.
+    assert rects[0].x1 < 0
+
+
+def test_area_rects_are_in_the_original_crop_frame():
+    _, page = cropped_page()
+    word = next(w for w in page.get_text("words") if w[4] == "target")
+    target = fitz.Rect(word[:4])
+    rects, _, _ = apply_redactions(
+        page, [{"id": "r", "rects": [rect_dict(target)], "fill": "#000000"}], []
+    )
+    assert rects == [target]
+    assert page.get_text().split() == ["Visible", "here"]
+    assert "HIDDENWORD" in full_text(page)
+
+
+@pytest.mark.parametrize("lead", [11.0, 11.5])
+def test_text_marks_spare_neighbouring_lines(tmp_path, lead):
+    doc = fitz.open()
+    page = doc.new_page()
+    for i, words in enumerate(("above line words", "middle SECRET line", "below line words")):
+        page.insert_text((72, 100 + i * lead), words, fontsize=11, fontname="helv")
+    word = next(w for w in page.get_text("words") if w[4] == "SECRET")
+    # A selection box is as tall as the glyph boxes, which overlap at this leading.
+    span = next(s for s in spans(page) if "SECRET" in s["text"])
+    mark = fitz.Rect(word[0], span["bbox"][1], word[2], span["bbox"][3])
+    obj = {"id": "t", "rects": [rect_dict(mark)], "fill": "#000000", "source": "text"}
+    apply_redactions(page, [obj], [])
+    assert [t for _, t, _ in line_texts(page)] == [
+        "above line words",
+        "middle  line",
+        "below line words",
+    ]
+
+
+def test_area_marks_remove_everything_they_touch(tmp_path):
+    doc = fitz.open()
+    page = doc.new_page()
+    for i, words in enumerate(("above", "middle SECRET line", "below")):
+        page.insert_text((72, 100 + i * 11), words, fontsize=11, fontname="helv")
+    span = next(s for s in spans(page) if "SECRET" in s["text"])
+    obj = {"id": "a", "rects": [rect_dict(fitz.Rect(span["bbox"]))], "fill": "#000000"}
+    _, _, removed = apply_redactions(page, [obj], [])
+    assert removed == 0
+    assert "SECRET" not in page.get_text()
+    # The box touches the glyph boxes of both neighbours, which go too.
+    assert "above" not in page.get_text() and "below" not in page.get_text()
+
+
+def test_removed_count_reports_deleted_annotations(tmp_path):
+    doc, page = secret_page(tmp_path)
+    hit = page.search_for("SECRETWORD")[0]
+    page.add_text_annot(hit.tl + (5, 2), "note")
+    page.insert_link({"kind": fitz.LINK_URI, "from": hit, "uri": "https://e.x"})
+    page = doc.reload_page(page)
+    _, _, removed = apply_redactions(page, [], [{"query": "SECRETWORD", "fill": "#000000"}])
+    assert removed == 2
