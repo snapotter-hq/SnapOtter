@@ -18870,6 +18870,118 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/edit-pdf:
+    post:
+      operationId: editPdfTool
+      tags:
+        - PDF
+      summary: PDF Editor
+      description: 'ใช้เอกสารการแก้ไขกับ PDF: การแก้ไขข้อความ กล่องข้อความ รูปภาพ คำอธิบายประกอบ ค่าและฟิลด์ของฟอร์ม การปกปิดข้อมูล ลำดับหน้า ตัวเลือกเอกสาร การเข้ารหัส และลายเซ็นด้วยใบรับรอง ส่ง `file` สำหรับการแก้ไขครั้งเดียว หรือ `sessionId` ของเซสชันตัวแก้ไข เปิดเซสชันด้วย `POST /api/v1/tools/pdf/edit-pdf/session` อัปโหลดรูปภาพ PDF ที่แทรก และใบรับรองไปที่ `/session/{id}/assets` และปิดด้วย `DELETE /session/{id}` เส้นทางของเซสชันและสคีมาเอกสารการแก้ไขอยู่ในเอกสารอ้างอิง REST API'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - ops
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF ที่จะแก้ไข ละไว้เมื่อส่ง sessionId
+                password:
+                  type: string
+                  description: รหัสผ่านเปิดของไฟล์ที่เข้ารหัส
+                sessionId:
+                  type: string
+                  description: เซสชันตัวแก้ไขที่จะบันทึก แทนการส่งไฟล์
+                ops:
+                  type: string
+                  description: 'เอกสารการแก้ไขเป็น JSON (เวอร์ชัน 1): หน้า ออบเจ็กต์ ตัวเลือกเอกสาร และตัวเลือกการส่งออก ส่งเป็นส่วนไฟล์ได้เมื่อมีขนาดเกิน 1 MB'
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: ID งานที่ไคลเอนต์ระบุ สำหรับติดตามความคืบหน้าผ่าน SSE
+                fileId:
+                  type: string
+                  description: ID คลังไฟล์ที่เป็นตัวเลือกสำหรับบันทึกผลลัพธ์ที่แก้ไขแล้ว
+                saveMode:
+                  type: string
+                  enum:
+                    - new
+                    - overwrite
+                  description: วิธีบันทึกลงคลังเมื่อกำหนด fileId
+            example:
+              file: document.pdf
+              ops: '{"version":1,"pages":[{"id":"p1","kind":"source","source":"base","index":0,"rotate":0}],"objects":[],"document":{},"export":{}}'
+      responses:
+        '200':
+          description: PDF ที่แก้ไขแล้ว เนื้อหาตอบกลับยังมี `warnings`, `replaceSkipped` และ `readOnlyFilled`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '202':
+          description: รับเข้าสำหรับประมวลผลแบบอะซิงโครนัส ติดตามความคืบหน้าผ่าน SSE ที่ /api/v1/jobs/{jobId}/progress
+          headers:
+            Location:
+              description: URL สถานะของงาน (ค่าเดียวกับ statusUrl)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: อินพุตหรือเอกสารการแก้ไขไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: การประมวลผลล้มเหลว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/pdf-to-text:
     post:
       operationId: pdfToText
@@ -37576,6 +37688,14 @@ x-i18n:
       sourceHash: ced5a31f1cf1
       provenance: machine
       outputHash: 7af0e312263d
+    paths./api/v1/tools/pdf/edit-pdf.post.summary:
+      sourceHash: 7c056e7d7362
+      provenance: machine
+      outputHash: 7c056e7d7362
+    paths./api/v1/tools/pdf/edit-pdf.post.description:
+      sourceHash: 1e1c3d514c14
+      provenance: machine
+      outputHash: 9623ff55c272
     paths./api/v1/tools/pdf/pdf-to-text.post.summary:
       sourceHash: f1a719f99a31
       provenance: machine
@@ -45668,6 +45788,58 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 5eec528b6e72
+      provenance: machine
+      outputHash: 2ceaf43107b4
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/password/description:
+      sourceHash: 99eaf1ec1ad9
+      provenance: machine
+      outputHash: 3428d3f44806
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/sessionId/description:
+      sourceHash: df6fe10ff47f
+      provenance: machine
+      outputHash: 3026da78a4e3
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/ops/description:
+      sourceHash: 883b6b20ffe1
+      provenance: machine
+      outputHash: 2d15d7ff96aa
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: da59649718fb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/fileId/description:
+      sourceHash: dfdfe48837ac
+      provenance: machine
+      outputHash: cfd5f0433853
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/requestBody/content/multipart~1form-data/schema/properties/saveMode/description:
+      sourceHash: 88fa3ead0a24
+      provenance: machine
+      outputHash: 964c8d741c61
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/200/description:
+      sourceHash: bd5fe8d87f93
+      provenance: machine
+      outputHash: 4fba8fd92413
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: c556c2532779
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 671573d01f3e
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/400/description:
+      sourceHash: 1feb5bda9781
+      provenance: machine
+      outputHash: b86f59fa7460
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1edit-pdf/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 16419bc0ae31
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: b1a16c108fff
       provenance: machine
