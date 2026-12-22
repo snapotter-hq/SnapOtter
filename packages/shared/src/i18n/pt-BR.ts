@@ -8006,6 +8006,16 @@ export const ptBR: TranslationKeys = {
       failedBody:
         "Alguns dados do SnapOtter não puderam ser removidos. Tente novamente ou saia do SnapOtter e exclua a pasta de dados manualmente.",
     },
+    leave: {
+      openTitle: "Sair desta página?",
+      openBody:
+        "O que você acabou de abrir substitui a página em que você está trabalhando. Você pode perder tudo o que não salvou nem baixou. Se você continuar trabalhando, ele não será aberto. Abra de novo quando quiser.",
+      openConfirm: "Sair da página e abrir",
+      quitTitle: "Sair do SnapOtter?",
+      quitBody: "Você pode perder tudo o que não salvou nem baixou.",
+      quitConfirm: "Sair mesmo assim",
+      keep: "Continuar trabalhando",
+    },
     update: {
       downloading: "Baixando atualização…",
       availableTitle: "Atualização disponível",
@@ -8030,7 +8040,7 @@ export const ptBR: TranslationKeys = {
       installFailedBody: "O SnapOtter vai reiniciar com a versão que você tem agora.",
       busyTitle: "O SnapOtter ainda está trabalhando",
       busyBody:
-        "Ainda há algo em andamento, como um trabalho, um envio ou um download. Reiniciar agora interrompe isso. Reiniciar mesmo assim?",
+        "Pode haver um trabalho, um envio ou um download em andamento, ou algo que você ainda não salvou ou baixou. Reiniciar agora pode fazer você perder isso. Reiniciar mesmo assim?",
       restartAnyway: "Reiniciar mesmo assim",
     },
     units: {

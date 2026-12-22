@@ -7961,6 +7961,16 @@ export const id: TranslationKeys = {
       failedBody:
         "Sebagian data SnapOtter tidak dapat dihapus. Coba lagi, atau keluar dari SnapOtter dan hapus folder datanya sendiri.",
     },
+    leave: {
+      openTitle: "Keluar dari halaman ini?",
+      openBody:
+        "Yang baru saja Anda buka akan menggantikan halaman yang sedang Anda kerjakan. Semua yang belum disimpan atau diunduh bisa hilang. Jika Anda lanjut bekerja, berkas itu tidak akan dibuka. Buka lagi saat Anda siap.",
+      openConfirm: "Keluar dan buka",
+      quitTitle: "Keluar dari SnapOtter?",
+      quitBody: "Semua yang belum disimpan atau diunduh bisa hilang.",
+      quitConfirm: "Tetap keluar",
+      keep: "Lanjutkan bekerja",
+    },
     update: {
       downloading: "Mengunduh pembaruan…",
       availableTitle: "Pembaruan tersedia",
@@ -7985,7 +7995,7 @@ export const id: TranslationKeys = {
       installFailedBody: "SnapOtter akan dimulai ulang dengan versi yang Anda miliki sekarang.",
       busyTitle: "SnapOtter masih bekerja",
       busyBody:
-        "Masih ada yang berjalan, misalnya tugas, unggahan, atau unduhan. Memulai ulang sekarang akan menghentikannya. Tetap mulai ulang?",
+        "Mungkin masih ada tugas, unggahan, atau unduhan yang berjalan, atau ada yang belum disimpan atau diunduh. Semua itu bisa hilang jika dimulai ulang sekarang. Tetap mulai ulang?",
       restartAnyway: "Tetap mulai ulang",
     },
     units: {

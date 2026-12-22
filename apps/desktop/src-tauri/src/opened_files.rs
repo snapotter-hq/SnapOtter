@@ -21,6 +21,7 @@ use tauri::{AppHandle, Manager, Url};
 
 use crate::app::app_port;
 use crate::commands::AppState;
+use crate::leave_guard::{self, Leave};
 
 const UPLOAD_PATH: &str = "/api/v1/upload";
 const SESSION_COOKIE: &str = "snapotter-desktop";
@@ -227,7 +228,6 @@ pub fn queue(paths: &[PathBuf]) -> QueueResult {
     result
 }
 
-#[cfg(test)]
 fn take_pending() -> Vec<PathBuf> {
     PENDING.lock().unwrap().drain(..).collect()
 }
@@ -291,9 +291,36 @@ fn run_delivery(app: AppHandle) {
             break;
         };
         let Some((port, token, window)) = deliver_target(&app, route) else {
+            let leave = if other_page(&app, route).is_some() {
+                leave_guard::may_leave_for_open(&app)
+            } else {
+                Leave::Free
+            };
+            if leave == Leave::Stay {
+                // The answer covers everything opened by now. Left queued, the
+                // files would land on some later page out of nowhere.
+                let count = batch.len() + take_pending().len();
+                log_line(
+                    &app,
+                    &format!("kept the page; {count} opened file(s) dropped"),
+                );
+                continue;
+            }
             requeue_front(batch);
+            // Looked up again: the page can change while the dialog is up.
+            let next = other_page(&app, route);
+            if let (Leave::Confirmed, Some((window, target))) = (leave, &next) {
+                leave_guard::leave_for(window, target);
+            }
             DELIVERING.store(false, Ordering::SeqCst);
-            navigate_to_route(&app, route);
+            if leave == Leave::Confirmed {
+                // A page load that finished meanwhile found this worker busy.
+                if deliver_target(&app, route).is_some() {
+                    deliver(&app);
+                }
+            } else if let Some((window, target)) = next {
+                let _ = window.navigate(target);
+            }
             break;
         };
         let outcome = upload_each(port, &token, &batch);
@@ -514,33 +541,28 @@ fn deliver_target(app: &AppHandle, route: &str) -> Option<(u16, String, tauri::W
     on_route.then_some((port, token, window))
 }
 
-/// Navigates to `route` when an opened file arrives on another app page. The
-/// page load that follows delivers the queued files. Only the app's own
-/// origin is ever navigated to.
-fn navigate_to_route(app: &AppHandle, route: &str) {
+/// The window and where to send it when an opened file for `route` arrives on
+/// another app page. The page load that follows delivers the queued files.
+/// Only the app's own origin is ever navigated to.
+fn other_page(app: &AppHandle, route: &str) -> Option<(tauri::WebviewWindow, Url)> {
     if !crate::app::app_page_loaded() {
-        return;
+        return None;
     }
-    let Some(port) = app_port() else {
-        return;
-    };
-    let Some(window) = app.get_webview_window("main") else {
-        return;
-    };
-    let Ok(url) = window.url() else {
-        return;
-    };
+    let port = app_port()?;
+    let window = app.get_webview_window("main")?;
+    let url = window.url().ok()?;
     if !crate::app::is_app_page(&url, Some(port)) || url.path() == route {
-        return;
+        return None;
     }
     let safe_route = if route.starts_with('/') && !route.contains("://") {
         route
     } else {
         "/"
     };
-    if let Ok(target) = format!("http://127.0.0.1:{port}{safe_route}").parse::<Url>() {
-        let _ = window.navigate(target);
-    }
+    let target = format!("http://127.0.0.1:{port}{safe_route}")
+        .parse()
+        .ok()?;
+    Some((window, target))
 }
 
 fn log_line(app: &AppHandle, line: &str) {
@@ -968,7 +990,7 @@ mod tests {
         assert!(js.contains("home-dropzone"));
         assert!(js.contains("DataTransfer"));
         assert!(js.contains("snapotterOpenDropResult"));
-        assert!(!js.contains("defaultPrevented"), "{js}");
+        assert!(js.contains("snapotter-drop-result"), "{js}");
         assert!(!js.contains('\u{2028}'), "raw U+2028 in script");
         assert!(!js.contains('\u{2029}'), "raw U+2029 in script");
         assert!(js.contains("\\u2028"), "{js}");

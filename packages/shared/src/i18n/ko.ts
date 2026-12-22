@@ -7836,6 +7836,16 @@ export const ko: TranslationKeys = {
       failedBody:
         "일부 SnapOtter 데이터를 삭제하지 못했습니다. 다시 시도하거나 SnapOtter를 종료한 뒤 데이터 폴더를 직접 삭제하세요.",
     },
+    leave: {
+      openTitle: "이 페이지에서 나갈까요?",
+      openBody:
+        "방금 연 항목이 작업 중인 페이지를 대체합니다. 저장하거나 다운로드하지 않은 내용은 사라질 수 있습니다. 계속 작업하면 열리지 않습니다. 준비되면 다시 열어 주세요.",
+      openConfirm: "나가서 열기",
+      quitTitle: "SnapOtter를 종료할까요?",
+      quitBody: "저장하거나 다운로드하지 않은 내용은 사라질 수 있습니다.",
+      quitConfirm: "그래도 종료",
+      keep: "계속 작업",
+    },
     update: {
       downloading: "업데이트 다운로드 중…",
       availableTitle: "업데이트 가능",
@@ -7860,7 +7870,7 @@ export const ko: TranslationKeys = {
       installFailedBody: "SnapOtter가 현재 버전으로 다시 시작됩니다.",
       busyTitle: "SnapOtter가 아직 작업 중입니다",
       busyBody:
-        "작업, 업로드, 다운로드 등이 아직 진행 중입니다. 지금 다시 시작하면 중단됩니다. 그래도 다시 시작할까요?",
+        "작업, 업로드, 다운로드가 아직 진행 중이거나 저장 또는 다운로드하지 않은 내용이 있을 수 있습니다. 지금 다시 시작하면 사라질 수 있습니다. 그래도 다시 시작할까요?",
       restartAnyway: "그래도 다시 시작",
     },
     units: {

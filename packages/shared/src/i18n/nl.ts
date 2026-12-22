@@ -8013,6 +8013,16 @@ export const nl: TranslationKeys = {
       failedBody:
         "Sommige SnapOtter-gegevens konden niet worden verwijderd. Probeer het opnieuw, of sluit SnapOtter af en verwijder de gegevensmap zelf.",
     },
+    leave: {
+      openTitle: "Deze pagina verlaten?",
+      openBody:
+        "Wat je net hebt geopend, vervangt de pagina waarop je bezig bent. Alles wat je niet hebt opgeslagen of gedownload, kan verloren gaan. Als je verder werkt, wordt het niet geopend. Open het opnieuw wanneer je klaar bent.",
+      openConfirm: "Verlaten en openen",
+      quitTitle: "SnapOtter afsluiten?",
+      quitBody: "Alles wat je niet hebt opgeslagen of gedownload, kan verloren gaan.",
+      quitConfirm: "Toch afsluiten",
+      keep: "Verder werken",
+    },
     update: {
       downloading: "Update downloaden…",
       availableTitle: "Update beschikbaar",
@@ -8037,7 +8047,7 @@ export const nl: TranslationKeys = {
       installFailedBody: "SnapOtter start opnieuw met de versie die je nu hebt.",
       busyTitle: "SnapOtter is nog bezig",
       busyBody:
-        "Er loopt nog iets, zoals een taak, een upload of een download. Als je nu opnieuw start, stopt dat. Toch opnieuw starten?",
+        "Misschien loopt er nog een taak, een upload of een download, of is iets nog niet opgeslagen of gedownload. Als je nu opnieuw start, kan dat verloren gaan. Toch opnieuw starten?",
       restartAnyway: "Toch opnieuw starten",
     },
     units: {

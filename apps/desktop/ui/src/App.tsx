@@ -120,6 +120,7 @@ export function App() {
         downloadFailedTitle: t.failure.downloadTitle,
         downloadFailedBody: t.failure.saveBody,
         update: t.update,
+        leave: t.leave,
       })
       .catch(() => undefined);
   }, [t, locale]);

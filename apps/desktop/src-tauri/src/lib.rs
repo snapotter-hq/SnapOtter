@@ -13,6 +13,7 @@ pub mod extract;
 pub mod idle;
 pub mod keys;
 pub mod launch_env;
+pub mod leave_guard;
 pub mod manifest;
 pub mod menu;
 pub mod opened_files;

@@ -27,6 +27,7 @@ use crate::commands::{self, AppState, DiagFacts, NativeStrings};
 use crate::config;
 use crate::idle::{self, ActivityProbe};
 use crate::keys;
+use crate::leave_guard;
 use crate::menu;
 use crate::paths::{self, Layout};
 #[cfg(target_os = "macos")]
@@ -39,7 +40,7 @@ use crate::supervisor::{self, Command, Hooks, Parts, RemoteSource, Supervisor};
 use crate::telemetry::{Telemetry, TelemetryEvent};
 use crate::token;
 use crate::updater::{self, Updates};
-use crate::webview::{self, is_bundled, DownloadNamer, NavDecision};
+use crate::webview::{self, is_bundled, AtStake, DownloadNamer, NavDecision, PageWork};
 
 /// The bundled page's URL, learned from its first load (it differs per OS).
 static BUNDLED_URL: OnceLock<Url> = OnceLock::new();
@@ -338,7 +339,7 @@ pub fn run() {
             code: None, api, ..
         } => {
             api.prevent_exit();
-            begin_quit(handle);
+            leave_guard::quit_asking_first(handle);
         }
         // macOS delivers Open With and Dock drops as file URLs to the running
         // or freshly launched app.
@@ -352,7 +353,7 @@ pub fn run() {
             ..
         } => {
             api.prevent_close();
-            begin_quit(handle);
+            leave_guard::quit_asking_first(handle);
         }
         RunEvent::WindowEvent {
             event: tauri::WindowEvent::Focused(focused),
@@ -626,6 +627,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let probe = ActivityProbe::new();
             Box::new(move |port, token| probe.busy(port, token))
         },
+        page_work: {
+            let app = app.clone();
+            Box::new(move || page_work(&app))
+        },
         leave_app: {
             let app = app.clone();
             Box::new(move || leave_app_for_idle(&app))
@@ -762,8 +767,8 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
     let menus = menu::install(app, &NativeStrings::english(), check_updates)?;
     app.manage(menus);
     app.on_menu_event(|app, event| match event.id().as_ref() {
-        "quit" => begin_quit(app),
-        menu::CLOSE_WINDOW_ID => begin_quit(app),
+        "quit" => leave_guard::quit_asking_first(app),
+        menu::CLOSE_WINDOW_ID => leave_guard::quit_asking_first(app),
         "diagnostics" => show_bundled_page(app, Some("diagnostics")),
         "remove_data" => request_remove_data(app),
         "check_updates" => {
@@ -800,7 +805,9 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
         .disable_drag_drop_handler()
         // Sends target=_blank and window.open web links through
         // on_navigation below; see the script for why.
-        .initialization_script(include_str!("external_links.js"));
+        .initialization_script(include_str!("external_links.js"))
+        // Lets an idle stop ask whether the page holds work.
+        .initialization_script(webview::WORK_MARK_SCRIPT);
     #[cfg(target_os = "linux")]
     let builder = builder.initialization_script(crate::webview_bridge::PASTE_BRIDGE_SCRIPT);
     let window = builder
@@ -1037,11 +1044,15 @@ fn state_is_working(s: &ShellState) -> bool {
 }
 
 /// Whether restarting now would cut something short: the shell's own work,
-/// or a job, upload or bundle install in the runtime (the idle stop's
-/// activity check, idle.rs).
+/// unsaved edits in the image editor, or a job, upload or bundle install in
+/// the runtime (the idle stop's activity check, idle.rs). Waits for the page,
+/// so never call it on the UI thread.
 fn runtime_busy(app: &AppHandle) -> Result<bool, String> {
     let st = app.state::<AppState>();
     if state_is_working(&st.state.lock().unwrap()) {
+        return Ok(true);
+    }
+    if app_page_loaded() && at_stake(app) == AtStake::Editor {
         return Ok(true);
     }
     let token = st.session.lock().unwrap().clone();
@@ -1067,6 +1078,7 @@ fn stop_for_update(app: &AppHandle) -> bool {
         return false;
     }
     st.quitting.store(true, Ordering::SeqCst);
+    leave_guard::save_editor_copy(app);
     st.log.line("stopping the runtime to install an update");
     let tx = st.tx.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let wait = quit_wait(st.resetting.load(Ordering::SeqCst));
@@ -1434,14 +1446,47 @@ fn window_focused_at_start(app: &AppHandle) -> bool {
         .unwrap_or(false)
 }
 
+/// How long the shell waits for the page to say whether it holds work.
+const PAGE_WORK_WAIT: Duration = Duration::from_secs(3);
+
+/// What `script` evaluates to in the page, as JSON. None when it doesn't
+/// answer in time. The answer arrives on the UI thread, so never wait there.
+pub(crate) fn page_answer(w: &WebviewWindow, script: &str, wait: Duration) -> Option<String> {
+    let (tx, rx) = mpsc::channel();
+    w.eval_with_callback(script, move |answer| {
+        let _ = tx.send(answer);
+    })
+    .ok()?;
+    rx.recv_timeout(wait).ok()
+}
+
+/// What leaving the page now would lose.
+pub(crate) fn at_stake(app: &AppHandle) -> AtStake {
+    let Some(w) = app.get_webview_window("main") else {
+        return AtStake::Nothing;
+    };
+    let answer = page_answer(&w, webview::LEAVING, PAGE_WORK_WAIT);
+    let on_editor = w.url().is_ok_and(|u| u.path().starts_with("/editor"));
+    AtStake::from_answer(answer.as_deref(), on_editor)
+}
+
+/// The supervisor's page_work hook.
+fn page_work(app: &AppHandle) -> PageWork {
+    let Some(w) = app.get_webview_window("main") else {
+        return PageWork::None;
+    };
+    page_answer(&w, webview::UNSAVED_WORK, PAGE_WORK_WAIT)
+        .map_or(PageWork::Unknown, |answer| PageWork::from_answer(&answer))
+}
+
 /// How long an idle stop waits for the window to leave the app page.
 const LEAVE_FOR_IDLE_WAIT: Duration = Duration::from_secs(3);
 
 /// The supervisor's leave_app hook: remembers the app page and replaces it
 /// with the bundled page (location.replace, so Back can't return to a page
-/// whose runtime is gone), without the page's leave prompt: unsaved editor
-/// work survives in the editor's recovery copy, and a prompt would hold the
-/// window on the old page while the runtime stops. Waits until the window
+/// whose runtime is gone), without the page's leave prompt: the page has
+/// already said it holds nothing, and a prompt would hold the window on the
+/// old page while the runtime stops. Waits until the window
 /// shows the bundled page, navigating directly if the script didn't take.
 fn leave_app_for_idle(app: &AppHandle) {
     let Some(w) = app.get_webview_window("main") else {
@@ -1639,6 +1684,9 @@ fn run_quit_worker(
     wait: Duration,
 ) {
     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        // Here rather than after the dialog, so a logout or a signal, which
+        // nobody is asked about, keeps the edit too.
+        leave_guard::save_editor_copy(&app);
         if !supervisor::request_quit(&tx, &cancel, wait) {
             log.line(
                 "no clean stop confirmed (the supervisor timed out or never started); exiting",
@@ -1664,11 +1712,45 @@ fn finish_quit(app: &AppHandle) {
     app.exit(0);
 }
 
-/// Apple event quit handler entry: claims the quit and starts a worker, or
-/// joins the clean stop already in progress. False means AppKit has no
-/// responder to wait for and should terminate now.
+/// Apple event quit handler entry. The user's own quit asks the page first
+/// when the editor may hold unsaved edits; `by_system` (logout, restart,
+/// shutdown) never does.
+/// False means AppKit has no responder to wait for and should terminate now.
 #[cfg(target_os = "macos")]
-fn request_macos_quit(app: &AppHandle) -> bool {
+fn request_macos_quit(app: &AppHandle, by_system: bool) -> bool {
+    let asks = !by_system
+        && app_page_loaded()
+        && app
+            .try_state::<AppState>()
+            .is_some_and(|st| !st.quitting.load(Ordering::SeqCst));
+    if asks {
+        let worker = app.clone();
+        let spawned = std::thread::Builder::new()
+            .name("quit-check".into())
+            .spawn(move || {
+                if at_stake(&worker) != AtStake::Editor {
+                    if !claim_macos_quit(&worker) {
+                        macos_terminate::reply_pending();
+                    }
+                    return;
+                }
+                // Call the termination off before asking: AppKit runs a modal
+                // loop until it has its answer, and a logout would wait on
+                // the dialog. A yes quits the way the menu does.
+                macos_terminate::cancel_and_wait();
+                leave_guard::quit_asking_first(&worker);
+            });
+        if spawned.is_ok() {
+            return true;
+        }
+    }
+    claim_macos_quit(app)
+}
+
+/// Claims the quit and starts a worker, or joins the clean stop already in
+/// progress. False means there is no responder.
+#[cfg(target_os = "macos")]
+fn claim_macos_quit(app: &AppHandle) -> bool {
     let Some(st) = app.try_state::<AppState>() else {
         return false;
     };
@@ -1756,7 +1838,7 @@ mod macos_terminate {
             let Some(app) = APP.get() else {
                 return termination_reply(false);
             };
-            termination_reply(crate::app::request_macos_quit(app))
+            termination_reply(crate::app::request_macos_quit(app, quit_is_by_system()))
         }));
         answer.unwrap_or_else(|_| {
             eprintln!(
@@ -1779,7 +1861,27 @@ mod macos_terminate {
         )
     }
 
-    fn reply_now() {
+    /// Whether the quit event being handled comes from a logout, restart or
+    /// shutdown. Those carry a reason (kAEQuitReason); Dock > Quit and
+    /// AppleScript don't.
+    fn quit_is_by_system() -> bool {
+        const QUIT_REASON: u32 = u32::from_be_bytes(*b"why?");
+        // SAFETY: called on the main thread inside AppKit's quit handler.
+        // Messages to nil return nil, and the selectors take these arguments.
+        unsafe {
+            let manager = send_id(
+                objc_getClass(c"NSAppleEventManager".as_ptr()),
+                c"sharedAppleEventManager",
+            );
+            let event = send_id(manager, c"currentAppleEvent");
+            let sel = sel_registerName(c"attributeDescriptorForKeyword:".as_ptr());
+            type Attribute = unsafe extern "C" fn(*mut c_void, *mut c_void, u32) -> *mut c_void;
+            let attribute: Attribute = std::mem::transmute(objc_msgSend as *const ());
+            !attribute(event, sel, QUIT_REASON).is_null()
+        }
+    }
+
+    fn reply_now(terminate: bool) {
         // SAFETY: called by libdispatch on the main queue, where AppKit wants
         // replyToApplicationShouldTerminate: and where NSApplication exists.
         // The closure keeps a panic from unwinding into the C callback.
@@ -1788,7 +1890,7 @@ mod macos_terminate {
             let sel = sel_registerName(c"replyToApplicationShouldTerminate:".as_ptr());
             type Reply = unsafe extern "C" fn(*mut c_void, *mut c_void, u8);
             let reply: Reply = std::mem::transmute(objc_msgSend as *const ());
-            reply(nsapp, sel, 1);
+            reply(nsapp, sel, u8::from(terminate));
         }));
     }
 
@@ -1798,7 +1900,17 @@ mod macos_terminate {
         // The SDK's dispatch_get_main_queue() is a static inline returning
         // _dispatch_main_q and exports no function symbol of that name;
         // DispatchQueue::main() is the public wrapper around it.
-        dispatch2::DispatchQueue::main().exec_async(reply_now);
+        dispatch2::DispatchQueue::main().exec_async(|| reply_now(true));
+    }
+
+    /// Tells AppKit the quit is off, and waits until it knows.
+    pub fn cancel_and_wait() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        dispatch2::DispatchQueue::main().exec_async(move || {
+            reply_now(false);
+            let _ = tx.send(());
+        });
+        let _ = rx.recv_timeout(std::time::Duration::from_secs(5));
     }
 
     /// Installs the delegate method on whatever app delegate AppKit has now.

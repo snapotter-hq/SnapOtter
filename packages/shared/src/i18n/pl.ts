@@ -8043,6 +8043,16 @@ export const pl: TranslationKeys = {
       failedBody:
         "Niektórych danych SnapOtter nie udało się usunąć. Spróbuj ponownie lub zakończ SnapOtter i usuń jego folder danych ręcznie.",
     },
+    leave: {
+      openTitle: "Opuścić tę stronę?",
+      openBody:
+        "To, co właśnie otwierasz, zastąpi stronę, na której pracujesz. Możesz stracić wszystko, czego nie zapisano ani nie pobrano. Jeśli będziesz pracować dalej, nie zostanie to otwarte. Otwórz to ponownie, gdy zechcesz.",
+      openConfirm: "Opuść stronę i otwórz",
+      quitTitle: "Zakończyć SnapOtter?",
+      quitBody: "Możesz stracić wszystko, czego nie zapisano ani nie pobrano.",
+      quitConfirm: "Zakończ mimo to",
+      keep: "Pracuj dalej",
+    },
     update: {
       downloading: "Pobieranie aktualizacji…",
       availableTitle: "Dostępna aktualizacja",
@@ -8067,7 +8077,7 @@ export const pl: TranslationKeys = {
       installFailedBody: "SnapOtter uruchomi się ponownie w wersji, którą masz teraz.",
       busyTitle: "SnapOtter nadal pracuje",
       busyBody:
-        "Coś jest jeszcze w toku, na przykład zadanie, przesyłanie lub pobieranie. Ponowne uruchomienie teraz to przerwie. Uruchomić ponownie mimo to?",
+        "Być może trwa jeszcze zadanie, przesyłanie lub pobieranie albo czegoś jeszcze nie zapisano lub nie pobrano. Ponowne uruchomienie teraz może spowodować utratę tych danych. Uruchomić ponownie mimo to?",
       restartAnyway: "Uruchom ponownie mimo to",
     },
     units: {

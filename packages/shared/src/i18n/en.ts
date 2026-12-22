@@ -7852,6 +7852,16 @@ export const en = {
       failedBody:
         "Some SnapOtter data couldn't be removed. Try again, or quit SnapOtter and delete its data folder yourself.",
     },
+    leave: {
+      openTitle: "Leave this page?",
+      openBody:
+        "What you just opened replaces the page you're working on. You could lose anything you haven't saved or downloaded. If you keep working, it won't open. Open it again when you're ready.",
+      openConfirm: "Leave and Open",
+      quitTitle: "Quit SnapOtter?",
+      quitBody: "You could lose anything you haven't saved or downloaded.",
+      quitConfirm: "Quit Anyway",
+      keep: "Keep Working",
+    },
     update: {
       downloading: "Downloading Update…",
       availableTitle: "Update available",
@@ -7876,7 +7886,7 @@ export const en = {
       installFailedBody: "SnapOtter will restart with the version you have now.",
       busyTitle: "SnapOtter is still working",
       busyBody:
-        "Something is still running, such as a job, an upload or a download. Restarting now stops it. Restart anyway?",
+        "A job, an upload or a download may still be running, or something may not be saved or downloaded yet. Restarting now could lose it. Restart anyway?",
       restartAnyway: "Restart Anyway",
     },
     units: {

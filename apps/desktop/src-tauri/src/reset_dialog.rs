@@ -1,8 +1,9 @@
-//! The Remove SnapOtter Data confirmation. It doesn't use
+//! The shell's own yes-or-no dialogs: the Remove SnapOtter Data confirmation,
+//! and leaving a page that holds work (leave_guard.rs). They don't use
 //! tauri-plugin-dialog: the plugin reports a dismissal (Esc, the close
 //! button, Alt+F4) or a failed dialog as the second button's label, so with
-//! Cancel first, dismissing it would confirm. Here Cancel stays the default
-//! Return action and only a click on the confirm button deletes.
+//! Cancel first, dismissing it would confirm. Here the safe button stays the
+//! default Return action and only a click on the other one is a yes.
 
 use std::sync::mpsc;
 
@@ -10,20 +11,49 @@ use tauri::{AppHandle, Manager};
 
 use crate::commands::NativeStrings;
 
-/// Shows the dialog and waits for the answer, so never call it on the UI
-/// thread. Anything but the confirm button is a no.
+pub struct Question<'a> {
+    pub title: &'a str,
+    pub body: &'a str,
+    /// The safe button: the default, and what a dismissal means.
+    pub keep: &'a str,
+    pub go: &'a str,
+}
+
+fn reset_question(n: &NativeStrings) -> Question<'_> {
+    Question {
+        title: &n.reset.title,
+        body: &n.reset.body,
+        keep: &n.reset.cancel,
+        go: &n.reset.confirm,
+    }
+}
+
 pub fn confirm(app: &AppHandle, n: &NativeStrings) -> bool {
+    ask(app, &reset_question(n))
+}
+
+/// Shows the dialog and waits for the answer, so never call it on the UI
+/// thread. Anything but the `go` button is a no.
+pub fn ask(app: &AppHandle, q: &Question<'_>) -> bool {
     let (tx, rx) = mpsc::channel();
     let handle = app.clone();
-    let strings = n.clone();
+    let [title, body, keep, go] = [q.title, q.body, q.keep, q.go].map(str::to_owned);
     if app
-        .run_on_main_thread(move || native::show(&handle, &strings, tx))
+        .run_on_main_thread(move || {
+            let q = Question {
+                title: &title,
+                body: &body,
+                keep: &keep,
+                go: &go,
+            };
+            native::show(&handle, &q, tx)
+        })
         .is_err()
     {
         return false;
     }
     // A dialog that goes away without an answer drops the sender.
-    rx.recv().is_ok_and(|answer| native::confirmed(&answer, n))
+    rx.recv().is_ok_and(|answer| native::confirmed(&answer, q))
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -32,23 +62,22 @@ mod native {
 
     use super::*;
 
-    pub fn buttons(n: &NativeStrings) -> MessageButtons {
-        MessageButtons::OkCancelCustom(n.reset.cancel.clone(), n.reset.confirm.clone())
+    pub fn buttons(q: &Question<'_>) -> MessageButtons {
+        MessageButtons::OkCancelCustom(q.keep.to_owned(), q.go.to_owned())
     }
 
     /// rfd reports a button as its label and a dismissal or failure as
     /// `Cancel`. Equal labels can't be told apart, so they never confirm.
-    pub fn confirmed(answer: &MessageDialogResult, n: &NativeStrings) -> bool {
-        n.reset.confirm != n.reset.cancel
-            && matches!(answer, MessageDialogResult::Custom(label) if *label == n.reset.confirm)
+    pub fn confirmed(answer: &MessageDialogResult, q: &Question<'_>) -> bool {
+        q.go != q.keep && matches!(answer, MessageDialogResult::Custom(label) if *label == q.go)
     }
 
-    pub fn show(app: &AppHandle, n: &NativeStrings, tx: mpsc::Sender<MessageDialogResult>) {
+    pub fn show(app: &AppHandle, q: &Question<'_>, tx: mpsc::Sender<MessageDialogResult>) {
         let mut dialog = AsyncMessageDialog::new()
             .set_level(MessageLevel::Warning)
-            .set_title(&n.reset.title)
-            .set_description(&n.reset.body)
-            .set_buttons(buttons(n));
+            .set_title(q.title)
+            .set_description(q.body)
+            .set_buttons(buttons(q));
         if let Some(w) = app.get_webview_window("main") {
             dialog = dialog.set_parent(&w);
         }
@@ -70,18 +99,15 @@ mod native {
 
     const CONFIRM: ResponseType = ResponseType::Other(1);
 
-    pub fn buttons(n: &NativeStrings) -> [(&str, ResponseType); 2] {
-        [
-            (&n.reset.cancel, ResponseType::Cancel),
-            (&n.reset.confirm, CONFIRM),
-        ]
+    pub fn buttons<'a>(q: &Question<'a>) -> [(&'a str, ResponseType); 2] {
+        [(q.keep, ResponseType::Cancel), (q.go, CONFIRM)]
     }
 
-    pub fn confirmed(answer: &ResponseType, _: &NativeStrings) -> bool {
+    pub fn confirmed(answer: &ResponseType, _: &Question<'_>) -> bool {
         *answer == CONFIRM
     }
 
-    pub fn show(app: &AppHandle, n: &NativeStrings, tx: mpsc::Sender<ResponseType>) {
+    pub fn show(app: &AppHandle, q: &Question<'_>, tx: mpsc::Sender<ResponseType>) {
         let parent = app
             .get_webview_window("main")
             .and_then(|w| w.gtk_window().ok());
@@ -90,11 +116,11 @@ mod native {
             DialogFlags::MODAL | DialogFlags::DESTROY_WITH_PARENT,
             MessageType::Warning,
             ButtonsType::None,
-            &n.reset.title,
+            q.title,
         );
-        dialog.set_title(&n.reset.title);
-        dialog.set_secondary_text(Some(&n.reset.body));
-        for (label, response) in buttons(n) {
+        dialog.set_title(q.title);
+        dialog.set_secondary_text(Some(q.body));
+        for (label, response) in buttons(q) {
             dialog.add_button(label, response);
         }
         dialog.set_default_response(ResponseType::Cancel);
@@ -119,11 +145,15 @@ mod tests {
         use rfd::{MessageButtons, MessageDialogResult};
 
         let mut n = NativeStrings::english();
-        let MessageButtons::OkCancelCustom(first, second) = native::buttons(&n) else {
+        let MessageButtons::OkCancelCustom(first, second) = native::buttons(&reset_question(&n))
+        else {
             panic!("unexpected buttons");
         };
         assert_eq!(first, n.reset.cancel, "the first button is the default");
-        assert!(native::confirmed(&MessageDialogResult::Custom(second), &n));
+        assert!(native::confirmed(
+            &MessageDialogResult::Custom(second),
+            &reset_question(&n)
+        ));
         for answer in [
             MessageDialogResult::Cancel,
             MessageDialogResult::Ok,
@@ -132,12 +162,15 @@ mod tests {
             MessageDialogResult::Custom(first),
             MessageDialogResult::Custom(String::new()),
         ] {
-            assert!(!native::confirmed(&answer, &n), "{answer:?}");
+            assert!(
+                !native::confirmed(&answer, &reset_question(&n)),
+                "{answer:?}"
+            );
         }
 
         n.reset.confirm = n.reset.cancel.clone();
         let same = MessageDialogResult::Custom(n.reset.cancel.clone());
-        assert!(!native::confirmed(&same, &n));
+        assert!(!native::confirmed(&same, &reset_question(&n)));
     }
 
     #[cfg(target_os = "linux")]
@@ -146,10 +179,10 @@ mod tests {
         use gtk::ResponseType;
 
         let n = NativeStrings::english();
-        let [(first, cancel), (second, confirm)] = native::buttons(&n);
+        let [(first, cancel), (second, confirm)] = native::buttons(&reset_question(&n));
         assert_eq!(first, n.reset.cancel);
         assert_eq!(second, n.reset.confirm);
-        assert!(native::confirmed(&confirm, &n));
+        assert!(native::confirmed(&confirm, &reset_question(&n)));
         for answer in [
             cancel,
             // Esc and the close button.
@@ -160,7 +193,10 @@ mod tests {
             ResponseType::Accept,
             ResponseType::Other(0),
         ] {
-            assert!(!native::confirmed(&answer, &n), "{answer:?}");
+            assert!(
+                !native::confirmed(&answer, &reset_question(&n)),
+                "{answer:?}"
+            );
         }
     }
 }

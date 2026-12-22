@@ -7908,6 +7908,16 @@ export const ja: TranslationKeys = {
       failedBody:
         "一部の SnapOtter データを削除できませんでした。もう一度試すか、SnapOtter を終了してデータフォルダーを手動で削除してください。",
     },
+    leave: {
+      openTitle: "このページを離れますか？",
+      openBody:
+        "今開いたものが、作業中のページと置き換わります。保存もダウンロードもしていないものは失われる可能性があります。作業を続ける場合、開いたものは表示されません。準備ができたらもう一度開いてください。",
+      openConfirm: "ページを離れて開く",
+      quitTitle: "SnapOtter を終了しますか？",
+      quitBody: "保存もダウンロードもしていないものは失われる可能性があります。",
+      quitConfirm: "それでも終了",
+      keep: "作業を続ける",
+    },
     update: {
       downloading: "アップデートをダウンロード中…",
       availableTitle: "アップデートがあります",
@@ -7932,7 +7942,7 @@ export const ja: TranslationKeys = {
       installFailedBody: "SnapOtter は現在のバージョンのまま再起動します。",
       busyTitle: "SnapOtter はまだ処理中です",
       busyBody:
-        "ジョブ、アップロード、ダウンロードなどがまだ実行中です。今再起動すると中断されます。再起動しますか？",
+        "ジョブ、アップロード、ダウンロードがまだ実行中か、保存やダウンロードをしていないものがある可能性があります。今再起動すると失われる可能性があります。再起動しますか？",
       restartAnyway: "再起動する",
     },
     units: {
