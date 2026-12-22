@@ -14,6 +14,7 @@ const flowProducerAdd = vi.hoisted(() => vi.fn());
 const flowProducerClose = vi.hoisted(() => vi.fn());
 const flowProducerOn = vi.hoisted(() => vi.fn());
 const assertAiJobQuotaMock = vi.hoisted(() => vi.fn());
+const assertJobConcurrencyMock = vi.hoisted(() => vi.fn());
 const isFeatureEnabledMock = vi.hoisted(() => vi.fn());
 const propagationInjectMock = vi.hoisted(() => vi.fn());
 const selectMock = vi.hoisted(() => vi.fn());
@@ -59,6 +60,7 @@ async function loadEnqueueModule(
   flowProducerClose.mockReset();
   flowProducerOn.mockReset();
   assertAiJobQuotaMock.mockReset();
+  assertJobConcurrencyMock.mockReset();
   isFeatureEnabledMock.mockReset();
   propagationInjectMock.mockReset();
   selectMock.mockReset();
@@ -100,6 +102,7 @@ async function loadEnqueueModule(
   flowProducerAdd.mockImplementation(async (flow: unknown) => ({ job: flow }));
   flowProducerClose.mockResolvedValue(undefined);
   assertAiJobQuotaMock.mockResolvedValue(undefined);
+  assertJobConcurrencyMock.mockResolvedValue(undefined);
   isFeatureEnabledMock.mockReturnValue(options.teamRetentionEnabled ?? false);
 
   // Default: two sequential selects (users then teams).
@@ -167,6 +170,10 @@ async function loadEnqueueModule(
   vi.doMock("../../../../apps/api/src/lib/logger.js", () => ({ logger: loggerMock }));
   vi.doMock("../../../../apps/api/src/lib/ai-quota.js", () => ({
     assertAiJobQuota: assertAiJobQuotaMock,
+  }));
+
+  vi.doMock("../../../../apps/api/src/lib/job-concurrency.js", () => ({
+    assertJobConcurrency: assertJobConcurrencyMock,
   }));
 
   vi.doMock("../../../../apps/api/src/config.js", () => ({
@@ -544,6 +551,7 @@ describe("enqueueToolJob AI quota gate", () => {
     } as never);
 
     expect(assertAiJobQuotaMock).toHaveBeenCalledWith("user-1");
+    expect(assertJobConcurrencyMock).toHaveBeenCalledWith("user-1");
     expect(insertedValues).toHaveBeenCalled();
   });
 
@@ -561,6 +569,27 @@ describe("enqueueToolJob AI quota gate", () => {
     } as never);
 
     expect(assertAiJobQuotaMock).not.toHaveBeenCalled();
+  });
+
+  it("propagates the job limit rejection and never inserts the job row", async () => {
+    const { mod } = await loadEnqueueModule();
+    const limitErr = Object.assign(new Error("Too many concurrent jobs."), { statusCode: 429 });
+    assertJobConcurrencyMock.mockRejectedValueOnce(limitErr);
+
+    await expect(
+      mod.enqueueToolJob({
+        jobId: "ai-3",
+        userId: "user-1",
+        toolId: "colorize",
+        pool: "ai",
+        kind: "ai-tool",
+        inputRefs: ["uploads/ai-3/x.png"],
+        filename: "x.png",
+        settings: {},
+      } as never),
+    ).rejects.toBe(limitErr);
+    expect(insertedValues).not.toHaveBeenCalled();
+    expect(queueAdd).not.toHaveBeenCalled();
   });
 
   it("propagates the quota rejection and never inserts the job row", async () => {
