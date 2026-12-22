@@ -8,7 +8,7 @@ same check names. WKWebView has no WebDriver, so real input goes through
 System Events (ax.js) and the page itself is never scripted; everything that
 needs a request goes through the session cookie, like the window.
 
-  PHASE=install | launch | smoke | first | relaunch | crash | applequit | ocr | uninstall
+  PHASE=install | launch | setup | smoke | first | relaunch | crash | applequit | ocr | updater | uninstall
 
 Standard library only and Python 3.9, so it runs on a Mac without Node.
 """
@@ -224,7 +224,7 @@ def survivors(procs, secs=15):
     return left
 
 
-def launch():
+def launch(extra_env=(), args=()):
     """Opens the app as Finder would, with Plan 3's four fleet-test inputs (I7)."""
     try:
         os.remove(SESSION_FILE)
@@ -238,10 +238,12 @@ def launch():
     ]
     if E.get("MEMORY_MIB"):
         env.append(f"SNAPOTTER_TEST_VM_MEMORY_MIB={E['MEMORY_MIB']}")
-    args = ["open", "-n", "-a", APP]
-    for kv in env:
-        args += ["--env", kv]
-    subprocess.run(args, check=True, timeout=60)
+    cmd = ["open", "-n", "-a", APP]
+    for kv in [*env, *extra_env]:
+        cmd += ["--env", kv]
+    if args:
+        cmd += ["--args", *args]
+    subprocess.run(cmd, check=True, timeout=60)
     return wait_for("the app process", shell_pids, 30)
 
 
@@ -699,6 +701,39 @@ def first():
     quit_with("cmd+q", baseline_vz)
 
 
+def setup():
+    """First run with no click, for a Mac where nothing may post input: the
+    saved analytics choice plus --resume-setup, which is how Windows carries a
+    setup across its restart. The setup card itself is the first phase's job."""
+    if os.path.exists(os.path.join(VM, "runtimes")):
+        raise Fatal("the setup phase needs no installed runtime yet (FRESH=1)")
+    cfg = shell_cfg()
+    if not cfg.get("instance_id"):
+        raise Fatal("no shell.json yet; run the launch phase first")
+    cfg["analytics_first_boot"] = False
+    with open(os.path.join(DATA, "shell.json"), "w") as f:
+        json.dump(cfg, f)
+    baseline_vz = vz_count()
+    t0 = time.time()
+    launch(args=["--resume-setup"])
+    port, token = wait_ready(40 * 60)
+    note(f"first run: launch to ready in {time.time() - t0:.0f} s")
+    check_resumed(read(E.get("SERVE_LOG", "")), E["SNAPOTTER_TEST_RUNTIME_VERSION"])
+    analytics = api_json("/api/v1/config/analytics", port, token)
+    check("the web app sees analytics off", analytics.get("enabled") is False, json.dumps(analytics))
+    host_and_token_checks(port, token)
+    kept = []
+    for tool, settings, out, fixture in [
+        ("image/resize", '{"width":64}', "r.png", "image/formats/sample.png"),
+        ("pdf/compress-pdf", '{"mode":"quality","quality":60}', "c.pdf", "document/valid/test-3page.pdf"),
+    ]:
+        res = smoke_api("run", SESSION_FILE, tool, settings, os.path.join(EV, out), os.path.join(FX, fixture))
+        kept.append([res["downloadUrl"], res["sha256"]])
+    check("tool jobs run", len(kept) == 2)
+    save_state(kept=kept)
+    quit_with("SIGTERM", baseline_vz)
+
+
 def relaunch():
     st = json.loads(read(STATE) or "{}")
     baseline_vz = vz_count()
@@ -808,6 +843,136 @@ def ocr():
     quit_with("SIGTERM", baseline_vz)
 
 
+def app_version():
+    return sh("/usr/libexec/PlistBuddy", "-c", "Print :CFBundleShortVersionString", f"{APP}/Contents/Info.plist")
+
+
+def update_env(case, port, key):
+    return [
+        f"SNAPOTTER_TEST_UPDATE_ENDPOINT=http://127.0.0.1:{port}/{case}/latest.json",
+        f"SNAPOTTER_TEST_UPDATE_PUBKEY={key}",
+        "SNAPOTTER_TEST_UPDATE_ACCEPT=1",
+    ]
+
+
+def refused_update(case, env, logged, old, kept):
+    """One update the shell must not install: the old app and its VM keep
+    running and keep their results."""
+    baseline_vz = vz_count()
+    t0 = time.time() - 1
+    launch(env)
+    port, token = wait_ready(180)
+    line = wait_for(
+        f"the {case} update's outcome",
+        lambda: next((x for x in shell_lines_since(t0) if logged in x), None),
+        180,
+        1,
+    )
+    check(f"{case}: the shell refuses it", True, line)
+    lines = shell_lines_since(t0)
+    check(f"{case}: nothing was installed", not any("updates: installed" in x for x in lines))
+    check(f"{case}: still version {old}", app_version() == old, app_version())
+    survived = [results_kept(port, token, kept), vfkit_count() == 1, len(shell_pids()) == 1]
+    check(f"{case}: the old app still runs with its data", all(survived), str(survived))
+    quit_with("SIGTERM", baseline_vz)
+
+
+def results_kept(port, token, kept):
+    for url, digest in kept:
+        code, body = http(url, port, token)
+        if code != 200 or hashlib.sha256(body).hexdigest() != digest:
+            return False
+    return bool(kept)
+
+
+def updater():
+    """A real in-place update from UPDATE_FIXTURE (update-fixture.mjs), and the
+    updates that must be refused first. SNAPOTTER_TEST_UPDATE_ACCEPT stands in
+    for the presses on the update card, so no grant is needed."""
+    root = E.get("UPDATE_FIXTURE")
+    if not root or not os.path.isfile(os.path.join(root, "fixture.json")):
+        raise Fatal("UPDATE_FIXTURE=<folder from update-fixture.mjs> is required for the updater phase")
+    info = json.loads(read(os.path.join(root, "fixture.json")))
+    key, new, port = info["publicKey"], info["version"], int(info["base"].rsplit(":", 1)[1])
+    old = app_version()
+    if old == new:
+        raise Fatal(f"{new} is already installed; install the older .dmg first")
+    kept = json.loads(read(STATE) or "{}").get("kept") or []
+    if not kept:
+        raise Fatal(f"no kept results in {STATE}; run setup or first before updater")
+
+    def serve(*args):
+        log = open(os.path.join(EV, "serve-update.log"), "a")
+        p = subprocess.Popen(
+            [sys.executable, "-I", E["SERVE_RUNTIME"], root, "--bind", "127.0.0.1", "--port", str(port), *args],
+            stdout=log,
+            stderr=log,
+        )
+        wait_for("the update server", lambda: http("/good/latest.json", port)[0] == 200, 20, 0.2)
+        return p
+
+    server = serve()
+    try:
+        # Which of the two layers says no differs: the plugin checks the bytes
+        # after the download, the shell checks the signer before the offer.
+        for case, logged in [
+            ("tamper", "updates: download failed"),
+            ("foreign", "updates: check failed"),
+            ("relabel", "updates: download failed"),
+            ("downgrade", "updates: up to date"),
+        ]:
+            refused_update(case, update_env(case, port, key), logged, old, kept)
+    finally:
+        server.kill()
+        server.wait()
+    server = serve("--drop-once-after", "1000000")
+    try:
+        refused_update("cut download", update_env("good", port, key), "updates: download failed", old, kept)
+        accept_update(update_env("good", port, key), old, new, kept)
+    finally:
+        server.kill()
+        server.wait()
+
+
+def accept_update(env, old, new, kept):
+    before = shell_cfg()
+    baseline_vz = vz_count()
+    launch(env)
+    _, old_token = wait_ready(180)
+    old_pids = shell_pids()
+    started = wait_for(
+        "the updated app's process",
+        lambda: [p for p in shell_pids() if p not in old_pids],
+        300,
+        0.5,
+    )
+    wait_for("the old process to go", lambda: not [p for p in shell_pids() if p in old_pids], 30, 0.25)
+    check("the update restarted the app once", len(started) == 1, str(started))
+    log = os.path.join(DATA, "logs")
+    old_lines = "".join(read(os.path.join(log, n)) for n in os.listdir(log) if n.startswith("shell"))
+    for line in (f"{new} is available ({old} installed)", f"downloaded and verified {new}", f"installed {new}, restarting"):
+        check(f"the shell logged: {line}", line in old_lines)
+    check(f"the installed app is {new}", app_version() == new, app_version())
+    r = subprocess.run(["codesign", "--verify", "--deep", "--strict", APP], capture_output=True, text=True)
+    check("the updated app's signature verifies", r.returncode == 0, r.stderr.strip()[-200:])
+
+    def fresh_session():
+        port, token = session()
+        return (port, token) if token != old_token else None
+
+    port, token = wait_for("the updated app's session (runtime ready)", fresh_session, 180, 1)
+    check("the updated app kept the results", results_kept(port, token, kept))
+    after = shell_cfg()
+    same = [k for k in ("instance_id", "port", "analytics_first_boot", "installed_runtime") if before.get(k) != after.get(k)]
+    check("the updated app kept its identity, port and choices", not same, ", ".join(same))
+    check("one VM, not two", vfkit_count() == 1, str(vfkit_count()))
+    wait_for("the updated app's own check", lambda: "updates: up to date" in shell_log(), 180, 1)
+    check("the updated app is up to date and doesn't loop", len(shell_pids()) == 1 and app_version() == new)
+    res = smoke_api("run", SESSION_FILE, "image/resize", '{"width":32}', os.path.join(EV, "after-update.png"), os.path.join(FX, "image/formats/sample.png"))
+    check("a tool job runs after the update", res["bytes"] > 0)
+    quit_with("SIGTERM", baseline_vz)
+
+
 def uninstall():
     if shell_pids():
         raise Fatal("quit SnapOtter before the uninstall phase")
@@ -826,12 +991,14 @@ def uninstall():
 PHASES = {
     "install": install,
     "launch": launch_phase,
+    "setup": setup,
     "smoke": smoke,
     "first": first,
     "relaunch": relaunch,
     "crash": crash,
     "applequit": applequit,
     "ocr": ocr,
+    "updater": updater,
     "uninstall": uninstall,
 }
 GUI_PHASES = {"smoke", "first"}
