@@ -6832,6 +6832,7 @@ export const en = {
     selectFilePrompt: "Select a file to view details",
     openFile: "Open File",
     openInEditor: "Open in Editor",
+    openInPdfEditor: "Open in PDF Editor",
     selectFile: "Select File",
     openInPipeline: "Open in Pipeline",
     dropFilesHere: "Drop files here",
@@ -6857,6 +6858,8 @@ export const en = {
       loadFailed: "Couldn't load this file.",
       openInEditorFailed:
         "Couldn't open the file in the editor. Try downloading it and opening it manually.",
+      openInPdfEditorFailed:
+        "Couldn't open the file in the PDF editor. Try downloading it and opening it manually.",
     },
   },
   dropzone: {
@@ -6892,6 +6895,14 @@ export const en = {
     openInEditor: "Open in Editor",
     openInEditorFailed:
       "Couldn't open the result in the editor. Try downloading it and opening it manually.",
+    openInPdfEditor: "Edit in PDF Editor",
+    openInPdfEditorFailed:
+      "Couldn't open the result in the PDF editor. Try downloading it and opening it manually.",
+    replacePdfUnsaved: {
+      title: "Replace unsaved edits?",
+      body: "The PDF editor currently has unsaved changes. Opening this PDF replaces them.",
+      confirm: "Replace and open",
+    },
     reviewHeading: "Review",
     continueEditing: "Continue editing",
     downloadAllZipSize: "Download All (ZIP, {size})",

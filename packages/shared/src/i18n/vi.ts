@@ -6896,6 +6896,7 @@ export const vi: TranslationKeys = {
     selectFilePrompt: "Chọn tệp để xem chi tiết",
     openFile: "Mở tệp",
     openInEditor: "Mở trong trình chỉnh sửa",
+    openInPdfEditor: "Mở trong trình chỉnh sửa PDF",
     selectFile: "Chọn tệp",
     openInPipeline: "Mở trong quy trình",
     dropFilesHere: "Thả tệp vào đây",
@@ -6921,6 +6922,8 @@ export const vi: TranslationKeys = {
       loadFailed: "Không thể tải tệp này.",
       openInEditorFailed:
         "Không thể mở tệp trong trình chỉnh sửa. Hãy thử tải xuống và mở thủ công.",
+      openInPdfEditorFailed:
+        "Không thể mở tệp trong trình chỉnh sửa PDF. Hãy thử tải xuống và mở thủ công.",
     },
   },
   dropzone: {
@@ -6984,6 +6987,14 @@ export const vi: TranslationKeys = {
     openInEditor: "Mở trong trình chỉnh sửa",
     openInEditorFailed:
       "Không thể mở kết quả trong trình chỉnh sửa. Hãy thử tải xuống và mở thủ công.",
+    openInPdfEditor: "Chỉnh sửa trong trình chỉnh sửa PDF",
+    openInPdfEditorFailed:
+      "Không thể mở kết quả trong trình chỉnh sửa PDF. Hãy thử tải xuống và mở thủ công.",
+    replacePdfUnsaved: {
+      title: "Thay thế các chỉnh sửa chưa lưu?",
+      body: "Trình chỉnh sửa PDF hiện có thay đổi chưa được lưu. Mở PDF này sẽ thay thế chúng.",
+      confirm: "Thay thế và mở",
+    },
     reviewHeading: "Xem lại",
     continueEditing: "Tiếp tục chỉnh sửa",
     downloadAllZipSize: "Tải tất cả (ZIP, {size})",

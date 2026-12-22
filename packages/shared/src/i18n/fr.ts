@@ -6988,6 +6988,7 @@ export const fr: TranslationKeys = {
     selectFilePrompt: "Sélectionnez un fichier pour voir les détails",
     openFile: "Ouvrir le fichier",
     openInEditor: "Ouvrir dans l'éditeur",
+    openInPdfEditor: "Ouvrir dans l'éditeur PDF",
     selectFile: "Sélectionner le fichier",
     openInPipeline: "Ouvrir dans le pipeline",
     dropFilesHere: "Déposez les fichiers ici",
@@ -7014,6 +7015,8 @@ export const fr: TranslationKeys = {
       loadFailed: "Impossible de charger ce fichier.",
       openInEditorFailed:
         "Impossible d'ouvrir le fichier dans l'éditeur. Essayez de le télécharger puis de l'ouvrir manuellement.",
+      openInPdfEditorFailed:
+        "Impossible d'ouvrir le fichier dans l'éditeur PDF. Essayez de le télécharger puis de l'ouvrir manuellement.",
     },
   },
   dropzone: {
@@ -7080,6 +7083,14 @@ export const fr: TranslationKeys = {
     openInEditor: "Ouvrir dans l'éditeur",
     openInEditorFailed:
       "Impossible d'ouvrir le résultat dans l'éditeur. Essayez de le télécharger puis de l'ouvrir manuellement.",
+    openInPdfEditor: "Modifier dans l'éditeur PDF",
+    openInPdfEditorFailed:
+      "Impossible d'ouvrir le résultat dans l'éditeur PDF. Essayez de le télécharger puis de l'ouvrir manuellement.",
+    replacePdfUnsaved: {
+      title: "Remplacer les modifications non enregistrées ?",
+      body: "L'éditeur PDF contient des modifications non enregistrées. L'ouverture de ce PDF les remplacera.",
+      confirm: "Remplacer et ouvrir",
+    },
     reviewHeading: "Vérification",
     continueEditing: "Continuer l'édition",
     downloadAllZipSize: "Tout télécharger (ZIP, {size})",

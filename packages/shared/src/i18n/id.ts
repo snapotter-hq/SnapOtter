@@ -6930,6 +6930,7 @@ export const id: TranslationKeys = {
     selectFilePrompt: "Pilih file untuk melihat detail",
     openFile: "Buka File",
     openInEditor: "Buka di Editor",
+    openInPdfEditor: "Buka di Editor PDF",
     selectFile: "Pilih File",
     openInPipeline: "Buka di Pipeline",
     dropFilesHere: "Letakkan file di sini",
@@ -6954,6 +6955,8 @@ export const id: TranslationKeys = {
       previewFailedRetry: "Pembuatan pratinjau gagal. Coba lagi.",
       loadFailed: "Gagal memuat file ini.",
       openInEditorFailed: "Tidak dapat membuka file di editor. Coba unduh lalu buka secara manual.",
+      openInPdfEditorFailed:
+        "Tidak dapat membuka file di Editor PDF. Coba unduh lalu buka secara manual.",
     },
   },
   dropzone: {
@@ -7018,6 +7021,14 @@ export const id: TranslationKeys = {
     downloadButton: "Unduh",
     openInEditor: "Buka di Editor",
     openInEditorFailed: "Tidak dapat membuka hasil di editor. Coba unduh lalu buka secara manual.",
+    openInPdfEditor: "Edit di Editor PDF",
+    openInPdfEditorFailed:
+      "Tidak dapat membuka hasil di Editor PDF. Coba unduh lalu buka secara manual.",
+    replacePdfUnsaved: {
+      title: "Ganti editan yang belum disimpan?",
+      body: "Editor PDF saat ini memiliki perubahan yang belum disimpan. Membuka PDF ini akan menggantinya.",
+      confirm: "Ganti dan buka",
+    },
     reviewHeading: "Tinjau",
     continueEditing: "Lanjutkan mengedit",
     downloadAllZipSize: "Unduh Semua (ZIP, {size})",

@@ -80,12 +80,23 @@ export function PdfEditorPage() {
 
   // Kept in a ref so StrictMode's second mount reopens the same handoff.
   const handoffRef = useRef<PdfEditorHandoff | null>(null);
+  const [pendingReplace, setPendingReplace] = useState<PdfEditorHandoff | null>(null);
+  const openHandoff = useCallback(
+    (handoff: PdfEditorHandoff) => {
+      void open({ file: handoff.file, ...(handoff.fileId ? { fileId: handoff.fileId } : {}) });
+    },
+    [open],
+  );
   useEffect(() => {
     const handoff = handoffRef.current ?? consumePdfEditorHandoff();
     if (!handoff) return;
     handoffRef.current = handoff;
-    void open({ file: handoff.file, ...(handoff.fileId ? { fileId: handoff.fileId } : {}) });
-  }, [open]);
+    if (!handoff.replaceConfirmed && usePdfEditorStore.getState().dirty) {
+      setPendingReplace(handoff);
+      return;
+    }
+    openHandoff(handoff);
+  }, [openHandoff]);
 
   // A signed copy opened from inside the editor replaces the document like a new pick.
   useEffect(
@@ -171,6 +182,22 @@ export function PdfEditorPage() {
           wrong={state.wrong}
           onSubmit={submitPassword}
           onCancel={close}
+        />
+      )}
+      {pendingReplace && (
+        <ConfirmDialog
+          title={t.reviewPanel.replacePdfUnsaved.title}
+          body={t.reviewPanel.replacePdfUnsaved.body}
+          confirmLabel={t.reviewPanel.replacePdfUnsaved.confirm}
+          onConfirm={() => {
+            const handoff = pendingReplace;
+            setPendingReplace(null);
+            openHandoff(handoff);
+          }}
+          onCancel={() => {
+            handoffRef.current = null;
+            setPendingReplace(null);
+          }}
         />
       )}
       {confirmClose && (

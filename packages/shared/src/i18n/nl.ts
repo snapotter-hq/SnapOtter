@@ -6963,6 +6963,7 @@ export const nl: TranslationKeys = {
     selectFilePrompt: "Selecteer een bestand om details te bekijken",
     openFile: "Bestand openen",
     openInEditor: "Openen in editor",
+    openInPdfEditor: "Openen in PDF-editor",
     selectFile: "Bestand selecteren",
     openInPipeline: "Openen in pipeline",
     dropFilesHere: "Sleep bestanden hierheen",
@@ -6988,6 +6989,8 @@ export const nl: TranslationKeys = {
       loadFailed: "Dit bestand kon niet worden geladen.",
       openInEditorFailed:
         "Het bestand kon niet in de editor worden geopend. Download het bestand en open het handmatig.",
+      openInPdfEditorFailed:
+        "Het bestand kon niet in de PDF-editor worden geopend. Download het bestand en open het handmatig.",
     },
   },
   dropzone: {
@@ -7053,6 +7056,14 @@ export const nl: TranslationKeys = {
     openInEditor: "Openen in editor",
     openInEditorFailed:
       "Het resultaat kon niet in de editor worden geopend. Download het bestand en open het handmatig.",
+    openInPdfEditor: "Bewerken in PDF-editor",
+    openInPdfEditorFailed:
+      "Het resultaat kon niet in de PDF-editor worden geopend. Download het bestand en open het handmatig.",
+    replacePdfUnsaved: {
+      title: "Niet-opgeslagen bewerkingen vervangen?",
+      body: "De PDF-editor bevat niet-opgeslagen wijzigingen. Als je deze pdf opent, worden ze vervangen.",
+      confirm: "Vervangen en openen",
+    },
     reviewHeading: "Beoordelen",
     continueEditing: "Verder bewerken",
     downloadAllZipSize: "Alles downloaden (ZIP, {size})",

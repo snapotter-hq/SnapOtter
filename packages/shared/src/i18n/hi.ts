@@ -6623,6 +6623,7 @@ export const hi: TranslationKeys = {
     selectFilePrompt: "विवरण देखने के लिए फ़ाइल चुनें",
     openFile: "फ़ाइल खोलें",
     openInEditor: "एडिटर में खोलें",
+    openInPdfEditor: "PDF एडिटर में खोलें",
     selectFile: "फ़ाइल चुनें",
     openInPipeline: "पाइपलाइन में खोलें",
     dropFilesHere: "फ़ाइलें यहां छोड़ें",
@@ -6647,6 +6648,8 @@ export const hi: TranslationKeys = {
       previewFailedRetry: "प्रीव्यू बनाना विफल रहा। पुनः प्रयास करें।",
       loadFailed: "यह फ़ाइल लोड नहीं हो सकी।",
       openInEditorFailed: "फ़ाइल एडिटर में नहीं खुल सकी। इसे डाउनलोड करके मैन्युअल रूप से खोलने का प्रयास करें।",
+      openInPdfEditorFailed:
+        "फ़ाइल PDF एडिटर में नहीं खुल सकी। इसे डाउनलोड करके मैन्युअल रूप से खोलने का प्रयास करें।",
     },
   },
   dropzone: {
@@ -6709,6 +6712,14 @@ export const hi: TranslationKeys = {
     downloadButton: "डाउनलोड",
     openInEditor: "एडिटर में खोलें",
     openInEditorFailed: "परिणाम एडिटर में नहीं खुल सका। इसे डाउनलोड करके मैन्युअल रूप से खोलने का प्रयास करें।",
+    openInPdfEditor: "PDF एडिटर में संपादित करें",
+    openInPdfEditorFailed:
+      "परिणाम PDF एडिटर में नहीं खुल सका। इसे डाउनलोड करके मैन्युअल रूप से खोलने का प्रयास करें।",
+    replacePdfUnsaved: {
+      title: "क्या बिना सहेजे बदलाव बदलें?",
+      body: "PDF एडिटर में अभी बिना सहेजे बदलाव खुले हैं। यह PDF खोलने पर वे बदल जाएंगे।",
+      confirm: "बदलें और खोलें",
+    },
     reviewHeading: "समीक्षा",
     continueEditing: "संपादन जारी रखें",
     downloadAllZipSize: "सभी डाउनलोड करें (ZIP, {size})",

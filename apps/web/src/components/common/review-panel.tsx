@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  FilePenLine,
   FileText,
   FolderPlus,
   RotateCcw,
@@ -45,6 +46,8 @@ import {
 import { classifyFeedbackError } from "@/lib/feedback";
 import { format } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
+import { canOpenResultInPdfEditor } from "@/lib/pdf-editor/entry-points";
+import { setPdfEditorHandoff } from "@/lib/pdf-editor/handoff";
 import { saveResultToFiles } from "@/lib/save-result-to-files";
 import {
   buildHandoffFiles,
@@ -57,6 +60,7 @@ import { cn, copyImageToClipboard } from "@/lib/utils";
 import { useEditorStore } from "@/stores/editor-store";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
+import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { useSaveToFilesStore } from "@/stores/save-to-files-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { AUTOMATION_PROMPT_MIN_STEPS, useToolChainStore } from "@/stores/tool-chain-store";
@@ -398,6 +402,7 @@ export function ReviewPanel({
   const [promotingResult, setPromotingResult] = useState(false);
   const [openingInEditor, setOpeningInEditor] = useState(false);
   const [confirmReplaceEditor, setConfirmReplaceEditor] = useState(false);
+  const [confirmReplacePdfEditor, setConfirmReplacePdfEditor] = useState(false);
   const editorFetchAbortRef = useRef<AbortController | null>(null);
   const latestDownloadUrlRef = useRef<string | null>(downloadUrl);
 
@@ -406,6 +411,7 @@ export function ReviewPanel({
     return () => {
       editorFetchAbortRef.current?.abort();
       setConfirmReplaceEditor(false);
+      setConfirmReplacePdfEditor(false);
     };
   }, [downloadUrl]);
 
@@ -417,6 +423,71 @@ export function ReviewPanel({
     !isBatch &&
     downloadUrl != null &&
     isEditorOpenableImage(resultExtension);
+
+  const canOpenInPdfEditor = canOpenResultInPdfEditor({
+    processing,
+    isDataOutput,
+    isMultiOutput,
+    isBatch,
+    downloadUrl,
+    extension: resultExtension,
+  });
+
+  const openResultInPdfEditor = useCallback(
+    async (replaceConfirmed: boolean) => {
+      const url = downloadUrl;
+      if (!url || openingInEditor) return;
+      const { entries, selectedIndex } = useFileStore.getState();
+      const claimEntry =
+        entries[selectedIndex]?.processedUrl === url
+          ? entries[selectedIndex]
+          : entries.find((candidate) => candidate.processedUrl === url);
+      const claimEntryId = claimEntry?.id;
+
+      editorFetchAbortRef.current?.abort();
+      const controller = new AbortController();
+      editorFetchAbortRef.current = controller;
+      setOpeningInEditor(true);
+      try {
+        const file = await fetchEditorHandoffFile({
+          downloadUrl: url,
+          filename,
+          fileType: "pdf",
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted || latestDownloadUrlRef.current !== url) return;
+        if (claimEntryId) {
+          useFileStore.getState().markClaimedById(claimEntryId, url);
+        }
+        setPdfEditorHandoff({ file, replaceConfirmed });
+        navigate("/pdf-editor");
+      } catch (err) {
+        if (
+          controller.signal.aborted ||
+          (err instanceof DOMException && err.name === "AbortError")
+        ) {
+          return;
+        }
+        console.error("Failed to open result in PDF editor:", err);
+        toast.error(t.reviewPanel.openInPdfEditorFailed);
+      } finally {
+        if (editorFetchAbortRef.current === controller) {
+          editorFetchAbortRef.current = null;
+        }
+        setOpeningInEditor(false);
+      }
+    },
+    [downloadUrl, filename, navigate, openingInEditor, t.reviewPanel.openInPdfEditorFailed],
+  );
+
+  const handleOpenInPdfEditorClick = useCallback(() => {
+    if (!downloadUrl || openingInEditor) return;
+    if (usePdfEditorStore.getState().dirty) {
+      setConfirmReplacePdfEditor(true);
+      return;
+    }
+    void openResultInPdfEditor(false);
+  }, [downloadUrl, openResultInPdfEditor, openingInEditor]);
 
   const openResultInEditor = useCallback(
     async (replaceConfirmed: boolean) => {
@@ -714,6 +785,35 @@ export function ReviewPanel({
           )}
           {t.reviewPanel.openInEditor}
         </button>
+      )}
+      {canOpenInPdfEditor && (
+        <button
+          type="button"
+          data-testid="open-in-pdf-editor"
+          disabled={openingInEditor}
+          aria-busy={openingInEditor}
+          onClick={handleOpenInPdfEditorClick}
+          className="w-full py-2 rounded-lg border border-border text-foreground hover:bg-muted text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-60"
+        >
+          {openingInEditor ? (
+            <div className="h-3.5 w-3.5 border-1.5 border-current border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <FilePenLine className="h-3.5 w-3.5 shrink-0" />
+          )}
+          {t.reviewPanel.openInPdfEditor}
+        </button>
+      )}
+      {confirmReplacePdfEditor && (
+        <ConfirmDialog
+          title={t.reviewPanel.replacePdfUnsaved.title}
+          body={t.reviewPanel.replacePdfUnsaved.body}
+          confirmLabel={t.reviewPanel.replacePdfUnsaved.confirm}
+          onConfirm={() => {
+            setConfirmReplacePdfEditor(false);
+            void openResultInPdfEditor(true);
+          }}
+          onCancel={() => setConfirmReplacePdfEditor(false)}
+        />
       )}
       {confirmReplaceEditor && (
         <ConfirmDialog

@@ -6986,6 +6986,7 @@ export const uk: TranslationKeys = {
     selectFilePrompt: "Виберіть файл для перегляду деталей",
     openFile: "Відкрити файл",
     openInEditor: "Відкрити у редакторі",
+    openInPdfEditor: "Відкрити в редакторі PDF",
     selectFile: "Вибрати файл",
     openInPipeline: "Відкрити в конвеєрі",
     dropFilesHere: "Перетягніть файли сюди",
@@ -7013,6 +7014,8 @@ export const uk: TranslationKeys = {
       loadFailed: "Не вдалося завантажити цей файл.",
       openInEditorFailed:
         "Не вдалося відкрити файл у редакторі. Спробуйте завантажити файл і відкрити його вручну.",
+      openInPdfEditorFailed:
+        "Не вдалося відкрити файл у редакторі PDF. Спробуйте завантажити файл і відкрити його вручну.",
     },
   },
   dropzone: {
@@ -7078,6 +7081,14 @@ export const uk: TranslationKeys = {
     openInEditor: "Відкрити у редакторі",
     openInEditorFailed:
       "Не вдалося відкрити результат у редакторі. Спробуйте завантажити файл і відкрити його вручну.",
+    openInPdfEditor: "Редагувати в редакторі PDF",
+    openInPdfEditorFailed:
+      "Не вдалося відкрити результат у редакторі PDF. Спробуйте завантажити файл і відкрити його вручну.",
+    replacePdfUnsaved: {
+      title: "Замінити незбережені зміни?",
+      body: "У редакторі PDF є незбережені зміни. Відкриття цього PDF замінить їх.",
+      confirm: "Замінити й відкрити",
+    },
     reviewHeading: "Огляд",
     continueEditing: "Продовжити редагування",
     downloadAllZipSize: "Завантажити все (ZIP, {size})",

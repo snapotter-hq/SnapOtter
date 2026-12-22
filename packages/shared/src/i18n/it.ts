@@ -6961,6 +6961,7 @@ export const it: TranslationKeys = {
     selectFilePrompt: "Seleziona un file per visualizzare i dettagli",
     openFile: "Apri file",
     openInEditor: "Apri nell'editor",
+    openInPdfEditor: "Apri nell'editor PDF",
     selectFile: "Seleziona file",
     openInPipeline: "Apri nella pipeline",
     dropFilesHere: "Trascina i file qui",
@@ -6986,6 +6987,8 @@ export const it: TranslationKeys = {
       loadFailed: "Impossibile caricare questo file.",
       openInEditorFailed:
         "Impossibile aprire il file nell'editor. Prova a scaricarlo e ad aprirlo manualmente.",
+      openInPdfEditorFailed:
+        "Impossibile aprire il file nell'editor PDF. Prova a scaricarlo e ad aprirlo manualmente.",
     },
   },
   dropzone: {
@@ -7050,6 +7053,14 @@ export const it: TranslationKeys = {
     openInEditor: "Apri nell'editor",
     openInEditorFailed:
       "Impossibile aprire il risultato nell'editor. Prova a scaricarlo e ad aprirlo manualmente.",
+    openInPdfEditor: "Modifica nell'editor PDF",
+    openInPdfEditorFailed:
+      "Impossibile aprire il risultato nell'editor PDF. Prova a scaricarlo e ad aprirlo manualmente.",
+    replacePdfUnsaved: {
+      title: "Sostituire le modifiche non salvate?",
+      body: "L'editor PDF contiene modifiche non salvate. Aprendo questo PDF verranno sostituite.",
+      confirm: "Sostituisci e apri",
+    },
     reviewHeading: "Revisione",
     continueEditing: "Continua a modificare",
     downloadAllZipSize: "Scarica tutto (ZIP, {size})",

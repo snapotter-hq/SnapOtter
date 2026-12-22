@@ -6817,6 +6817,7 @@ export const ko: TranslationKeys = {
     selectFilePrompt: "파일을 선택하여 상세 정보를 확인하세요",
     openFile: "파일 열기",
     openInEditor: "에디터에서 열기",
+    openInPdfEditor: "PDF 편집기에서 열기",
     selectFile: "파일 선택",
     openInPipeline: "파이프라인에서 열기",
     dropFilesHere: "여기에 파일을 놓으세요",
@@ -6841,6 +6842,8 @@ export const ko: TranslationKeys = {
       previewFailedRetry: "미리보기 생성에 실패했습니다. 다시 시도하세요.",
       loadFailed: "이 파일을 불러오지 못했습니다.",
       openInEditorFailed: "에디터에서 파일을 열 수 없습니다. 다운로드한 뒤 직접 열어 보세요.",
+      openInPdfEditorFailed:
+        "PDF 편집기에서 파일을 열 수 없습니다. 다운로드한 뒤 직접 열어 보세요.",
     },
   },
   dropzone: {
@@ -6903,6 +6906,13 @@ export const ko: TranslationKeys = {
     downloadButton: "다운로드",
     openInEditor: "에디터에서 열기",
     openInEditorFailed: "에디터에서 결과를 열 수 없습니다. 다운로드한 뒤 직접 열어 보세요.",
+    openInPdfEditor: "PDF 편집기에서 편집",
+    openInPdfEditorFailed: "PDF 편집기에서 결과를 열 수 없습니다. 다운로드한 뒤 직접 열어 보세요.",
+    replacePdfUnsaved: {
+      title: "저장하지 않은 편집 내용을 바꿀까요?",
+      body: "PDF 편집기에 저장하지 않은 변경 사항이 있습니다. 이 PDF를 열면 기존 편집 내용이 대체됩니다.",
+      confirm: "바꾸고 열기",
+    },
     reviewHeading: "리뷰",
     continueEditing: "편집 계속하기",
     downloadAllZipSize: "전체 다운로드 (ZIP, {size})",
