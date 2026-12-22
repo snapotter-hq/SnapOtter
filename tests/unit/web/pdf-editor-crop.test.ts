@@ -1,9 +1,12 @@
-import { emptyEditDocument, type PageRef, type Rect } from "@snapotter/shared";
+import { type EditObject, emptyEditDocument, type PageRef, type Rect } from "@snapotter/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  countObjectsOutside,
   cropFromMargins,
   cropsForTargets,
+  displayOrigin,
   dragRect,
+  hasKnownPageSize,
   isFullRect,
   MIN_CROP_PT,
   marginsDisplayToU,
@@ -15,6 +18,7 @@ import {
   rectToDisplayFrame,
   resizeRect,
   scopeTargetIds,
+  touchesCrop,
   unitToPt,
   visibleRect,
 } from "../../../apps/web/src/lib/pdf-editor/crop.js";
@@ -330,5 +334,54 @@ describe("store.cropPages", () => {
     expect(s().doc.pages.map((p) => p.cropBox)).toEqual([null, null]);
     s().redo();
     expect(s().doc.pages.map((p) => p.cropBox)).toEqual([box, box]);
+  });
+});
+
+describe("hidden content", () => {
+  const whiteout = (id: string, rect: Rect) =>
+    ({ id, pageId: "p", type: "whiteout", rect, color: "#ffffff" }) as EditObject;
+  const visible: Rect = { x0: 100, y0: 100, x1: 300, y1: 300 };
+
+  it("counts objects wholly outside the crop, not ones that overlap it", () => {
+    const objects = [
+      whiteout("in", { x0: 120, y0: 120, x1: 160, y1: 160 }),
+      whiteout("edge", { x0: 280, y0: 280, x1: 400, y1: 400 }),
+      whiteout("out", { x0: 0, y0: 0, x1: 50, y1: 50 }),
+      whiteout("far", { x0: 500, y0: 500, x1: 520, y1: 520 }),
+    ];
+    expect(countObjectsOutside(objects, visible)).toBe(2);
+    expect(countObjectsOutside([], visible)).toBe(0);
+  });
+
+  it("says whether a match box touches the crop", () => {
+    const hit: Rect = { x0: 10, y0: 10, x1: 40, y1: 20 };
+    expect(touchesCrop(hit, null, LETTER)).toBe(true);
+    expect(touchesCrop(hit, visible, LETTER)).toBe(false);
+    expect(touchesCrop({ x0: 90, y0: 90, x1: 110, y1: 110 }, visible, LETTER)).toBe(true);
+  });
+
+  it("knows a source page's size only once its document loaded", () => {
+    const ref = {
+      id: "a",
+      kind: "source",
+      source: "base",
+      index: 0,
+      rotate: 0,
+      cropBox: null,
+    } as PageRef;
+    expect(hasKnownPageSize(ref, new Map())).toBe(false);
+    const loaded = new Map([["base", { pages: [{ view: [0, 0, 100, 100] as const }] }]]);
+    expect(hasKnownPageSize(ref, loaded)).toBe(true);
+    expect(
+      hasKnownPageSize({ ...ref, kind: "blank", width: 10, height: 10 } as never, new Map()),
+    ).toBe(true);
+  });
+
+  it("finds where a crop starts in the page as displayed", () => {
+    expect(displayOrigin(null, LETTER, 90)).toEqual({ x: 0, y: 0 });
+    expect(displayOrigin(visible, LETTER, 0)).toEqual({ x: 100, y: 100 });
+    // Turned 90 degrees clockwise: unrotated y becomes displayed x counted from the right.
+    expect(displayOrigin(visible, LETTER, 90)).toEqual({ x: 792 - 300, y: 100 });
+    expect(displayOrigin(visible, LETTER, 180)).toEqual({ x: 612 - 300, y: 792 - 300 });
   });
 });

@@ -3,10 +3,9 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
 import {
   type CropScope,
-  type CropTargetPage,
   type CropUnit,
   cropFromMargins,
-  cropsForTargets,
+  hasKnownPageSize,
   type Margins,
   marginsDisplayToU,
   marginsOf,
@@ -14,12 +13,11 @@ import {
   ptToUnit,
   scopeTargetIds,
   unitToPt,
-  unrotatedPageSize,
   visibleRect,
 } from "@/lib/pdf-editor/crop";
-import { displayRotation } from "@/lib/pdf-editor/page-geometry";
 import { cn } from "@/lib/utils";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { applyCropDraft, describeCropPage } from "../crop-actions";
 import {
   CROP_RANGE_OPTION,
   CROP_SCOPE_OPTION,
@@ -39,12 +37,14 @@ function MarginField({
   label,
   valuePt,
   unit,
+  disabled,
   onChange,
 }: {
   edge: (typeof EDGES)[number];
   label: string;
   valuePt: number;
   unit: CropUnit;
+  disabled: boolean;
   onChange: (pt: number) => void;
 }) {
   const shown = ptToUnit(valuePt, unit);
@@ -62,6 +62,7 @@ function MarginField({
         step={unit === "pt" ? 1 : 0.1}
         data-testid={`pe-crop-margin-${edge}`}
         data-owns-keys="true"
+        disabled={disabled}
         value={text}
         onChange={(event) => {
           setText(event.target.value);
@@ -97,15 +98,11 @@ export function CropProperties(_props: PropertySectionProps) {
   const reference = pages.find((p) => p.id === draft?.pageId) ?? pages[currentPage] ?? pages[0];
   if (!reference) return null;
 
-  const describe = (ref: (typeof pages)[number]): CropTargetPage => ({
-    id: ref.id,
-    size: unrotatedPageSize(ref, documents),
-    rotation: displayRotation(ref.rotate, viewRotation),
-  });
-  const refInfo = describe(reference);
+  const refInfo = describeCropPage(reference, documents, viewRotation);
   const rect = draft?.rect ?? visibleRect(reference.cropBox, refInfo.size);
   const margins = marginsUToDisplay(marginsOf(rect, refInfo.size), refInfo.rotation);
 
+  const known = hasKnownPageSize(reference, documents);
   const targetIds = scopeTargetIds(scope, pages, reference.id, rangeText);
   const rangeInvalid = scope === "range" && targetIds === null;
   const anyCropped = (targetIds ?? []).some((id) => pages.find((p) => p.id === id)?.cropBox);
@@ -119,15 +116,7 @@ export function CropProperties(_props: PropertySectionProps) {
   };
 
   const apply = () => {
-    if (!draft || !targetIds) return;
-    const targets = targetIds
-      .map((id) => pages.find((p) => p.id === id))
-      .filter((p): p is (typeof pages)[number] => p !== undefined)
-      .map(describe);
-    usePdfEditorStore
-      .getState()
-      .cropPages(cropsForTargets({ page: refInfo, crop: draft.rect }, targets));
-    useCropDraft.getState().clearDraft();
+    if (!applyCropDraft(documents)) useCropDraft.getState().clearDraft();
   };
 
   const reset = () => {
@@ -139,6 +128,16 @@ export function CropProperties(_props: PropertySectionProps) {
   return (
     <SectionStack testId="pe-properties-crop">
       <p className="text-xs text-muted-foreground">{labels.hint}</p>
+      <p className="text-xs text-muted-foreground">{labels.limit}</p>
+      {!known && (
+        <p
+          role="status"
+          data-testid="pe-crop-size-unknown"
+          className="text-xs text-muted-foreground"
+        >
+          {labels.sizeUnknown}
+        </p>
+      )}
 
       <Section title={labels.margins}>
         <div className="grid grid-cols-2 gap-2">
@@ -149,6 +148,7 @@ export function CropProperties(_props: PropertySectionProps) {
               label={labels[edge]}
               valuePt={margins[edge]}
               unit={unit}
+              disabled={!known}
               onChange={(pt) => setMargin(edge, pt)}
             />
           ))}
@@ -217,7 +217,11 @@ export function CropProperties(_props: PropertySectionProps) {
       </Section>
 
       <div className="flex flex-col gap-2">
-        <ActionButton testId="pe-crop-apply" onClick={apply} disabled={!draft || !targetIds}>
+        <ActionButton
+          testId="pe-crop-apply"
+          onClick={apply}
+          disabled={!draft || !targetIds || !known}
+        >
           {labels.apply}
         </ActionButton>
         <ActionButton

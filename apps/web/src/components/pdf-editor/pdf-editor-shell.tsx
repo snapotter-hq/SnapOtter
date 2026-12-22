@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useMobile } from "@/hooks/use-mobile";
 import { shouldIgnoreShortcut } from "@/lib/pdf-editor/keyboard";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { CropPrompt } from "./crop-prompt";
 import { DocumentViewport, type ViewportHandle } from "./document-viewport";
 import { FindReplaceDialog } from "./find-replace-dialog";
 import { ImageInsertInput } from "./image-insert-input";
@@ -126,6 +127,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
           <DocumentViewport handleRef={viewportRef} compact />
           <MobilePageIndicator />
           <SaveWarnings viewport={viewportRef} />
+          <CropPrompt />
           <FindReplaceDialog viewport={viewportRef} />
         </div>
         <MobileToolBar viewport={viewportRef} sheet={sheet} onSheetChange={setSheet} />
@@ -155,6 +157,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <div className="relative min-w-0 flex-1 bg-muted/40">
           <DocumentViewport handleRef={viewportRef} />
           <SaveWarnings viewport={viewportRef} />
+          <CropPrompt />
           <FindReplaceDialog viewport={viewportRef} />
         </div>
         {panels.properties && <PropertiesPanel className="w-64 shrink-0 border-s border-border" />}

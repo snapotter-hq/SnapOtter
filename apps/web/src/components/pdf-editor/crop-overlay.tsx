@@ -101,7 +101,9 @@ export function CropOverlay() {
       <div
         data-testid="pe-crop-rect"
         data-draft={draft ? "true" : "false"}
-        role="presentation"
+        // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a positioned, draggable box
+        role="group"
+        aria-label={t.pdfEditor.crop.area}
         className="pointer-events-auto absolute cursor-move touch-none border border-white outline outline-1 outline-primary"
         style={{
           left: px.x0,
@@ -128,7 +130,7 @@ export function CropOverlay() {
             type="button"
             tabIndex={-1}
             data-testid={`pe-crop-handle-${handle.id}`}
-            aria-label={t.pdfEditor.crop.handle}
+            aria-label={t.pdfEditor.crop.handles[handle.id]}
             className="pointer-events-auto absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 touch-none rounded-sm border border-primary bg-white before:absolute before:-inset-3 before:content-['']"
             style={{ left: `${handle.x * 100}%`, top: `${handle.y * 100}%`, cursor: handle.cursor }}
             onPointerDown={(event) =>

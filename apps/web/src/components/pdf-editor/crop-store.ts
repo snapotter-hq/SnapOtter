@@ -19,10 +19,11 @@ export const useCropDraft = create<CropDraftState>()((set) => ({
   clearDraft: () => set({ draft: null }),
 }));
 
-// Leaving the crop tool, or opening another document, drops an unapplied crop.
+// Opening another document drops an unapplied crop. Leaving the crop tool keeps
+// it: the crop prompt offers to apply or discard it.
 usePdfEditorStore.subscribe((state, previous) => {
-  if (state.tool !== previous.tool || state.session?.id !== previous.session?.id) {
-    if (useCropDraft.getState().draft) useCropDraft.getState().clearDraft();
+  if (state.session?.id !== previous.session?.id && useCropDraft.getState().draft) {
+    useCropDraft.getState().clearDraft();
   }
 });
 

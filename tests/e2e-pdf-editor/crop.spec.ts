@@ -214,6 +214,133 @@ test.describe("crop pages", () => {
     expectBox(probed.pages[0].cropbox, [80, 120, 450, 600], 0.5);
   });
 
+  test("switching tools keeps the content at the top of the view still", async ({
+    pdfEditorPage: page,
+  }) => {
+    await openFixture(page, [{ words: words("A") }, { words: words("B") }, { words: words("C") }]);
+    await useCrop(page);
+    await setMargins(page, { top: 300, bottom: 300 });
+    await apply(page);
+
+    // Park the top of the view 200 px into page 2, then leave the crop tool:
+    // page 1 shrinks by 600 pt but page 2's content must stay put.
+    const viewport = page.getByTestId("pe-viewport");
+    const topOffsetInPage2 = async () => {
+      const [v, p2] = await Promise.all([
+        viewport.boundingBox(),
+        pageLocator(page, 2).boundingBox(),
+      ]);
+      if (!v || !p2) throw new Error("missing boxes");
+      return v.y - p2.y;
+    };
+    await viewport.evaluate((el) => {
+      const second = el.querySelector('[data-testid="pe-page-2"]') as HTMLElement;
+      el.scrollTop = second.offsetTop + 200;
+    });
+    const before = await topOffsetInPage2();
+    expect(before).toBeGreaterThan(150);
+    await selectTool(page, "select");
+    await expect
+      .poll(async () => Math.abs((await topOffsetInPage2()) - before), { timeout: 5000 })
+      .toBeLessThan(4);
+
+    await selectTool(page, "crop");
+    await expect
+      .poll(async () => Math.abs((await topOffsetInPage2()) - before), { timeout: 5000 })
+      .toBeLessThan(4);
+  });
+
+  test("a cropped page says how many objects it hides", async ({ pdfEditorPage: page }) => {
+    await openFixture(page, [{ words: words("One") }]);
+    await selectTool(page, "whiteout");
+    const map = await pageMapper(page);
+    const drawBox = async (x0: number, y0: number, x1: number, y1: number) => {
+      const a = map.at(x0, y0);
+      const b = map.at(x1, y1);
+      await page.mouse.move(a.x, a.y);
+      await page.mouse.down();
+      await page.mouse.move(b.x, b.y, { steps: 6 });
+      await page.mouse.up();
+    };
+    await drawBox(20, 100, 80, 140);
+    await drawBox(300, 300, 360, 340);
+
+    await useCrop(page);
+    await setMargins(page, { left: 200 });
+    await apply(page);
+    await expect(page.getByTestId("pe-crop-hidden-count")).toHaveCount(0);
+    await selectTool(page, "select");
+    await expect(page.getByTestId("pe-crop-hidden-count")).toHaveText(/\b1\b/);
+  });
+
+  test("leaving the crop tool with an unapplied crop asks what to do with it", async ({
+    pdfEditorPage: page,
+  }) => {
+    await openFixture(page, [{ words: words("One") }]);
+    await useCrop(page);
+    await setMargins(page, { top: 50 });
+    await selectTool(page, "select");
+    const prompt = page.getByTestId("pe-crop-prompt");
+    await expect(prompt).toBeVisible();
+
+    await page.getByTestId("pe-crop-prompt-discard").click();
+    await expect(prompt).toHaveCount(0);
+    expect(probeDownloaded(await saveAndDownload(page)).pages[0].cropbox).toEqual([
+      0,
+      0,
+      WIDTH,
+      HEIGHT,
+    ]);
+
+    await selectTool(page, "crop");
+    await setMargins(page, { top: 50 });
+    await selectTool(page, "select");
+    await page.getByTestId("pe-crop-prompt-apply").click();
+    await expect(prompt).toHaveCount(0);
+    expectBox(
+      probeDownloaded(await saveAndDownload(page)).pages[0].cropbox,
+      [0, 50, WIDTH, HEIGHT],
+      0.5,
+    );
+  });
+
+  test("search skips matches outside the crop and lists them as hidden", async ({
+    pdfEditorPage: page,
+  }) => {
+    await openFixture(page, [{ words: words("Page") }]);
+    await useCrop(page);
+    await setMargins(page, { left: 100, top: 100 });
+    await apply(page);
+    await selectTool(page, "select");
+
+    await page.keyboard.press("ControlOrMeta+f");
+    const panel = page.getByTestId("pe-search-panel");
+    await panel.getByTestId("pe-search-input").fill("Page");
+    await expect(panel.getByTestId("pe-search-result")).toHaveCount(2);
+    await expect(panel.getByTestId("pe-search-result-hidden")).toHaveCount(1);
+    await expect(panel.getByTestId("pe-search-result").nth(1)).toBeDisabled();
+    await panel.getByTestId("pe-search-next").click();
+    await panel.getByTestId("pe-search-next").click();
+    await expect(panel.getByTestId("pe-search-result").first()).toHaveAttribute(
+      "data-active",
+      "true",
+    );
+  });
+
+  test("every handle and the crop rectangle are labelled", async ({ pdfEditorPage: page }) => {
+    await openFixture(page, [{ words: words("One") }]);
+    await useCrop(page);
+    await setMargins(page, { top: 40 });
+    await expect(page.getByTestId("pe-crop-rect")).toHaveAttribute("role", "group");
+    await expect(page.getByTestId("pe-crop-rect")).toHaveAttribute("aria-label", "Crop area");
+    const labels = await page
+      .locator('[data-testid^="pe-crop-handle-"]')
+      .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
+    expect(new Set(labels).size).toBe(8);
+    expect(labels).toContain("Crop handle: top left corner");
+    await expect(page.getByTestId("pe-properties-crop")).toContainText("beyond the original page");
+  });
+
   test("crops with a finger drag on the phone @mobile", async ({
     pdfEditorPage: page,
     browserName,

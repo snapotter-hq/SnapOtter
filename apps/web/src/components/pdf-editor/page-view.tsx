@@ -9,8 +9,10 @@ import {
 import type { PDFPageProxy } from "pdfjs-dist";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
+import { format } from "@/lib/format";
 import { isAbortError } from "@/lib/pdf-editor/api";
 import { getAssetBlob } from "@/lib/pdf-editor/assets";
+import { countObjectsOutside } from "@/lib/pdf-editor/crop";
 import {
   fallbackPageTransform,
   overlayMatrices,
@@ -25,7 +27,7 @@ import {
   renderPage,
 } from "@/lib/pdf-editor/pdfjs-doc";
 import { rotatedSize } from "@/lib/pdf-editor/viewport-math";
-import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { selectObjectsByPage, usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { CropOverlay } from "./crop-overlay";
 import { imageDropHandlers } from "./image-insert";
 import { ObjectLayer } from "./object-layer";
@@ -273,6 +275,11 @@ export const PageView = memo(function PageView({
     );
   }, [geometry, crop, setPageBounds]);
   const tool = usePdfEditorStore((s) => s.tool);
+  const pageObjects = usePdfEditorStore((s) => selectObjectsByPage(s).get(pageRef.id));
+  const hiddenObjects = useMemo(
+    () => (crop && pageObjects ? countObjectsOutside(pageObjects, crop) : 0),
+    [crop, pageObjects],
+  );
 
   return (
     <PageGeometryProvider value={geometry}>
@@ -309,6 +316,14 @@ export const PageView = memo(function PageView({
             </div>
           )}
         </div>
+        {hiddenObjects > 0 && (
+          <output
+            data-testid="pe-crop-hidden-count"
+            className="pointer-events-none absolute start-1 bottom-1 z-[6] rounded bg-foreground/80 px-1.5 py-0.5 text-[11px] text-background"
+          >
+            {format(t.pdfEditor.crop.outside, { count: hiddenObjects })}
+          </output>
+        )}
       </div>
     </PageGeometryProvider>
   );
