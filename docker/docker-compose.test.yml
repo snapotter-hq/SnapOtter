@@ -168,7 +168,13 @@ services:
       [
         "sh",
         "-c",
-        "npx playwright install --with-deps chromium && pnpm playwright test --project=chromium && pnpm playwright test --project=chromium-serial --workers=1",
+        # Dockerfile.test exports NODE_ENV=test for the unit suite, and Vite
+        # folds it into the preview bundle: NODE_ENV=test yields a development
+        # React build where StrictMode double-invokes effects (the sign-pdf
+        # handoff then creates two sessions and the poll reads the other one).
+        # Unset it for the Playwright runs so the web build matches host CI and
+        # the production image.
+        "npx playwright install --with-deps chromium && env -u NODE_ENV pnpm playwright test --project=chromium && env -u NODE_ENV pnpm playwright test --project=chromium-serial --workers=1",
       ]
     environment:
       - NODE_ENV=test
