@@ -263,24 +263,32 @@ impl Fetcher {
         // reqwest's blocking timeout bounds the wait for headers and each body
         // read separately, so it catches a stall without capping a long
         // download. No gzip feature: the bytes on disk are the manifest's.
-        let policy = Policy::custom(move |attempt| {
-            let followed = attempt.previous().len();
-            match redirect_decision(allow_http, attempt.url().scheme(), followed) {
-                RedirectDecision::Follow => attempt.follow(),
-                RedirectDecision::Insecure => {
-                    let to = attempt.url().to_string();
-                    attempt.error(InsecureRedirect(to))
+        let builder = || {
+            let policy = Policy::custom(move |attempt| {
+                let followed = attempt.previous().len();
+                match redirect_decision(allow_http, attempt.url().scheme(), followed) {
+                    RedirectDecision::Follow => attempt.follow(),
+                    RedirectDecision::Insecure => {
+                        let to = attempt.url().to_string();
+                        attempt.error(InsecureRedirect(to))
+                    }
+                    RedirectDecision::TooMany => attempt.error("too many redirects"),
                 }
-                RedirectDecision::TooMany => attempt.error("too many redirects"),
-            }
+            });
+            Client::builder()
+                .redirect(policy)
+                .connect_timeout(Duration::from_secs(20))
+                .timeout(stall_timeout)
+                .user_agent(concat!("SnapOtter-Desktop/", env!("CARGO_PKG_VERSION")))
+        };
+        // reqwest refuses to build when nothing in the system's certificate
+        // store can be read. The bundled certificates still work then.
+        let client = builder().build().unwrap_or_else(|_| {
+            builder()
+                .tls_built_in_native_certs(false)
+                .build()
+                .expect("a reqwest client with rustls builds")
         });
-        let client = Client::builder()
-            .redirect(policy)
-            .connect_timeout(Duration::from_secs(20))
-            .timeout(stall_timeout)
-            .user_agent(concat!("SnapOtter-Desktop/", env!("CARGO_PKG_VERSION")))
-            .build()
-            .expect("a reqwest client with rustls builds");
         Self {
             client,
             allow_http,
@@ -784,6 +792,140 @@ mod tests {
     /// Short timeouts and backoff, so retry paths finish in milliseconds.
     fn fetcher() -> Fetcher {
         Fetcher::build(true, Duration::from_millis(500), Duration::from_millis(10))
+    }
+
+    /// Not a test of its own: the two below run it in a process whose system
+    /// certificate store they chose, and scripts can point it at a real one.
+    #[test]
+    #[ignore = "needs SNAPOTTER_TEST_HTTPS_URL"]
+    fn fetch_https_url_from_env() {
+        let url = std::env::var("SNAPOTTER_TEST_HTTPS_URL").unwrap();
+        match Fetcher::new(false).get_small(&url, 1 << 20) {
+            Ok(body) => println!("fetched {} bytes", body.len()),
+            Err(e) => println!("refused {}: {}", e.code, e.detail),
+        }
+    }
+
+    /// Fetches `url` in a child process that takes `store` for the system's
+    /// certificates (rustls-native-certs reads SSL_CERT_FILE first).
+    #[cfg(target_os = "linux")]
+    fn fetch_with_system_store(url: &str, store: &Path) -> String {
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "download::tests::fetch_https_url_from_env"])
+            .args(["--ignored", "--nocapture"])
+            .env("SNAPOTTER_TEST_HTTPS_URL", url)
+            .env("SSL_CERT_FILE", store)
+            .env_remove("SSL_CERT_DIR")
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr)
+    }
+
+    #[cfg(target_os = "linux")]
+    struct TlsServer {
+        child: std::process::Child,
+        url: String,
+        dir: tempfile::TempDir,
+    }
+
+    #[cfg(target_os = "linux")]
+    impl Drop for TlsServer {
+        fn drop(&mut self) {
+            let _ = self.child.kill();
+            let _ = self.child.wait();
+        }
+    }
+
+    /// An HTTPS server for localhost whose certificate only `ca.pem` vouches
+    /// for. None where there's no openssl to run it.
+    #[cfg(target_os = "linux")]
+    fn private_ca_server() -> Option<TlsServer> {
+        use std::process::{Command, Stdio};
+        if Command::new("openssl").arg("version").output().is_err() {
+            eprintln!("skipped: no openssl");
+            return None;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let openssl = |args: &str| {
+            let out = Command::new("openssl")
+                .args(args.split(' '))
+                .current_dir(dir.path())
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "openssl {args}: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        };
+        fs::write(
+            dir.path().join("leaf.ext"),
+            "subjectAltName=DNS:localhost\nbasicConstraints=CA:FALSE\n",
+        )
+        .unwrap();
+        openssl("req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=SnapOtter-test-CA -keyout ca.key -out ca.pem");
+        openssl("req -newkey rsa:2048 -nodes -subj /CN=localhost -keyout leaf.key -out leaf.csr");
+        openssl("x509 -req -in leaf.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile leaf.ext -out leaf.pem");
+        let port = TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
+        let child = Command::new("openssl")
+            .args(["s_server", "-quiet", "-WWW", "-cert", "leaf.pem"])
+            .args(["-key", "leaf.key", "-accept", &port.to_string()])
+            .current_dir(dir.path())
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let server = TlsServer {
+            child,
+            url: format!("https://localhost:{port}/leaf.ext"),
+            dir,
+        };
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while TcpStream::connect(("localhost", port)).is_err() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "s_server never came up"
+            );
+            std::thread::yield_now();
+        }
+        Some(server)
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_certificate_only_the_system_trusts_is_enough() {
+        let Some(server) = private_ca_server() else {
+            return;
+        };
+        let ca = server.dir.path().join("ca.pem");
+        let out = fetch_with_system_store(&server.url, &ca);
+        assert!(out.contains("fetched "), "{out}");
+        // Nobody vouches for it: the connection is still refused.
+        let none = server.dir.path().join("empty.pem");
+        fs::write(&none, "").unwrap();
+        let out = fetch_with_system_store(&server.url, &none);
+        assert!(out.contains("refused network"), "{out}");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_unreadable_system_store_leaves_the_bundled_certificates() {
+        let Some(server) = private_ca_server() else {
+            return;
+        };
+        let garbage = server.dir.path().join("garbage.pem");
+        fs::write(
+            &garbage,
+            "-----BEGIN CERTIFICATE-----\nbm90IGEgY2VydGlmaWNhdGU=\n-----END CERTIFICATE-----\n",
+        )
+        .unwrap();
+        let out = fetch_with_system_store(&server.url, &garbage);
+        assert!(out.contains("refused network"), "{out}");
     }
 
     #[test]

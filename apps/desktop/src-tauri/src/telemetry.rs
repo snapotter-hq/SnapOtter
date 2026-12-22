@@ -290,6 +290,7 @@ impl Telemetry {
         let client = reqwest::blocking::Client::builder()
             .timeout(SEND_TIMEOUT)
             .no_proxy()
+            .tls_built_in_root_certs(false)
             .build()
             .expect("a reqwest client builds");
         let shared = Arc::new(Shared {

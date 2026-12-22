@@ -48,7 +48,15 @@ tauri-plugin-dialog = "2"
 tauri-plugin-updater = "=2.14.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+# Trusts the operating system's certificates as well as the bundled ones, so a
+# company network that re-signs HTTPS works. The clients that only talk to
+# 127.0.0.1 turn both off, which saves them reading the system's store.
+reqwest = { version = "0.12", default-features = false, features = [
+  "blocking",
+  "rustls-tls",
+  "rustls-tls-native-roots",
+  "system-proxy",
+] }
 minisign-verify = "0.2"
 base64 = "0.22"
 sha2 = "0.10"

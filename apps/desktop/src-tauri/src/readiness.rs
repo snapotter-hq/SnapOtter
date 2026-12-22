@@ -31,6 +31,7 @@ impl ReadyProbe {
         let client = reqwest::blocking::Client::builder()
             .timeout(Duration::from_secs(1))
             .no_proxy()
+            .tls_built_in_root_certs(false)
             .build()
             .expect("a reqwest client builds");
         Self { client }
