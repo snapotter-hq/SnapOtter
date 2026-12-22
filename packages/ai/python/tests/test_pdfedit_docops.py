@@ -187,6 +187,21 @@ def test_page_labels_prefix_and_first_number(tmp_path):
     assert [doc[i].get_label() for i in range(3)] == ["A-5", "A-6", "A-7"]
 
 
+def test_page_labels_not_starting_on_the_first_page_get_a_decimal_range(tmp_path):
+    doc = open_doc(tmp_path, 3)
+    set_page_labels(doc, [{"startPageId": "p2", "style": "r", "prefix": "", "firstNumber": 1}], {"p2": 1})
+    doc = reopen(doc)
+    assert [doc[i].get_label() for i in range(3)] == ["1", "i", "ii"]
+
+
+def test_empty_page_labels_remove_them(tmp_path):
+    doc = open_doc(tmp_path, 2)
+    set_page_labels(doc, [{"startPageId": "p", "style": "r", "prefix": "", "firstNumber": 1}], {"p": 0})
+    set_page_labels(doc, [], {"p": 0})
+    doc = reopen(doc)
+    assert doc.get_page_labels() == []
+
+
 # header / footer ------------------------------------------------------------
 
 
@@ -449,6 +464,19 @@ def test_attachments_add_replace_remove(tmp_path):
     apply_attachments(doc, {"add": [{"assetId": "a2", "name": "one.txt"}], "remove": ["two.txt", "missing.txt"]}, paths)
     assert doc.embfile_names() == ["one.txt"]
     assert doc.embfile_get("one.txt") == b"second"
+
+
+def test_removing_one_attachment_keeps_the_data_of_the_others(tmp_path):
+    doc = open_doc(tmp_path, 1)
+    for name in ("a.txt", "b.txt", "c.txt"):
+        doc.embfile_add(name, name.encode() * 2, filename=name, desc=f"desc {name}")
+    doc = reopen(doc)
+    apply_attachments(doc, {"add": [], "remove": ["b.txt"]}, {})
+    doc = reopen(doc)
+    assert sorted(doc.embfile_names()) == ["a.txt", "c.txt"]
+    assert doc.embfile_get("a.txt") == b"a.txta.txt"
+    assert doc.embfile_get("c.txt") == b"c.txtc.txt"
+    assert doc.embfile_info("c.txt")["description"] == "desc c.txt"
 
 
 def test_attachment_asset_missing(tmp_path):

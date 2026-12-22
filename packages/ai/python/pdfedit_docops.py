@@ -331,27 +331,47 @@ def set_page_labels(doc, labels, page_map):
             "style": label["style"],
             "firstpagenum": int(label.get("firstNumber", 1)),
         }
+    # A label tree must cover page 0: PyMuPDF cannot read labels back otherwise
+    # (a reorder or a deleted first page can leave the first range later on).
+    if rules and 0 not in rules:
+        rules[0] = {"startpage": 0, "prefix": "", "style": "D", "firstpagenum": 1}
     doc.set_page_labels([rules[k] for k in sorted(rules)])
 
 
 def apply_attachments(doc, spec, asset_paths):
     """Remove named attachments, then add. Adding a name that exists replaces it,
     so applying the same ops twice gives the same file."""
-    existing = set(doc.embfile_names())
-    for name in spec["remove"]:
-        if name in existing:
-            doc.embfile_del(name)
-            existing.discard(name)
+    existing = list(doc.embfile_names())
+    drop = {item["name"] for item in spec["add"]} | set(spec["remove"])
+    drop &= set(existing)
+    if drop:
+        # embfile_del on any entry but the first leaves the remaining entries
+        # pointing at the wrong file data (PyMuPDF 1.27). Deleting from the front
+        # is safe, so every file is snapshotted, all are deleted, and the ones
+        # to keep are added back.
+        kept = []
+        for name in existing:
+            if name in drop:
+                continue
+            info = doc.embfile_info(name)
+            kept.append((name, doc.embfile_get(name), info))
+        while doc.embfile_names():
+            doc.embfile_del(doc.embfile_names()[0])
+        for name, data, info in kept:
+            doc.embfile_add(
+                name,
+                data,
+                filename=info.get("filename") or name,
+                ufilename=info.get("ufilename") or name,
+                desc=info.get("description") or "",
+            )
     for item in spec["add"]:
         path = asset_paths.get(item["assetId"])
         if not path or not os.path.isfile(path):
             raise InputError(f"attachment {item['name']!r} is missing", "ASSET_MISSING")
         with open(path, "rb") as f:
             data = f.read()
-        if item["name"] in existing:
-            doc.embfile_del(item["name"])
         doc.embfile_add(item["name"], data, filename=item["name"], desc=item.get("description", ""))
-        existing.add(item["name"])
 
 
 def flatten(doc):
