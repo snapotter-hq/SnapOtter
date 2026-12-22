@@ -204,6 +204,9 @@ describe("the update card", () => {
   it("keeps the reader's place when the pressed button goes away", () => {
     render(offered);
     button("primary").focus();
+    button("primary").click();
+    // Before the button is disabled: webviews drop the focus of one that is.
+    expect(host()?.shadowRoot?.activeElement).toBe(must(".card"));
     render(downloading);
     expect(host()?.shadowRoot?.activeElement).toBe(must(".card"));
   });

@@ -129,6 +129,9 @@
       button.type = "button";
       button.dataset.action = action;
       button.addEventListener("click", () => {
+        // A disabled button loses the keyboard's place; the card keeps it, so
+        // Tab goes on to the next card's buttons.
+        if (root.activeElement === button) box.focus({ preventScroll: true });
         // One press per card: the shell answers with the next one.
         for (const b of actions.children) b.disabled = true;
         signal(SIGNALS[action]);
