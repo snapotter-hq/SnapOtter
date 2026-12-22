@@ -127,9 +127,36 @@ export interface FixturePage {
   links?: Array<{ rect: [number, number, number, number]; uri: string }>;
   /** Annotations placed in unrotated page space; replies are linked to their parent by /IRT. */
   annots?: Array<{
-    type: "highlight" | "underline" | "strikeout" | "squiggly" | "note";
+    type:
+      | "highlight"
+      | "underline"
+      | "strikeout"
+      | "squiggly"
+      | "note"
+      | "ink"
+      | "square"
+      | "circle"
+      | "line"
+      | "polygon"
+      | "freetext"
+      | "stamp";
     rect?: [number, number, number, number];
     point?: [number, number];
+    /** Line and polygon vertices. */
+    points?: Array<[number, number]>;
+    /** Ink strokes. */
+    strokes?: Array<Array<[number, number]>>;
+    /** A line with an open arrowhead at its second point. */
+    arrow?: boolean;
+    /** A polygon drawn as a revision cloud. */
+    cloud?: boolean;
+    /** FreeText text. */
+    text?: string;
+    /** PyMuPDF stamp preset index. */
+    stamp?: number;
+    /** Stroke colour, 0..1 per channel. */
+    color?: [number, number, number];
+    width?: number;
     contents?: string;
     author?: string;
     replies?: Array<{ contents: string; author?: string }>;

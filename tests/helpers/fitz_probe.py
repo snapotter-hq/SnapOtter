@@ -20,8 +20,11 @@
           touches), hidden (Hidden flag), vertices (ink strokes / line points), line_ends,
           border_effect (/BE), intent (/IT), stroke, fill, width, opacity, has_appearance,
           subject, name}. Build pages may carry "annots": [{"type":
-          "highlight"|"underline"|"strikeout"|"squiggly"|"note", "rect" | "point", "contents",
-          "author", "replies": [{"contents", "author"}]}], placed before rotation.
+          "highlight"|"underline"|"strikeout"|"squiggly"|"note"|"ink"|"square"|"circle"|
+          "line"|"polygon"|"freetext"|"stamp", "rect" | "point" | "points" | "strokes",
+          "arrow", "cloud", "text" (freetext), "stamp" (preset index), "color" [r,g,b],
+          "width", "contents", "author", "replies": [{"contents", "author"}]}], placed
+          before rotation.
 """
 import json
 import sys
@@ -63,11 +66,36 @@ MARKUP_ADD = {
 
 
 def add_annot(page, spec):
-    if spec["type"] == "note":
+    kind = spec["type"]
+    pts = [fitz.Point(*p) for p in spec.get("points", [])]
+    if kind == "note":
         annot = page.add_text_annot(fitz.Point(*spec["point"]), spec.get("contents", ""))
+    elif kind == "ink":
+        annot = page.add_ink_annot([[tuple(p) for p in stroke] for stroke in spec["strokes"]])
+    elif kind == "square":
+        annot = page.add_rect_annot(fitz.Rect(*spec["rect"]))
+    elif kind == "circle":
+        annot = page.add_circle_annot(fitz.Rect(*spec["rect"]))
+    elif kind == "line":
+        annot = page.add_line_annot(pts[0], pts[1])
+        if spec.get("arrow"):
+            annot.set_line_ends(fitz.PDF_ANNOT_LE_NONE, fitz.PDF_ANNOT_LE_OPEN_ARROW)
+    elif kind == "polygon":
+        annot = page.add_polygon_annot(pts)
+        if spec.get("cloud"):
+            annot.set_border(clouds=2)
+    elif kind == "freetext":
+        annot = page.add_freetext_annot(fitz.Rect(*spec["rect"]), spec.get("text", ""), fontsize=12)
+    elif kind == "stamp":
+        annot = page.add_stamp_annot(fitz.Rect(*spec["rect"]), stamp=spec.get("stamp", 0))
     else:
-        annot = getattr(page, MARKUP_ADD[spec["type"]])(quads=fitz.Rect(*spec["rect"]))
-    annot.set_info(content=spec.get("contents", ""), title=spec.get("author", ""))
+        annot = getattr(page, MARKUP_ADD[kind])(quads=fitz.Rect(*spec["rect"]))
+    if spec.get("color") and kind not in ("freetext", "stamp"):
+        annot.set_colors(stroke=tuple(spec["color"]))
+    if spec.get("width") is not None:
+        annot.set_border(width=spec["width"])
+    contents = spec.get("contents", spec.get("text", "") if kind == "freetext" else "")
+    annot.set_info(content=contents, title=spec.get("author", ""))
     annot.update()
     for reply in spec.get("replies", []):
         r = page.add_text_annot(annot.rect.tl, reply["contents"])
