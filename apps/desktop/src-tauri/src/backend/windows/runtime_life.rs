@@ -156,6 +156,28 @@ pub fn recover_stale(
     Ok(Recovery::Terminated)
 }
 
+/// What a launch does with the distro it finds: stop a runtime a crashed
+/// shell left, then the distro. `status` and `replaced` are ready_launcher's.
+/// Its swap leaves a live runtime alone (that one's state is in /run, and
+/// its boot.sh holds the old file open), so the new scripts find it here.
+pub fn clear_stale(
+    cli: &dyn WslCli,
+    distro: &str,
+    status: &LauncherStatus,
+    replaced: bool,
+    timing: &Timing,
+    sleep: &dyn Fn(Duration),
+) -> Result<(), DistroError> {
+    let recovery = recover_stale(cli, distro, status, timing, sleep)?;
+    // A distro that held nothing stale has nothing to shut down, and the
+    // start that follows would only boot it again. New scripts can come with
+    // a new wsl.conf, which only a restart of the distro reads.
+    if recovery == Recovery::Nothing && !replaced {
+        return Ok(());
+    }
+    Distro::named(cli, distro).terminate()
+}
+
 fn refusal(status: Option<i32>, version: &str, write: &std::io::Error) -> String {
     match status {
         Some(LOCK_BUSY) => "boot.sh: a runtime is still running in the distro".into(),
@@ -553,6 +575,53 @@ mod tests {
         let got = recover_stale(&fake, D, &running, &fast(), &|_| {}).unwrap();
         assert_eq!(got, Recovery::Stopped { clean: true });
         fake.assert_done();
+    }
+
+    #[test]
+    fn a_launch_replaces_a_bad_launcher_then_stops_the_runtime_it_hid() {
+        let answer = |version: &str, running: &str, lock: &str| {
+            FakeWsl::ok(&format!(
+                "launcher={version}\nrunning={running}\ninstalled=2.4.0-r1\nboot_lock={lock}\n"
+            ))
+        };
+        let status_sh = || call(&["/opt/launcher/status.sh"]);
+        let terminate = || (vec!["--terminate", D], FakeWsl::ok(""));
+        let states: [fn() -> FakeResponse; 3] = [
+            || exit(127, "sh: /opt/launcher/status.sh: not found\n"),
+            || exit(2, "lib.sh: line 19: syntax error: unexpected end of file\n"),
+            || FakeWsl::ok("launcher=7\nrunning=yes\ninstalled=2.4.0-r1\n"),
+        ];
+        let launch = |script| {
+            let fake = FakeWsl::new(script);
+            let (status, replaced) = Distro::named(&fake, D)
+                .ready_launcher("8", &mut || Ok(()))
+                .unwrap();
+            clear_stale(&fake, D, &status, replaced, &fast(), &no_sleep).unwrap();
+            fake.assert_done();
+        };
+        for state in states {
+            for running in [true, false] {
+                let mut script = vec![
+                    (status_sh(), state()),
+                    (call(&["rm", "-rf", "/opt/.launcher-new"]), FakeWsl::ok("")),
+                    (
+                        call(&["sh", "/opt/.launcher-new/opt/launcher/refresh.sh", "8"]),
+                        FakeWsl::ok(""),
+                    ),
+                ];
+                if running {
+                    script.push((status_sh(), answer("8", "yes", "held")));
+                    script.push(stop_sh("15", true));
+                    script.push(lock(false));
+                } else {
+                    script.push((status_sh(), answer("8", "no", "free")));
+                }
+                script.push(terminate());
+                launch(script);
+            }
+        }
+        // A current launcher with nothing running costs its one status call.
+        launch(vec![(status_sh(), answer("8", "no", "free"))]);
     }
 
     #[test]

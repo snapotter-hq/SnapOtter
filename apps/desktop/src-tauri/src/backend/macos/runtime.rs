@@ -121,8 +121,12 @@ impl MacVm {
         };
         let mut out = Vec::new();
         for entry in entries {
-            let name = entry?.file_name().to_string_lossy().into_owned();
-            if valid_version(&name) && self.layout.installed_marker(&name).exists() {
+            let entry = entry?;
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if valid_version(&name)
+                && crate::backend::is_folder(&entry.path())?
+                && self.layout.installed_marker(&name).try_exists()?
+            {
                 out.push(name);
             }
         }
@@ -784,6 +788,20 @@ while True:
         ] {
             assert!(!valid_version(bad), "{bad:?}");
         }
+    }
+
+    #[test]
+    fn a_marker_that_cannot_be_read_is_an_error_and_not_a_missing_runtime() {
+        let rig = Rig::new("rt-list-err");
+        let folder = rig.vm.layout().root.join("runtimes/2.3.0-r1");
+        fs::create_dir_all(&folder).unwrap();
+        let marker = folder.join(disks::INSTALLED_MARKER);
+        std::os::unix::fs::symlink(&marker, &marker).unwrap();
+        assert!(rig.vm.installed_runtimes().is_err());
+        fs::remove_file(&marker).unwrap();
+        // Neither a missing marker nor a stray file is an error.
+        fs::write(rig.vm.layout().root.join("runtimes/2.4.0-r1"), b"").unwrap();
+        assert!(rig.vm.installed_runtimes().unwrap().is_empty());
     }
 
     #[test]

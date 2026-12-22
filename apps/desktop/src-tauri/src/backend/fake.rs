@@ -67,6 +67,19 @@ pub struct FakeBackend {
     pub remove_data_hangs: Arc<AtomicBool>,
     /// Stop attempts fail while true, like a runtime that won't exit.
     pub stop_fails: Arc<Mutex<bool>>,
+    /// How many more `installed_runtimes` calls fail, like a WSL that times
+    /// out for a while.
+    pub list_errors: Arc<Mutex<u32>>,
+    /// How many more `cleanup_stale` calls fail.
+    pub cleanup_errors: Arc<Mutex<u32>>,
+}
+
+/// Counts one scripted failure down. True while there was one left.
+fn take_failure(left: &Mutex<u32>) -> bool {
+    let mut left = left.lock().unwrap();
+    let failing = *left > 0;
+    *left = left.saturating_sub(1);
+    failing
 }
 
 impl FakeBackend {
@@ -94,6 +107,8 @@ impl FakeBackend {
             remove_data_fails: false,
             remove_data_hangs: Arc::new(AtomicBool::new(false)),
             stop_fails: Arc::new(Mutex::new(false)),
+            list_errors: Arc::default(),
+            cleanup_errors: Arc::default(),
         }
     }
 
@@ -196,6 +211,9 @@ impl Backend for FakeBackend {
         Ok(self.prereq_outcome.clone())
     }
     fn installed_runtimes(&self) -> Result<Vec<String>, BackendError> {
+        if take_failure(&self.list_errors) {
+            return Err(BackendError::new("wsl_launcher_failed", "fake list"));
+        }
         Ok(self.installed.lock().unwrap().clone())
     }
     fn install_runtime(
@@ -271,6 +289,9 @@ impl Backend for FakeBackend {
     }
     fn cleanup_stale(&self) -> Result<(), BackendError> {
         self.note("cleanup_stale".into());
+        if take_failure(&self.cleanup_errors) {
+            return Err(BackendError::new("wsl_launcher_failed", "fake cleanup"));
+        }
         Ok(())
     }
     fn start(&self, req: &BootRequest<'_>) -> Result<Box<dyn RuntimeHandle>, BackendError> {

@@ -5,7 +5,15 @@ import { estimate, failureCopy, fill, formatSize, isWslSetupFailure } from "./te
 import { windowsPrereqView } from "./windows/prereq-view.js";
 import { WindowsPrereqCard } from "./windows/WindowsPrereqCard.js";
 
-export function Diagnostics({ t, onBack }: { t: DesktopStrings; onBack?: () => void }) {
+export function Diagnostics({
+  t,
+  onBack,
+  canRepair = true,
+}: {
+  t: DesktopStrings;
+  onBack?: () => void;
+  canRepair?: boolean;
+}) {
   const [tail, setTail] = useState("");
   const [report, setReport] = useState("");
   const [copied, setCopied] = useState(false);
@@ -36,21 +44,23 @@ export function Diagnostics({ t, onBack }: { t: DesktopStrings; onBack?: () => v
         <button type="button" className="secondary" data-testid="diagnostics-copy" onClick={copy}>
           {copied ? t.diagnostics.copied : t.diagnostics.copy}
         </button>
-        <button
-          type="button"
-          className="secondary"
-          data-testid="diagnostics-repair"
-          onClick={() => shell.repair()}
-        >
-          {t.diagnostics.repair}
-        </button>
+        {canRepair && (
+          <button
+            type="button"
+            className="secondary"
+            data-testid="diagnostics-repair"
+            onClick={() => shell.repair()}
+          >
+            {t.diagnostics.repair}
+          </button>
+        )}
         {onBack && (
           <button type="button" className="primary" data-testid="diagnostics-back" onClick={onBack}>
             {t.diagnostics.back}
           </button>
         )}
       </div>
-      <p className="muted">{t.diagnostics.repairHint}</p>
+      {canRepair && <p className="muted">{t.diagnostics.repairHint}</p>}
     </details>
   );
 }
@@ -258,7 +268,9 @@ export function Problem({
           <p>{t.failure[copy.body]}</p>
           <p className="mono muted">{fill(t.failure.code, { code: state.code })}</p>
           <Retry t={t} />
-          <Diagnostics t={t} />
+          {/* The shell couldn't tell whether the runtime is installed, and it
+              most likely is, so don't offer to download it again. */}
+          <Diagnostics t={t} canRepair={state.code !== "runtime_check_failed"} />
         </Card>
       );
     }

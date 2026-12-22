@@ -35,6 +35,17 @@ pub mod macos;
 #[cfg(test)]
 pub mod fake;
 
+/// Whether `path` is a folder. Gone is a no; any other error is returned,
+/// since it says nothing about what is there.
+#[cfg(unix)]
+fn is_folder(path: &Path) -> std::io::Result<bool> {
+    match std::fs::metadata(path) {
+        Ok(meta) => Ok(meta.is_dir()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
 /// `SNAPOTTER_RUNTIME_BACKEND` (apps/api/src/lib/desktop-host-info.ts).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum BackendKind {

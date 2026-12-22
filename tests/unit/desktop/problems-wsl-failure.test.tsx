@@ -21,6 +21,30 @@ function failed(code: string, relaunch = false): ShellState {
   return { phase: "failed", stage: "prereq", code, log_tail: [], relaunch };
 }
 
+describe("the card for a runtime check that keeps failing", () => {
+  const card = (code: string) =>
+    render(
+      <Problem
+        state={{ phase: "failed", stage: "vm_boot", code, log_tail: [], relaunch: false }}
+        t={en.desktop}
+        locale="en"
+      />,
+    );
+
+  it("has Retry and the log but no offer to download the runtime again", () => {
+    card("runtime_check_failed");
+    expect(screen.getByTestId("retry")).toBeTruthy();
+    expect(screen.getByText(en.desktop.diagnostics.log)).toBeTruthy();
+    expect(screen.queryByTestId("diagnostics-repair")).toBeNull();
+    expect(screen.queryByText(en.desktop.diagnostics.repairHint)).toBeNull();
+  });
+
+  it("leaves Repair on other start failures", () => {
+    card("runtime_exited");
+    expect(screen.getByTestId("diagnostics-repair")).toBeTruthy();
+  });
+});
+
 describe("the failed prerequisite card", () => {
   it("names WSL setup, not Linux's permission, when a WSL step fails", () => {
     render(<Problem state={failed("wsl_error")} t={en.desktop} locale="en" />);

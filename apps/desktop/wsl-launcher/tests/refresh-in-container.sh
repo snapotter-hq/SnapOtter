@@ -83,6 +83,39 @@ tar -xpf "$TAR" -C "$D" opt/launcher
 sed -i '$d' "$D/opt/launcher/SHA256SUMS"
 recovers "a short SHA256SUMS"
 
+echo "--- a broken launcher with a crashed session's runtime still up"
+status_of() { in_distro /opt/launcher/status.sh 2>/dev/null | sed -n "s/^$1=//p"; }
+new_distro
+mount -t proc proc "$D/proc"
+mkdir -p "$D/run/snapotter-launcher"
+# Stands in for boot.sh: PID 1 of its own PID namespace, holding the lock.
+# exec, so $! is unshare and its only child is the init.
+(exec chroot "$D" /bin/sh -c 'exec 9>/run/snapotter-launcher/boot.lock; flock 9
+  exec unshare --pid --fork /bin/sh -c "trap \"exit 0\" TERM; while :; do sleep 1; done"') &
+runtime=$!
+init=
+tries=0
+while [ -z "$init" ] && [ "$tries" -lt 50 ]; do
+  # Before it becomes unshare, its child is flock.
+  [ "$(cat "/proc/$runtime/comm" 2>/dev/null)" != unshare ] ||
+    init=$(tr -d ' ' <"/proc/$runtime/task/$runtime/children")
+  [ -n "$init" ] || sleep 0.1
+  tries=$((tries + 1))
+done
+check "a live runtime: it started" yes "$([ -n "$init" ] && echo yes || echo no)"
+echo "$init" >"$D/run/snapotter-launcher/init.pid"
+rm "$D/opt/launcher/status.sh"
+recovers "a live runtime"
+check "a live runtime: it survived the swap" yes "$(kill -0 "$init" 2>/dev/null && echo yes || echo no)"
+check "a live runtime: the new status.sh finds it" "yes held" "$(status_of running) $(status_of boot_lock)"
+in_distro /opt/launcher/stop.sh 15
+check "a live runtime: the new stop.sh stops it cleanly" 0 "$?"
+check "a live runtime: nothing is left running" "no free" "$(status_of running) $(status_of boot_lock)"
+# unshare ignores TERM, so a failed stop would leave this waiting for good.
+kill -9 ${init:-"$runtime"} 2>/dev/null
+wait "$runtime" 2>/dev/null
+umount "$D/proc"
+
 echo "--- the unpack cut short"
 first=$(tar -tRf "$TAR" | sed -n 's/^block \([0-9]*\): opt\/launcher\/.*/\1/p' | head -1)
 last=$(tar -tRf "$TAR" | sed -n 's/^block \([0-9]*\): opt\/launcher\/.*/\1/p' | tail -1)

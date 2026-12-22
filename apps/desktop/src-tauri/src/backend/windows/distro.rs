@@ -97,9 +97,8 @@ pub fn remove_data(cli: &dyn WslCli, root: &Path) -> Result<(), DistroError> {
         }
     };
     let mut remove_install_dir = true;
-    let exists = match d.exists() {
+    let exists = match d.is_registered() {
         Ok(v) => v,
-        Err(DistroError::Wsl(WslErrorKind::WslNotInstalled)) => false,
         Err(e) => {
             note(format!("listing distros: {e}"));
             remove_install_dir = false;
@@ -335,6 +334,15 @@ impl<'a> Distro<'a> {
             // No distros at all (W21 confirms the symbol on a clean PC).
             WslErrorKind::Other(code) if code == "WSL_E_DEFAULT_DISTRO_NOT_FOUND" => Ok(false),
             kind => Err(DistroError::Wsl(kind)),
+        }
+    }
+
+    /// `exists`, with a machine that has no WSL at all counted as not having
+    /// the distro. Any other error means nobody could tell.
+    pub fn is_registered(&self) -> Result<bool, DistroError> {
+        match self.exists() {
+            Err(DistroError::Wsl(WslErrorKind::WslNotInstalled)) => Ok(false),
+            answer => answer,
         }
     }
 
@@ -923,6 +931,25 @@ mod tests {
                 .is_err());
             fake.assert_done();
         }
+    }
+
+    #[test]
+    fn a_missing_distro_or_wsl_is_not_registered_and_other_errors_are_kept() {
+        let ask = |answer| {
+            let fake = FakeWsl::new(vec![(vec!["--list", "--quiet"], answer)]);
+            let got = Distro::new(&fake).is_registered();
+            fake.assert_done();
+            got
+        };
+        assert!(ask(FakeWsl::ok("Ubuntu\r\nSnapOtter\r\n")).unwrap());
+        assert!(!ask(FakeWsl::ok("Ubuntu\r\n")).unwrap());
+        assert!(!ask(FakeResponse::NotInstalled).unwrap());
+        assert!(!ask(FakeWsl::fail(
+            "Error code: Wsl/WSL_E_DEFAULT_DISTRO_NOT_FOUND"
+        ))
+        .unwrap());
+        assert!(ask(FakeResponse::TimedOut).is_err());
+        assert!(ask(FakeWsl::fail("Error code: Wsl/Service/E_UNEXPECTED")).is_err());
     }
 
     #[test]
