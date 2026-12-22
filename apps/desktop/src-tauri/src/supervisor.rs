@@ -645,9 +645,8 @@ impl Supervisor {
         let since = Instant::now();
         let mut attempt = 0;
         loop {
-            // A launch that couldn't clean up tries again before it boots,
-            // or the leftover runtime would show up as a busy port. With a
-            // handle, the runtime is this session's and `boot` stops it.
+            // It also repairs a launcher the list needs. With a handle, the
+            // runtime is this session's and `boot` stops it.
             if self.cleanup_due && self.handle.is_none() {
                 self.cleanup_stale();
             }
@@ -1238,6 +1237,10 @@ impl Supervisor {
             if !self.handle_prereq_result(prereq_result) {
                 return;
             }
+        }
+        // Every boot comes through here, and no runtime of this session is up.
+        if self.cleanup_due {
+            self.cleanup_stale();
         }
         if let Ok(free) = self.backend.free_disk_bytes() {
             if preflight::disk_level(free) == DiskLevel::Stop {
@@ -2341,6 +2344,56 @@ mod tests {
             2,
             "{log:?}"
         );
+        quit(&r);
+    }
+
+    /// The last cleanup came after the last failure to list, so the boot
+    /// found no leftover runtime.
+    fn assert_cleaned_up_before_the_start(r: &Rig) {
+        let log = r.calls.lock().unwrap().log.clone();
+        let checked = log.iter().position(|l| l == "check_prereqs").unwrap();
+        let cleaned = log.iter().rposition(|l| l == "cleanup_stale").unwrap();
+        let start = log.iter().position(|l| l.starts_with("start ")).unwrap();
+        assert!(checked < cleaned && cleaned < start, "{log:?}");
+    }
+
+    #[test]
+    fn a_check_that_only_clears_at_the_last_try_cleans_up_before_the_boot() {
+        let r = rig(
+            |b| b.list_errors = failing(LIST_ATTEMPTS),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_cleaned_up_before_the_start(&r);
+        quit(&r);
+    }
+
+    #[test]
+    fn setup_that_finds_the_runtime_cleans_up_before_the_boot() {
+        let r = rig(
+            |b| {
+                b.list_errors = failing(LIST_ATTEMPTS);
+                b.installed.lock().unwrap().push("2.2.0-r1".into());
+            },
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.installed.lock().unwrap().push(V.into());
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_cleaned_up_before_the_start(&r);
+        quit(&r);
+    }
+
+    #[test]
+    fn an_install_after_a_failed_cleanup_cleans_up_before_the_boot() {
+        let r = rig(|b| b.cleanup_errors = failing(1), |_| {}, true);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_cleaned_up_before_the_start(&r);
         quit(&r);
     }
 
