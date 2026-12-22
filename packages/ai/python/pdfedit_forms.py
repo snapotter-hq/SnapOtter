@@ -72,12 +72,17 @@ def _read_fields(doc):
 
 
 def _write_fields(doc, xrefs):
+    """Write /AcroForm /Fields. A path-style xref_set_key through an indirect
+    AcroForm stores the array as a string, so the AcroForm object is addressed
+    directly when it is indirect."""
     cat = _catalog(doc)
-    kind, value = doc.xref_get_key(cat, "AcroForm/Fields")
-    if kind == "xref":
-        doc.update_object(int(value.split()[0]), _ref_list(xrefs))
+    kind, value = doc.xref_get_key(cat, "AcroForm")
+    owner, path = (int(value.split()[0]), "Fields") if kind == "xref" else (cat, "AcroForm/Fields")
+    fkind, fvalue = doc.xref_get_key(owner, path)
+    if fkind == "xref":
+        doc.update_object(int(fvalue.split()[0]), _ref_list(xrefs))
     else:
-        doc.xref_set_key(cat, "AcroForm/Fields", _ref_list(xrefs))
+        doc.xref_set_key(owner, path, _ref_list(xrefs))
 
 
 def _add_to_fields(doc, xref):

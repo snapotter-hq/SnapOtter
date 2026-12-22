@@ -495,3 +495,39 @@ def test_indirect_fields_array_is_updated(tmp_path):
     path, doc = reopen(doc, tmp_path)
     assert sorted(widgets(doc)) == ["agree", "choice", "country", "fresh", "tags"]
     assert "fresh" in inspect_widgets(path)
+
+
+def _nested_form_pdf(tmp_path):
+    """A text field "name" under a /T-only parent "person", with an INDIRECT
+    AcroForm dictionary (what most real-world forms have)."""
+    doc = fitz.open()
+    page = doc.new_page()
+    w = fitz.Widget()
+    w.field_type = fitz.PDF_WIDGET_TYPE_TEXT
+    w.field_name = "name"
+    w.rect = fitz.Rect(72, 100, 272, 120)
+    kid = page.add_widget(w).xref
+    parent = doc.get_new_xref()
+    doc.update_object(parent, f"<</T(person)/Kids[{kid} 0 R]>>")
+    doc.xref_set_key(kid, "Parent", f"{parent} 0 R")
+    cat = doc.pdf_catalog()
+    form = doc.get_new_xref()
+    doc.update_object(form, f"<</Fields[{parent} 0 R]/DA(/Helv 0 Tf 0 g)>>")
+    doc.xref_set_key(cat, "AcroForm", f"{form} 0 R")
+    path = os.path.join(str(tmp_path), "nested.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def test_replacing_a_nested_field_under_an_indirect_acroform(tmp_path):
+    doc = fitz.open(_nested_form_pdf(tmp_path))
+    page = doc[0]
+    old = next(w for w in page.widgets() if w.field_name == "person.name").xref
+    # editing the only kid empties its parent, which is dropped from /Fields
+    create_fields(page, [field("text", "person.name", replacesXref=old, defaultValue="x")], [])
+    path, doc = reopen(doc, tmp_path)
+    assert [w.field_name for w in doc[0].widgets()] == ["person.name"]
+    kind, value = doc.xref_get_key(doc.pdf_catalog(), "AcroForm/Fields")
+    assert kind == "array" and value.count("0 R") == 1
+    qpdf_clean(path)
