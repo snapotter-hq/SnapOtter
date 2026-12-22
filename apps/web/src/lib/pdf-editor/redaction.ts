@@ -58,13 +58,14 @@ export function areaRedaction(
   style: RedactionStyle,
   id: string,
 ): RedactionObject {
-  return { id, pageId, type: "redaction", rects: [rect], ...style };
+  return { id, pageId, type: "redaction", rects: [rect], source: "area", ...style };
 }
 
 /**
  * Marks over quads (a text selection or a search match): one object per page,
  * one box per quad, the box being the quad's bounds. Pages whose quads have
- * no area are skipped.
+ * no area are skipped. They are "text" marks: the server removes only the
+ * characters under them, so lines above and below survive.
  */
 export function quadRedactions(
   pages: readonly { pageId: string; quads: readonly (readonly Point[])[] }[],
@@ -75,7 +76,14 @@ export function quadRedactions(
   for (const page of pages) {
     const rects = page.quads.map((quad) => quadBounds(quad)).filter(hasArea);
     if (rects.length === 0) continue;
-    out.push({ id: newId(), pageId: page.pageId, type: "redaction", rects, ...style });
+    out.push({
+      id: newId(),
+      pageId: page.pageId,
+      type: "redaction",
+      rects,
+      source: "text",
+      ...style,
+    });
   }
   return out;
 }

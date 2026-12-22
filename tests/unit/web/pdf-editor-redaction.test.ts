@@ -66,6 +66,7 @@ describe("building marks", () => {
       pageId: "p1",
       type: "redaction",
       rects: [rect],
+      source: "area",
       fill: "#000000",
       overlayText: "REDACTED",
     });
@@ -85,6 +86,7 @@ describe("building marks", () => {
     expect(marks[0]).toMatchObject({
       id: "r1",
       pageId: "p1",
+      source: "text",
       rects: [
         { x0: 10, y0: 100, x1: 60, y1: 114 },
         { x0: 10, y0: 120, x1: 40, y1: 134 },
