@@ -114,7 +114,8 @@ export function deleteReply(target: CommentTarget, replyId: string): void {
 export function deleteAnnotation(target: CommentTarget): void {
   const store = usePdfEditorStore.getState();
   if (target.kind === "object") {
-    store.removeObjects([target.objectId]);
+    // An object replacing an annotation of the PDF deletes that annotation too.
+    store.deleteObjects([target.objectId]);
     return;
   }
   const patch = findPatch(target.pageId, target.xref);

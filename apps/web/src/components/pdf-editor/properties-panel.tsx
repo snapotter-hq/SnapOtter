@@ -3,7 +3,11 @@ import { type ComponentType, useMemo } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { isMarkupSubtype } from "@/lib/pdf-editor/markup";
 import { cn } from "@/lib/utils";
-import { type PdfEditorToolId, usePdfEditorStore } from "@/stores/pdf-editor-store";
+import {
+  type PdfEditorToolId,
+  selectEditableObjects,
+  usePdfEditorStore,
+} from "@/stores/pdf-editor-store";
 import { CropProperties } from "./properties/crop-properties";
 import {
   EraserToolProperties,
@@ -29,7 +33,7 @@ const DRAW_TOOL_PANELS: Partial<Record<PdfEditorToolId, ComponentType>> = {
 /** The right column (or phone sheet): the section registered for the selection. */
 export function PropertiesPanel({ className }: { className?: string }) {
   const { t } = useTranslation();
-  const objects = usePdfEditorStore((s) => s.doc.objects);
+  const objects = usePdfEditorStore(selectEditableObjects);
   const selection = usePdfEditorStore((s) => s.selection);
   const selected = useMemo(() => {
     const byId = new Map(objects.map((object) => [object.id, object]));

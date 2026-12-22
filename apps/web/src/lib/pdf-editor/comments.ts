@@ -301,22 +301,33 @@ export function collectComments(
     for (const object of objectsByPage.get(ref.id) ?? []) {
       const meta = object.meta ?? EMPTY_META;
       const target: CommentTarget = { kind: "object", objectId: object.id };
+      // An edited copy of an existing annotation keeps its author, date and replies on save.
+      const original = object.replacesXref
+        ? page?.annots.find((a) => a.xref === object.replacesXref)
+        : undefined;
+      const authors =
+        page && original ? existingThread(page, original, children ?? undefined).authors : null;
       out.push({
         key: targetKey(target),
         target,
         pageId: ref.id,
         pageIndex: index,
         kind: kindOfObject(object),
-        author: user,
-        date: meta.createdAt ?? null,
+        author: original ? original.author : user,
+        date: original
+          ? parsePdfDate(original.created || original.modified)
+          : (meta.createdAt ?? null),
         contents: meta.contents,
-        replies: meta.replies.map((reply) => ({
-          id: reply.id,
-          contents: reply.contents,
-          createdAt: reply.createdAt || null,
-          author: user,
-          editable: true,
-        })),
+        replies: meta.replies.map((reply) => {
+          const author = authors?.get(reply.id);
+          return {
+            id: reply.id,
+            contents: reply.contents,
+            createdAt: reply.createdAt || null,
+            author: author ?? user,
+            editable: author === undefined,
+          };
+        }),
         status: meta.status,
         pending: true,
         bounds: objectBounds(object),

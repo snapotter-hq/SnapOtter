@@ -37,7 +37,9 @@ export function objectCaps(object: EditObject): ObjectCaps {
     case "note":
     case "markup":
       return MOVE_ONLY;
+    // An existing annotation shown from its appearance moves and resizes by its rect.
     case "annotPatch":
+      return object.rect ? BOX : HIDDEN;
     case "annotDelete":
       return HIDDEN;
     default:

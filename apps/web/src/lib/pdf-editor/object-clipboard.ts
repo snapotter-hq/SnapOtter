@@ -1,5 +1,6 @@
 import type { EditObject, Point, Rect } from "@snapotter/shared";
 import { isCopyableObject } from "./doc-commands";
+import { detachedCopy } from "./existing-annots";
 import { objectBounds, unionRects } from "./hit-test";
 import { type IdFactory, newId } from "./ids";
 import { translateObject } from "./object-transform";
@@ -28,10 +29,13 @@ export function cloneObjects(
   offset: Point,
   ids: IdFactory = newId,
 ): EditObject[] {
-  return objects.filter(isClipboardObject).map((object) => {
-    const copy = structuredClone(object);
-    return translateObject({ ...copy, id: ids(), pageId }, offset.x, offset.y);
-  });
+  return objects
+    .map(detachedCopy)
+    .filter(isClipboardObject)
+    .map((object) => {
+      const copy = structuredClone(object);
+      return translateObject({ ...copy, id: ids(), pageId }, offset.x, offset.y);
+    });
 }
 
 interface ClipboardState {
@@ -45,7 +49,11 @@ interface ClipboardState {
 let clipboard: ClipboardState = { objects: [], pastes: 0 };
 
 export function copyToClipboard(objects: readonly EditObject[]): number {
-  const copyable = objects.filter(isClipboardObject).map((object) => structuredClone(object));
+  // A copy of an annotation already in the PDF is a new annotation (see detachedCopy).
+  const copyable = objects
+    .map(detachedCopy)
+    .filter(isClipboardObject)
+    .map((object) => structuredClone(object));
   if (copyable.length === 0) return 0;
   clipboard = { objects: copyable, pastes: 0 };
   return copyable.length;

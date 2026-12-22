@@ -12,7 +12,8 @@ import {
   filterComments,
   groupByPage,
 } from "@/lib/pdf-editor/comments";
-import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { displayIdOf } from "@/lib/pdf-editor/existing-annots";
+import { selectExistingDisplays, usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { deleteAnnotation } from "../comment-actions";
 import { useCommentStore } from "../comment-store";
 import { CommentThreadEditor, useCommentEntries } from "../comment-thread";
@@ -51,16 +52,20 @@ function focusViewport() {
 }
 
 /**
- * Jump to an annotation: scroll its page into view and select it when it is
- * an object. With `focus`, keyboard focus moves to the page, so the selection
+ * Jump to an annotation: scroll its page into view and select it (an
+ * annotation already in the PDF through its display). With `focus`, keyboard focus moves to the page, so the selection
  * shows its focus ring and the arrow keys act on it.
  */
 function useJump(onSelectPage: (index: number) => void) {
   return (entry: CommentEntry, focus: boolean) => {
     const store = usePdfEditorStore.getState();
-    if (entry.target.kind === "object") {
+    const id =
+      entry.target.kind === "object"
+        ? entry.target.objectId
+        : displayIdOf(selectExistingDisplays(store), entry.target.pageId, entry.target.xref);
+    if (id) {
       if (store.tool !== "select") store.setTool("select");
-      store.select([entry.target.objectId]);
+      store.select([id]);
     } else {
       store.select([]);
     }

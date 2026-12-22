@@ -1,5 +1,6 @@
 import type { EditObject } from "@snapotter/shared";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useCommentTargetOf } from "../comment-open";
 import { CommentThreadEditor, useCommentEntry } from "../comment-thread";
 import { Section, SectionStack } from "./controls";
 import type { PropertySectionProps } from "./registry";
@@ -11,7 +12,8 @@ import type { PropertySectionProps } from "./registry";
  */
 export function CommentSection({ object }: { object: EditObject }) {
   const { t } = useTranslation();
-  const entry = useCommentEntry({ kind: "object", objectId: object.id });
+  const target = useCommentTargetOf(object);
+  const entry = useCommentEntry(target);
   if (!entry) return null;
   return (
     <Section title={t.pdfEditor.comments.title}>

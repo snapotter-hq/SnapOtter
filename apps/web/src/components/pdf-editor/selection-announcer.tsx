@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
-import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { selectEditableObjects, usePdfEditorStore } from "@/stores/pdf-editor-store";
 
 /**
  * Screen reader feedback for the object selection ("Text box selected"),
@@ -12,7 +12,7 @@ export function SelectionAnnouncer() {
   const { t } = useTranslation();
   const labels = t.pdfEditor.selection;
   const selection = usePdfEditorStore((s) => s.selection);
-  const objects = usePdfEditorStore((s) => s.doc.objects);
+  const objects = usePdfEditorStore(selectEditableObjects);
   const spokeRef = useRef(false);
 
   const message = useMemo(() => {
@@ -20,7 +20,11 @@ export function SelectionAnnouncer() {
     spokeRef.current = true;
     if (selection.length > 1) return format(labels.announceMany, { count: selection.length });
     const object = objects.find((o) => o.id === selection[0]);
-    return object ? format(labels.announceOne, { object: labels.types[object.type] }) : "";
+    if (!object) return "";
+    // A patch in the selection is an annotation of the PDF shown from its appearance.
+    const name =
+      object.type === "annotPatch" ? labels.existingAnnotation : labels.types[object.type];
+    return format(labels.announceOne, { object: name });
   }, [selection, objects, labels]);
 
   return (

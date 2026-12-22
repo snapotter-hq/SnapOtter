@@ -1,9 +1,10 @@
 import type { EditObject, EditObjectType } from "@snapotter/shared";
 import type { ComponentType } from "react";
-import { useCommentStore } from "../comment-store";
+import { openCommentFor } from "../comment-open";
 import { startTextEditing, useEditingStore } from "../editing-store";
 import type { PageGeometry } from "../page-geometry-context";
 import { startEditingTextEdit } from "../text-edit-actions";
+import { AppearanceObject } from "./appearance-object";
 import { GenericObject } from "./generic-object";
 import { ImageObject } from "./image-object";
 import { InkObject } from "./ink-object";
@@ -61,6 +62,7 @@ export const OBJECT_RENDERERS: Partial<Record<EditObjectType, ComponentType<Obje
     shape: ShapeObject,
     stamp: StampObject,
     measure: MeasureObject,
+    annotPatch: AppearanceObject,
   };
 
 export function objectRenderer(type: EditObjectType): ComponentType<ObjectRendererProps> {
@@ -76,12 +78,13 @@ export const OBJECT_ACTIVATORS: Partial<Record<EditObjectType, (object: EditObje
   textEdit: (object) => {
     if (object.type === "textEdit") startEditingTextEdit(object);
   },
+  annotPatch: openCommentFor,
   link: (object) =>
     useEditingStore.getState().openLinkDialog({ mode: "edit", objectId: object.id }),
-  note: (object) => useCommentStore.getState().openPopup(object.id),
-  markup: (object) => useCommentStore.getState().openPopup(object.id),
-  ink: (object) => useCommentStore.getState().openPopup(object.id),
-  shape: (object) => useCommentStore.getState().openPopup(object.id),
-  stamp: (object) => useCommentStore.getState().openPopup(object.id),
-  measure: (object) => useCommentStore.getState().openPopup(object.id),
+  note: openCommentFor,
+  markup: openCommentFor,
+  ink: openCommentFor,
+  shape: openCommentFor,
+  stamp: openCommentFor,
+  measure: openCommentFor,
 };

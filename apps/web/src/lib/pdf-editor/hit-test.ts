@@ -137,6 +137,8 @@ export function objectShape(object: EditObject): HitShape | null {
         width: object.width,
       };
     case "annotPatch":
+      // An existing annotation drawn from its appearance (existing-annots.ts).
+      return object.rect ? { kind: "rect", rect: object.rect, rotation: 0 } : null;
     case "annotDelete":
       return null;
   }

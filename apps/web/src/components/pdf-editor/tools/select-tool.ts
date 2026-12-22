@@ -29,7 +29,7 @@ import {
   snapMove,
   snapTargets,
 } from "@/lib/pdf-editor/snapping";
-import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { selectEditableObjects, usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { OBJECT_ACTIVATORS } from "../objects/registry";
 import type { PageGeometry } from "../page-geometry-context";
 import { useSelectionOverlay } from "../selection-overlay-store";
@@ -95,14 +95,19 @@ function toU(g: { page: HTMLElement; geometry: PageGeometry }, clientX: number, 
   return applyMatrix(g.geometry.viewportToU, { x: clientX - box.left, y: clientY - box.top });
 }
 
+/** The page's objects, the PDF's own annotations included. */
 function pageObjects(pageId: string): EditObject[] {
-  return usePdfEditorStore.getState().doc.objects.filter((object) => object.pageId === pageId);
+  return selectEditableObjects(usePdfEditorStore.getState()).filter(
+    (object) => object.pageId === pageId,
+  );
 }
 
 function selectedOnPage(pageId: string): EditObject[] {
-  const { selection, doc } = usePdfEditorStore.getState();
-  const wanted = new Set(selection);
-  return doc.objects.filter((object) => object.pageId === pageId && wanted.has(object.id));
+  const state = usePdfEditorStore.getState();
+  const wanted = new Set(state.selection);
+  return selectEditableObjects(state).filter(
+    (object) => object.pageId === pageId && wanted.has(object.id),
+  );
 }
 
 function clearTextSelection() {
@@ -455,7 +460,7 @@ export function selectPageDoubleClick(event: ReactMouseEvent<HTMLElement>): void
   const store = usePdfEditorStore.getState();
   if (store.tool !== "select") return;
   const id = hitId(event.target as Element);
-  const object = id ? store.doc.objects.find((o) => o.id === id) : undefined;
+  const object = id ? selectEditableObjects(store).find((o) => o.id === id) : undefined;
   const activate = object && OBJECT_ACTIVATORS[object.type];
   if (!object || !activate) return;
   event.preventDefault();

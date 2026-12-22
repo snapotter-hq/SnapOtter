@@ -28,10 +28,17 @@ import {
   setPages,
   updateDocumentOps,
   updateExport,
-  updateObject,
-  updateObjects,
   type ZOrderMove,
 } from "@/lib/pdf-editor/doc-commands";
+import {
+  clearExistingDisplayCache,
+  deleteWithExisting,
+  displayById,
+  type ExistingDisplay,
+  editableObjects,
+  existingDisplays,
+  updateWithExisting,
+} from "@/lib/pdf-editor/existing-annots";
 import { type Command, createHistory, type History } from "./pdf-editor-history";
 
 export const PDF_EDITOR_TOOLS = [
@@ -165,6 +172,11 @@ interface PdfEditorState {
   /** Restack objects within their page (z-order is array order). */
   reorderObjects: (ids: readonly string[], move: ZOrderMove) => void;
   removeObjects: (ids: readonly string[], options?: CoalesceOptions) => void;
+  /**
+   * Delete objects the user picked: an annotation already in the PDF (or an
+   * object replacing one) becomes an annotDelete instead of showing again.
+   */
+  deleteObjects: (ids: readonly string[], options?: CoalesceOptions) => void;
   setPages: (pages: PageRef[]) => void;
   /** Crop (or, with null, uncrop) pages as one undoable step. */
   cropPages: (updates: ReadonlyMap<string, Rect | null>) => void;
@@ -270,16 +282,22 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
 
   /** Drop selected ids that no longer exist after the document changed. */
   const prunedSelection = (doc: EditDocument, selection: string[]) => {
-    const ids = new Set(doc.objects.map((object) => object.id));
+    const ids = new Set(
+      selectEditableObjects({ doc, inspect: get().inspect }).map((object) => object.id),
+    );
     const kept = selection.filter((id) => ids.has(id));
     return kept.length === selection.length ? selection : kept;
   };
+
+  const displaysFor = (doc: EditDocument) =>
+    selectExistingDisplayMap({ doc, inspect: get().inspect });
 
   return {
     ...freshState(),
 
     openSession: ({ session, inspectDocument, pages, inspectPages = [] }) => {
       history = createHistory();
+      clearExistingDisplayCache();
       set({
         ...freshState(),
         session,
@@ -292,6 +310,7 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
     },
     closeSession: () => {
       history = createHistory();
+      clearExistingDisplayCache();
       set(freshState());
     },
     setSessionId: (id) =>
@@ -325,11 +344,18 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
         (doc) => addObjects(doc, objects),
         options?.select ? { select: objects.map((object) => object.id) } : {},
       ),
-    updateObject: (id, patch, options) => commit((doc) => updateObject(doc, id, patch), options),
-    updateObjects: (updates, options) => commit((doc) => updateObjects(doc, updates), options),
+    updateObject: (id, patch, options) =>
+      commit((doc) => updateWithExisting(doc, displaysFor(doc), [{ id, patch }]), options),
+    updateObjects: (updates, options) =>
+      commit((doc) => updateWithExisting(doc, displaysFor(doc), updates), options),
     reorderObjects: (ids, move) => commit((doc) => reorderObjects(doc, ids, move)),
     removeObjects: (ids, options) =>
       commit((doc) => removeObjects(doc, ids), { ...options, pruneSelection: true }),
+    deleteObjects: (ids, options) =>
+      commit((doc) => deleteWithExisting(doc, displaysFor(doc), ids), {
+        ...options,
+        pruneSelection: true,
+      }),
     setPages: (pages) =>
       commit((doc) => {
         const current = new Set(doc.pages.map((page) => page.id));
@@ -441,3 +467,82 @@ export function selectObjectsByPage(
 }
 
 export const EMPTY_PAGE_OBJECTS = EMPTY_OBJECTS;
+
+type DisplayState = Pick<PdfEditorState, "doc" | "inspect">;
+
+let displayMemo: {
+  pages: unknown;
+  objects: unknown;
+  inspect: unknown;
+  displays: ExistingDisplay[];
+  byId: Map<string, ExistingDisplay>;
+  editable: EditObject[];
+} | null = null;
+
+function displayState(state: DisplayState) {
+  const { doc, inspect } = state;
+  if (
+    displayMemo &&
+    displayMemo.pages === doc.pages &&
+    displayMemo.objects === doc.objects &&
+    displayMemo.inspect === inspect.pages
+  ) {
+    return displayMemo;
+  }
+  const displays = existingDisplays(doc, inspect.pages);
+  displayMemo = {
+    pages: doc.pages,
+    objects: doc.objects,
+    inspect: inspect.pages,
+    displays,
+    byId: displayById(displays),
+    editable: editableObjects(doc, displays),
+  };
+  return displayMemo;
+}
+
+/** The PDF's own annotations still shown on the overlay (see existing-annots.ts). */
+export function selectExistingDisplays(state: DisplayState): readonly ExistingDisplay[] {
+  return displayState(state).displays;
+}
+
+export function selectExistingDisplayMap(
+  state: DisplayState,
+): ReadonlyMap<string, ExistingDisplay> {
+  return displayState(state).byId;
+}
+
+/**
+ * Every object the select tool can pick, existing annotations included, in
+ * z-order. Use it wherever the user's selection is resolved to objects.
+ */
+export function selectEditableObjects(state: DisplayState): readonly EditObject[] {
+  return displayState(state).editable;
+}
+
+let editableCachedFor: readonly EditObject[] | null = null;
+let editablePages = new Map<string, readonly EditObject[]>();
+
+/** selectEditableObjects grouped by page, with the same reuse rules as selectObjectsByPage. */
+export function selectEditableObjectsByPage(
+  state: DisplayState,
+): ReadonlyMap<string, readonly EditObject[]> {
+  const objects = selectEditableObjects(state);
+  if (objects === editableCachedFor) return editablePages;
+  const grouped = new Map<string, EditObject[]>();
+  for (const object of objects) {
+    const list = grouped.get(object.pageId);
+    if (list) list.push(object);
+    else grouped.set(object.pageId, [object]);
+  }
+  const next = new Map<string, readonly EditObject[]>();
+  for (const [pageId, list] of grouped) {
+    const previous = editablePages.get(pageId);
+    const same =
+      previous && previous.length === list.length && previous.every((o, i) => o === list[i]);
+    next.set(pageId, same ? previous : list);
+  }
+  editableCachedFor = objects;
+  editablePages = next;
+  return next;
+}

@@ -1,5 +1,6 @@
 import type { EditObject } from "@snapotter/shared";
 import type { ComponentType } from "react";
+import { AnnotationProperties } from "./comment-section";
 import { DocumentProperties } from "./document-properties";
 import {
   InkProperties,
@@ -55,6 +56,8 @@ export const PROPERTY_SECTIONS: Partial<
   shape: ShapeProperties,
   stamp: StampProperties,
   measure: MeasureProperties,
+  // An annotation shown from its appearance: its comment is all there is to edit.
+  annotPatch: AnnotationProperties,
 };
 
 export function propertySectionKey(objects: readonly EditObject[]): PropertySectionKey {

@@ -1,6 +1,6 @@
 import { applyMatrix, type EditObject, type Point } from "@snapotter/shared";
 import { ERASER_REACH_PX, eraseStrokes } from "@/lib/pdf-editor/draw";
-import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { selectEditableObjects, usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { useSelectionOverlay } from "../selection-overlay-store";
 import { registerToolHandler, type ToolPointerContext } from "./tool-handlers";
 
@@ -26,9 +26,10 @@ let sweep: Sweep | null = null;
 let sweepCount = 0;
 
 function inkOnPage(pageId: string): Ink[] {
-  return usePdfEditorStore
-    .getState()
-    .doc.objects.filter((o): o is Ink => o.type === "ink" && o.pageId === pageId);
+  // The PDF's own ink too: erasing from it replaces it with an edited copy.
+  return selectEditableObjects(usePdfEditorStore.getState()).filter(
+    (o): o is Ink => o.type === "ink" && o.pageId === pageId,
+  );
 }
 
 function pointsOf(ctx: ToolPointerContext): Point[] {
@@ -73,7 +74,7 @@ function commit(current: Sweep): void {
   // The same key and an endless window make the update and the removal one undo step.
   const options = { coalesceKey: current.key, coalesceWindowMs: Number.POSITIVE_INFINITY };
   if (update.length > 0) store.updateObjects(update, options);
-  if (remove.length > 0) store.removeObjects(remove, options);
+  if (remove.length > 0) store.deleteObjects(remove, options);
 }
 
 function cancel(): void {

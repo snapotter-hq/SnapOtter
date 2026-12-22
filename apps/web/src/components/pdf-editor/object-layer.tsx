@@ -1,4 +1,4 @@
-import { applyMatrix, type EditObject } from "@snapotter/shared";
+import { applyMatrix, type EditObject, type InspectAnnot } from "@snapotter/shared";
 import { memo, useMemo } from "react";
 import { useMediaQuery } from "@/hooks/use-mobile";
 import {
@@ -10,7 +10,8 @@ import {
 import { objectCaps } from "@/lib/pdf-editor/object-transform";
 import {
   EMPTY_PAGE_OBJECTS,
-  selectObjectsByPage,
+  selectEditableObjectsByPage,
+  selectExistingDisplayMap,
   usePdfEditorStore,
 } from "@/stores/pdf-editor-store";
 import { useDrawStore } from "./draw-store";
@@ -27,17 +28,22 @@ const ObjectView = memo(function ObjectView({
   object,
   geometry,
   selected,
+  existing,
 }: {
   object: EditObject;
   geometry: PageGeometry;
   selected: boolean;
+  /** Set when the object shows an annotation already in the PDF. */
+  existing?: InspectAnnot;
 }) {
   const Renderer = objectRenderer(object.type);
   return (
     <div
-      data-testid="pe-object"
+      data-testid={existing ? "pe-existing-annot" : "pe-object"}
       data-object-id={object.id}
       data-object-type={object.type}
+      data-xref={existing?.xref}
+      data-annot-type={existing?.type}
       data-selected={selected ? "true" : "false"}
       className="contents"
     >
@@ -172,17 +178,20 @@ function SnapGuides({ geometry }: { geometry: PageGeometry }) {
 
 /**
  * The editable objects of one page, above the text layer and below the tool
- * capture layer: each object drawn by its registered renderer (see
- * objects/registry.ts), then the select tool's hit proxies, the selection
+ * capture layer: the PDF's own annotations (pdf.js paints pages without them,
+ * see lib/pdf-editor/existing-annots.ts) and the editor's objects, each drawn
+ * by its registered renderer (see objects/registry.ts), then the select tool's hit proxies, the selection
  * frame with its handles, and snap guides. The layer itself lets pointer
  * events through so text stays selectable; only hit proxies and handles take
  * them, and only while the select tool is active.
  */
 export function ObjectLayer() {
   const geometry = usePageGeometry();
+  // The PDF's own annotations come first, so the editor's objects draw over them.
   const stored = usePdfEditorStore(
-    (s) => selectObjectsByPage(s).get(geometry.pageId) ?? EMPTY_PAGE_OBJECTS,
+    (s) => selectEditableObjectsByPage(s).get(geometry.pageId) ?? EMPTY_PAGE_OBJECTS,
   );
+  const existing = usePdfEditorStore(selectExistingDisplayMap);
   const selection = usePdfEditorStore((s) => s.selection);
   const interactive = usePdfEditorStore((s) => s.tool === "select");
   const linkTool = usePdfEditorStore((s) => s.tool === "link");
@@ -235,6 +244,7 @@ export function ObjectLayer() {
             object={object}
             geometry={geometry}
             selected={selectedSet.has(object.id)}
+            existing={existing.get(object.id)?.annot}
           />
         ))}
         {draft && DraftRenderer && (

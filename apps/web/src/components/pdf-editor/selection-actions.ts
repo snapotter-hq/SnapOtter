@@ -17,7 +17,7 @@ import {
 import { displayDeltaToU, objectCaps, translateObject } from "@/lib/pdf-editor/object-transform";
 import { displayRotation } from "@/lib/pdf-editor/page-geometry";
 import { cascadeOffset, clampDelta } from "@/lib/pdf-editor/snapping";
-import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { selectEditableObjects, usePdfEditorStore } from "@/stores/pdf-editor-store";
 
 /*
  * Selection commands shared by the keyboard, the context menu and the
@@ -27,7 +27,7 @@ import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 type Store = ReturnType<typeof usePdfEditorStore.getState>;
 
 export function selectedObjects(state: Store = usePdfEditorStore.getState()): EditObject[] {
-  const byId = new Map(state.doc.objects.map((object) => [object.id, object]));
+  const byId = new Map(selectEditableObjects(state).map((object) => [object.id, object]));
   return state.selection.flatMap((id) => {
     const object = byId.get(id);
     return object ? [object] : [];
@@ -46,7 +46,7 @@ export function pageDisplayRotation(
 export function deleteSelection(): boolean {
   const state = usePdfEditorStore.getState();
   if (state.selection.length === 0) return false;
-  state.removeObjects(state.selection);
+  state.deleteObjects(state.selection);
   return true;
 }
 
@@ -124,7 +124,7 @@ export function selectAllOnPage(): boolean {
   const state = usePdfEditorStore.getState();
   const page = state.doc.pages[state.currentPage];
   if (!page) return false;
-  const ids = state.doc.objects
+  const ids = selectEditableObjects(state)
     .filter((object) => object.pageId === page.id && objectCaps(object).selectable)
     .map((object) => object.id);
   state.select(ids);

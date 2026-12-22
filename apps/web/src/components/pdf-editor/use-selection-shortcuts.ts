@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { readingOrder } from "@/lib/pdf-editor/align";
 import { ownsNavigationKeys, shouldIgnoreShortcut } from "@/lib/pdf-editor/keyboard";
 import { objectCaps } from "@/lib/pdf-editor/object-transform";
-import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { selectEditableObjects, usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { OBJECT_ACTIVATORS } from "./objects/registry";
 import {
   copySelection,
@@ -46,7 +46,7 @@ function cycleObjects(backward: boolean): boolean {
   const page = state.doc.pages[state.currentPage];
   if (!page) return false;
   const order = readingOrder(
-    state.doc.objects.filter((o) => o.pageId === page.id && objectCaps(o).selectable),
+    selectEditableObjects(state).filter((o) => o.pageId === page.id && objectCaps(o).selectable),
     pageDisplayRotation(page.id, state),
   );
   if (order.length === 0) return false;
@@ -64,7 +64,7 @@ function cycleObjects(backward: boolean): boolean {
 function activateSelection(): boolean {
   const state = usePdfEditorStore.getState();
   if (state.selection.length !== 1) return false;
-  const object = state.doc.objects.find((o) => o.id === state.selection[0]);
+  const object = selectEditableObjects(state).find((o) => o.id === state.selection[0]);
   const activate = object && OBJECT_ACTIVATORS[object.type];
   if (!object || !activate) return false;
   activate(object);
