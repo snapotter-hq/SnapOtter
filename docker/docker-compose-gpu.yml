@@ -204,6 +204,9 @@ services:
       # - COOKIE_SECRET_FILE=/run/secrets/cookie_secret
       # - SNAPOTTER_LICENSE_KEY_FILE=/run/secrets/license_key
     restart: unless-stopped
+    # On stop the app finishes running jobs for up to 30 s before it exits.
+    # Docker's default of 10 s would kill them partway through.
+    stop_grace_period: 45s
     depends_on:
       postgres:
         condition: service_healthy
