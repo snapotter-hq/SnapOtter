@@ -26,7 +26,7 @@ The code is authoritative; this doc is the map. A drift test (`tests/unit/shared
 
 ## Fleet test runtimes
 
-Desktop fleet runtimes built by `docker/desktop/build-test-image.sh` take the committed baked-off `packages/shared/src/analytics/baked.ts` from `HEAD` by default, so an uncommitted edit to that file cannot turn analytics on and `POST /api/v1/config/analytics` reports analytics disabled even when the user leaves the first-run checkbox on. To exercise the analytics-on path, set both `SNAPOTTER_TEST_ANALYTICS_KEY` (simple identifier) and `SNAPOTTER_TEST_ANALYTICS_HOST` (plain `http://` or `https://` base URL, usually a local PostHog stub) when building the test image, or pass them through `docker/desktop/fleet-build-remote.sh`. `scripts/desktop/fleet-test-analytics.mjs` turns the pair into a baked-on PostHog config for that image only, with empty Sentry DSNs. `docker/Dockerfile`, the release workflows, and the desktop shell never read these variables, so a shipped image or bundle cannot be pointed at a different sink. The runtime opt-out gate and the `SNAPOTTER_TELEMETRY` kill switch still apply.
+Desktop fleet runtimes built by `docker/desktop/build-test-image.sh` take the committed baked-off `packages/shared/src/analytics/baked.ts` from `HEAD` by default, so an uncommitted edit to that file cannot turn analytics on and `POST /api/v1/config/analytics` reports analytics disabled even when the user leaves the first-run checkbox on. To exercise the analytics-on path, set both `SNAPOTTER_TEST_ANALYTICS_KEY` (simple identifier) and `SNAPOTTER_TEST_ANALYTICS_HOST` (plain `http://` or `https://` base URL, usually a local PostHog stub) when building the test image, or pass them through `docker/desktop/fleet-build-remote.sh`. `scripts/desktop/fleet-test-analytics.mjs` turns the pair into a baked-on PostHog config for that image only, with empty Sentry DSNs. `docker/Dockerfile`, the release workflows, and release builds of the desktop shell never read these variables, so a shipped image or app cannot be pointed at a different sink. A shell built for the fleet (Cargo feature `fleet-test`) has its own three, read when it starts: `SNAPOTTER_TEST_SENTRY_DSN`, `SNAPOTTER_TEST_POSTHOG_HOST`, and `SNAPOTTER_TEST_POSTHOG_KEY`. Its reports are marked with the environment `test`. Any other shell build that isn't a release has no address to report to. The runtime opt-out gate and the `SNAPOTTER_TELEMETRY` kill switch still apply.
 
 ## Update notice
 
@@ -34,11 +34,11 @@ Not an event: a read. While `analyticsEnabled()` is true, the API evaluates the 
 
 ### Desktop update checks
 
-Not an event and not behind the analytics gate: the one network call the desktop shell makes on its own. A plain `GET https://dl.snapotter.com/latest.json` (no cookies, no instance id, no query string; the user agent names the updater plugin and its version) a minute after launch and then once a day, from Rust (`apps/desktop/src-tauri/src/updater.rs`), not the page. Its outcome is then reported as `desktop_update_checked` / `desktop_update_action` only while analytics is on. It has its own setting, "Check for Updates Automatically" in the app menu, on by default and independent of the analytics opt-out (stored as `check_updates` in `shell.json`). With it off, the shell only checks when the user picks "Check for Updates…". Downloading an update needs the user's yes, and the bundle must carry a release-key signature bound to its version. A build without `docker/desktop/release-keys.json` never checks, and neither does any test build: only a release build (`SNAPOTTER_RELEASE_BUILD=1`) embeds the release keys and updater endpoint.
+Not an event, and the only request the desktop shell makes for itself outside the analytics gate (downloads need a yes, and its own events and crash reports, below, are inside the gate). A plain `GET https://dl.snapotter.com/latest.json` (no cookies, no instance id, no query string; the user agent names the updater plugin and its version) a minute after launch and then once a day, from Rust (`apps/desktop/src-tauri/src/updater.rs`), not the page. Its outcome is then reported as `desktop_update_checked` / `desktop_update_action` only while analytics is on. It has its own setting, "Check for Updates Automatically" in the app menu, on by default and independent of the analytics opt-out (stored as `check_updates` in `shell.json`). With it off, the shell only checks when the user picks "Check for Updates…". Downloading an update needs the user's yes, and the bundle must carry a release-key signature bound to its version. A build without `docker/desktop/release-keys.json` never checks, and neither does any test build: only a release build (`SNAPOTTER_RELEASE_BUILD=1`) embeds the release keys and updater endpoint.
 
 ## Server events
 
-Emitted from `apps/api` through `trackEvent()`; properties are filtered by `analytics-allowlist.ts`. `trackEvent()` also adds `app_version` (the build's version), `deploy_mode`, and `instance_id` (when the instance row exists) to every event below, so failures, installs, and usage can be split by release, install type, and instance. All three are added after the opt-out gate, so an opted-out instance sends nothing; feedback events carry the same three. `instance_started` fires once per boot (and again if an admin re-enables analytics), so count distinct `instance_id`s per window for install-base adoption rather than raw event volume, which boot loops inflate.
+Emitted from `apps/api` through `trackEvent()`; properties are filtered by `analytics-allowlist.ts`. `trackEvent()` also adds `app_version` (the build's version), `deploy_mode`, and `instance_id` (when the instance row exists) to every event below, so failures, installs, and usage can be split by release, install type, and instance. All three are added after the opt-out gate, so an opted-out instance sends nothing; feedback events carry the same three. In the desktop app it also adds `host_os`, `install_format`, and `runtime_backend` to every event below, so tool failures can be split by the user's real operating system. Desktop runtimes up to 2.4.0-r1 only send those on `instance_started`; for their other events, join on `instance_id`. `instance_started` fires once per boot (and again if an admin re-enables analytics), so count distinct `instance_id`s per window for install-base adoption rather than raw event volume, which boot loops inflate.
 
 | Event | Fires when | Key properties |
 | --- | --- | --- |
@@ -51,10 +51,15 @@ Emitted from `apps/api` through `trackEvent()`; properties are filtered by `anal
 
 ## Desktop shell events
 
-The desktop app (`deploy_mode` `desktop`) reports its setup, boot, prerequisite, and update lifecycle through `POST /api/v1/desktop/events` on the runtime's loopback port. The route is inert outside desktop mode, sits behind the per-launch desktop token, attaches the validated host facts (`host_os`, `install_format`, `runtime_backend`), and forwards through `trackEvent()`, so analytics off, the allowlist, `app_version`, `deploy_mode`, and the `$ip` placeholder all apply. The shell queues events in memory (and a bounded `pending-telemetry.json` under its private data root) until the runtime is ready, so a setup failure before the runtime boots is reported on the next launch or retry. Properties are fixed enums and identifier-shaped codes and versions; no paths, file names, messages, or raw updater errors are sent.
+The desktop app (`deploy_mode` `desktop`) reports its launches, setup, boot, prerequisite, and update lifecycle. A release build sends these events straight to PostHog (`apps/desktop/src-tauri/src/telemetry.rs`), so a setup that never gets as far as a running engine is still counted. They follow the same rules as the engine's: `$ip` is the placeholder `0.0.0.0`, geo lookup is off, and no person profile is made. A build with no PostHog address uses `POST /api/v1/desktop/events` on the runtime's loopback port instead. That route is inert outside desktop mode, sits behind the per-launch desktop token, attaches the validated host facts, and forwards through `trackEvent()`. An event takes one route or the other, never both, and carries a fixed uuid and timestamp so PostHog can drop a repeat if the app stops between sending an event and forgetting it.
+
+Events wait in memory and in `pending-telemetry.json` (at most 64) under the shell's private data root until they are accepted. Properties are fixed enums and identifier-shaped codes and versions; no paths, file names, messages, or raw updater errors are sent.
+
+Every event sent straight to PostHog also carries `host_arch`, `os_version` (such as `10.0.26100`, `14.5` or `ubuntu-24.04`), `webview_version`, `shell_version`, and `engine_version`, the runtime version this app is built to use.
 
 | Event | Fires when | Key properties |
 | --- | --- | --- |
+| `desktop_launched` | The app opens. Release builds only; the engine's route does not know it | `first_run` (true on the first launch of an install), `previous_exit` (`none`, `clean`, `crash`, `killed`, `reboot`, `update`), `host_os`, `install_format`, `runtime_backend` |
 | `desktop_setup_started` | A setup or boot attempt starts | `trigger` (`setup`, `upgrade`, `launch`, `retry`, `wake`), `wsl_status` (`ready`, `unsupported_arm`, `missing_virt`, `missing_wsl`; Windows only), `host_os`, `install_format`, `runtime_backend` |
 | `desktop_setup_completed` | A setup or boot attempt reaches Ready | `trigger`, `duration_ms`, `host_os`, `install_format`, `runtime_backend` |
 | `desktop_setup_failed` | A setup or boot attempt fails, including a runtime crash or a disk-low stop | `failed_stage` (`prereq`, `download`, `verify_sig`, `extract`, `vm_boot`, `health_timeout`, `disk_low`), `error_code` (fixed snake_case code), `trigger` and `duration_ms` when a matching `desktop_setup_started` was active, `host_os`, `install_format`, `runtime_backend` |
@@ -63,6 +68,33 @@ The desktop app (`deploy_mode` `desktop`) reports its setup, boot, prerequisite,
 | `desktop_update_action` | An update download or install attempt ends, or the user declines an offer | `action` (`declined`, `download_started`, `download_completed`, `download_failed`, `install_started`, `install_completed`, `install_failed`), `target_version`, `host_os`, `install_format`, `runtime_backend` |
 
 The updater's network call itself (`GET https://dl.snapotter.com/latest.json`) stays outside the analytics gate and carries no identifier (see below); only its outcome is reported as one of the events above, and only while analytics is on. A `desktop_setup_started` attempt stays open across a prerequisite or port-busy card and resumes without a duplicate, so one flow emits one started and one terminal event. Failures outside an active attempt (early shell startup errors, a runtime crash after Ready, or a disk-low stop after Ready) emit `desktop_setup_failed` on its own without `trigger` or `duration_ms`.
+
+**Counting installs.** The shell makes the random `instance_id` before the engine exists, uses it as the distinct id of its own events, and hands it to the engine, which adopts it when it has none stored. The browser's events use a different distinct id, so join on the `instance_id` property and count distinct values. An install is a distinct `instance_id` in `desktop_launched`; it's activated when the same `instance_id` has a successful `tool_used`. An engine that already held an id keeps its own (data carried over from another install), and Remove SnapOtter Data starts a new one.
+
+### Desktop crash reports
+
+The shell sends its own reports to Sentry (`apps/desktop/src-tauri/src/reporting/`), because the engine that normally does so may be the thing that failed. Only release builds have an address.
+
+| Kind | When |
+| --- | --- |
+| `panic` | Rust code in the shell panics |
+| `native_crash` | The shell dies on a signal (Linux, macOS) or an unhandled exception (Windows). Sent by the next launch |
+| `startup` | The shell can't start at all |
+| `setup_failure`, `engine_failure` | Setup stops, or the engine doesn't start or dies. A lost network, a full disk and a cancelled download are only counted in PostHog |
+| `webview_crash` | The process that draws the window dies (Linux, Windows, macOS) |
+| `page_error` | An uncaught error on the shell's own setup and problem pages: a fixed error name, line and column |
+| `hang` | The window doesn't answer for about a minute (Linux, Windows) |
+| `update_failure` | An update fails to install |
+
+A report holds the kind, fixed codes, the numbers in an error (exit code, signal, OS error), function addresses with the build ids needed to resolve them, the versions and host facts listed above, `instance_id`, and up to 64 recent steps written as fixed words. When the engine's log ends in a known phrase, such as an out-of-memory message, the report names it with a fixed `log_marker`; the log text itself is never sent. A panic message is sent only where it is a literal from our source; anything formatted at run time is reduced to known phrases or withheld. There are no memory dumps, paths, host names or user names, and Sentry is told not to infer an IP.
+
+Reports wait on disk while the computer is offline and go out at a later launch: at most 20, for at most 14 days, 10 a launch, and the same failure once a day. Not reported: a crash that Windows ends without running handlers (stack buffer checks, heap corruption), a forced kill, and a power cut. Those show only as `previous_exit` on the next launch.
+
+### The choice while the engine is down
+
+Settings > System > Privacy is the only control in the app. The shell reads it from the engine when the engine is ready, then at most every 10 seconds while there is something to send, and keeps a copy (`analytics-choice.json`) for when the engine is down. Off deletes everything waiting and records nothing new. If a saved choice exists but can't be read, or `shell.json` was damaged, the shell sends and keeps nothing until the engine answers. If the engine dies in the seconds between an opt-out and the shell's next read, the shell can still act on the old choice until the engine is back.
+
+That setting needs a finished setup. Before then, `SNAPOTTER_TELEMETRY=off` in the environment the app starts with is the way to send nothing: it covers the shell and is passed on to the engine.
 
 ### Feedback events
 
