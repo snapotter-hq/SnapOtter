@@ -12,10 +12,10 @@ For the HTTP interface, see [PDF Editor in the REST API reference](/api/rest#pdf
 
 Any of these starts an editing session:
 
-- **Top navigation**: choose **PDF Editor**, then drop a PDF on the page or pick one from your device or your library.
-- **Tools grid**: open the **PDF Editor** card in the PDF section.
-- **Files**: open a PDF's details and choose **Open in PDF editor**. Saving can then go back to the same library entry.
-- **A tool result**: after a PDF tool finishes (merge, compress, OCR and so on), choose **Edit in PDF editor** to continue on its output.
+- **Top navigation**: choose **PDF Editor** (on a phone, the bottom bar), then drop a PDF on the page, choose one from your device, or use **Open from library** when the file library is enabled.
+- **Tools**: open the **PDF Editor** tool and choose **Open PDF editor**.
+- **Files**: select a PDF in the library and choose **Open in PDF Editor**. **Save to library** then adds a new version of that file instead of a separate copy, and the earlier version stays in its history.
+- **A tool result**: after a PDF tool finishes with a single PDF (merge, compress, OCR and so on), choose **Edit in PDF Editor** to continue on its output. If the editor already holds unsaved edits, it asks before replacing them.
 
 A password-protected PDF asks for its password and retries if you get it wrong. The editor uploads the file once and keeps a working copy on the server for the session, so a large PDF isn't sent again on every save.
 
@@ -130,7 +130,7 @@ These are drawn into the saved file as page content. They aren't removable annot
 
 ## Save and export {#export}
 
-**Save** downloads the edited PDF. The menu next to it has **Save to library**, **Download** and **Print**. Saving to the library from an entry you opened from Files can save as a new file.
+**Save** downloads the edited PDF. The menu next to it has **Save to library**, **Download** and **Print**. Saving to the library from a file you opened from Files adds a new version of that file.
 
 Export options, applied while saving:
 
@@ -148,7 +148,7 @@ When a PDF is a scan, the editor offers **Make editable**. Choose the OCR langua
 
 ## Compare {#compare}
 
-Pick a second PDF from your device. It stays in your browser and is never uploaded. The two documents scroll and zoom together side by side. **Differences** overlays a pixel diff in red and lists the word-level text changes.
+Choose **Compare with another PDF** in the top bar, then pick a second PDF from your device. It stays in your browser and is never uploaded, and a password-protected one asks for its password. The open document is compared as it was opened, without your unsaved edits. The two documents scroll and zoom together side by side, page by page. **Differences** overlays a pixel diff in red, and the **Changes** list shows the word-level text changes and jumps to each one. When the page counts differ, pages without a counterpart count as changed.
 
 ## Drafts and recovery {#drafts}
 
