@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: b3218808959d
 i18n_provenance: human
 i18n_output_hash: 5400ad48c82b
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ La aplicación de escritorio de SnapOtter ejecuta las mismas herramientas que la
 - Windows 11, o Windows 10 versión 2004 (compilación 19041) o posterior, en un PC x64. Windows en Arm todavía no es compatible.
 - WSL 2. Si no está instalado, SnapOtter se ofrece a instalarlo por ti (consulta [Primera ejecución](#first-run)).
 - Virtualización por hardware activada (Intel VT-x o AMD-V). La mayoría de los PC ya la tienen activada.
-- Unos 15 GB de espacio libre en disco para la primera configuración: una descarga de 2 GB, los 7 GB que ocupa al descomprimirse y 5 GB de margen para trabajar.
+- Unos 16 GB de espacio libre en disco para la primera configuración: una descarga de 2,7 GB, los 8,4 GB que ocupa al descomprimirse y 5 GB de margen para trabajar.
 - 8 GB de RAM o más. El reconocimiento de texto (OCR) y las herramientas de IA necesitan que WSL tenga al menos 4,5 GB.
 
 ## Instalación {#install}
@@ -37,7 +37,7 @@ Compara el resultado con la línea de ese archivo en `SHA256SUMS`. El archivo de
 
 ## Primera ejecución {#first-run}
 
-El primer inicio comprueba tu PC, descarga el entorno de ejecución de SnapOtter (unos 2 GB), comprueba su firma y su suma de verificación, y lo descomprime. En nuestro portátil de pruebas (un Intel Core i7-8550U con 16 GB de RAM), la primera ejecución completa tardó unos 4 minutos en una red local rápida. La velocidad de tu descarga determina la mayor parte de ese tiempo.
+El primer inicio comprueba tu PC, descarga el entorno de ejecución de SnapOtter (unos 2,7 GB), comprueba su firma y su suma de verificación, y lo descomprime. En nuestro portátil de pruebas (un Intel Core i7-8550U con 16 GB de RAM), la primera ejecución completa tardó unos 4 minutos en una red local rápida. La velocidad de tu descarga determina la mayor parte de ese tiempo.
 
 La aplicación busca versiones nuevas. Puedes desactivarlo en el menú de SnapOtter (consulta [Actualizaciones](#updates)).
 

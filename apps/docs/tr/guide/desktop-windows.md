@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: b3218808959d
 i18n_provenance: human
 i18n_output_hash: 51de86e4f0fe
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ SnapOtter'ın masaüstü uygulaması, Docker imajındaki araçların aynısını
 - x64 bir bilgisayarda Windows 11 veya Windows 10 sürüm 2004 (derleme 19041) ya da sonrası. Arm üzerinde Windows henüz desteklenmez.
 - WSL 2. Kurulu değilse SnapOtter sizin için kurmayı önerir ([İlk çalıştırma](#first-run) bölümüne bakın).
 - Açık donanım sanallaştırması (Intel VT-x veya AMD-V). Çoğu bilgisayarda zaten açıktır.
-- İlk kurulum için yaklaşık 15 GB boş disk alanı: 2 GB indirme, açıldığında 7 GB ve çalışmak için 5 GB boşluk.
+- İlk kurulum için yaklaşık 16 GB boş disk alanı: 2,7 GB indirme, açıldığında 8,4 GB ve çalışmak için 5 GB boşluk.
 - 8 GB veya daha fazla RAM. Metin tanıma (OCR) ve yapay zekâ araçları için WSL'nin en az 4,5 GB belleği olması gerekir.
 
 ## Kurulum {#install}
@@ -37,7 +37,7 @@ Sonucu `SHA256SUMS` içindeki o dosyaya ait satırla karşılaştırın. Sağlam
 
 ## İlk çalıştırma {#first-run}
 
-İlk açılışta bilgisayarınız denetlenir, ardından SnapOtter'ın çalışma zamanı indirilir (yaklaşık 2 GB), imzası ve sağlama toplamı doğrulanır ve açılır. Test dizüstümüzde (16 GB RAM'li Intel Core i7-8550U) ilk çalıştırmanın tamamı hızlı bir yerel ağda yaklaşık 4 dakika sürdü. Bunun çoğunu indirme hızınız belirler.
+İlk açılışta bilgisayarınız denetlenir, ardından SnapOtter'ın çalışma zamanı indirilir (yaklaşık 2,7 GB), imzası ve sağlama toplamı doğrulanır ve açılır. Test dizüstümüzde (16 GB RAM'li Intel Core i7-8550U) ilk çalıştırmanın tamamı hızlı bir yerel ağda yaklaşık 4 dakika sürdü. Bunun çoğunu indirme hızınız belirler.
 
 Uygulama yeni sürümleri denetler. Bunu SnapOtter menüsünden kapatabilirsiniz ([Güncellemeler](#updates) bölümüne bakın).
 

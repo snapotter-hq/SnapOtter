@@ -74,6 +74,9 @@ export function App() {
   const state = seen?.state ?? null;
   const view = useHashView();
   const [started, setStarted] = useState(false);
+  // Kept here because Diagnostics unmounts the setup card, and an opt-out
+  // must survive the trip there and back. Null until the box is touched.
+  const [analytics, setAnalytics] = useState<boolean | null>(null);
   const [shown, setShown] = useState<Overlay>(CLOSED);
   const overlay = nextOverlay(shown, view, seen ? seen.phases.changes : null);
   useEffect(() => {
@@ -131,30 +134,41 @@ export function App() {
     return (
       <main className="screen">
         <section className="card">
-          <Diagnostics t={t} onBack={state.phase === "ready" ? backToApp : undefined} />
+          {/* The menu opens this in every phase, so every phase needs a way
+              back. Only a ready runtime has an app page to go to. */}
+          <Diagnostics
+            t={t}
+            onBack={state.phase === "ready" ? backToApp : () => clearView(window)}
+          />
         </section>
       </main>
     );
   }
-  const start = (analytics: boolean) => {
+  const start = (share: boolean) => {
     setStarted(true);
-    shell.startSetup(analytics);
+    shell.startSetup(share);
   };
+  const setup = (
+    <Setup
+      state={state}
+      t={t}
+      locale={locale}
+      analytics={analytics}
+      onAnalytics={setAnalytics}
+      onStart={start}
+    />
+  );
   switch (state.phase) {
     case "checking":
       // A warm launch shows only the emblem until the window moves to the app.
-      return started ? <Setup state={state} t={t} locale={locale} onStart={start} /> : <Splash />;
+      return started ? setup : <Splash />;
     case "needs_setup":
     case "downloading":
     case "verifying":
     case "unpacking":
-      return <Setup state={state} t={t} locale={locale} onStart={start} />;
+      return setup;
     case "starting":
-      return state.cold || started ? (
-        <Setup state={state} t={t} locale={locale} onStart={start} />
-      ) : (
-        <Splash label={t.progress.starting} />
-      );
+      return state.cold || started ? setup : <Splash label={t.progress.starting} />;
     case "stopping":
       return <Splash label={t.progress.stopping} />;
     case "ready":

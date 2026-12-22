@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f2c868d375a
+i18n_source_hash: 13296625798e
 i18n_provenance: human
 i18n_output_hash: 5d6d97085c56
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ Die Desktop-App von SnapOtter führt dieselben Werkzeuge aus wie das Docker-Imag
 ## Installation {#install}
 
 1. Laden Sie das Disk-Image von der [Download-Seite](https://snapotter.com/download) herunter (direkter Link: `https://dl.snapotter.com/latest/SnapOtter.dmg`), öffnen Sie es und ziehen Sie SnapOtter in den Ordner „Programme".
-2. Öffnen Sie SnapOtter. Beim ersten Start lädt die App die Laufzeitumgebung herunter (etwa 1 GB), prüft Signatur und Prüfsumme und entpackt sie auf etwa 4,5 GB. Auf unseren Test-Macs dauerte das Entpacken nach dem Download 24 Sekunden auf einem M2 Max und 39 Sekunden auf einem M4 MacBook Air. Halten Sie etwa 11 GB freien Speicherplatz bereit.
+2. Öffnen Sie SnapOtter. Beim ersten Start lädt die App die Laufzeitumgebung herunter (etwa 0,9 GB), prüft Signatur und Prüfsumme und entpackt sie auf etwa 5,1 GB. Auf unseren Test-Macs dauerte das Entpacken nach dem Download 24 Sekunden auf einem M2 Max und 39 Sekunden auf einem M4 MacBook Air. Halten Sie etwa 11 GB freien Speicherplatz bereit.
 
 Die App prüft auf neue Versionen. Das lässt sich im SnapOtter-Menü ausschalten (siehe [Updates](#updates)).
 

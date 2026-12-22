@@ -5,7 +5,7 @@ SnapOtter's desktop app runs the same tools as the Docker image on your own Mac,
 ## Install {#install}
 
 1. Download the disk image from the [download page](https://snapotter.com/download) (direct link: `https://dl.snapotter.com/latest/SnapOtter.dmg`), open it, and drag SnapOtter to Applications.
-2. Open SnapOtter. The first launch downloads the runtime (about 1 GB), checks its signature and checksum, and unpacks it to about 4.5 GB. On our test Macs that unpacking took 24 seconds on an M2 Max and 39 seconds on an M4 MacBook Air, after the download. Have about 11 GB of free disk space.
+2. Open SnapOtter. The first launch downloads the runtime (about 0.9 GB), checks its signature and checksum, and unpacks it to about 5.1 GB. On our test Macs that unpacking took 24 seconds on an M2 Max and 39 seconds on an M4 MacBook Air, after the download. Have about 11 GB of free disk space.
 
 The app checks for new versions. You can turn that off in the SnapOtter menu (see [Updates](#updates)).
 

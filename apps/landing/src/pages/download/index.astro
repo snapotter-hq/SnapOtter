@@ -1,17 +1,23 @@
 ---
 // biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import DesktopComingSoon from "@/components/DesktopComingSoon.astro";
 import Footer from "@/components/Footer.astro";
 import Navbar from "@/components/Navbar.astro";
+import { t } from "@/i18n";
 import Base from "@/layouts/Base.astro";
+import { DESKTOP_RELEASED } from "@/lib/desktop-release";
 
 // English-only, like /self-hosted: no per-locale route, and Base skips the
 // hreflang fan-out for it (see lib/en-only-paths.ts).
 const PATH = "/download/";
 const canonical = `https://snapotter.com${PATH}`;
-const title = "Download SnapOtter for Windows, Mac and Linux";
-const description =
-  "Run SnapOtter's file tools on your own computer with no Docker. Download the desktop app for Windows, Apple silicon Macs and Linux, or self-host with Docker.";
+const title = DESKTOP_RELEASED
+  ? "Download SnapOtter for Windows, Mac and Linux"
+  : t("en", "downloadSoon.metaTitle");
+const description = DESKTOP_RELEASED
+  ? "Run SnapOtter's file tools on your own computer with no Docker. Download the desktop app for Windows, Apple silicon Macs and Linux, or self-host with Docker."
+  : t("en", "downloadSoon.metaDescription");
 
 const DL = "https://dl.snapotter.com/latest";
 const DOCS = "https://docs.snapotter.com/guide";
@@ -55,6 +61,9 @@ const rows = [
 <Base title={title} description={description} canonical={canonical} path={PATH} mobileCta={false}>
   <Navbar />
   <main id="main">
+    {!DESKTOP_RELEASED && <DesktopComingSoon />}
+    {DESKTOP_RELEASED && (
+    <Fragment>
     <section class="mx-auto max-w-4xl px-6 pt-28 pb-8 text-center md:pt-36">
       <div class="reveal">
         <h1 class="font-display text-4xl font-bold tracking-tight md:text-5xl">Download SnapOtter</h1>
@@ -133,6 +142,8 @@ const rows = [
         </div>
       </div>
     </section>
+    </Fragment>
+    )}
   </main>
   <Footer />
 </Base>
@@ -237,5 +248,6 @@ const rows = [
     }
   }
 
-  void run();
+  // The installer list isn't rendered until the desktop apps are released.
+  if ($("#all-downloads")) void run();
 </script>
