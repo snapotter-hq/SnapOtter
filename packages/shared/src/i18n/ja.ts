@@ -8313,6 +8313,7 @@ export const ja: TranslationKeys = {
     },
     editText: {
       editorLabel: "テキストを編集",
+      spanLabel: "テキストを編集：{text}",
       hint: "ページ上のテキストをクリックすると変更できます。",
       noText: "このページには編集できるテキストがありません。",
       originalFont: "元のフォント",

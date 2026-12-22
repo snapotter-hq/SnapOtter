@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
+import { format } from "@/lib/format";
 import {
   dirAngle,
   findSpanEdit,
@@ -185,30 +186,56 @@ function SpanEditor({ span, geometry }: { span: InspectSpan; geometry: PageGeome
  * session PDF have spans; the targets appear once the page is inspected.
  */
 export function EditTextLayer() {
+  const { t } = useTranslation();
   const geometry = usePageGeometry();
   const spans = usePdfEditorStore((s) => inspectPageOf(s, geometry.pageId)?.spans ?? EMPTY_SPANS);
   // Re-render when this page's edits change, so edited spans show as edited.
   usePdfEditorStore((s) => selectObjectsByPage(s).get(geometry.pageId));
+  // Only the current page's spans are tab stops, so Tab walks one page's text
+  // (inspect lists spans in reading order) instead of every rendered page's.
+  const current = usePdfEditorStore((s) => s.currentPage === geometry.pageIndex);
   const editingId = useEditingStore((s) =>
     s.span?.pageId === geometry.pageId ? s.span.spanId : null,
   );
   const [hovered, setHovered] = useState<InspectSpan | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
   const editable = useMemo(() => spans.filter((s) => s.text.trim() !== ""), [spans]);
   const editingSpan = editingId ? editable.find((s) => s.id === editingId) : undefined;
   const hair = 1 / geometry.scale;
 
+  // Closing the editor hands focus back to its span, so the keyboard route
+  // carries on from where it was instead of falling to the document.
+  const lastEditing = useRef<string | null>(null);
+  useEffect(() => {
+    const closed = lastEditing.current;
+    lastEditing.current = editingId;
+    if (editingId || !closed) return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    layerRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-span-id="${CSS.escape(closed)}"]`)
+      ?.focus({ preventScroll: true });
+  }, [editingId]);
+
   return (
-    <div data-testid="pe-edit-text-layer" data-span-count={editable.length} className="contents">
+    <div
+      ref={layerRef}
+      data-testid="pe-edit-text-layer"
+      data-span-count={editable.length}
+      className="contents"
+    >
       {editable.map((span) => {
         if (span.id === editingId) return null;
-        const hover = hovered?.id === span.id;
+        const hover = hovered?.id === span.id || focused === span.id;
         const sameLine = !hover && hovered?.lineId === span.lineId;
+        const open = () => startSpanEditing(geometry.pageId, span);
         return (
           <button
             key={span.id}
             type="button"
-            tabIndex={-1}
-            aria-label={span.text}
+            tabIndex={current ? 0 : -1}
+            aria-label={format(t.pdfEditor.editText.spanLabel, { text: span.text })}
             data-testid="pe-span"
             data-span-id={span.id}
             data-text={span.text}
@@ -229,9 +256,19 @@ export function EditTextLayer() {
             }}
             onPointerEnter={() => setHovered(span)}
             onPointerLeave={() => setHovered((h) => (h?.id === span.id ? null : h))}
+            onFocus={() => setFocused(span.id)}
+            onBlur={() => setFocused((f) => (f === span.id ? null : f))}
+            onKeyDown={(event) => {
+              // Handled here, not by the window shortcuts: Enter there would
+              // reopen whichever edit is selected instead of this span.
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              event.stopPropagation();
+              open();
+            }}
             onClick={(event) => {
               event.preventDefault();
-              startSpanEditing(geometry.pageId, span);
+              open();
             }}
           />
         );

@@ -8314,6 +8314,7 @@ export const vi: TranslationKeys = {
     },
     editText: {
       editorLabel: "Sửa văn bản",
+      spanLabel: "Sửa văn bản: {text}",
       hint: "Nhấp vào văn bản bất kỳ trên trang để thay đổi.",
       noText: "Trang này không có văn bản có thể sửa.",
       originalFont: "Phông chữ gốc",

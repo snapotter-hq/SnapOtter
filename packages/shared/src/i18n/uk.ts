@@ -8431,6 +8431,7 @@ export const uk: TranslationKeys = {
     },
     editText: {
       editorLabel: "Редагувати текст",
+      spanLabel: "Редагувати текст: {text}",
       hint: "Натисніть будь-який текст на сторінці, щоб змінити його.",
       noText: "На цій сторінці немає тексту, який можна редагувати.",
       originalFont: "Початковий шрифт",

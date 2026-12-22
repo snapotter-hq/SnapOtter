@@ -8443,6 +8443,7 @@ export const ru: TranslationKeys = {
     },
     editText: {
       editorLabel: "Править текст",
+      spanLabel: "Править текст: {text}",
       hint: "Нажмите на любой текст на странице, чтобы изменить его.",
       noText: "На этой странице нет текста, который можно править.",
       originalFont: "Исходный шрифт",

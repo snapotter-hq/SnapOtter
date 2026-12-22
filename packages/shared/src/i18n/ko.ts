@@ -8230,6 +8230,7 @@ export const ko: TranslationKeys = {
     },
     editText: {
       editorLabel: "텍스트 편집",
+      spanLabel: "텍스트 편집: {text}",
       hint: "페이지의 텍스트를 클릭하면 바꿀 수 있습니다.",
       noText: "이 페이지에는 편집할 수 있는 텍스트가 없습니다.",
       originalFont: "원래 글꼴",

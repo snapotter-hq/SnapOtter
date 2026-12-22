@@ -8445,6 +8445,7 @@ export const pl: TranslationKeys = {
     },
     editText: {
       editorLabel: "Edytuj tekst",
+      spanLabel: "Edytuj tekst: {text}",
       hint: "Kliknij dowolny tekst na stronie, aby go zmienić.",
       noText: "Na tej stronie nie ma tekstu do edycji.",
       originalFont: "Oryginalna czcionka",

@@ -7822,6 +7822,7 @@ export const zhCN: TranslationKeys = {
     },
     editText: {
       editorLabel: "编辑文字",
+      spanLabel: "编辑文字：{text}",
       hint: "点击页面上的任意文字即可修改。",
       noText: "此页面没有可编辑的文字。",
       originalFont: "原始字体",

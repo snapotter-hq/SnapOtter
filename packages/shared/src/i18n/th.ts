@@ -8110,6 +8110,7 @@ export const th: TranslationKeys = {
     },
     editText: {
       editorLabel: "แก้ไขข้อความ",
+      spanLabel: "แก้ไขข้อความ: {text}",
       hint: "คลิกข้อความใดก็ได้บนหน้าเพื่อแก้ไข",
       noText: "หน้านี้ไม่มีข้อความที่แก้ไขได้",
       originalFont: "แบบอักษรเดิม",

@@ -123,6 +123,30 @@ test.describe("edit existing text", () => {
     expect(text).not.toContain("Discarded");
   });
 
+  test("the keyboard reaches spans with Tab and edits them with Enter", async ({
+    pdfEditorPage: page,
+  }) => {
+    await openFixture(page, "ledger.pdf", [LEDGER]);
+    await useEditText(page);
+    await expect(span(page, "Header line")).toHaveAttribute("aria-label", "Edit text: Header line");
+    await span(page, "Header line").focus();
+    await page.keyboard.press("Tab");
+    await expect(span(page, "Total: 100")).toBeFocused();
+    await page.keyboard.press("Enter");
+    const editor = page.getByTestId("pe-span-editor");
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveValue("Total: 100");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.type("0");
+    await page.keyboard.press("Enter");
+    await expect(editor).toHaveCount(0);
+    await expect(edits(page)).toHaveAttribute("data-text", "Total: 1000");
+    // Focus goes back to the span, so Tab carries on through the page.
+    await expect(span(page, "Total: 100")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(span(page, "Footer line")).toBeFocused();
+  });
+
   test("a span on a page turned a quarter is edited in place", async ({ pdfEditorPage: page }) => {
     await openFixture(page, "rotated.pdf", [
       { rotation: 90, words: [{ text: "Rotated total 7", x: 72, y: 120, size: 18 }] },

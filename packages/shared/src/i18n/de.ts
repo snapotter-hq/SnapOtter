@@ -8483,6 +8483,7 @@ export const de: TranslationKeys = {
     },
     editText: {
       editorLabel: "Text bearbeiten",
+      spanLabel: "Text bearbeiten: {text}",
       hint: "Klicken Sie auf einen Text auf der Seite, um ihn zu ändern.",
       noText: "Diese Seite hat keinen bearbeitbaren Text.",
       originalFont: "Originalschrift",

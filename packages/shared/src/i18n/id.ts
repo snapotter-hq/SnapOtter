@@ -8362,6 +8362,7 @@ export const id: TranslationKeys = {
     },
     editText: {
       editorLabel: "Edit teks",
+      spanLabel: "Edit teks: {text}",
       hint: "Klik teks mana saja di halaman untuk mengubahnya.",
       noText: "Halaman ini tidak punya teks yang bisa diedit.",
       originalFont: "Font asli",

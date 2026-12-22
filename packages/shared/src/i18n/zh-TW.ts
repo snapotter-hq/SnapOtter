@@ -7831,6 +7831,7 @@ export const zhTW: TranslationKeys = {
     },
     editText: {
       editorLabel: "編輯文字",
+      spanLabel: "編輯文字：{text}",
       hint: "點擊頁面上的任何文字即可修改。",
       noText: "此頁面沒有可編輯的文字。",
       originalFont: "原始字型",

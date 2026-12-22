@@ -8410,6 +8410,7 @@ export const ptBR: TranslationKeys = {
     },
     editText: {
       editorLabel: "Editar texto",
+      spanLabel: "Editar texto: {text}",
       hint: "Clique em qualquer texto da página para alterá-lo.",
       noText: "Esta página não tem texto editável.",
       originalFont: "Fonte original",

@@ -8371,6 +8371,7 @@ export const tr: TranslationKeys = {
     },
     editText: {
       editorLabel: "Metni düzenle",
+      spanLabel: "Metni düzenle: {text}",
       hint: "Değiştirmek için sayfadaki herhangi bir metne tıklayın.",
       noText: "Bu sayfada düzenlenebilir metin yok.",
       originalFont: "Orijinal yazı tipi",

@@ -8456,6 +8456,7 @@ export const fr: TranslationKeys = {
     },
     editText: {
       editorLabel: "Modifier le texte",
+      spanLabel: "Modifier le texte : {text}",
       hint: "Cliquez sur un texte de la page pour le modifier.",
       noText: "Cette page ne contient aucun texte modifiable.",
       originalFont: "Police d'origine",

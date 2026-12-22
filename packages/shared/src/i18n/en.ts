@@ -8202,6 +8202,7 @@ export const en = {
     },
     editText: {
       editorLabel: "Edit text",
+      spanLabel: "Edit text: {text}",
       hint: "Click any text on the page to change it.",
       noText: "This page has no text that can be edited.",
       originalFont: "Original font",

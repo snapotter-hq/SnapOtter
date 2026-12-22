@@ -8012,6 +8012,7 @@ export const hi: TranslationKeys = {
     },
     editText: {
       editorLabel: "टेक्स्ट संपादित करें",
+      spanLabel: "टेक्स्ट संपादित करें: {text}",
       hint: "बदलने के लिए पेज पर किसी भी टेक्स्ट पर क्लिक करें।",
       noText: "इस पेज पर संपादन योग्य टेक्स्ट नहीं है।",
       originalFont: "मूल फ़ॉन्ट",

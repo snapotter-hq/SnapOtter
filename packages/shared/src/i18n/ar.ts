@@ -8332,6 +8332,7 @@ export const ar: TranslationKeys = {
     },
     editText: {
       editorLabel: "تحرير النص",
+      spanLabel: "تحرير النص: {text}",
       hint: "انقر على أي نص في الصفحة لتغييره.",
       noText: "لا تحتوي هذه الصفحة على نص قابل للتحرير.",
       originalFont: "الخط الأصلي",

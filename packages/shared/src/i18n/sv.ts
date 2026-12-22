@@ -8362,6 +8362,7 @@ export const sv: TranslationKeys = {
     },
     editText: {
       editorLabel: "Redigera text",
+      spanLabel: "Redigera text: {text}",
       hint: "Klicka på valfri text på sidan för att ändra den.",
       noText: "Sidan har ingen text som kan redigeras.",
       originalFont: "Ursprungligt teckensnitt",

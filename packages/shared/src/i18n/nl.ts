@@ -8424,6 +8424,7 @@ export const nl: TranslationKeys = {
     },
     editText: {
       editorLabel: "Tekst bewerken",
+      spanLabel: "Tekst bewerken: {text}",
       hint: "Klik op tekst op de pagina om die te wijzigen.",
       noText: "Deze pagina heeft geen bewerkbare tekst.",
       originalFont: "Oorspronkelijk lettertype",

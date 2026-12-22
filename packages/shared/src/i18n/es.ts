@@ -8412,6 +8412,7 @@ export const es: TranslationKeys = {
     },
     editText: {
       editorLabel: "Editar texto",
+      spanLabel: "Editar texto: {text}",
       hint: "Haz clic en cualquier texto de la página para cambiarlo.",
       noText: "Esta página no tiene texto editable.",
       originalFont: "Fuente original",
