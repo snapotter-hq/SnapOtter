@@ -911,11 +911,8 @@ def test_original_font_xrefs_are_mapped_into_the_built_document(tmp_path):
     pages = inspect_pages(base)
     serif = span_with(pages, 1, "Serif words")
     mono = span_with(pages, 1, "Mono words")
-    # PyMuPDF writes a BaseFont with spaces ("Nimbus Roman Regular") while the
-    # span reports the PostScript name, so inspect cannot tie them; use the
-    # source xrefs directly, as inspect does for ordinary PDFs.
     source_fonts = {f[4]: f[0] for f in fitz.open(base)[1].get_fonts()}
-    serif["font"]["xref"], mono["font"]["xref"] = source_fonts["F1"], source_fonts["F2"]
+    assert (serif["font"]["xref"], mono["font"]["xref"]) == (source_fonts["F1"], source_fonts["F2"])
     out = os.path.join(str(tmp_path), "out.pdf")
     ops = ops_doc(
         [base_ref("one", 1), base_ref("zero", 0), base_ref("dup", 1)],

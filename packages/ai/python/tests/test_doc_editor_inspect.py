@@ -428,3 +428,48 @@ def test_empty_page_list_returns_document_only(tmp_path):
 def test_null_pages_still_inspects_every_page(tmp_path):
     path = make_pdf(tmp_path, [{}, {}])
     assert len(ok({"input": path, "pages": None})["pages"]) == 2
+
+
+GEORGIA = "/System/Library/Fonts/Supplemental/Georgia.ttf"
+
+
+def test_font_embedded_by_pymupdf_matches_its_spans(tmp_path):
+    # PyMuPDF writes BaseFont "Nimbus Roman Regular" for a font whose spans
+    # report "NimbusRoman-Regular"; the bundled Times face reproduces that.
+    serif = font_file_from_builtin(tmp_path, "tiro", "serif.otf")
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_font(fontname="F1", fontfile=serif)
+    page.insert_text((72, 100), "Serif words", fontsize=12, fontname="F1")
+    path = os.path.join(str(tmp_path), "nimbus.pdf")
+    doc.save(path)
+    doc.close()
+    span = ok({"input": path})["pages"][0]["spans"][0]
+    assert span["font"]["xref"] == fitz.open(path)[0].get_fonts()[0][0]
+    assert span["font"]["embedded"] is True
+
+
+@pytest.mark.skipif(not os.path.exists(GEORGIA), reason="needs Georgia")
+def test_georgia_embedded_by_pymupdf_matches_and_survives_a_text_edit(tmp_path):
+    from test_doc_editor_apply import apply, base_ref, ops_doc, text_edit
+
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_font(fontname="GeorgiaX", fontfile=GEORGIA)
+    page.insert_text((72, 100), "Hello Georgia", fontsize=14, fontname="GeorgiaX")
+    path = os.path.join(str(tmp_path), "georgia.pdf")
+    doc.save(path)
+    doc.close()
+    span = ok({"input": path})["pages"][0]["spans"][0]
+    assert span["font"]["xref"] == fitz.open(path)[0].get_fonts()[0][0]
+    out = os.path.join(str(tmp_path), "out.pdf")
+    ops = ops_doc([base_ref("one", 0)], [text_edit("s1", "one", span, "Hello again")])
+    result = apply({"input": path, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    assert [w for w in result["warnings"] if w["code"] == "FONT_FALLBACK"] == []
+
+
+def test_similar_names_with_different_styles_stay_unmatched():
+    from doc_editor_inspect import match_font
+
+    entries = [(1, True, "Arial-Bold", "F0"), (2, True, "Arial-Italic", "F1")]
+    assert match_font(entries, "Arial") == (None, False)

@@ -104,15 +104,43 @@ def font_entries(page):
     return [(e[0], e[1] != "n/a", e[3], e[4]) for e in page.get_fonts(full=True)]
 
 
-def match_font(entries, span_font):
+def normalise_font_name(name):
+    """Compare key for font names: PyMuPDF writes "Nimbus Roman Regular" as the
+    BaseFont of a font whose spans report "NimbusRoman-Regular"."""
+    key = strip_subset(name).lower().replace(" ", "").replace("-", "").replace("_", "")
+    return key[: -len("regular")] if key.endswith("regular") and key != "regular" else key
+
+
+def embedded_font_names(doc, xref):
+    """Names the embedded font file itself reports, or [] when unreadable."""
+    try:
+        buffer = doc.extract_font(xref)[3]
+        if not buffer:
+            return []
+        return [load_fitz().Font(fontbuffer=buffer).name]
+    except Exception as exc:  # noqa: BLE001
+        print(f"doc_editor_inspect: cannot read font {xref}: {exc}", file=sys.stderr)
+        return []
+
+
+def match_font(entries, span_font, names_for=None):
     """(xref, embedded) for a span's font name, or (None, False) when unknown.
 
     MuPDF reports span fonts without their subset prefix, so two subsets of one
     family collide. An exact name match wins, then a unique prefix-stripped
-    match; any remaining ambiguity yields no xref rather than a wrong one.
+    match, then a unique match on normalised names (BaseFont plus the name the
+    embedded font file reports, via `names_for(xref)`); any remaining ambiguity
+    yields no xref rather than a wrong one.
     """
     exact = [e for e in entries if span_font in (e[2], e[3])]
     candidates = exact or [e for e in entries if strip_subset(e[2]) == span_font]
+    if not candidates:
+        wanted = normalise_font_name(span_font)
+        candidates = [
+            e
+            for e in entries
+            if wanted in {normalise_font_name(n) for n in [e[2], *(names_for(e[0]) if names_for else [])]}
+        ]
     if len({e[0] for e in candidates}) != 1:
         return None, False
     return candidates[0][0], candidates[0][1]
@@ -153,6 +181,13 @@ def is_invisible(bbox, invisible, visible, text="x"):
 
 def inspect_spans(fitz, page, index):
     fonts = font_entries(page)
+    names_cache = {}
+
+    def names_for(xref):
+        if xref not in names_cache:
+            names_cache[xref] = embedded_font_names(page.parent, xref)
+        return names_cache[xref]
+
     invisible, visible = trace_boxes(page)
     flags = fitz.TEXT_PRESERVE_WHITESPACE | fitz.TEXT_MEDIABOX_CLIP
     spans = []
@@ -164,7 +199,7 @@ def inspect_spans(fitz, page, index):
             for sp, span in enumerate(line["spans"]):
                 if not span["text"]:
                     continue
-                xref, embedded = match_font(fonts, span["font"])
+                xref, embedded = match_font(fonts, span["font"], names_for)
                 bbox = span["bbox"]
                 spans.append(
                     {
