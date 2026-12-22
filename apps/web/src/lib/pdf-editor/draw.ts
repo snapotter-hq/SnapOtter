@@ -378,16 +378,17 @@ export function lineEndPath(
       const closed = kind.endsWith("ClosedArrow");
       return { d: `M${fmt(a)}L${fmt(tip)}L${fmt(b)}${closed ? "Z" : ""}`, closed };
     }
-    case "Circle":
+    case "Circle": {
+      const arc = `A${round(half)} ${round(half)} 0 1 1`;
       return {
-        d: `M${fmt(at(half, 0))}A${round(half)} ${round(half)} 0 1 1 ${fmt(at(-half, 0))}A${round(half)} ${round(half)} 0 1 1 ${fmt(at(half, 0))}Z`,
+        d: `M${fmt(at(half, 0))}${arc} ${fmt(at(-half, 0))}${arc} ${fmt(at(half, 0))}Z`,
         closed: true,
       };
-    case "Square":
-      return {
-        d: `M${fmt(at(-half, -half))}L${fmt(at(half, -half))}L${fmt(at(half, half))}L${fmt(at(-half, half))}Z`,
-        closed: true,
-      };
+    }
+    case "Square": {
+      const corners = [at(-half, -half), at(half, -half), at(half, half), at(-half, half)];
+      return { d: `M${corners.map(fmt).join("L")}Z`, closed: true };
+    }
     case "Diamond":
       return {
         d: `M${fmt(at(-half, 0))}L${fmt(at(0, -half))}L${fmt(at(half, 0))}L${fmt(at(0, half))}Z`,

@@ -180,8 +180,8 @@ function SnapGuides({ geometry }: { geometry: PageGeometry }) {
  * The editable objects of one page, above the text layer and below the tool
  * capture layer: the PDF's own annotations (pdf.js paints pages without them,
  * see lib/pdf-editor/existing-annots.ts) and the editor's objects, each drawn
- * by its registered renderer (see objects/registry.ts), then the select tool's hit proxies, the selection
- * frame with its handles, and snap guides. The layer itself lets pointer
+ * by its registered renderer (see objects/registry.ts), then the select
+ * tool's hit proxies, the selection frame with its handles, and snap guides. The layer itself lets pointer
  * events through so text stays selectable; only hit proxies and handles take
  * them, and only while the select tool is active.
  */
