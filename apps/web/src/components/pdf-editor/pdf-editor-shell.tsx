@@ -31,7 +31,7 @@ import { SelectionAnnouncer } from "./selection-announcer";
 import { SelectionPopover, useMarkupToolSelection } from "./selection-popover";
 import { useSignUi } from "./sign-store";
 import { SignatureDialog } from "./signature-dialog";
-import { SignedSaveWarning } from "./signed-save-warning";
+import { SignedCopyOpenConfirm, SignedSaveWarning } from "./signed-save-warning";
 import { StatusBar } from "./status-bar";
 import { ToolRail } from "./tool-rail";
 import { useDrawShortcuts } from "./use-draw-shortcuts";
@@ -169,6 +169,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <SignatureDialog />
         <CertSignDialog />
         <SignedSaveWarning />
+        <SignedCopyOpenConfirm />
         <RedactionSaveWarning />
       </div>
     );
@@ -211,6 +212,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <SignatureDialog />
       <CertSignDialog />
       <SignedSaveWarning />
+      <SignedCopyOpenConfirm />
       <RedactionSaveWarning />
     </div>
   );

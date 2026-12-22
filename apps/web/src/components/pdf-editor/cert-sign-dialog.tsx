@@ -1,11 +1,9 @@
 import { FileKey, LoaderCircle, SquareDashed } from "lucide-react";
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { format } from "@/lib/format";
 import { forgetAsset, registerAsset } from "@/lib/pdf-editor/assets";
-import { openSavedResult } from "@/lib/pdf-editor/document-opener";
 import { pdfEditorErrorMessage } from "@/lib/pdf-editor/error-messages";
 import { newId } from "@/lib/pdf-editor/ids";
 import {
@@ -17,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { type PdfEditorToolId, usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { loadSessionSignatures, signedFieldNames, useSignUi } from "./sign-store";
+import { requestOpenSignedCopy } from "./signed-copy";
 import { usePdfSave } from "./use-pdf-save";
 
 type FieldKind = SignatureFieldChoice["kind"];
@@ -57,7 +56,7 @@ function CertSignDialogBody() {
   const [contact, setContact] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ downloadUrl: string; filename: string } | null>(null);
-  const [opening, setOpening] = useState(false);
+  const opening = useSignUi((s) => s.openingCopy);
   const dialogRef = useRef<HTMLDivElement>(null);
   const toolBeforeDraw = useRef<PdfEditorToolId | null>(null);
   const titleId = useId();
@@ -140,14 +139,12 @@ function CertSignDialogBody() {
     // A fresh asset per attempt: the server deletes the certificate after each one.
     const certAssetId = newId();
     registerAsset(certAssetId, { blob: file, kind: "cert", filename: file.name });
-    const certPassword = password;
-    setPassword("");
     let outcome: Awaited<ReturnType<typeof run>>;
     try {
       outcome = await run("save", {
         digitalSignature: {
           certAssetId,
-          certPassword,
+          certPassword: password,
           field,
           reason: reason.trim(),
           location: location.trim(),
@@ -157,6 +154,8 @@ function CertSignDialogBody() {
     } finally {
       forgetAsset(certAssetId);
     }
+    // Declining the signed-PDF warning sent nothing, so the password stays for the retry.
+    if (outcome.status !== "cancelled") setPassword("");
     if (outcome.status === "failed") {
       setError(`${labels.failed} ${pdfEditorErrorMessage(t, outcome.error)}`);
       return;
@@ -165,18 +164,6 @@ function CertSignDialogBody() {
       const copy = { downloadUrl: outcome.result.downloadUrl, filename: outcome.filename };
       useSignUi.getState().setSignedCopy(copy);
       setDone(copy);
-    }
-  };
-
-  const openSigned = async () => {
-    if (!done) return;
-    setOpening(true);
-    try {
-      await openSavedResult(done.downloadUrl, done.filename);
-      close();
-    } catch {
-      setOpening(false);
-      toast.error(labels.openFailed, { id: "pdf-editor-sign" });
     }
   };
 
@@ -269,7 +256,7 @@ function CertSignDialogBody() {
                   type="button"
                   data-testid="pe-cert-open-signed"
                   disabled={opening}
-                  onClick={() => void openSigned()}
+                  onClick={() => void requestOpenSignedCopy(done)}
                   className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                 >
                   {labels.openSigned}
@@ -299,7 +286,7 @@ function CertSignDialogBody() {
                 <input
                   id={passwordId}
                   type="password"
-                  autoComplete="off"
+                  autoComplete="new-password"
                   data-testid="pe-cert-password"
                   value={password}
                   disabled={busy}

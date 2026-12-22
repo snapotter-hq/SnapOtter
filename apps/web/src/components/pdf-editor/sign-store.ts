@@ -32,6 +32,9 @@ interface SignUiState {
   drawnField: { pageId: string; rect: Rect } | null;
   /** The last certificate-signed save, to open in the editor and check. */
   signedCopy: SignedCopy | null;
+  /** A signed copy waiting for "discard unsaved edits?" before it replaces the document. */
+  pendingCopyOpen: SignedCopy | null;
+  openingCopy: boolean;
   /** Answer to "save over existing digital signatures?" while that question is shown. */
   confirmSave: ((go: boolean) => void) | null;
   /** The session whose signature warning was accepted, so it is asked once. */
@@ -55,6 +58,8 @@ const INITIAL = {
   drawingField: false,
   drawnField: null,
   signedCopy: null,
+  pendingCopyOpen: null,
+  openingCopy: false,
   confirmSave: null,
   acknowledgedSession: null,
   signatures: null,

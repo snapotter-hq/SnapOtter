@@ -1,14 +1,13 @@
 import { FileKey, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useEffect } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format, formatDateTime } from "@/lib/format";
 import type { SignatureInfo } from "@/lib/pdf-editor/api";
-import { openSavedResult } from "@/lib/pdf-editor/document-opener";
 import { cn } from "@/lib/utils";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import type { LeftPanelTabProps } from "../left-panel-tabs";
 import { loadSessionSignatures, useSignUi } from "../sign-store";
+import { requestOpenSignedCopy } from "../signed-copy";
 import { PanelEmpty } from "./panel-empty";
 
 function SignatureRow({ signature }: { signature: SignatureInfo }) {
@@ -69,22 +68,11 @@ export function SignaturesPanel(_props: LeftPanelTabProps) {
     s.signatures?.sessionId === sessionId ? s.signatures : null,
   );
   const signedCopy = useSignUi((s) => s.signedCopy);
-  const [opening, setOpening] = useState(false);
+  const opening = useSignUi((s) => s.openingCopy);
 
   useEffect(() => {
     if (sessionId) loadSessionSignatures();
   }, [sessionId]);
-
-  const openSigned = async () => {
-    if (!signedCopy) return;
-    setOpening(true);
-    try {
-      await openSavedResult(signedCopy.downloadUrl, signedCopy.filename);
-    } catch {
-      setOpening(false);
-      toast.error(t.pdfEditor.cert.openFailed, { id: "pdf-editor-sign" });
-    }
-  };
 
   const copyNotice = signedCopy && (
     <div
@@ -96,7 +84,7 @@ export function SignaturesPanel(_props: LeftPanelTabProps) {
         type="button"
         data-testid="pe-signatures-open-signed"
         disabled={opening}
-        onClick={() => void openSigned()}
+        onClick={() => void requestOpenSignedCopy(signedCopy)}
         className="flex items-center justify-center gap-1.5 self-start rounded-md border border-border bg-background px-2.5 py-1 hover:bg-muted disabled:opacity-60"
       >
         <FileKey size={13} aria-hidden="true" />
