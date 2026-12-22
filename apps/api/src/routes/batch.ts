@@ -74,6 +74,7 @@ import {
   noteDecoderFallback,
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
+import { findBatchConcurrencyBreach, JOB_CONCURRENCY_ERROR } from "../lib/job-concurrency.js";
 import { formatLimit, multipartFailure } from "../lib/multipart-parts.js";
 import { findNonFiniteNumber } from "../lib/non-finite.js";
 import {
@@ -440,6 +441,11 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
           const progressJobId = clientJobId ?? parentId;
           const userId = authUser.id;
           const pool: Pool = resolveToolPool(toolId);
+
+          const breach = await findBatchConcurrencyBreach(userId, clientJobId);
+          if (breach) {
+            return reply.status(429).send({ error: JOB_CONCURRENCY_ERROR, ...breach });
+          }
 
           // Insert the parent row BEFORE updateJobProgress, because the
           // progress persist layer does a check-then-insert that races

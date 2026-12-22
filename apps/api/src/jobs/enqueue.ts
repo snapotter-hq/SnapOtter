@@ -13,6 +13,7 @@ import { db, schema } from "../db/index.js";
 import { assertAiJobQuota } from "../lib/ai-quota.js";
 import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
 import { markQueueEventsJobFailure, markUpstreamError, reportError } from "../lib/error-report.js";
+import { assertJobConcurrency } from "../lib/job-concurrency.js";
 import { logger } from "../lib/logger.js";
 import { toStorableJson } from "../lib/storable-json.js";
 import { bindJobAuditMetadata } from "../lib/tool-audit.js";
@@ -311,6 +312,8 @@ export async function enqueueToolJob(data: ToolJobData): Promise<Job<ToolJobData
   // pipeline AI use other kinds and are intentionally not capped here.
   if (data.kind === "ai-tool") {
     await assertAiJobQuota(data.userId);
+    // The custom routes queue here directly, without the tool factory's check.
+    await assertJobConcurrency(data.userId);
   }
 
   // Insert the durable DB row first (crash-safe: row exists even if
