@@ -8178,6 +8178,8 @@ export const vi: TranslationKeys = {
         TAGS_STALE: "Thẻ trợ năng của PDF có thể không còn khớp với các trang đã chỉnh sửa.",
         ROTATION_SNAPPED:
           "Góc xoay của một hộp văn bản đã được làm tròn đến một phần tư vòng gần nhất.",
+        FIELD_NAME_CONFLICT:
+          "Một trường biểu mẫu mới trùng tên với trường đã có, nên cả hai dùng chung một giá trị.",
       },
       replaceSkipped: "{count} kết quả trải qua văn bản có kiểu khác nhau nên không được thay thế.",
       readOnlyFilled: "Các trường chỉ đọc vẫn được điền: {names}.",

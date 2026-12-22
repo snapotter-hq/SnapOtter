@@ -57,7 +57,7 @@ from pdfedit_docops import (
     set_page_labels,
 )
 from pdfedit_fonts import FontResolver
-from pdfedit_forms import create_fields, delete_fields, fill_values
+from pdfedit_forms import create_fields, delete_fields, delete_widget_by_xref, fill_values
 from pdfedit_pages import build_document
 from pdfedit_redact import (
     apply_redactions,
@@ -95,6 +95,7 @@ OBJECT_KEYS = {
     "formField": ("fieldType", "name", "rect"),
     "annotPatch": ("xref",),
     "annotDelete": ("xref",),
+    "widgetDelete": ("xref",),
 }
 SHAPE_GEOMETRY = {"rect": "rect", "ellipse": "rect"}
 
@@ -239,7 +240,7 @@ def _base_warnings(doc):
 def _translate(obj, xref_map, warnings):
     """A copy of obj with its existing-object xref mapped to the output
     document, or None (with ANNOT_NOT_FOUND) when the page has no copy of it."""
-    key = "xref" if obj["type"] in ("annotPatch", "annotDelete") else "replacesXref"
+    key = "xref" if obj["type"] in ("annotPatch", "annotDelete", "widgetDelete") else "replacesXref"
     source_xref = obj.get(key)
     if not source_xref:
         return obj
@@ -377,6 +378,12 @@ def _apply_page(ctx, page, objects, search, hit_totals, rotation):
         apply_annotations(
             page, annots, ctx.author, ctx.date, ctx.images, ctx.warnings, keeper=keeper
         )
+
+    for obj in of("widgetDelete"):
+        if not delete_widget_by_xref(page, int(obj["xref"])):
+            ctx.warnings.append(
+                warning("ANNOT_NOT_FOUND", obj["id"], "the form field to delete was not found")
+            )
 
     fields = of("formField")
     if fields:

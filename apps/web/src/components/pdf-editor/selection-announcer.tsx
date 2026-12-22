@@ -20,7 +20,8 @@ export function SelectionAnnouncer() {
     spokeRef.current = true;
     if (selection.length > 1) return format(labels.announceMany, { count: selection.length });
     const object = objects.find((o) => o.id === selection[0]);
-    if (!object) return "";
+    // A delete marker is never selectable, so it has no name.
+    if (!object || object.type === "widgetDelete") return "";
     // A patch in the selection is an annotation of the PDF shown from its appearance.
     const name =
       object.type === "annotPatch" ? labels.existingAnnotation : labels.types[object.type];

@@ -151,6 +151,7 @@ const RAW_SAMPLES: unknown[] = [
   })),
   { ...base, id: "annotPatch", type: "annotPatch", xref: 7, rect },
   { ...base, id: "annotDelete", type: "annotDelete", xref: 8 },
+  { ...base, id: "widgetDelete", type: "widgetDelete", xref: 9 },
 ];
 
 const ALL_OBJECT_SAMPLES: EditObject[] = RAW_SAMPLES.map((o) => editObjectSchema.parse(o));
@@ -268,6 +269,7 @@ describe("editDocumentSchema", () => {
         "formField",
         "annotPatch",
         "annotDelete",
+        "widgetDelete",
       ].sort(),
     );
     const shapes = ALL_OBJECT_SAMPLES.flatMap((o) => (o.type === "shape" ? [o.shape] : []));

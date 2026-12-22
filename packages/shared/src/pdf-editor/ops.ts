@@ -367,6 +367,13 @@ const annotDeleteSchema = z.object({
   xref: z.number().int().positive(),
 });
 
+/** Delete one existing widget by xref, e.g. a single radio button of a group; the group goes with its last button. */
+const widgetDeleteSchema = z.object({
+  ...base,
+  type: z.literal("widgetDelete"),
+  xref: z.number().int().positive(),
+});
+
 export const editObjectSchema = z.union([
   textEditSchema,
   textBoxSchema,
@@ -383,6 +390,7 @@ export const editObjectSchema = z.union([
   formFieldSchema,
   annotPatchSchema,
   annotDeleteSchema,
+  widgetDeleteSchema,
 ]);
 
 export const pageRefSchema = z.discriminatedUnion("kind", [

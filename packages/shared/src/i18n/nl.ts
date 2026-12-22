@@ -8286,6 +8286,8 @@ export const nl: TranslationKeys = {
           "De toegankelijkheidstags van de PDF passen mogelijk niet meer bij de bewerkte pagina's.",
         ROTATION_SNAPPED:
           "De draaiing van een tekstvak is afgerond op de dichtstbijzijnde kwartslag.",
+        FIELD_NAME_CONFLICT:
+          "Een nieuw formulierveld heeft dezelfde naam als een bestaand veld, dus ze delen één waarde.",
       },
       replaceSkipped:
         "{count} resultaten liepen over tekst met verschillende opmaak en zijn niet vervangen.",

@@ -711,3 +711,71 @@ def test_checkbox_and_filled_value_on_a_rotated_page(tmp_path, rotation):
     out = {w.field_name: w for w in doc[0].widgets()}
     assert out["c"].field_value == "Yes"
     qpdf_clean(path)
+
+
+def test_name_conflicts_warn_but_still_create(tmp_path):
+    doc = fitz.open(make_form_pdf(tmp_path))
+    warnings = []
+    made = create_fields(
+        doc[0],
+        [
+            field("text", "name"),
+            field("text", "fresh", rect={**RECT, "y0": 400, "y1": 420}),
+            field("text", "fresh", rect={**RECT, "y0": 430, "y1": 450}),
+            field("text", "choice", rect={**RECT, "y0": 460, "y1": 480}),
+            field(
+                "radio", "choice", exportValue="Z", rect={**RECT, "y0": 500, "y1": 514}
+            ),
+        ],
+        warnings,
+    )
+    assert [(w["code"], w["objectId"]) for w in warnings] == [
+        ("FIELD_NAME_CONFLICT", "id-name-"),
+        ("FIELD_NAME_CONFLICT", "id-fresh-"),
+        ("FIELD_NAME_CONFLICT", "id-choice-"),
+    ]
+    assert made
+    assert sum(1 for w in doc[0].widgets() if w.field_name == "fresh") == 2
+
+
+def test_replacing_a_field_under_its_own_name_is_not_a_conflict(tmp_path):
+    doc = fitz.open(make_form_pdf(tmp_path))
+    old = widgets(doc)["name"].xref
+    warnings = []
+    create_fields(doc[0], [field("text", "name", replacesXref=old)], warnings)
+    assert warnings == []
+
+
+def test_radio_joining_its_own_group_is_not_a_conflict(tmp_path):
+    doc = fitz.open(make_radio_group_pdf(tmp_path))
+    warnings = []
+    create_fields(
+        doc[0],
+        [
+            field(
+                "radio",
+                "color",
+                exportValue="Cyan",
+                rect={**RECT, "y0": 200, "y1": 214},
+            )
+        ],
+        warnings,
+    )
+    assert warnings == []
+
+
+def test_delete_one_radio_kid_keeps_the_group_until_the_last(tmp_path):
+    doc = fitz.open(make_radio_group_pdf(tmp_path))
+    page = doc[0]
+    kids = [w.xref for w in page.widgets() if w.field_name == "color"]
+    assert delete_widget_by_xref(page, kids[1])
+    path, doc = reopen(doc, tmp_path)
+    assert sorted(kid_states(doc, "color")) == ["Blue", "Red"]
+    assert doc.xref_get_key(doc.pdf_catalog(), "AcroForm/Fields")[1].count("0 R") == 2
+    page = doc[0]
+    for xref in [w.xref for w in page.widgets() if w.field_name == "color"]:
+        assert delete_widget_by_xref(page, xref)
+    path, doc = reopen(doc, tmp_path, "gone.pdf")
+    assert [w.field_name for w in doc[0].widgets()] == ["ok"]
+    assert doc.xref_get_key(doc.pdf_catalog(), "AcroForm/Fields")[1].count("0 R") == 1
+    qpdf_clean(path)

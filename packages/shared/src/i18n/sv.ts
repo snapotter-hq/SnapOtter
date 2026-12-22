@@ -8226,6 +8226,8 @@ export const sv: TranslationKeys = {
         TAGS_STALE:
           "PDF-filens tillgänglighetstaggar kanske inte längre stämmer med de redigerade sidorna.",
         ROTATION_SNAPPED: "En textrutas rotation avrundades till närmaste kvarts varv.",
+        FIELD_NAME_CONFLICT:
+          "Ett nytt formulärfält har samma namn som ett befintligt, så de delar ett enda värde.",
       },
       replaceSkipped: "{count} träffar gick över olika formaterad text och ersattes inte.",
       readOnlyFilled: "Skrivskyddade fält fylldes i ändå: {names}.",

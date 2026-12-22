@@ -8176,6 +8176,8 @@ export const ja: TranslationKeys = {
         TAGS_STALE:
           "PDFのアクセシビリティタグが編集後のページと一致しなくなっている可能性があります。",
         ROTATION_SNAPPED: "テキストボックスの回転を最も近い90度単位に丸めました。",
+        FIELD_NAME_CONFLICT:
+          "新しいフォームフィールドの名前が既存のフィールドと同じため、2つは同じ値を共有します。",
       },
       replaceSkipped: "書式の異なるテキストにまたがる{count}件の一致は置換されませんでした。",
       readOnlyFilled: "読み取り専用フィールドにも入力されました: {names}。",

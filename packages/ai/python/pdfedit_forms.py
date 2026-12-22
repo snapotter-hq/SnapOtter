@@ -494,15 +494,40 @@ def create_fields(page, objs, warnings, rotation=0):
                     "the form field to replace was not found",
                 )
             )
+    existing = _field_types(page.parent)
     groups = {}
     for obj in objs:
+        name = obj["name"]
+        # A radio joins a radio group of its name on purpose; anything else
+        # sharing a name shares the value, which is rarely what was meant.
+        if name in existing and not (
+            obj["fieldType"] == "radio" and existing[name] == "radio"
+        ):
+            warnings.append(
+                warning(
+                    "FIELD_NAME_CONFLICT",
+                    obj.get("id"),
+                    f"a form field named '{name}' already exists; the two share one value",
+                )
+            )
+        existing.setdefault(name, "radio" if obj["fieldType"] == "radio" else "other")
         if obj["fieldType"] == "radio":
-            groups.setdefault(obj["name"], []).append(obj)
+            groups.setdefault(name, []).append(obj)
         else:
             result[obj.get("id")] = _create_single(fitz, page, obj, rotation)
     for group in groups.values():
         result.update(_create_radio_group(fitz, page, group, rotation))
     return result
+
+
+def _field_types(doc):
+    """{field name: "radio" or "other"} for every widget in the document."""
+    radio = load_fitz().PDF_WIDGET_TYPE_RADIOBUTTON
+    return {
+        widget.field_name: "radio" if widget.field_type == radio else "other"
+        for _page, widget in _all_widgets(doc)
+        if widget.field_name
+    }
 
 
 def _fill_buttons(doc, widgets, value, name, warnings):

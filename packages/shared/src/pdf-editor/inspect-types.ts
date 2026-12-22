@@ -185,7 +185,8 @@ export interface ApplyWarning {
     | "ANNOT_NOT_FOUND"
     | "XFA_PRESENT"
     | "TAGS_STALE"
-    | "ROTATION_SNAPPED";
+    | "ROTATION_SNAPPED"
+    | "FIELD_NAME_CONFLICT";
   objectId: string | null;
   message: string;
 }

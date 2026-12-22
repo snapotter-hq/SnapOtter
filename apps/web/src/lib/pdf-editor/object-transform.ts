@@ -41,6 +41,7 @@ export function objectCaps(object: EditObject): ObjectCaps {
     case "annotPatch":
       return object.rect ? BOX : HIDDEN;
     case "annotDelete":
+    case "widgetDelete":
       return HIDDEN;
     // Fields are picked and moved by the form-fields tool, not the select tool,
     // which leaves pointer input on a field to the field (form-layer.tsx).
@@ -106,6 +107,7 @@ function mapGeometry(object: EditObject, f: (p: Point) => Point): EditObject {
     case "annotPatch":
       return object.rect ? { ...object, rect: mapRect(object.rect) } : object;
     case "annotDelete":
+    case "widgetDelete":
       return object;
     default:
       return { ...object, rect: mapRect(object.rect) };

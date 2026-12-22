@@ -8226,6 +8226,8 @@ export const id: TranslationKeys = {
           "PDF ini memiliki formulir XFA. Beberapa aplikasi menampilkan formulir itu, bukan suntingan Anda.",
         TAGS_STALE: "Tag aksesibilitas PDF mungkin tidak lagi cocok dengan halaman yang diedit.",
         ROTATION_SNAPPED: "Rotasi kotak teks dibulatkan ke seperempat putaran terdekat.",
+        FIELD_NAME_CONFLICT:
+          "Kolom formulir baru memakai nama yang sama dengan kolom yang sudah ada, sehingga keduanya berbagi satu nilai.",
       },
       replaceSkipped: "{count} hasil melintasi teks dengan gaya berbeda dan tidak diganti.",
       readOnlyFilled: "Kolom hanya-baca tetap diisi: {names}.",

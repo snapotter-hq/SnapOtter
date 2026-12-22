@@ -140,6 +140,7 @@ export function objectShape(object: EditObject): HitShape | null {
       // An existing annotation drawn from its appearance (existing-annots.ts).
       return object.rect ? { kind: "rect", rect: object.rect, rotation: 0 } : null;
     case "annotDelete":
+    case "widgetDelete":
       return null;
   }
 }

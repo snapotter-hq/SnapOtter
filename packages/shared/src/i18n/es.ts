@@ -8275,6 +8275,8 @@ export const es: TranslationKeys = {
           "Es posible que las etiquetas de accesibilidad del PDF ya no coincidan con las páginas editadas.",
         ROTATION_SNAPPED:
           "La rotación de un cuadro de texto se redondeó al cuarto de vuelta más cercano.",
+        FIELD_NAME_CONFLICT:
+          "Un campo de formulario nuevo tiene el mismo nombre que uno existente, así que comparten un único valor.",
       },
       replaceSkipped:
         "{count} coincidencias abarcaban texto con estilos distintos y no se reemplazaron.",

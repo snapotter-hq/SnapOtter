@@ -8110,6 +8110,8 @@ export const en = {
         XFA_PRESENT: "This PDF has an XFA form. Some apps show that form instead of your edits.",
         TAGS_STALE: "The PDF's accessibility tags may no longer match the edited pages.",
         ROTATION_SNAPPED: "A text box's rotation was rounded to the nearest quarter turn.",
+        FIELD_NAME_CONFLICT:
+          "A new form field has the same name as an existing one, so the two share one value.",
       },
       replaceSkipped: "{count} matches crossed differently styled text and weren't replaced.",
       readOnlyFilled: "Read-only fields were filled anyway: {names}.",

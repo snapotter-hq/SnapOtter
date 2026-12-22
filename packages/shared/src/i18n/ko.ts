@@ -8094,6 +8094,8 @@ export const ko: TranslationKeys = {
           "이 PDF에는 XFA 양식이 있습니다. 일부 앱은 편집 내용 대신 해당 양식을 표시합니다.",
         TAGS_STALE: "PDF의 접근성 태그가 편집한 페이지와 더 이상 맞지 않을 수 있습니다.",
         ROTATION_SNAPPED: "텍스트 상자의 회전을 가장 가까운 90도 단위로 반올림했습니다.",
+        FIELD_NAME_CONFLICT:
+          "새 양식 필드의 이름이 기존 필드와 같아서 두 필드가 하나의 값을 공유합니다.",
       },
       replaceSkipped: "서식이 다른 텍스트에 걸친 일치 항목 {count}개는 바뀌지 않았습니다.",
       readOnlyFilled: "읽기 전용 필드도 입력되었습니다: {names}.",

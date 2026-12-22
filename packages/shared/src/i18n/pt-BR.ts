@@ -8273,6 +8273,8 @@ export const ptBR: TranslationKeys = {
           "As tags de acessibilidade do PDF podem não corresponder mais às páginas editadas.",
         ROTATION_SNAPPED:
           "A rotação de uma caixa de texto foi arredondada para o quarto de volta mais próximo.",
+        FIELD_NAME_CONFLICT:
+          "Um novo campo de formulário tem o mesmo nome de um campo existente, então os dois compartilham um único valor.",
       },
       replaceSkipped:
         "{count} ocorrências passavam por textos com estilos diferentes e não foram substituídas.",

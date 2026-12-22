@@ -8276,6 +8276,8 @@ export const it: TranslationKeys = {
           "I tag di accessibilità del PDF potrebbero non corrispondere più alle pagine modificate.",
         ROTATION_SNAPPED:
           "La rotazione di una casella di testo è stata arrotondata al quarto di giro più vicino.",
+        FIELD_NAME_CONFLICT:
+          "Un nuovo campo del modulo ha lo stesso nome di uno esistente, quindi i due condividono un solo valore.",
       },
       replaceSkipped:
         "{count} corrispondenze attraversavano testo con stili diversi e non sono state sostituite.",

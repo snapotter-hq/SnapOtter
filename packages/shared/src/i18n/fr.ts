@@ -8318,6 +8318,8 @@ export const fr: TranslationKeys = {
           "Les balises d'accessibilité du PDF ne correspondent peut-être plus aux pages modifiées.",
         ROTATION_SNAPPED:
           "La rotation d'une zone de texte a été arrondie au quart de tour le plus proche.",
+        FIELD_NAME_CONFLICT:
+          "Un nouveau champ de formulaire porte le même nom qu'un champ existant, les deux partagent donc une seule valeur.",
       },
       replaceSkipped:
         "{count} résultats chevauchaient du texte de styles différents et n'ont pas été remplacés.",

@@ -8235,6 +8235,8 @@ export const tr: TranslationKeys = {
         TAGS_STALE:
           "PDF'nin erişilebilirlik etiketleri düzenlenen sayfalarla artık eşleşmeyebilir.",
         ROTATION_SNAPPED: "Bir metin kutusunun dönüşü en yakın çeyrek tura yuvarlandı.",
+        FIELD_NAME_CONFLICT:
+          "Yeni bir form alanı mevcut bir alanla aynı ada sahip, bu yüzden ikisi tek bir değeri paylaşıyor.",
       },
       replaceSkipped: "Farklı biçimlendirilmiş metinlere yayılan {count} eşleşme değiştirilmedi.",
       readOnlyFilled: "Salt okunur alanlar yine de dolduruldu: {names}.",

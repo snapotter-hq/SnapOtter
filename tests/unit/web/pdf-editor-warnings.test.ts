@@ -19,6 +19,7 @@ const CODES = [
   "XFA_PRESENT",
   "TAGS_STALE",
   "ROTATION_SNAPPED",
+  "FIELD_NAME_CONFLICT",
 ] as const;
 
 describe("save warning messages", () => {

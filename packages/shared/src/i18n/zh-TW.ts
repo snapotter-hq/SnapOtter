@@ -7698,6 +7698,7 @@ export const zhTW: TranslationKeys = {
         XFA_PRESENT: "此 PDF 含有 XFA 表單。部分應用程式會顯示該表單，而不是你的編輯。",
         TAGS_STALE: "此 PDF 的協助工具標籤可能與編輯後的頁面不再相符。",
         ROTATION_SNAPPED: "某個文字方塊的旋轉角度已四捨五入到最接近的 90 度。",
+        FIELD_NAME_CONFLICT: "新的表單欄位與現有欄位同名，因此兩者共用同一個值。",
       },
       replaceSkipped: "有 {count} 個相符項目跨越了樣式不同的文字，未被取代。",
       readOnlyFilled: "唯讀欄位仍被填寫：{names}。",

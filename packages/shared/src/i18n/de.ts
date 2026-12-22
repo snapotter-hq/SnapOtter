@@ -8347,6 +8347,8 @@ export const de: TranslationKeys = {
           "Die Barrierefreiheits-Tags des PDFs passen möglicherweise nicht mehr zu den bearbeiteten Seiten.",
         ROTATION_SNAPPED:
           "Die Drehung eines Textfelds wurde auf die nächste Vierteldrehung gerundet.",
+        FIELD_NAME_CONFLICT:
+          "Ein neues Formularfeld hat denselben Namen wie ein vorhandenes, daher teilen beide einen Wert.",
       },
       replaceSkipped:
         "{count} Treffer liefen über unterschiedlich formatierten Text und wurden nicht ersetzt.",

@@ -8308,6 +8308,8 @@ export const pl: TranslationKeys = {
           "Ten plik PDF zawiera formularz XFA. Niektóre aplikacje pokazują ten formularz zamiast Twoich zmian.",
         TAGS_STALE: "Znaczniki dostępności pliku PDF mogą już nie pasować do edytowanych stron.",
         ROTATION_SNAPPED: "Obrót pola tekstowego zaokrąglono do najbliższej ćwiartki obrotu.",
+        FIELD_NAME_CONFLICT:
+          "Nowe pole formularza ma taką samą nazwę jak istniejące, więc oba współdzielą jedną wartość.",
       },
       replaceSkipped:
         "Wyniki, które obejmowały tekst o różnym formatowaniu, nie zostały zamienione: {count}.",

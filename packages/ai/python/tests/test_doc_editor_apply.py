@@ -16,7 +16,7 @@ sys.path.insert(0, HERE)
 SCRIPT = os.path.join(HERE, "..", "doc_editor_apply.py")
 INSPECT = os.path.join(HERE, "..", "doc_editor_inspect.py")
 
-from pdfedit_fixtures import make_annot_pdf, make_pdf  # noqa: E402
+from pdfedit_fixtures import make_annot_pdf, make_pdf, make_radio_group_pdf  # noqa: E402
 
 FONT = {"family": "noto-sans", "bold": False, "italic": False}
 TRIPLE = {"left": "", "center": "", "right": ""}
@@ -43,7 +43,9 @@ EXPORT_DEFAULTS = {
 
 
 def run_cli(script, args):
-    proc = subprocess.run([sys.executable, script, json.dumps(args)], capture_output=True, text=True)
+    proc = subprocess.run(
+        [sys.executable, script, json.dumps(args)], capture_output=True, text=True
+    )
     lines = proc.stdout.strip().splitlines()
     assert len(lines) == 1, (proc.stdout, proc.stderr)
     return json.loads(lines[0]), proc.returncode
@@ -92,7 +94,12 @@ def pt(x, y):
 
 
 def quad_of(b):
-    return [pt(b["x0"], b["y0"]), pt(b["x1"], b["y0"]), pt(b["x0"], b["y1"]), pt(b["x1"], b["y1"])]
+    return [
+        pt(b["x0"], b["y0"]),
+        pt(b["x1"], b["y0"]),
+        pt(b["x0"], b["y1"]),
+        pt(b["x1"], b["y1"]),
+    ]
 
 
 def span_with(pages, index, text):
@@ -111,7 +118,11 @@ def text_edit(oid, page_id, span, new_text):
         "originalText": span["text"],
         "text": new_text,
         "font": {"family": "original", "bold": False, "italic": False},
-        "originalFont": {"name": font["name"], "xref": font["xref"], "flags": font["flags"]},
+        "originalFont": {
+            "name": font["name"],
+            "xref": font["xref"],
+            "flags": font["flags"],
+        },
         "size": font["size"],
         "color": font["color"],
         "ocr": False,
@@ -189,7 +200,11 @@ def make_base(tmp_path):
         w.field_flags = flags
         p0.add_widget(w)
     p0.insert_link(
-        {"kind": fitz.LINK_URI, "from": fitz.Rect(72, 700, 200, 720), "uri": "https://example.com"}
+        {
+            "kind": fitz.LINK_URI,
+            "from": fitz.Rect(72, 700, 200, 720),
+            "uri": "https://example.com",
+        }
     )
     p1 = doc.new_page()
     p1.insert_text((72, 100), "Rotated Invoice page", fontsize=12, fontname="helv")
@@ -214,8 +229,22 @@ def full_ops(tmp_path, base):
         base_ref("p0", 0),
         base_ref("p1", 1, rotate=90),
         base_ref("p2", 2),
-        {"id": "p3", "kind": "source", "source": "src", "index": 0, "rotate": 0, "cropBox": None},
-        {"id": "p4", "kind": "blank", "width": 300, "height": 400, "rotate": 0, "cropBox": None},
+        {
+            "id": "p3",
+            "kind": "source",
+            "source": "src",
+            "index": 0,
+            "rotate": 0,
+            "cropBox": None,
+        },
+        {
+            "id": "p4",
+            "kind": "blank",
+            "width": 300,
+            "height": 400,
+            "rotate": 0,
+            "cropBox": None,
+        },
         {
             "id": "p5",
             "kind": "image",
@@ -237,7 +266,13 @@ def full_ops(tmp_path, base):
             "fill": "#000000",
             "overlayText": "",
         },
-        {"id": "wo", "pageId": "p0", "type": "whiteout", "rect": r(400, 300, 500, 350), "color": "#ffffff"},
+        {
+            "id": "wo",
+            "pageId": "p0",
+            "type": "whiteout",
+            "rect": r(400, 300, 500, 350),
+            "color": "#ffffff",
+        },
         image_obj("im", "p0", r(400, 600, 500, 680), "img"),
         image_obj("sig", "p2", r(300, 600, 400, 650), "img", role="signature"),
         text_box("tb", "p1", r(72, 300, 300, 340), "Box on rotated"),
@@ -265,7 +300,14 @@ def full_ops(tmp_path, base):
             "color": "#ffff00",
             "opacity": 1,
         },
-        {"id": "nt", "pageId": "p0", "type": "note", "point": pt(500, 150), "color": "#ffd400", "icon": "Comment"},
+        {
+            "id": "nt",
+            "pageId": "p0",
+            "type": "note",
+            "point": pt(500, 150),
+            "color": "#ffd400",
+            "icon": "Comment",
+        },
         {
             "id": "ik",
             "pageId": "p0",
@@ -275,7 +317,15 @@ def full_ops(tmp_path, base):
             "width": 2,
             "opacity": 1,
         },
-        {"id": "sh", "pageId": "p2", "type": "shape", "shape": "rect", "rect": r(300, 200, 400, 260), "color": "#ff0000", **style},
+        {
+            "id": "sh",
+            "pageId": "p2",
+            "type": "shape",
+            "shape": "rect",
+            "rect": r(300, 200, 400, 260),
+            "color": "#ff0000",
+            **style,
+        },
         {
             "id": "st",
             "pageId": "p0",
@@ -328,14 +378,44 @@ def full_ops(tmp_path, base):
         "formValues": {"name": "Grace", "agree": True},
         "deleteFields": ["old"],
         "redactSearch": [
-            {"query": "copy", "caseSensitive": False, "wholeWord": True, "pageIds": ["p1"], "fill": "#000000"},
-            {"query": "zzznomatch", "caseSensitive": False, "wholeWord": False, "pageIds": "all", "fill": "#000000"},
+            {
+                "query": "copy",
+                "caseSensitive": False,
+                "wholeWord": True,
+                "pageIds": ["p1"],
+                "fill": "#000000",
+            },
+            {
+                "query": "zzznomatch",
+                "caseSensitive": False,
+                "wholeWord": False,
+                "pageIds": "all",
+                "fill": "#000000",
+            },
         ],
-        "replaceAll": [{"find": "Invoice", "replace": "Receipt", "caseSensitive": True, "wholeWord": True}],
+        "replaceAll": [
+            {
+                "find": "Invoice",
+                "replace": "Receipt",
+                "caseSensitive": True,
+                "wholeWord": True,
+            }
+        ],
         "bookmarks": [
-            {"title": "Start", "pageId": "p0", "children": [{"title": "Crop", "pageId": "p2", "y": 100, "children": []}]}
+            {
+                "title": "Start",
+                "pageId": "p0",
+                "children": [
+                    {"title": "Crop", "pageId": "p2", "y": 100, "children": []}
+                ],
+            }
         ],
-        "metadata": {"title": "Edited", "author": "Grace", "subject": "", "keywords": ""},
+        "metadata": {
+            "title": "Edited",
+            "author": "Grace",
+            "subject": "",
+            "keywords": "",
+        },
         "pageLabels": [
             {"startPageId": "p0", "style": "r", "prefix": "", "firstNumber": 1},
             {"startPageId": "p3", "style": "D", "prefix": "", "firstNumber": 1},
@@ -368,9 +448,14 @@ def full_ops(tmp_path, base):
             "layer": "under",
             "pages": "all",
         },
-        "attachments": {"add": [{"assetId": "att", "name": "notes.txt", "description": "d"}], "remove": []},
+        "attachments": {
+            "add": [{"assetId": "att", "name": "notes.txt", "description": "d"}],
+            "remove": [],
+        },
     }
-    src = make_pdf(tmp_path, [{"text": [(72, 100, "Inserted page", 12, "helv")]}], name="src.pdf")
+    src = make_pdf(
+        tmp_path, [{"text": [(72, 100, "Inserted page", 12, "helv")]}], name="src.pdf"
+    )
     att = os.path.join(str(tmp_path), "notes.txt")
     with open(att, "w") as f:
         f.write("attached")
@@ -428,11 +513,17 @@ def test_full_document_touches_every_feature_group(tmp_path):
     assert "Box on rotated" in texts[1]
     assert len(doc[0].get_images()) == 1 and len(doc[2].get_images()) == 1
     assert any(
-        d.get("fill") == (1.0, 1.0, 1.0) and tuple(d["rect"]) == pytest.approx((400, 300, 500, 350), abs=0.5)
+        d.get("fill") == (1.0, 1.0, 1.0)
+        and tuple(d["rect"]) == pytest.approx((400, 300, 500, 350), abs=0.5)
         for d in doc[0].get_drawings()
     )
-    assert any(link.get("uri") == "https://snapotter.example/x" for link in doc[2].get_links())
-    assert any(link["kind"] == fitz.LINK_GOTO and link["page"] == 2 for link in doc[0].get_links())
+    assert any(
+        link.get("uri") == "https://snapotter.example/x" for link in doc[2].get_links()
+    )
+    assert any(
+        link["kind"] == fitz.LINK_GOTO and link["page"] == 2
+        for link in doc[0].get_links()
+    )
     assert any(link.get("uri") == "https://example.com" for link in doc[0].get_links())
 
     # Annotations: created, patched, deleted; FreeText from a text box gets the author.
@@ -474,10 +565,14 @@ def test_export_scrub_then_flatten(tmp_path):
     out = os.path.join(str(tmp_path), "out.pdf")
     ops = ops_doc(
         [base_ref("p0", 0)],
-        document={"metadata": {"title": "T", "author": "A", "subject": "", "keywords": ""}},
+        document={
+            "metadata": {"title": "T", "author": "A", "subject": "", "keywords": ""}
+        },
         export={"flatten": True, "scrubMetadata": True},
     )
-    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    apply(
+        {"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"}
+    )
     doc = fitz.open(out)
     assert len(list(doc[0].annots())) == 0
     assert not (doc.metadata or {}).get("title")
@@ -489,7 +584,9 @@ def test_empty_ops_keep_page_texts(tmp_path):
     base = make_base(tmp_path)
     out = os.path.join(str(tmp_path), "out.pdf")
     ops = ops_doc([base_ref("p0", 0), base_ref("p1", 1, rotate=90), base_ref("p2", 2)])
-    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    result = apply(
+        {"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"}
+    )
     assert result["warnings"] == [] and result["readOnlyFilled"] == []
     before, after = fitz.open(base), fitz.open(out)
     assert [p.get_text() for p in after] == [p.get_text() for p in before]
@@ -514,14 +611,20 @@ def test_same_ops_twice_give_the_same_texts(tmp_path):
 def test_unsupported_version(tmp_path):
     base = make_pdf(tmp_path)
     ops = {**ops_doc([base_ref("p0", 0)]), "version": 2}
-    out, code = run_cli(SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops})
+    out, code = run_cli(
+        SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops}
+    )
     assert code == 0 and out["code"] == "UNSUPPORTED_VERSION"
 
 
 def test_unknown_asset(tmp_path):
     base = make_pdf(tmp_path)
-    ops = ops_doc([base_ref("p0", 0)], [image_obj("im", "p0", r(10, 10, 50, 50), "nope")])
-    out, code = run_cli(SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops})
+    ops = ops_doc(
+        [base_ref("p0", 0)], [image_obj("im", "p0", r(10, 10, 50, 50), "nope")]
+    )
+    out, code = run_cli(
+        SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops}
+    )
     assert code == 0 and out["code"] == "ASSET_MISSING"
     assert not os.path.exists(tmp_path / "o.pdf")
 
@@ -529,7 +632,12 @@ def test_unknown_asset(tmp_path):
 def test_module_input_errors_pass_through(tmp_path):
     base = make_pdf(tmp_path, password="pw")
     out, code = run_cli(
-        SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops_doc([base_ref("p0", 0)])}
+        SCRIPT,
+        {
+            "input": base,
+            "output": str(tmp_path / "o.pdf"),
+            "ops": ops_doc([base_ref("p0", 0)]),
+        },
     )
     assert code == 0 and out["code"] == "PASSWORD_REQUIRED"
 
@@ -540,7 +648,9 @@ def test_patch_on_a_duplicated_page_changes_only_that_copy(tmp_path):
     base = os.path.join(str(tmp_path), "two.pdf")
     annots.save(base)
     annots.close()
-    square = next(a["xref"] for a in inspect_pages(base)[1]["annots"] if a["type"] == "Square")
+    square = next(
+        a["xref"] for a in inspect_pages(base)[1]["annots"] if a["type"] == "Square"
+    )
     out = os.path.join(str(tmp_path), "out.pdf")
     ops = ops_doc(
         [base_ref("b1", 1), base_ref("a0", 0), base_ref("b1dup", 1)],
@@ -556,8 +666,12 @@ def test_patch_on_a_duplicated_page_changes_only_that_copy(tmp_path):
             {"id": "gone", "pageId": "a0", "type": "annotDelete", "xref": square},
         ],
     )
-    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
-    assert [(w["code"], w["objectId"]) for w in result["warnings"]] == [("ANNOT_NOT_FOUND", "gone")]
+    result = apply(
+        {"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"}
+    )
+    assert [(w["code"], w["objectId"]) for w in result["warnings"]] == [
+        ("ANNOT_NOT_FOUND", "gone")
+    ]
     doc = fitz.open(out)
     # Hold the pages: an Annot outlives a temporary page object only as a dangling pointer.
     page0, page2 = doc[0], doc[2]
@@ -574,14 +688,21 @@ def test_patch_on_a_duplicated_page_changes_only_that_copy(tmp_path):
 def test_200_pages_of_simple_ops_run_quickly(tmp_path):
     n = 200
     base = make_pdf(
-        tmp_path, [{"text": [(72, 100, f"Line on page {i + 1}", 12, "helv")]} for i in range(n)]
+        tmp_path,
+        [{"text": [(72, 100, f"Line on page {i + 1}", 12, "helv")]} for i in range(n)],
     )
     pages = [base_ref(f"p{i}", i) for i in range(n)]
     objects = []
     for i in range(n):
         pid = f"p{i}"
         objects += [
-            {"id": f"w{i}", "pageId": pid, "type": "whiteout", "rect": r(400, 400, 450, 450), "color": "#ffffff"},
+            {
+                "id": f"w{i}",
+                "pageId": pid,
+                "type": "whiteout",
+                "rect": r(400, 400, 450, 450),
+                "color": "#ffffff",
+            },
             text_box(f"t{i}", pid, r(72, 200, 300, 230), f"Box {i + 1}"),
             {
                 "id": f"h{i}",
@@ -596,7 +717,9 @@ def test_200_pages_of_simple_ops_run_quickly(tmp_path):
     out = os.path.join(str(tmp_path), "out.pdf")
     ops = ops_doc(pages, objects)
     started = time.perf_counter()
-    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    result = apply(
+        {"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"}
+    )
     elapsed = time.perf_counter() - started
     print(f"\n200-page apply: {elapsed:.2f} s, {os.path.getsize(out) / 1e6:.2f} MB")
     assert result["pages"] == n
@@ -625,7 +748,14 @@ def test_signed_tagged_xfa_base_warns(tmp_path):
     doc.save(base)
     doc.close()
     out = os.path.join(str(tmp_path), "out.pdf")
-    result = apply({"input": base, "output": out, "ops": ops_doc([base_ref("p0", 0)]), "date": "2026-12-22"})
+    result = apply(
+        {
+            "input": base,
+            "output": out,
+            "ops": ops_doc([base_ref("p0", 0)]),
+            "date": "2026-12-22",
+        }
+    )
     assert sorted(w["code"] for w in result["warnings"]) == [
         "SIGNATURE_INVALIDATED",
         "TAGS_STALE",
@@ -634,24 +764,57 @@ def test_signed_tagged_xfa_base_warns(tmp_path):
 
 
 def _whiteout(page_id):
-    return {"id": "w", "pageId": page_id, "type": "whiteout", "rect": r(0, 0, 10, 10), "color": "#ffffff"}
+    return {
+        "id": "w",
+        "pageId": page_id,
+        "type": "whiteout",
+        "rect": r(0, 0, 10, 10),
+        "color": "#ffffff",
+    }
 
 
 DANGLING = {
     "object": lambda ops: ops["objects"].append(
-        {"id": "red", "pageId": "ghost", "type": "redaction", "rects": [r(0, 0, 9, 9)], "fill": "#000000", "overlayText": ""}
+        {
+            "id": "red",
+            "pageId": "ghost",
+            "type": "redaction",
+            "rects": [r(0, 0, 9, 9)],
+            "fill": "#000000",
+            "overlayText": "",
+        }
     ),
     "redactSearch": lambda ops: ops["document"]["redactSearch"].append(
-        {"query": "Hello", "caseSensitive": False, "wholeWord": False, "pageIds": ["p0", "ghost"], "fill": "#000000"}
+        {
+            "query": "Hello",
+            "caseSensitive": False,
+            "wholeWord": False,
+            "pageIds": ["p0", "ghost"],
+            "fill": "#000000",
+        }
     ),
     "link target": lambda ops: ops["objects"].append(
-        {"id": "lk", "pageId": "p0", "type": "link", "rect": r(0, 0, 9, 9), "target": {"kind": "page", "pageId": "ghost"}}
+        {
+            "id": "lk",
+            "pageId": "p0",
+            "type": "link",
+            "rect": r(0, 0, 9, 9),
+            "target": {"kind": "page", "pageId": "ghost"},
+        }
     ),
     "page label": lambda ops: ops["document"].update(
-        pageLabels=[{"startPageId": "ghost", "style": "D", "prefix": "", "firstNumber": 1}]
+        pageLabels=[
+            {"startPageId": "ghost", "style": "D", "prefix": "", "firstNumber": 1}
+        ]
     ),
     "bookmark": lambda ops: ops["document"].update(
-        bookmarks=[{"title": "a", "pageId": "p0", "children": [{"title": "b", "pageId": "ghost", "children": []}]}]
+        bookmarks=[
+            {
+                "title": "a",
+                "pageId": "p0",
+                "children": [{"title": "b", "pageId": "ghost", "children": []}],
+            }
+        ]
     ),
     "signature field": lambda ops: ops["export"].update(
         digitalSignature={
@@ -684,12 +847,24 @@ SHAPES = {
     "pages not a list": lambda ops: ops.update(pages={"p0": 0}),
     "page without index": lambda ops: ops["pages"][0].pop("index"),
     "page without id": lambda ops: ops["pages"][0].pop("id"),
-    "object without type": lambda ops: ops["objects"].append({"id": "x", "pageId": "p0"}),
-    "object without rect": lambda ops: ops["objects"].append({"id": "x", "pageId": "p0", "type": "whiteout"}),
-    "markup without quads": lambda ops: ops["objects"].append(
-        {"id": "x", "pageId": "p0", "type": "markup", "subtype": "highlight", "color": "#ffff00"}
+    "object without type": lambda ops: ops["objects"].append(
+        {"id": "x", "pageId": "p0"}
     ),
-    "unknown object type": lambda ops: ops["objects"].append({"id": "x", "pageId": "p0", "type": "sticker"}),
+    "object without rect": lambda ops: ops["objects"].append(
+        {"id": "x", "pageId": "p0", "type": "whiteout"}
+    ),
+    "markup without quads": lambda ops: ops["objects"].append(
+        {
+            "id": "x",
+            "pageId": "p0",
+            "type": "markup",
+            "subtype": "highlight",
+            "color": "#ffff00",
+        }
+    ),
+    "unknown object type": lambda ops: ops["objects"].append(
+        {"id": "x", "pageId": "p0", "type": "sticker"}
+    ),
     "missing nested key": lambda ops: ops["document"].pop("attachments"),
 }
 
@@ -699,7 +874,9 @@ def test_malformed_documents_get_a_coded_error(tmp_path, where):
     base = make_pdf(tmp_path)
     ops = ops_doc([base_ref("p0", 0)], [_whiteout("p0")])
     SHAPES[where](ops)
-    result, code = run_cli(SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops})
+    result, code = run_cli(
+        SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops}
+    )
     assert code == 0 and result.get("code") == "INVALID_SETTINGS", result
 
 
@@ -718,7 +895,18 @@ def make_rich_pdf(tmp_path):
     doc[0].insert_text((72, 200), "layered", oc=layer)
     doc.set_toc(
         [
-            [1, "A", 2, {"kind": fitz.LINK_GOTO, "color": (1, 0, 0), "bold": True, "italic": True, "collapse": True}],
+            [
+                1,
+                "A",
+                2,
+                {
+                    "kind": fitz.LINK_GOTO,
+                    "color": (1, 0, 0),
+                    "bold": True,
+                    "italic": True,
+                    "collapse": True,
+                },
+            ],
             [2, "A1", 3],
             [3, "A1a", 4],
             [1, "B", 1],
@@ -730,9 +918,19 @@ def make_rich_pdf(tmp_path):
     doc.update_object(names, f"<</Names[(far)[{doc[3].xref} 0 R /XYZ 0 500 0]]>>")
     doc.xref_set_key(cat, "Names", f"<</Dests {names} 0 R>>")
     link = doc.get_new_xref()
-    doc.update_object(link, "<</Type/Annot/Subtype/Link/Rect[72 600 200 620]/Border[0 0 0]/Dest(far)>>")
+    doc.update_object(
+        link,
+        "<</Type/Annot/Subtype/Link/Rect[72 600 200 620]/Border[0 0 0]/Dest(far)>>",
+    )
     doc.xref_set_key(doc[0].xref, "Annots", f"[{link} 0 R]")
-    doc[3].insert_link({"kind": fitz.LINK_GOTO, "from": fitz.Rect(72, 300, 200, 320), "page": 0, "to": fitz.Point(0, 50)})
+    doc[3].insert_link(
+        {
+            "kind": fitz.LINK_GOTO,
+            "from": fitz.Rect(72, 300, 200, 320),
+            "page": 0,
+            "to": fitz.Point(0, 50),
+        }
+    )
     doc.set_page_labels(
         [
             {"startpage": 0, "prefix": "", "style": "r", "firstpagenum": 1},
@@ -740,7 +938,13 @@ def make_rich_pdf(tmp_path):
         ]
     )
     doc.embfile_add("notes.txt", b"kept", filename="notes.txt", desc="base file")
-    doc.set_metadata({"title": "Base title", "author": "Base author", "creationDate": "D:20200101000000"})
+    doc.set_metadata(
+        {
+            "title": "Base title",
+            "author": "Base author",
+            "creationDate": "D:20200101000000",
+        }
+    )
     info = int(doc.xref_get_key(-1, "Info")[1].split()[0])
     doc.xref_set_key(info, "Custom", "(custom value)")
     doc.set_xml_metadata(XMP)
@@ -758,7 +962,14 @@ def _apply_rich(tmp_path, pages, **document):
     base = make_rich_pdf(tmp_path)
     out = os.path.join(str(tmp_path), "out.pdf")
     refs = [base_ref(f"p{i}", i) for i in pages]
-    result = apply({"input": base, "output": out, "ops": ops_doc(refs, document=document), "date": "2026-12-22"})
+    result = apply(
+        {
+            "input": base,
+            "output": out,
+            "ops": ops_doc(refs, document=document),
+            "date": "2026-12-22",
+        }
+    )
     return base, out, result
 
 
@@ -779,26 +990,47 @@ def test_empty_ops_keep_document_structures(tmp_path):
         return rows
 
     assert shape(out) == shape(base)
-    for b, o in zip(base.get_toc(simple=False)[:4], out.get_toc(simple=False)[:4], strict=True):
-        assert _dest(out, o[3]["xref"]).split("R", 1)[1] == base.xref_get_key(b[3]["xref"], "A/D")[1].split("R", 1)[1]
-    assert out.metadata["title"] == "Base title" and out.metadata["author"] == "Base author"
+    for b, o in zip(
+        base.get_toc(simple=False)[:4], out.get_toc(simple=False)[:4], strict=True
+    ):
+        assert (
+            _dest(out, o[3]["xref"]).split("R", 1)[1]
+            == base.xref_get_key(b[3]["xref"], "A/D")[1].split("R", 1)[1]
+        )
+    assert (
+        out.metadata["title"] == "Base title"
+        and out.metadata["author"] == "Base author"
+    )
     assert out.metadata["creationDate"] == "D:20200101000000"
     info = int(out.xref_get_key(-1, "Info")[1].split()[0])
     assert out.xref_get_key(info, "Custom") == ("string", "custom value")
     assert out.get_xml_metadata() == XMP
-    assert [p.get_label() for p in out] == [p.get_label() for p in base] == ["i", "ii", "x-5", "x-6"]
-    assert out.embfile_names() == ["notes.txt"] and out.embfile_get("notes.txt") == b"kept"
+    assert (
+        [p.get_label() for p in out]
+        == [p.get_label() for p in base]
+        == ["i", "ii", "x-5", "x-6"]
+    )
+    assert (
+        out.embfile_names() == ["notes.txt"] and out.embfile_get("notes.txt") == b"kept"
+    )
     assert out.embfile_info("notes.txt")["description"] == "base file"
     cat = out.pdf_catalog()
     assert out.xref_get_key(cat, "Lang") == ("string", "de-DE")
     # PyMuPDF's save sets /PageMode /UseAttachments whenever there are embedded files.
     assert out.xref_get_key(cat, "PageMode") == ("name", "/UseAttachments")
     assert out.xref_get_key(cat, "PageLayout") == ("name", "/TwoColumnLeft")
-    assert out.xref_get_key(cat, "ViewerPreferences/DisplayDocTitle") == ("bool", "true")
-    assert [(o["name"], o["on"]) for o in out.get_ocgs().values()] == [("Layer A", False)]
+    assert out.xref_get_key(cat, "ViewerPreferences/DisplayDocTitle") == (
+        "bool",
+        "true",
+    )
+    assert [(o["name"], o["on"]) for o in out.get_ocgs().values()] == [
+        ("Layer A", False)
+    ]
     page0, page3 = out[0], out[3]
     assert [link["page"] for link in page0.get_links()] == [3]
-    assert out.xref_get_key(page0.get_links()[0]["xref"], "Dest")[1].endswith("/XYZ 0 500 0]")
+    assert out.xref_get_key(page0.get_links()[0]["xref"], "Dest")[1].endswith(
+        "/XYZ 0 500 0]"
+    )
     assert [link["page"] for link in page3.get_links()] == [0]
     base.close()
     out.close()
@@ -809,7 +1041,12 @@ def test_reorder_and_delete_remap_the_outline_labels_and_links(tmp_path):
     _base, out_path, _ = _apply_rich(tmp_path, [3, 0, 2])
     out = fitz.open(out_path)
     # "A" pointed at the deleted page 1: dropped, its children move up a level.
-    assert [row[:3] for row in out.get_toc()] == [[1, "A1", 3], [2, "A1a", 1], [1, "B", 2], [1, "Site", -1]]
+    assert [row[:3] for row in out.get_toc()] == [
+        [1, "A1", 3],
+        [2, "A1a", 1],
+        [1, "B", 2],
+        [1, "Site", -1],
+    ]
     assert [p.get_label() for p in out] == ["x-6", "i", "x-5"]
     page0, page1 = out[0], out[1]
     assert [link["page"] for link in page0.get_links()] == [1]
@@ -828,12 +1065,18 @@ def test_explicit_metadata_replaces(tmp_path):
     meta = {"title": "New", "author": "Me", "subject": "S", "keywords": "k"}
     _base, out_path, _ = _apply_rich(tmp_path, range(4), metadata=meta)
     with fitz.open(out_path) as out:
-        assert (out.metadata["title"], out.metadata["author"], out.metadata["subject"]) == ("New", "Me", "S")
+        assert (
+            out.metadata["title"],
+            out.metadata["author"],
+            out.metadata["subject"],
+        ) == ("New", "Me", "S")
         assert not out.get_xml_metadata()
 
 
 def test_listed_base_attachments_are_removed(tmp_path):
-    _base, out_path, _ = _apply_rich(tmp_path, range(4), attachments={"add": [], "remove": ["notes.txt"]})
+    _base, out_path, _ = _apply_rich(
+        tmp_path, range(4), attachments={"add": [], "remove": ["notes.txt"]}
+    )
     with fitz.open(out_path) as out:
         assert out.embfile_names() == []
 
@@ -853,7 +1096,10 @@ def test_scrub_removes_carried_info_keys(tmp_path):
     with fitz.open(out) as doc:
         assert not doc.metadata.get("title")
         info = doc.xref_get_key(-1, "Info")
-        assert info[0] == "null" or doc.xref_get_key(int(info[1].split()[0]), "Custom")[0] == "null"
+        assert (
+            info[0] == "null"
+            or doc.xref_get_key(int(info[1].split()[0]), "Custom")[0] == "null"
+        )
         assert not doc.get_xml_metadata()
 
 
@@ -864,9 +1110,19 @@ def test_page_mode_is_kept_without_attachments(tmp_path):
     doc.save(base)
     doc.close()
     out = os.path.join(str(tmp_path), "out.pdf")
-    apply({"input": base, "output": out, "ops": ops_doc([base_ref("p0", 0)]), "date": "2026-12-22"})
+    apply(
+        {
+            "input": base,
+            "output": out,
+            "ops": ops_doc([base_ref("p0", 0)]),
+            "date": "2026-12-22",
+        }
+    )
     with fitz.open(out) as result:
-        assert result.xref_get_key(result.pdf_catalog(), "PageMode") == ("name", "/UseOutlines")
+        assert result.xref_get_key(result.pdf_catalog(), "PageMode") == (
+            "name",
+            "/UseOutlines",
+        )
 
 
 def test_digital_signature_cert_is_not_an_apply_asset(tmp_path):
@@ -912,7 +1168,10 @@ def test_original_font_xrefs_are_mapped_into_the_built_document(tmp_path):
     serif = span_with(pages, 1, "Serif words")
     mono = span_with(pages, 1, "Mono words")
     source_fonts = {f[4]: f[0] for f in fitz.open(base)[1].get_fonts()}
-    assert (serif["font"]["xref"], mono["font"]["xref"]) == (source_fonts["F1"], source_fonts["F2"])
+    assert (serif["font"]["xref"], mono["font"]["xref"]) == (
+        source_fonts["F1"],
+        source_fonts["F2"],
+    )
     out = os.path.join(str(tmp_path), "out.pdf")
     ops = ops_doc(
         [base_ref("one", 1), base_ref("zero", 0), base_ref("dup", 1)],
@@ -922,9 +1181,15 @@ def test_original_font_xrefs_are_mapped_into_the_built_document(tmp_path):
             text_edit("s2", "dup", serif, "Serif copy"),
         ],
     )
-    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    result = apply(
+        {"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"}
+    )
     assert [w for w in result["warnings"] if w["code"] == "FONT_FALLBACK"] == []
-    edited = {s["text"].strip(): s["font"]["name"] for p in inspect_pages(out) for s in p["spans"]}
+    edited = {
+        s["text"].strip(): s["font"]["name"]
+        for p in inspect_pages(out)
+        for s in p["spans"]
+    }
     assert edited["Serif edited"] == serif["font"]["name"]
     assert edited["Mono edited"] == mono["font"]["name"]
     assert edited["Serif copy"] == serif["font"]["name"]
@@ -938,8 +1203,12 @@ def test_an_unmapped_original_font_falls_back(tmp_path):
     serif["font"]["xref"] = fitz.open(base)[0].get_fonts()[0][0]
     out = os.path.join(str(tmp_path), "out.pdf")
     ops = ops_doc([base_ref("one", 1)], [text_edit("s1", "one", serif, "Serif edited")])
-    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
-    assert [(w["code"], w["objectId"]) for w in result["warnings"]] == [("FONT_FALLBACK", "s1")]
+    result = apply(
+        {"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"}
+    )
+    assert [(w["code"], w["objectId"]) for w in result["warnings"]] == [
+        ("FONT_FALLBACK", "s1")
+    ]
     assert "Serif edited" in fitz.open(out)[0].get_text()
 
 
@@ -1010,7 +1279,9 @@ def test_empty_ops_keep_comment_threads(tmp_path):
     assert expected["Carol"][2] == "Bob" and expected["Alice:state"][3] == "Accepted"
     out = os.path.join(str(tmp_path), "out.pdf")
     ops = ops_doc([base_ref("one", 1), base_ref("zero", 0), base_ref("dup", 1)])
-    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    apply(
+        {"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"}
+    )
     doc = fitz.open(out)
     for index in (0, 2):
         assert thread_of(doc, index) == (expected, expected_popups)
@@ -1038,13 +1309,25 @@ def test_patching_the_parent_keeps_the_replies(tmp_path):
         "meta": {
             "contents": "Please check again",
             "replies": [
-                {"id": f"x{authors['Bob']}", "contents": "Checked it", "createdAt": "2026-12-02"}
+                {
+                    "id": f"x{authors['Bob']}",
+                    "contents": "Checked it",
+                    "createdAt": "2026-12-02",
+                }
             ],
             "status": "accepted",
         },
     }
     ops = ops_doc([base_ref("zero", 0), base_ref("one", 1)], [patch])
-    result = apply({"input": base, "output": out, "ops": ops, "author": "Dana", "date": "2026-12-22"})
+    result = apply(
+        {
+            "input": base,
+            "output": out,
+            "ops": ops,
+            "author": "Dana",
+            "date": "2026-12-22",
+        }
+    )
     assert result["warnings"] == []
     thread, _ = thread_of(fitz.open(out), 1)
     assert thread["Alice"][0] == "Please check again"
@@ -1079,13 +1362,25 @@ def test_replacing_the_parent_keeps_the_thread(tmp_path):
         "meta": {
             "contents": "Please check",
             "replies": [
-                {"id": f"x{authors['Bob']}", "contents": "Checked it", "createdAt": "2026-12-02"}
+                {
+                    "id": f"x{authors['Bob']}",
+                    "contents": "Checked it",
+                    "createdAt": "2026-12-02",
+                }
             ],
             "status": "accepted",
         },
     }
     ops = ops_doc([base_ref("zero", 0), base_ref("one", 1)], [moved])
-    result = apply({"input": base, "output": out, "ops": ops, "author": "Dana", "date": "2026-12-22"})
+    result = apply(
+        {
+            "input": base,
+            "output": out,
+            "ops": ops,
+            "author": "Dana",
+            "date": "2026-12-22",
+        }
+    )
     assert result["warnings"] == []
     doc = fitz.open(out)
     thread, _ = thread_of(doc, 1)
@@ -1159,7 +1454,9 @@ def test_measure_labels_survive_a_form_field_on_the_same_page(tmp_path):
             },
         ],
     )
-    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    apply(
+        {"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"}
+    )
     doc = fitz.open(out)
     doc.bake(annots=True, widgets=False)
     assert "1.00 in²" in doc[0].get_text()
@@ -1192,7 +1489,9 @@ def test_form_field_on_a_rotated_output_page_is_turned_with_it(tmp_path, rotate)
         "buttonAction": {"kind": "none"},
     }
     ops = ops_doc([base_ref("b0", 0, rotate=rotate)], [field])
-    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    apply(
+        {"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"}
+    )
     doc = fitz.open(out)
     page = doc[0]
     assert page.rotation == rotate
@@ -1201,4 +1500,46 @@ def test_form_field_on_a_rotated_output_page_is_turned_with_it(tmp_path, rotate)
     stream = int(doc.xref_get_key(widget.xref, "AP/N")[1].split()[0])
     # BBox is laid out wide (the field as the viewer shows it), the matrix turns it
     assert doc.xref_get_key(stream, "BBox")[1] == "[0 0 200 30]"
+    qpdf_check(out)
+
+
+def test_widget_delete_removes_one_radio_button_through_the_xref_map(tmp_path):
+    base = make_radio_group_pdf(tmp_path)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    kids = [w for w in inspect_pages(base)[0]["widgets"] if w["name"] == "color"]
+    assert [k["onState"] for k in kids] == ["Red", "Green", "Blue"]
+    objects = [
+        {"id": "d1", "pageId": "p0", "type": "widgetDelete", "xref": kids[1]["xref"]},
+        {"id": "d2", "pageId": "p0", "type": "widgetDelete", "xref": 99999},
+    ]
+    ops = ops_doc([base_ref("p0", 0)], objects)
+    result = apply(
+        {"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"}
+    )
+    assert [(w["code"], w["objectId"]) for w in result["warnings"]] == [
+        ("ANNOT_NOT_FOUND", "d2")
+    ]
+    left = [w for w in inspect_pages(out)[0]["widgets"] if w["name"] == "color"]
+    assert [k["onState"] for k in left] == ["Red", "Blue"]
+    qpdf_check(out)
+
+
+def test_widget_delete_on_the_last_button_drops_the_group(tmp_path):
+    base = make_radio_group_pdf(tmp_path)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    kids = [w for w in inspect_pages(base)[0]["widgets"] if w["name"] == "color"]
+    objects = [
+        {"id": f"d{i}", "pageId": "p0", "type": "widgetDelete", "xref": k["xref"]}
+        for i, k in enumerate(kids)
+    ]
+    apply(
+        {
+            "input": base,
+            "output": out,
+            "ops": ops_doc([base_ref("p0", 0)], objects),
+            "author": "a",
+            "date": "2026-12-22",
+        }
+    )
+    assert [w["name"] for w in inspect_pages(out)[0]["widgets"]] == ["ok"]
     qpdf_check(out)

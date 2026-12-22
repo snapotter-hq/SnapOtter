@@ -280,7 +280,12 @@ export function setPageCropBoxes(
  * copied: two copies would replace or claim the same thing.
  */
 export function isCopyableObject(object: EditObject): boolean {
-  if (object.type === "annotPatch" || object.type === "annotDelete") return false;
+  if (
+    object.type === "annotPatch" ||
+    object.type === "annotDelete" ||
+    object.type === "widgetDelete"
+  )
+    return false;
   if (object.type === "formField") return false;
   return !("replacesXref" in object && object.replacesXref !== undefined);
 }

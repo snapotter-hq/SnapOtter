@@ -7689,6 +7689,7 @@ export const zhCN: TranslationKeys = {
         XFA_PRESENT: "此 PDF 含有 XFA 表单。某些应用会显示该表单而不是你的编辑。",
         TAGS_STALE: "此 PDF 的辅助功能标签可能与编辑后的页面不再一致。",
         ROTATION_SNAPPED: "某个文本框的旋转角度已取整到最接近的 90 度。",
+        FIELD_NAME_CONFLICT: "新表单字段与现有字段同名，因此两者共用同一个值。",
       },
       replaceSkipped: "有 {count} 个匹配项跨越了样式不同的文字，未被替换。",
       readOnlyFilled: "只读字段仍被填写：{names}。",
