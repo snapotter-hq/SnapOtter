@@ -525,6 +525,25 @@ export function deleteWithExisting(
   return createCommand("objects.remove", { objects: before }, { objects: after });
 }
 
+type Stamp = Extract<EditObject, { type: "stamp" }>;
+
+/**
+ * A copy of an annotation the editor cannot redraw (FreeText, Stamp...) as it
+ * looks: an image stamp of its appearance over its rect. Its text or kind is
+ * not editable in the copy, which is a picture of it.
+ */
+export function appearanceStamp(patch: AnnotPatch, assetId: string): Stamp | null {
+  if (!patch.rect) return null;
+  return {
+    id: patch.id,
+    pageId: patch.pageId,
+    type: "stamp",
+    rect: patch.rect,
+    rotation: 0,
+    stamp: { kind: "image", assetId },
+  };
+}
+
 /**
  * A copy of an object that stands on its own: a copy of an existing
  * annotation (or of an object replacing one) is a new annotation, without

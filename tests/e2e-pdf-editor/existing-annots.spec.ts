@@ -220,6 +220,29 @@ test.describe("annotations already in the PDF", () => {
     expect(freeText.contents).toBe("Free text note");
   });
 
+  test("duplicating a FreeText adds a picture of it and keeps the original", async ({
+    pdfEditorPage: page,
+  }) => {
+    await open(page);
+    const map = await pageMapper(page);
+    const [x, y] = center(FREE_TEXT);
+    await page.mouse.click(map.at(x, y).x, map.at(x, y).y);
+    await expect(page.getByTestId("pe-selection")).toHaveAttribute("data-count", "1");
+    await page.keyboard.press("ControlOrMeta+d");
+    await expect(pageLocator(page, 1).getByTestId("pe-object")).toHaveCount(1);
+    await expect(existing(page)).toHaveCount(ANNOT_COUNT);
+
+    const out = await saveAndDownload(page);
+    const annots = probeAnnots(out)[0].annots;
+    const [freeText] = ofType(annots, "FreeText");
+    near(freeText.rect[0], FREE_TEXT[0]);
+    const stamps = ofType(annots, "Stamp");
+    // The PDF's own stamp, and the picture of the FreeText one step down and right.
+    expect(stamps).toHaveLength(2);
+    const copy = stamps.find((a) => Math.abs(a.rect[0] - (FREE_TEXT[0] + 10)) <= 2);
+    expect(copy?.has_appearance).toBe(true);
+  });
+
   test("moving the commented note keeps its reply", async ({ pdfEditorPage: page }) => {
     await open(page);
     const map = await pageMapper(page);

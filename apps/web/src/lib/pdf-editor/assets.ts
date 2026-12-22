@@ -26,6 +26,16 @@ export function registerAsset(
   registry.set(assetId, { ...asset, uploaded: asset.uploaded ?? null });
 }
 
+/** The bytes of a base64 data URL, decoded at once (no fetch). */
+export function dataUrlBlob(dataUrl: string): Blob {
+  const comma = dataUrl.indexOf(",");
+  const type = /^data:([^;,]+)/.exec(dataUrl)?.[1] ?? "application/octet-stream";
+  const binary = atob(dataUrl.slice(comma + 1));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type });
+}
+
 export function getAsset(assetId: string): ClientAsset | undefined {
   return registry.get(assetId);
 }

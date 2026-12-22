@@ -8,8 +8,11 @@ import {
   type PageRef,
 } from "@snapotter/shared";
 import { beforeEach, describe, expect, it } from "vitest";
+import { duplicateSelection } from "../../../apps/web/src/components/pdf-editor/selection-actions.js";
+import { clearAssets, getAssetBlob } from "../../../apps/web/src/lib/pdf-editor/assets.js";
 import { collectComments } from "../../../apps/web/src/lib/pdf-editor/comments.js";
 import {
+  appearanceStamp,
   clearExistingDisplayCache,
   deleteWithExisting,
   detachedCopy,
@@ -650,5 +653,45 @@ describe("store: existing annotations", () => {
     expect(entry?.target).toEqual({ kind: "object", objectId: HL });
     expect(entry?.author).toBe("Ana");
     expect(entry?.replies).toMatchObject([{ id: "x31", author: "Ben", editable: false }]);
+  });
+});
+
+describe("copying an annotation shown from its appearance", () => {
+  const store = usePdfEditorStore;
+
+  beforeEach(() => {
+    store.getState().closeSession();
+    clearAssets();
+    store.getState().openSession({
+      session: { id: "s1", filename: "a.pdf", fileId: null },
+      inspectDocument: null,
+      pages,
+      inspectPages: [...inspect.values()],
+    });
+  });
+
+  it("appearanceStamp is an image stamp over the annotation's rect", () => {
+    const patch = existingDisplays(docWith(), inspect)[1].object;
+    expect(appearanceStamp(patch as never, "asset1")).toEqual({
+      id: ST,
+      pageId: P,
+      type: "stamp",
+      rect: stampAnnot.rect,
+      rotation: 0,
+      stamp: { kind: "image", assetId: "asset1" },
+    });
+  });
+
+  it("duplicating a stamp from the PDF adds an image stamp of its appearance", () => {
+    store.getState().select([ST]);
+    expect(duplicateSelection()).toBe(true);
+    const [copy] = store.getState().doc.objects;
+    valid(copy);
+    expect(copy).toMatchObject({ type: "stamp", stamp: { kind: "image" } });
+    const assetId = (copy as Extract<EditObject, { type: "stamp" }>).stamp;
+    const blob = getAssetBlob((assetId as { assetId: string }).assetId);
+    expect(blob?.type).toBe("image/png");
+    // The original is untouched and still shown.
+    expect(selectEditableObjects(store.getState()).map((o) => o.id)).toContain(ST);
   });
 });

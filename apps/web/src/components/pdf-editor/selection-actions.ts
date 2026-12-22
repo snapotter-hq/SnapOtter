@@ -5,8 +5,11 @@ import {
   type DistributeAxis,
   distributeOffsets,
 } from "@/lib/pdf-editor/align";
+import { dataUrlBlob, registerAsset } from "@/lib/pdf-editor/assets";
 import type { ZOrderMove } from "@/lib/pdf-editor/doc-commands";
+import { appearanceStamp } from "@/lib/pdf-editor/existing-annots";
 import { objectBounds, unionRects } from "@/lib/pdf-editor/hit-test";
+import { newId } from "@/lib/pdf-editor/ids";
 import {
   cloneObjects,
   copyToClipboard,
@@ -17,7 +20,11 @@ import {
 import { displayDeltaToU, objectCaps, translateObject } from "@/lib/pdf-editor/object-transform";
 import { displayRotation } from "@/lib/pdf-editor/page-geometry";
 import { cascadeOffset, clampDelta } from "@/lib/pdf-editor/snapping";
-import { selectEditableObjects, usePdfEditorStore } from "@/stores/pdf-editor-store";
+import {
+  selectEditableObjects,
+  selectExistingDisplayMap,
+  usePdfEditorStore,
+} from "@/stores/pdf-editor-store";
 
 /*
  * Selection commands shared by the keyboard, the context menu and the
@@ -50,8 +57,26 @@ export function deleteSelection(): boolean {
   return true;
 }
 
+/**
+ * The selection as copy and duplicate take it. An annotation of the PDF the
+ * editor cannot redraw (FreeText, Stamp...) is copied as an image stamp of its
+ * appearance, its bytes kept as a client asset that goes up with the save.
+ */
+function copyableSelection(state: Store = usePdfEditorStore.getState()): EditObject[] {
+  const displays = selectExistingDisplayMap(state);
+  return selectedObjects(state).flatMap((object) => {
+    if (object.type !== "annotPatch") return [object];
+    const png = displays.get(object.id)?.annot.appearance;
+    if (!png) return [];
+    const assetId = newId();
+    registerAsset(assetId, { blob: dataUrlBlob(png), kind: "image", filename: "annotation.png" });
+    const stamp = appearanceStamp(object, assetId);
+    return stamp ? [stamp] : [];
+  });
+}
+
 export function copySelection(): boolean {
-  return copyToClipboard(selectedObjects()) > 0;
+  return copyToClipboard(copyableSelection()) > 0;
 }
 
 export function cutSelection(): boolean {
@@ -103,7 +128,7 @@ function byPage(objects: readonly EditObject[]): EditObject[][] {
 
 export function duplicateSelection(): boolean {
   const state = usePdfEditorStore.getState();
-  const objects = selectedObjects(state);
+  const objects = copyableSelection(state);
   if (objects.length === 0) return false;
   const copies = byPage(objects).flatMap((group) => {
     const pageId = group[0].pageId;
