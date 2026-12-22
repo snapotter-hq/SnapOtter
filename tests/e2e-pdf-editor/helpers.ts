@@ -111,6 +111,10 @@ export interface ProbedPdf {
   metadata: Record<string, string | null>;
   /** The outline as PyMuPDF get_toc(): [level, title, 1-based page]. */
   toc: Array<[number, string, number]>;
+  /** Each page's label as PyMuPDF reads it. */
+  labels: string[];
+  embfiles: Array<{ name: string; size: number; desc: string; text: string }>;
+  ocgs: Array<{ name: string; on: boolean }>;
   pages: Array<{
     text: string;
     annots: string[];
@@ -199,6 +203,12 @@ export interface FixturePage {
     /** A checkbox's on-state, when not "Yes". */
     export?: string;
   }>;
+  /** Filled rectangles, in layer number `ocg` (see buildFixturePdf's `ocgs`) when given. */
+  rects?: Array<{
+    rect: [number, number, number, number];
+    rgb: [number, number, number];
+    ocg?: number;
+  }>;
   /** Real radio groups: one parent field, each button's on-state its export value. */
   radioGroups?: Array<{
     name: string;
@@ -218,6 +228,8 @@ export function buildFixturePdf(
     xfa?: boolean;
     metadata?: Record<string, string>;
     toc?: Array<[number, string, number]>;
+    embfiles?: Array<{ name: string; text: string; desc?: string }>;
+    ocgs?: Array<{ name: string; on?: boolean }>;
   } = {},
 ): string {
   mkdirSync(path.dirname(outPath), { recursive: true });
@@ -228,6 +240,8 @@ export function buildFixturePdf(
     xfa: options.xfa ?? false,
     metadata: options.metadata ?? null,
     toc: options.toc ?? null,
+    embfiles: options.embfiles ?? null,
+    ocgs: options.ocgs ?? null,
   });
   const res = spawnSync(probePython(), [PROBE_SCRIPT, op], { encoding: "utf8" });
   if (res.status !== 0) throw new Error(`fitz build failed: ${res.stderr}`);
