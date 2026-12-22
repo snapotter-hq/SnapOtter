@@ -2,7 +2,15 @@ import { useEffect, useState } from "react";
 import emblem from "../../../web/public/logo-512.png";
 import type { DesktopStrings } from "./i18n.js";
 import type { ShellState } from "./tauri.js";
-import { estimate, fill, formatEta, formatSize, setupAnalytics } from "./text.js";
+import {
+  estimate,
+  fill,
+  formatEta,
+  formatPercent,
+  formatSize,
+  setupAnalytics,
+  unpackPercent,
+} from "./text.js";
 
 type Step = "check" | "download" | "unpack" | "start";
 const STEPS: Step[] = ["check", "download", "unpack", "start"];
@@ -32,6 +40,7 @@ function Progress({ state, t, locale }: { state: ShellState; t: DesktopStrings; 
   let fraction: number | null = null;
   let label: string = t.progress.checking;
   let detail = "";
+  let unpacked: number | null = null;
   if (state.phase === "downloading") {
     fraction = state.total > 0 ? state.done / state.total : 0;
     label = fill(t.progress.downloaded, {
@@ -49,13 +58,14 @@ function Progress({ state, t, locale }: { state: ShellState; t: DesktopStrings; 
   } else if (state.phase === "verifying") {
     label = t.progress.verifying;
   } else if (state.phase === "unpacking") {
-    fraction = state.total > 0 ? state.done / state.total : 0;
+    fraction = state.total > 0 ? state.done / state.total : null;
+    unpacked = unpackPercent(state.done, state.total);
     label = t.progress.unpacking;
   } else if (state.phase === "starting") {
     label = t.progress.starting;
     detail = state.cold ? t.progress.firstStart : "";
   }
-  const percent = fraction === null ? undefined : Math.round(fraction * 100);
+  const percent = unpacked ?? (fraction === null ? undefined : Math.round(fraction * 100));
   return (
     <div data-testid="setup-progress">
       <ol className="steps">
@@ -78,7 +88,16 @@ function Progress({ state, t, locale }: { state: ShellState; t: DesktopStrings; 
           style={fraction === null ? undefined : { transform: `scaleX(${fraction})` }}
         />
       </div>
-      <p className="mono">{label}</p>
+      <p className="mono">
+        {label}
+        {unpacked !== null && (
+          // The card is a live region, so a screen reader would read out every
+          // step. The bar's aria-valuenow has the same number on request.
+          <span aria-hidden="true" data-testid="unpack-percent">
+            {` · ${formatPercent(unpacked, locale)}`}
+          </span>
+        )}
+      </p>
       {detail && <p className="mono muted">{detail}</p>}
     </div>
   );
