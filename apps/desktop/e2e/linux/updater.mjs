@@ -1,0 +1,312 @@
+#!/usr/bin/env node
+// AppImage self-update acceptance, run by run-acceptance.sh as phase `updater`
+// after `first`, so the runtime and its data are already installed. A
+// fleet-test AppImage at the old version updates to UPDATE_APP, the same
+// build at the next patch version, from a local server and a throwaway key.
+//
+// WebDriver can't follow the app through its restart, so this drives the app
+// from outside: shell.log, the session file, HTTP, and xdotool for the native
+// dialogs. Every case waits for the real automatic check, 60 s after launch.
+import { execFileSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  chmodSync,
+  copyFileSync,
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { createServer } from "node:http";
+import { join } from "node:path";
+import { APPIMAGE_TARGET, buildUpdateFixture } from "../windows/update-fixture.mjs";
+import { waitFor } from "./wd.mjs";
+
+const {
+  APP,
+  UPDATE_APP,
+  UPDATE_FROM = "2.4.0",
+  RUN,
+  REPO,
+  DATA_ROOT,
+  EVIDENCE,
+  SNAPOTTER_TEST_SESSION_FILE: SESSION_FILE,
+} = process.env;
+const UID = String(process.getuid());
+const DIR = join(RUN, "update");
+const HOME_DIR = join(DIR, "install");
+const INSTALLED = join(HOME_DIR, "SnapOtter.AppImage");
+let failed = 0;
+
+function check(name, ok, detail = "") {
+  console.log(`${ok ? "PASS" : "FAIL"} updater: ${name}${detail ? ` (${detail})` : ""}`);
+  if (!ok) failed += 1;
+}
+const shOk = (cmd, args) => {
+  try {
+    return execFileSync(cmd, args, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+};
+const sha = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+const appPids = () => shOk("pgrep", ["-u", UID, "-x", "snapotter"]).split("\n").filter(Boolean);
+const LOG = join(DATA_ROOT, "logs/shell.log");
+const logSize = () => (existsSync(LOG) ? statSync(LOG).size : 0);
+/** shell.log from `offset` on, or all of it when the app rotated it since. */
+function logSince(offset) {
+  if (!existsSync(LOG)) return "";
+  const bytes = readFileSync(LOG);
+  return (bytes.length >= offset ? bytes.subarray(offset) : bytes).toString("utf8");
+}
+
+async function api(path) {
+  const { port, token } = JSON.parse(readFileSync(SESSION_FILE, "utf8"));
+  return fetch(`http://127.0.0.1:${port}${path}`, {
+    headers: { cookie: `snapotter-desktop=${token}` },
+    signal: AbortSignal.timeout(10_000),
+  });
+}
+/** What must survive an update: the instance, a setting, and a kept result. */
+async function state() {
+  const { settings } = await (await api("/api/v1/settings")).json();
+  const kept = JSON.parse(readFileSync(join(RUN, "state.json"), "utf8"));
+  const res = await api(`/api/v1/download/${kept.jobId}/${encodeURIComponent(kept.name)}`);
+  const result = createHash("sha256")
+    .update(Buffer.from(await res.arrayBuffer()))
+    .digest("hex");
+  return JSON.stringify({
+    instance: settings.instance_id,
+    analytics: settings.analyticsEnabled,
+    result: res.ok ? result : `HTTP ${res.status}`,
+  });
+}
+
+function launch() {
+  rmSync(SESSION_FILE, { force: true });
+  const child = spawn(INSTALLED, [], { detached: true, stdio: "ignore" });
+  child.unref();
+  return ready("the runtime");
+}
+const ready = (what) =>
+  waitFor(
+    what,
+    async () => existsSync(SESSION_FILE) && (await api("/api/v1/settings")).ok,
+    180_000,
+  );
+
+async function quit() {
+  for (const p of appPids()) shOk("kill", ["-TERM", p]);
+  await waitFor("the app to exit", () => appPids().length === 0, 60_000);
+}
+
+function dialog(title) {
+  return shOk("xdotool", ["search", "--onlyvisible", "--name", `^${title}$`]).split("\n")[0];
+}
+/** Clicks a native dialog's first button (the "yes" of two, or the only one). */
+async function clickDialog(title, buttons, shot) {
+  const id = await waitFor(`the "${title}" dialog`, () => dialog(title), 30_000);
+  // The dialog is mapped before GTK has laid its buttons out.
+  const box = await waitFor("the dialog's size", () => geometry(id), 10_000);
+  shOk("import", ["-window", "root", join(EVIDENCE, `updater-${shot}.png`)]);
+  await waitFor(
+    `the "${title}" dialog to close`,
+    () => {
+      if (dialog(title) !== id) return true;
+      const x = box.X + Math.round(box.WIDTH / (buttons === 2 ? 4 : 2));
+      const y = box.Y + box.HEIGHT - 18;
+      shOk("xdotool", ["mousemove", "--sync", String(x), String(y), "click", "1"]);
+      return false;
+    },
+    15_000,
+    1000,
+  );
+}
+function geometry(id) {
+  const out = shOk("xdotool", ["getwindowgeometry", "--shell", id]);
+  const box = Object.fromEntries(
+    out.split("\n").map((l) => [l.split("=")[0], Number(l.split("=")[1])]),
+  );
+  return box.HEIGHT > 50 ? box : null;
+}
+
+/** Serves the fixture; /broken/ is good/ with the download cut halfway. */
+function serve(dir, port, hits) {
+  const server = createServer((req, res) => {
+    hits.push(req.url);
+    const cut = req.url.startsWith("/broken/") && !req.url.endsWith("latest.json");
+    const file = join(dir, req.url.replace("/broken/", "/good/"));
+    if (!existsSync(file)) return res.writeHead(404).end();
+    if (req.url === "/broken/latest.json") {
+      return res.end(readFileSync(file, "utf8").replaceAll("/good/", "/broken/"));
+    }
+    const { size } = statSync(file);
+    res.writeHead(200, { "content-length": size });
+    if (!cut) return createReadStream(file).pipe(res);
+    const half = createReadStream(file, { end: Math.floor(size / 2) });
+    half.on("end", () => res.destroy());
+    half.pipe(res, { end: false });
+  });
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve(server)));
+}
+
+/** Launches the old version against `endpoint` and waits for a log line that settles the check. */
+async function checkAgainst(endpoint, pubkey, settled) {
+  process.env.SNAPOTTER_TEST_UPDATE_ENDPOINT = endpoint;
+  process.env.SNAPOTTER_TEST_UPDATE_PUBKEY = pubkey;
+  const from = logSize();
+  await launch();
+  const line = await waitFor("the update check", () => logSince(from).match(settled)?.[0], 120_000);
+  return { from, line };
+}
+const OFFERED = /updates: \S+ is available[^\n]*/u;
+const waitLog = (from, what, pattern) =>
+  waitFor(what, () => logSince(from).match(pattern)?.[0], 180_000);
+
+/** The old version still runs, unchanged, with its data. */
+async function oldStillWorks(name, oldSha, before, pids) {
+  check(`${name}: the installed AppImage is unchanged`, sha(INSTALLED) === oldSha);
+  check(`${name}: the app kept running`, appPids().join() === pids.join());
+  const now = await state().catch((e) => e.message);
+  check(`${name}: the data is all there`, now === before, now === before ? "" : now);
+}
+
+async function main() {
+  if (!UPDATE_APP || !existsSync(UPDATE_APP)) throw new Error("UPDATE_APP names no AppImage");
+  if (!existsSync(join(RUN, "state.json"))) throw new Error("run phase `first` before `updater`");
+  rmSync(DIR, { recursive: true, force: true });
+  mkdirSync(HOME_DIR, { recursive: true });
+  copyFileSync(APP, INSTALLED);
+  chmodSync(INSTALLED, 0o755);
+  const oldSha = sha(INSTALLED);
+  const port = 18499;
+  const fixture = buildUpdateFixture({
+    repo: REPO,
+    dir: join(DIR, "fixture"),
+    installer: UPDATE_APP,
+    currentVersion: UPDATE_FROM,
+    port,
+    target: APPIMAGE_TARGET,
+  });
+  const next = fixture.nextVersion;
+  const hits = [];
+  const server = await serve(fixture.dir, port, hits);
+  const key = fixture.publicKey;
+  try {
+    let run = await checkAgainst(
+      fixture.endpoints.downgrade,
+      key,
+      /updates: (up to date|\S+ is available|check failed)[^\n]*/u,
+    );
+    const before = await state();
+    check("an older version isn't offered", run.line === "updates: up to date", run.line);
+    await quit();
+
+    // The signer the app doesn't trust: no key in the app matches.
+    const stranger = buildUpdateFixture({
+      repo: REPO,
+      dir: join(DIR, "stranger"),
+      installer: APP,
+      currentVersion: UPDATE_FROM,
+      port,
+      target: APPIMAGE_TARGET,
+    }).publicKey;
+    run = await checkAgainst(
+      fixture.endpoints.good,
+      stranger,
+      /updates: (\S+ is available|check failed)[^\n]*/u,
+    );
+    check("an unknown signer is refused before any offer", /unknown key/u.test(run.line), run.line);
+    await oldStillWorks("unknown signer", oldSha, before, appPids());
+    await quit();
+
+    for (const [name, endpoint, why] of [
+      ["tampered download", fixture.endpoints.tamper, /signature/iu],
+      ["interrupted download", `${fixture.base}/broken/latest.json`, /./u],
+    ]) {
+      run = await checkAgainst(endpoint, key, OFFERED);
+      const pids = appPids();
+      await clickDialog("Update available", 2, `${name.split(" ")[0]}-offer`);
+      const line = await waitLog(
+        run.from,
+        name,
+        /updates: (download failed|downloaded and verified)[^\n]*/u,
+      );
+      check(`${name}: refused`, line.includes("download failed") && why.test(line), line);
+      await clickDialog("The update didn't install", 1, `${name.split(" ")[0]}-refused`);
+      await oldStillWorks(name, oldSha, before, pids);
+      await quit();
+    }
+
+    // A folder the user can't write, such as an AppImage an admin put in /opt.
+    chmodSync(HOME_DIR, 0o555);
+    run = await checkAgainst(fixture.endpoints.good, key, OFFERED);
+    let old = appPids().join();
+    await clickDialog("Update available", 2, "readonly-offer");
+    const readonly = await waitLog(
+      run.from,
+      "the read-only install",
+      /updates: (install failed|installed)[^\n]*/u,
+    );
+    check("read-only folder: the install fails", readonly.includes("install failed"), readonly);
+    rmSync(SESSION_FILE, { force: true });
+    await clickDialog("The update didn't install", 1, "readonly-refused");
+    await ready("the old version to come back");
+    check("read-only folder: the app restarted itself", appPids().join() !== old);
+    await oldStillWorks("read-only folder", oldSha, before, appPids());
+    await quit();
+    chmodSync(HOME_DIR, 0o755);
+
+    run = await checkAgainst(fixture.endpoints.good, key, OFFERED);
+    old = appPids().join();
+    rmSync(SESSION_FILE, { force: true });
+    const started = Date.now();
+    await clickDialog("Update available", 2, "good-offer");
+    const good = await waitLog(
+      run.from,
+      "the install",
+      /updates: (install failed|download failed|installed)[^\n]*/u,
+    );
+    check("the update installs", good === `updates: installed ${next}, restarting`, good);
+    await ready("the new version");
+    console.log(`note updater: click to the new version ready in ${Date.now() - started} ms`);
+    check("the AppImage file is the new version", sha(INSTALLED) === sha(UPDATE_APP));
+    check("it stayed executable", (statSync(INSTALLED).mode & 0o111) !== 0);
+    check("the app restarted by itself, once", appPids().length === 1 && appPids().join() !== old);
+    const after = await state().catch((e) => e.message);
+    check("the data and settings survive the update", after === before, after);
+    const settled = await waitFor(
+      "the new version's own check",
+      () =>
+        logSince(run.from)
+          .split("restarting")
+          .at(-1)
+          .match(/updates: (up to date|\S+ is available)[^\n]*/u)?.[0],
+      120_000,
+    );
+    check("the new version is up to date", settled === "updates: up to date", settled);
+    await quit();
+    check(
+      "quit leaves no runtime behind",
+      shOk("pgrep", ["-u", UID, "-f", "desktop-linux-init"]) === "",
+    );
+  } finally {
+    if (existsSync(HOME_DIR)) chmodSync(HOME_DIR, 0o755);
+    server.close();
+  }
+}
+
+try {
+  await main();
+} catch (e) {
+  check("the phase ran to the end", false, e.message);
+  shOk("import", ["-window", "root", join(EVIDENCE, "updater-failure.png")]);
+  for (const p of appPids()) shOk("kill", ["-TERM", p]);
+}
+console.log(`updater: ${failed === 0 ? "ALL PASSED" : `${failed} FAILED`}`);
+process.exit(failed === 0 ? 0 : 1);

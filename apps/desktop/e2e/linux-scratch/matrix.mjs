@@ -551,6 +551,13 @@ async function mReset(s) {
     esc: (w) => sh("xdotool", ["windowfocus", "--sync", w, "key", "Escape"]),
     "alt-f4": (w) => sh("xdotool", ["windowfocus", "--sync", w, "key", "alt+F4"]),
     x: (w) => sh("wmctrl", ["-i", "-c", w]),
+    return: (w) => sh("xdotool", ["windowfocus", "--sync", w, "key", "Return"]),
+    cancel: (w) => press(w, 0.25),
+  };
+  const press = (w, at) => {
+    const g = Object.fromEntries(sh("xdotool", ["getwindowgeometry", "--shell", w]).trim().split("\n").map((l) => l.split("=")));
+    const x = Number(g.X) + Math.round(Number(g.WIDTH) * at);
+    sh("xdotool", ["mousemove", "--sync", String(x), String(Number(g.Y) + Number(g.HEIGHT) - 18), "click", "1"]);
   };
   for (const [name, act] of Object.entries(ways)) {
     const w = await open();
@@ -562,5 +569,13 @@ async function mReset(s) {
     await shot(s, `after-${name}`);
     if (!ok) return;
   }
+  const w = await open();
+  sh("import", ["-window", "root", join(EVIDENCE, `${PHASE}-confirm.png`)]);
+  press(w, 0.75);
+  const gone = await waitFor("the data to go", () => !existsSync(marker), 90_000).then(() => true, () => false);
+  check("reset dialog: Remove Data deletes the data", gone);
+  await sleep(5000);
+  sh("import", ["-window", "root", join(EVIDENCE, `${PHASE}-after-confirm.png`)]);
+  note(`left in the data folder: ${existsSync(DATA_ROOT) ? readdirSync(DATA_ROOT).join(", ") : "nothing"}`);
 }
 const MATRIX = { "m-offline": mOffline, "m-resume": mResume, "m-disk": mDisk, "m-port": mPort, "m-work": mWork, "m-ai": mAi, "m-offline-use": mOfflineUse, "m-ui": mUi, "m-local": mLocal, "m-crash": mCrash, "m-kept": mKept, "m-idle": mIdle, "m-analytics-on": mAnalyticsOn, "m-reset": mReset };

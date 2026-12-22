@@ -3,22 +3,38 @@ name: Linux test matrix
 # Temporary: release matrix on throwaway VMs. Never merged.
 on:
   push:
-    branches: [linux-test/ci-matrix]
+    branches: [linux-test/ci-scratch]
+    paths: [.github/workflows/linux-test-matrix.yml]
 
 permissions:
   contents: read
   actions: read
 
 jobs:
+  seed:
+    # The dry run's packages, moved to the cache so its artifact can go.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: dist
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dist
+          key: linux-test-dist-50956444343
+      - if: steps.dist.outputs.cache-hit != 'true'
+        run: gh run download 50956444343 -R "$GITHUB_REPOSITORY" -n desktop-linux-2.4.0 -D dist
+      - run: cd dist && sha256sum * && echo '3bdaf666204bdf62592a309bf7c6b3bcecf3490fbcca3d5f66add4126d7c00e8  snapotter_2.4.0_amd64.deb' | sha256sum -c
+
   matrix:
+    needs: seed
     strategy:
       fail-fast: false
       matrix:
         format: [deb, appimage]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,6 +43,11 @@ jobs:
         with:
           path: ~/.cargo/bin/tauri-driver
           key: linux-test-tauri-driver-ubuntu-24.04
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dist
+          key: linux-test-dist-50956444343
+          fail-on-cache-miss: true
       - name: Tools
         run: |
           set -eux
@@ -34,11 +55,13 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver polkitd pkexec poppler-utils ffmpeg tshark tcpdump xclip openbox wmctrl unzip jq >/dev/null
           [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
           mkdir -p "$RUNNER_TEMP/dist"
-          gh run download 50956444343 -n desktop-linux-2.4.0 -D "$RUNNER_TEMP/dist"
-      - run: bash apps/desktop/e2e/linux-scratch/matrix.sh ${{ matrix.format }} "$RUNNER_TEMP/dist"
+          cp dist/* "$RUNNER_TEMP/dist/"
+      - run: set -o pipefail; bash apps/desktop/e2e/linux-scratch/matrix.sh ${{ matrix.format }} "$RUNNER_TEMP/dist" 2>&1 | bash apps/desktop/e2e/linux-scratch/redact.sh
       - if: always()
+        run: bash apps/desktop/e2e/linux-scratch/redact.sh "$RUNNER_TEMP/pub" /tmp/ev
+      - if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: matrix-${{ matrix.format }}
-          path: /tmp/ev
+          path: ${{ runner.temp }}/pub
           retention-days: 3

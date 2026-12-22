@@ -1,5 +1,6 @@
 // Throwaway-key update fixtures for the Windows fleet acceptance run
-// (apps/desktop/e2e/windows/acceptance.mjs, phase `updater`). Every run signs
+// (apps/desktop/e2e/windows/acceptance.mjs, phase `updater`) and the Linux
+// one (apps/desktop/e2e/linux/updater.mjs). Every run signs
 // the next-version installer with a fresh keypair, so the installed fleet-test
 // build can only trust it through SNAPOTTER_TEST_UPDATE_PUBKEY.
 import { spawnSync } from "node:child_process";
@@ -7,6 +8,16 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { verifyFiles } from "../../../../scripts/desktop/desktop-release.mjs";
+
+/** What the updater downloads on each platform, and its latest.json keys (desktop-release.mjs). */
+export const WINDOWS_TARGET = {
+  fileName: (version) => `SnapOtter-Setup-${version}.exe`,
+  platforms: ["windows-x86_64-nsis", "windows-x86_64"],
+};
+export const APPIMAGE_TARGET = {
+  fileName: (version) => `SnapOtter-${version}.AppImage`,
+  platforms: ["linux-x86_64-appimage", "linux-x86_64"],
+};
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u;
 
@@ -79,16 +90,13 @@ function signInstaller(bin, keyPath, file, version) {
   return signature;
 }
 
-function latestJson({ version, url, signature, notes, pubDate }) {
+function latestJson({ target, version, url, signature, notes, pubDate }) {
   const platform = { url, signature };
   return {
     version,
     pub_date: pubDate,
     notes,
-    platforms: {
-      "windows-x86_64-nsis": platform,
-      "windows-x86_64": platform,
-    },
+    platforms: Object.fromEntries(target.platforms.map((key) => [key, platform])),
   };
 }
 
@@ -105,6 +113,7 @@ export function buildUpdateFixture({
   installer,
   currentVersion,
   port,
+  target = WINDOWS_TARGET,
   pubDate = new Date().toISOString().replace(/\.\d{3}Z$/u, "Z"),
 }) {
   if (!existsSync(installer)) throw new Error(`missing installer to update with: ${installer}`);
@@ -125,8 +134,8 @@ export function buildUpdateFixture({
   const downgradeDir = path.join(dir, "downgrade");
   for (const sub of [goodDir, tamperDir, downgradeDir]) mkdirSync(sub, { recursive: true });
 
-  const nextName = `SnapOtter-Setup-${next}.exe`;
-  const lowerName = `SnapOtter-Setup-${lower}.exe`;
+  const nextName = target.fileName(next);
+  const lowerName = target.fileName(lower);
   const goodFile = path.join(goodDir, nextName);
   const downgradeFile = path.join(downgradeDir, lowerName);
   copyFileSync(installer, goodFile);
@@ -147,6 +156,7 @@ export function buildUpdateFixture({
   writeLatest(
     "good",
     latestJson({
+      target,
       version: next,
       url: `${base}/good/${nextName}`,
       signature: nextSignature,
@@ -157,6 +167,7 @@ export function buildUpdateFixture({
   writeLatest(
     "tamper",
     latestJson({
+      target,
       version: next,
       url: `${base}/tamper/${nextName}`,
       signature: nextSignature,
@@ -167,6 +178,7 @@ export function buildUpdateFixture({
   writeLatest(
     "downgrade",
     latestJson({
+      target,
       version: lower,
       url: `${base}/downgrade/${lowerName}`,
       signature: lowerSignature,

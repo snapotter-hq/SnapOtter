@@ -4,13 +4,31 @@ name: Linux test scratch
 on:
   push:
     branches: [linux-test/ci-scratch]
+    paths: [.github/workflows/linux-test-scratch.yml]
 
 permissions:
   contents: read
   actions: read
 
 jobs:
+  seed:
+    # The dry run's packages, moved to the cache so its artifact can go.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: dist
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dist
+          key: linux-test-dist-50956444343
+      - if: steps.dist.outputs.cache-hit != 'true'
+        run: gh run download 50956444343 -R "$GITHUB_REPOSITORY" -n desktop-linux-2.4.0 -D dist
+      - run: cd dist && sha256sum * && echo '3bdaf666204bdf62592a309bf7c6b3bcecf3490fbcca3d5f66add4126d7c00e8  snapotter_2.4.0_amd64.deb' | sha256sum -c
+
   release:
+    needs: seed
     strategy:
       fail-fast: false
       matrix:
@@ -18,7 +36,6 @@ jobs:
     runs-on: ${{ startsWith(matrix.target, 'ubuntu') && matrix.target || 'ubuntu-24.04' }}
     timeout-minutes: 80
     env:
-      GH_TOKEN: ${{ github.token }}
       TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,6 +45,11 @@ jobs:
         with:
           path: ~/.cargo/bin/tauri-driver
           key: linux-test-tauri-driver-${{ startsWith(matrix.target, 'ubuntu') && matrix.target || 'vm' }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dist
+          key: linux-test-dist-50956444343
+          fail-on-cache-miss: true
       - name: Tools
         run: |
           set -eux
@@ -35,20 +57,23 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver desktop-file-utils apparmor-utils policykit-1 weston qemu-system-x86 qemu-utils cloud-image-utils >/dev/null
           [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
           mkdir -p ~/lt "$RUNNER_TEMP/dist"
-          gh run download 50956444343 -n desktop-linux-2.4.0 -D "$RUNNER_TEMP/dist"
+          cp dist/* "$RUNNER_TEMP/dist/"
       - name: Acceptance
         run: |
+          set -o pipefail
           export PATH="$HOME/.cargo/bin:$PATH"
           cd apps/desktop/e2e/linux-scratch
-          case "$TARGET" in
+          (case "$TARGET" in
             ubuntu-*) FULL_APPIMAGE=1 bash release.sh "$RUNNER_TEMP/dist" ;;
             *) bash vm.sh "$TARGET" "$RUNNER_TEMP/dist" ;;
-          esac
+          esac) 2>&1 | bash redact.sh
       - if: always()
+        run: bash apps/desktop/e2e/linux-scratch/redact.sh "$RUNNER_TEMP/pub" ~/lt/*/evidence
+      - if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-${{ matrix.target }}
-          path: ~/lt/*/evidence
+          path: ${{ runner.temp }}/pub
           retention-days: 1
 
   fleet-build:
@@ -91,3 +116,41 @@ jobs:
           bash apps/desktop/scripts/build-linux.sh --fleet
           mv apps/desktop/dist-linux/*2.4.1-fleet* fleet-out/
           ls -l fleet-out
+
+  updates:
+    needs: fleet-build
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [appimage, deb]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: fleet-out
+          key: linux-test-fleet-${{ hashFiles('apps/desktop/src-tauri/**', 'apps/desktop/ui/**', 'apps/desktop/scripts/**') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/tauri-driver
+          key: linux-test-tauri-driver-ubuntu-24.04
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file webkit2gtk-driver polkitd pkexec gnupg >/dev/null
+          [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
+      - name: Updates
+        run: set -o pipefail; PATH="$HOME/.cargo/bin:$PATH" bash apps/desktop/e2e/linux-scratch/updates.sh ${{ matrix.format }} fleet-out 2>&1 | bash apps/desktop/e2e/linux-scratch/redact.sh
+      - if: always()
+        run: bash apps/desktop/e2e/linux-scratch/redact.sh "$RUNNER_TEMP/pub" ~/lt/*/evidence
+      - if: success() || failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: updates-${{ matrix.format }}
+          path: ${{ runner.temp }}/pub
+          retention-days: 1

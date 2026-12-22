@@ -6,6 +6,7 @@ LABEL=$1 DIST=$(realpath "$2") FX="$REPO/tests/fixtures" rc=0
 (cd "$DIST" && sha256sum *.deb *.AppImage)
 wrap() { printf '#!/bin/sh\nexec "%s"' "$1" >"$2"; shift; local out=$1; shift; printf ' "%s"' "$@" >>"$out"; echo >>"$out"; chmod +x "$out"; }
 opens() { # <format> <bin>
+  if [ "$LABEL" = reset ]; then WM=1 bash "$HERE/run.sh" "$1" "$2" m-reset || rc=1; return; fi
   wrap "$2" /tmp/one.sh "$FX/image/formats/sample.png"
   wrap "$2" /tmp/two.sh "$FX/document/valid/test-3page.pdf" "$FX/document/valid/alt-2page.pdf"
   for n in one two; do echo "##### $LABEL $1: $n, app closed"; OPEN_BIN=$2 COLD=$n bash "$HERE/run.sh" "$1" /tmp/$n.sh lt-open || rc=1; done

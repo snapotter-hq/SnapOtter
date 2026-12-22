@@ -12,6 +12,8 @@
 #   first        drop-and-resume download, Host/token, IPC, tools, Ctrl+Q
 #   relaunch     outputs kept (sha256), de-duplicated names, SIGTERM
 #   gpu-off      shell.json gpu=off, the CPU path, Ctrl+Q
+#   updater      AppImage only, after `first`: updater.mjs updates a copy of the
+#                app to UPDATE_APP, and refuses the bad and broken updates
 #
 # Environment (all optional):
 #   RV            runtime version (0.0.0-r2)
@@ -24,6 +26,8 @@
 #   TOOLS         where a user-level WebKitWebDriver was unpacked
 #                 (/home/siddharth/desktop-qa/tools/webkit-driver/root/usr/bin)
 #   WD_PORT       tauri-driver's port (4444); the native driver gets WD_PORT+1
+#   UPDATE_APP    phase updater: the same fleet build at the next patch version
+#   UPDATE_FROM   phase updater: the version of <app-binary> (2.4.0)
 #   PHASE_TIMEOUT outer timeout in seconds for one acceptance phase (5400)
 set -uo pipefail
 
@@ -110,6 +114,14 @@ esac
   exit 2
 }
 preflight || exit 2
+if [[ " $* " == *" updater "* ]]; then
+  [ "$FORMAT" = appimage ] && [ -f "${UPDATE_APP:-}" ] || {
+    echo "phase updater needs the appimage format and UPDATE_APP" >&2
+    exit 2
+  }
+  UPDATE_APP=$(realpath "$UPDATE_APP")
+  export UPDATE_APP
+fi
 
 RUN=${RUN:-/home/siddharth/desktop-qa/runs/$FORMAT}
 mkdir -p "$RUN"/{xdg-data,xdg-config,xdg-cache,xdg-runtime,downloads,evidence}
@@ -181,8 +193,14 @@ for phase in "$@"; do
   [ "$phase" = gpu-off ] && set_gpu off
   # Each phase gets its own session bus (the single-instance plugin needs one)
   # and its own tauri-driver; the variables expand in the inner shell.
+  # The updater restarts the app, which WebDriver can't follow, so that phase
+  # runs without a driver.
   # shellcheck disable=SC2016
   PHASE=$phase dbus-run-session -- bash -c '
+    if [ "$PHASE" = updater ]; then
+      timeout -k 10 "${PHASE_TIMEOUT:-5400}" node "$REPO/apps/desktop/e2e/linux/updater.mjs"
+      exit $?
+    fi
     "$TAURI_DRIVER" --port "$WD_PORT" --native-port "$((WD_PORT + 1))" --native-driver "$WEBKIT_DRIVER" \
       >"$EVIDENCE/tauri-driver-$PHASE.log" 2>&1 &
     DRIVER=$!

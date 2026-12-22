@@ -4,29 +4,47 @@ name: Linux test open files
 # between jobs through the cache only: an artifact here would be public.
 on:
   push:
-    branches: [linux-test/ci-open]
+    branches: [linux-test/ci-scratch]
+    paths: [.github/workflows/linux-test-open.yml]
 
 permissions:
   contents: read
   actions: read
 
-env:
-  PR_SHA: 39bfd79ca361ea3c3998610c593b7ea3575ddec7
-
 jobs:
+  seed:
+    # The dry run's packages, moved to the cache so its artifact can go.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: dist
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dist
+          key: linux-test-dist-50956444343
+      - if: steps.dist.outputs.cache-hit != 'true'
+        run: gh run download 50956444343 -R "$GITHUB_REPOSITORY" -n desktop-linux-2.4.0 -D dist
+      - run: cd dist && sha256sum * && echo '3bdaf666204bdf62592a309bf7c6b3bcecf3490fbcca3d5f66add4126d7c00e8  snapotter_2.4.0_amd64.deb' | sha256sum -c
+
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        sha: [39bfd79ca361ea3c3998610c593b7ea3575ddec7, 0d4d62ce8bcccd36cdc475be1672975b4976ce34]
     runs-on: ubuntu-22.04
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ env.PR_SHA }}
+          ref: ${{ matrix.sha }}
       - id: out
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: pr-out
-          key: linux-test-pr-${{ env.PR_SHA }}
+          key: linux-test-pr-${{ matrix.sha }}
       - if: steps.out.outputs.cache-hit != 'true'
         uses: ./.github/actions/apt-install
         with:
@@ -42,16 +60,20 @@ jobs:
           mkdir -p pr-out && cp apps/desktop/dist-linux/* pr-out/
 
   open:
-    needs: build
+    needs: [build, seed]
     if: always()
     strategy:
       fail-fast: false
       matrix:
-        which: [dry-run, pr]
+        include:
+          - which: dry-run
+          - which: pr
+            sha: 39bfd79ca361ea3c3998610c593b7ea3575ddec7
+          - which: reset
+            sha: 0d4d62ce8bcccd36cdc475be1672975b4976ce34
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     env:
-      GH_TOKEN: ${{ github.token }}
       WHICH: ${{ matrix.which }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,26 +83,33 @@ jobs:
         with:
           path: ~/.cargo/bin/tauri-driver
           key: linux-test-tauri-driver-ubuntu-24.04
-      - if: matrix.which == 'pr'
+      - if: matrix.sha
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: pr-out
-          key: linux-test-pr-${{ env.PR_SHA }}
+          key: linux-test-pr-${{ matrix.sha }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dist
+          key: linux-test-dist-50956444343
           fail-on-cache-miss: true
       - name: Tools
         run: |
           set -eux
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver policykit-1 >/dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver openbox wmctrl policykit-1 >/dev/null
           [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
           mkdir -p ~/lt "$RUNNER_TEMP/dist"
-          if [ "$WHICH" = pr ]; then cp pr-out/* "$RUNNER_TEMP/dist/"
-          else gh run download 50956444343 -n desktop-linux-2.4.0 -D "$RUNNER_TEMP/dist"; fi
+          if [ "$WHICH" != dry-run ]; then cp pr-out/* "$RUNNER_TEMP/dist/"
+          else cp dist/* "$RUNNER_TEMP/dist/"; fi
       - name: Open files
-        run: PATH="$HOME/.cargo/bin:$PATH" bash apps/desktop/e2e/linux-scratch/open.sh "$WHICH" "$RUNNER_TEMP/dist"
+        run: set -o pipefail; PATH="$HOME/.cargo/bin:$PATH" bash apps/desktop/e2e/linux-scratch/open.sh "$WHICH" "$RUNNER_TEMP/dist" 2>&1 | bash apps/desktop/e2e/linux-scratch/redact.sh
       - if: always()
+        run: bash apps/desktop/e2e/linux-scratch/redact.sh "$RUNNER_TEMP/pub" ~/lt/*/evidence
+      - if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: open-evidence-${{ matrix.which }}
-          path: ~/lt/*/evidence
+          path: ${{ runner.temp }}/pub
           retention-days: 1

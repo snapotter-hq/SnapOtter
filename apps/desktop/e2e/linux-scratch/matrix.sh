@@ -77,6 +77,6 @@ cut_net; cap_on analytics-on-offline
 phases -- m-analytics-on m-idle
 cap_off analytics-on-offline; restore_net
 cut_net; phases WM=1 -- m-reset; restore_net
-sudo mkdir -p "/tmp/ev/$FMT"; sudo cp -r "$LT/$FMT/evidence" "/tmp/ev/$FMT/main"; sudo cp -r /tmp/ev-disk "/tmp/ev/$FMT/disk"; sudo cp /tmp/*.pcap "/tmp/ev/$FMT/"
+sudo mkdir -p "/tmp/ev/$FMT"; sudo cp -r "$LT/$FMT/evidence" "/tmp/ev/$FMT/main"; sudo cp -r /tmp/ev-disk "/tmp/ev/$FMT/disk"
 sudo cp "$LT/$FMT/xdg-data/snapotter/logs/shell.log" "/tmp/ev/$FMT/"; sudo chmod -R a+rX /tmp/ev
 df -h /; exit $rc
