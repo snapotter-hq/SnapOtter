@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { restorePhoto } from "@snapotter/ai";
 import {
+  FEATURE_BUNDLES,
   getBundleForTool,
   hasServerErrorStatus,
   isToolInputError,
@@ -25,7 +26,11 @@ import { assertSingleFrameFor } from "../../lib/animated-image.js";
 import { autoOrient } from "../../lib/auto-orient.js";
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
-import { featureGateErrorFields, isToolInstalled } from "../../lib/feature-status.js";
+import {
+  featureGateErrorFields,
+  isFeatureInstalled,
+  isToolInstalled,
+} from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { decodeAnyFormat, isDecoderUnavailable } from "../../lib/format-decoders.js";
 import {
@@ -64,6 +69,18 @@ const settingsSchema = z.object({
   colorizeStrength: z.number().min(0).max(100).default(85),
 });
 
+const COLORIZE_BUNDLE_ID = "object-eraser-colorize";
+
+function assertColorizeBundleInstalled(settings: { colorize: boolean }): void {
+  if (!settings.colorize || isFeatureInstalled(COLORIZE_BUNDLE_ID)) return;
+  const guidance = featureGateErrorFields(COLORIZE_BUNDLE_ID).guidance;
+  throw new ToolInputError(
+    guidance ??
+      "Auto-Colorize needs the Object Eraser & Colorize feature bundle. Install it, or turn off Auto-Colorize.",
+    { code: "FEATURE_NOT_INSTALLED" },
+  );
+}
+
 // ── AI job handler ────────────────────────────────────────────────
 registerAiJobHandler(
   "restore-photo",
@@ -72,6 +89,7 @@ registerAiJobHandler(
     () => "restore-photo",
     async (input, data, ctx) => {
       const settings = settingsSchema.parse(data.settings);
+      assertColorizeBundleInstalled(settings);
       const outputFormat = await resolveOutputFormat(input, data.filename);
       await assertSingleFrameFor(input, outputFormat.format);
 
@@ -231,6 +249,21 @@ export function registerRestorePhoto(app: FastifyInstance) {
           });
         }
 
+        // Auto-Colorize needs the DDColor model from object-eraser-colorize on
+        // top of the base photo-restoration bundle. Fail loud with the standard
+        // install contract; never silently return the input un-colorized.
+        if (settings.colorize && !isFeatureInstalled(COLORIZE_BUNDLE_ID)) {
+          const colorizeBundle = FEATURE_BUNDLES[COLORIZE_BUNDLE_ID];
+          return reply.status(409).send({
+            error: "Feature not installed",
+            code: "FEATURE_NOT_INSTALLED",
+            feature: COLORIZE_BUNDLE_ID,
+            featureName: colorizeBundle?.name ?? "Object Eraser & Colorize",
+            estimatedSize: colorizeBundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(COLORIZE_BUNDLE_ID),
+          });
+        }
+
         try {
           const prepared = await prepareRouteImage(fileBuffer, filename, validation.format, {
             log: request.log,
@@ -336,6 +369,7 @@ export function registerRestorePhoto(app: FastifyInstance) {
       () => "restore-photo",
       async (inputBuffer, settings, filename, ctx) => {
         const s = settings as z.infer<typeof settingsSchema>;
+        assertColorizeBundleInstalled(s);
         const orientedBuffer = await autoOrient(inputBuffer);
         const outputFormat = await resolveOutputFormat(inputBuffer, filename);
         await assertSingleFrameFor(orientedBuffer, outputFormat.format);

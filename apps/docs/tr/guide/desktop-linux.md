@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: 0b54276624d1
 i18n_provenance: machine
-i18n_output_hash: 594dd61d510c
+i18n_output_hash: 43e7cc05eebc
 i18n_hash_version: 2
 ---
 # Linux için SnapOtter {#snapotter-for-linux}
@@ -48,7 +48,7 @@ SnapOtter'ın masaüstü uygulaması, Docker imajındaki araçların aynısını
 
 ## İlk çalıştırma {#first-run}
 
-İlk açılışta SnapOtter'ın çalışma zamanı indirilir (yaklaşık 2,5 GB), imzası ve sağlama toplamı doğrulanır ve yaklaşık 7,5 GB olarak açılır. Yaklaşık 15 GB boş alan bulundurun. Sonraki açılışlar birkaç saniye sürer ve ağ gerektirmez.
+İlk açılışta SnapOtter'ın çalışma zamanı indirilir (yaklaşık 2,7 GB), imzası ve sağlama toplamı doğrulanır ve yaklaşık 8,4 GB olarak açılır. Yaklaşık 16 GB boş alan bulundurun. Sonraki açılışlar birkaç saniye sürer ve ağ gerektirmez.
 
 Uygulama yeni sürümleri denetler. Bunu SnapOtter menüsünden kapatabilirsiniz ([Güncellemeler](#updates) bölümüne bakın).
 

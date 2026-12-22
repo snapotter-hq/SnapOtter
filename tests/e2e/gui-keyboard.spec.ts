@@ -6,6 +6,16 @@ import { expect, openSettings, test } from "./helpers";
 // ---------------------------------------------------------------------------
 const MOD = process.platform === "darwin" ? "Meta" : "Control";
 
+// The home page focuses its search box on open, and global shortcuts stay
+// suppressed while an input is focused (see Input Suppression below). Drop
+// that default focus before a test that exercises a shortcut from the home
+// page.
+async function blurHomeSearch(page: import("@playwright/test").Page): Promise<void> {
+  const search = page.locator("[data-search-input]");
+  await expect(search).toBeFocused();
+  await search.evaluate((el) => (el as HTMLElement).blur());
+}
+
 // ---------------------------------------------------------------------------
 // Keyboard Shortcuts
 // ---------------------------------------------------------------------------
@@ -85,6 +95,8 @@ test.describe("Keyboard Shortcuts", () => {
   });
 
   test("Cmd/Ctrl+Shift+D toggles the theme", async ({ loggedInPage: page }) => {
+    await blurHomeSearch(page);
+
     // Check the initial dark class state
     const hadDarkBefore = await page.evaluate(() =>
       document.documentElement.classList.contains("dark"),
@@ -104,6 +116,8 @@ test.describe("Keyboard Shortcuts", () => {
   });
 
   test("Cmd/Ctrl+Shift+D toggles theme back on second press", async ({ loggedInPage: page }) => {
+    await blurHomeSearch(page);
+
     const initial = await page.evaluate(() => document.documentElement.classList.contains("dark"));
 
     // First toggle
@@ -169,48 +183,64 @@ test.describe("Keyboard Shortcuts", () => {
 // ---------------------------------------------------------------------------
 test.describe("Keyboard Shortcuts - Tool Navigation", () => {
   test("Cmd/Ctrl+Alt+1 navigates to Resize", async ({ loggedInPage: page }) => {
+    await blurHomeSearch(page);
+
     await page.keyboard.press(`${MOD}+Alt+1`);
 
     await expect(page).toHaveURL("/image/resize");
   });
 
   test("Cmd/Ctrl+Alt+2 navigates to Crop", async ({ loggedInPage: page }) => {
+    await blurHomeSearch(page);
+
     await page.keyboard.press(`${MOD}+Alt+2`);
 
     await expect(page).toHaveURL("/image/crop");
   });
 
   test("Cmd/Ctrl+Alt+3 navigates to Compress", async ({ loggedInPage: page }) => {
+    await blurHomeSearch(page);
+
     await page.keyboard.press(`${MOD}+Alt+3`);
 
     await expect(page).toHaveURL("/image/compress");
   });
 
   test("Cmd/Ctrl+Alt+4 navigates to Convert", async ({ loggedInPage: page }) => {
+    await blurHomeSearch(page);
+
     await page.keyboard.press(`${MOD}+Alt+4`);
 
     await expect(page).toHaveURL("/image/convert");
   });
 
   test("Cmd/Ctrl+Alt+5 navigates to Remove Background", async ({ loggedInPage: page }) => {
+    await blurHomeSearch(page);
+
     await page.keyboard.press(`${MOD}+Alt+5`);
 
     await expect(page).toHaveURL("/image/remove-background");
   });
 
   test("Cmd/Ctrl+Alt+6 navigates to Watermark Text", async ({ loggedInPage: page }) => {
+    await blurHomeSearch(page);
+
     await page.keyboard.press(`${MOD}+Alt+6`);
 
     await expect(page).toHaveURL("/image/watermark-text");
   });
 
   test("Cmd/Ctrl+Alt+7 navigates to Strip Metadata", async ({ loggedInPage: page }) => {
+    await blurHomeSearch(page);
+
     await page.keyboard.press(`${MOD}+Alt+7`);
 
     await expect(page).toHaveURL("/image/strip-metadata");
   });
 
   test("Cmd/Ctrl+Alt+8 navigates to Image Info", async ({ loggedInPage: page }) => {
+    await blurHomeSearch(page);
+
     await page.keyboard.press(`${MOD}+Alt+8`);
 
     await expect(page).toHaveURL("/image/info");
@@ -582,6 +612,8 @@ test.describe("Keyboard Shortcuts - Rapid Sequences", () => {
   test("rapid Cmd/Ctrl+Shift+D toggles do not corrupt theme state", async ({
     loggedInPage: page,
   }) => {
+    await blurHomeSearch(page);
+
     const initial = await page.evaluate(() => document.documentElement.classList.contains("dark"));
 
     // Toggle 4 times quickly

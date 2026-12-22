@@ -238,7 +238,13 @@
         }
       ],
       "smokeImports": ["onnxruntime"],
-      "enablesTools": ["erase-object", "remove-text-watermark", "colorize", "ai-canvas-expand"]
+      "enablesTools": [
+        "erase-object",
+        "remove-text-watermark",
+        "colorize",
+        "ai-canvas-expand",
+        "restore-photo"
+      ]
     },
     "inpaint-hq": {
       "name": "High-Quality Inpainting",

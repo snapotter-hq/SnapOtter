@@ -1,11 +1,23 @@
+import { FEATURE_BUNDLES } from "@snapotter/shared";
+import { Download, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
-import { format } from "@/lib/format";
+import {
+  bundleName,
+  featureIncompatibleMessage,
+  isRemoteGateReason,
+  remoteWorkerGateMessage,
+} from "@/lib/bundle-i18n";
+import { format, formatFileSize } from "@/lib/format";
+import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
+
+const COLORIZE_BUNDLE_ID = "object-eraser-colorize";
 
 export interface RestorePhotoControlsProps {
   settings?: Record<string, unknown>;
@@ -24,6 +36,46 @@ export function RestorePhotoControls({
   const [denoiseStrength, setDenoiseStrength] = useState(25);
   const [colorize, setColorize] = useState(false);
   const [colorizeStrength, setColorizeStrength] = useState(85);
+
+  // Auto-Colorize is backed by the optional object-eraser-colorize bundle
+  // (DDColor). Mirrors the Object Eraser HQ pack: pick the feature, and if the
+  // pack is missing show the standard install prompt instead of silently
+  // returning a B&W image.
+  const { hasPermission } = useAuth();
+  const colorizeBundle = useFeaturesStore((s) =>
+    s.bundles.find((b) => b.id === COLORIZE_BUNDLE_ID),
+  );
+  const colorizeInstalled = colorizeBundle?.status === "installed";
+  const installBundle = useFeaturesStore((s) => s.installBundle);
+  const colorizeInstalling = useFeaturesStore((s) => s.installing[COLORIZE_BUNDLE_ID]);
+  const colorizeQueued = useFeaturesStore((s) => s.queued.includes(COLORIZE_BUNDLE_ID));
+  const colorizeInstallError = useFeaturesStore((s) => s.errors[COLORIZE_BUNDLE_ID]);
+  const colorizeIncompatible = colorizeBundle?.compatibility === "incompatible";
+  const colorizeRemoteGateReason = isRemoteGateReason(colorizeBundle?.compatibilityReason)
+    ? colorizeBundle.compatibilityReason
+    : null;
+  const colorizeRemoteGateMessage =
+    colorizeBundle && colorizeRemoteGateReason
+      ? remoteWorkerGateMessage(t, colorizeRemoteGateReason, colorizeBundle)
+      : null;
+  const colorizeDisplayedError =
+    colorizeInstallError ??
+    (!colorizeIncompatible && !colorizeRemoteGateReason ? colorizeBundle?.error : null);
+  const needsColorizePack = colorize && !colorizeInstalled;
+  const isAdmin = hasPermission("features:manage");
+  const colorizeSizeBytes = colorizeBundle?.missingDownloadBytes ?? colorizeBundle?.downloadBytes;
+  const colorizeSize = colorizeSizeBytes
+    ? formatFileSize(colorizeSizeBytes)
+    : (colorizeBundle?.estimatedSize ??
+      FEATURE_BUNDLES[COLORIZE_BUNDLE_ID]?.estimatedSize ??
+      "1-2 GB");
+  const colorizeBundleLabel = bundleName(
+    t,
+    colorizeBundle ?? {
+      id: COLORIZE_BUNDLE_ID,
+      name: t.featureBundles["object-eraser-colorize"].name,
+    },
+  );
 
   // One-time init from pipeline settings
   const initializedRef = useRef(false);
@@ -189,6 +241,53 @@ export function RestorePhotoControls({
           />
         </label>
 
+        {needsColorizePack && (
+          <div
+            data-testid="restore-photo-colorize-gate"
+            className="rounded-lg border border-border bg-muted/40 p-3 text-start"
+          >
+            <p className="text-xs text-muted-foreground">
+              {colorizeRemoteGateMessage ??
+                (colorizeIncompatible
+                  ? (colorizeBundle?.error ??
+                    featureIncompatibleMessage(t, {
+                      feature: colorizeBundle?.id ?? COLORIZE_BUNDLE_ID,
+                      featureName:
+                        colorizeBundle?.name ?? t.featureBundles["object-eraser-colorize"].name,
+                      compatibilityReason: colorizeBundle?.compatibilityReason ?? undefined,
+                    }))
+                  : format(t.features.requiresDownload, { size: colorizeSize }))}
+            </p>
+            {!colorizeIncompatible &&
+              !colorizeRemoteGateMessage &&
+              (isAdmin ? (
+                <button
+                  type="button"
+                  data-testid="restore-photo-install-colorize"
+                  onClick={() => installBundle(COLORIZE_BUNDLE_ID)}
+                  disabled={!!colorizeInstalling || colorizeQueued}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
+                >
+                  {colorizeInstalling || colorizeQueued ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  {colorizeInstalling || colorizeQueued
+                    ? t.settings.aiFeatures.installing
+                    : format(t.features.enableButton, { name: colorizeBundleLabel })}
+                </button>
+              ) : (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t.features.notEnabledDescription}
+                </p>
+              ))}
+            {colorizeDisplayedError && (
+              <p className="mt-1 text-xs text-destructive">{colorizeDisplayedError}</p>
+            )}
+          </div>
+        )}
+
         {/* Colorize strength slider */}
         {colorize && (
           <div className="ps-2 border-s-2 border-primary/20">
@@ -233,8 +332,13 @@ export function RestorePhotoSettings() {
   } = useToolProcessor("restore-photo");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
   const { applyKey } = useToolPresetBridge("restore-photo", settings, setSettings);
+  const colorizeBundle = useFeaturesStore((s) =>
+    s.bundles.find((b) => b.id === COLORIZE_BUNDLE_ID),
+  );
+  const needsColorizePack = settings.colorize === true && colorizeBundle?.status !== "installed";
 
   const handleProcess = () => {
+    if (needsColorizePack) return;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {
@@ -286,7 +390,7 @@ export function RestorePhotoSettings() {
           type="button"
           data-testid="restore-photo-submit"
           onClick={handleProcess}
-          disabled={!hasFile || processing}
+          disabled={!hasFile || processing || needsColorizePack}
           className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {hasMultiple

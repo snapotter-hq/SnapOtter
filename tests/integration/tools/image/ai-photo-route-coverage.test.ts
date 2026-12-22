@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => ({
     "restore-photo",
     "transparency-fixer",
   ]),
+  forcedInstalledBundles: new Set(["object-eraser-colorize", "photo-restoration"]),
 }));
 
 vi.mock("../../../../apps/api/src/lib/hq-memory-gate.js", async (importOriginal) => ({
@@ -41,8 +42,12 @@ vi.mock("../../../../apps/api/src/lib/feature-status.js", async (importOriginal)
     await importOriginal<typeof import("../../../../apps/api/src/lib/feature-status.js")>();
   return {
     ...actual,
-    isToolInstalled: (toolId: string) =>
-      mocks.forcedInstalledTools.has(toolId) ? true : actual.isToolInstalled(toolId),
+    isFeatureInstalled: (bundleId: string, options?: { includeRemote?: boolean }) =>
+      mocks.forcedInstalledBundles.has(bundleId)
+        ? true
+        : actual.isFeatureInstalled(bundleId, options),
+    isToolInstalled: (toolId: string, options?: { includeRemote?: boolean }) =>
+      mocks.forcedInstalledTools.has(toolId) ? true : actual.isToolInstalled(toolId, options),
   };
 });
 
