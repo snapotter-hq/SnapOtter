@@ -1120,3 +1120,48 @@ def test_replacement_reply_ids_follow_the_xref_map():
     translated = _translate(obj, {"p": {10: 4, 11: 6}}, [])
     assert translated["replacesXref"] == 4
     assert [r["id"] for r in translated["meta"]["replies"]] == ["x6"]
+
+
+def test_measure_labels_survive_a_form_field_on_the_same_page(tmp_path):
+    base = make_pdf(tmp_path)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    scale = {"pdfPoints": 72, "value": 1, "unit": "in"}
+    ops = ops_doc(
+        [base_ref("b0", 0)],
+        [
+            {
+                "id": "area",
+                "pageId": "b0",
+                "type": "measure",
+                "kind": "area",
+                "points": [pt(100, 300), pt(172, 300), pt(172, 372), pt(100, 372)],
+                "scale": scale,
+            },
+            {
+                "id": "ff",
+                "pageId": "b0",
+                "type": "formField",
+                "fieldType": "text",
+                "name": "late",
+                "rect": r(100, 500, 300, 520),
+                "tooltip": "",
+                "required": False,
+                "readOnly": False,
+                "defaultValue": "",
+                "options": [],
+                "exportValue": "Yes",
+                "multiline": False,
+                "maxLength": 0,
+                "comb": False,
+                "fontSize": 0,
+                "buttonLabel": "",
+                "buttonAction": {"kind": "none"},
+            },
+        ],
+    )
+    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    doc = fitz.open(out)
+    doc.bake(annots=True, widgets=False)
+    assert "1.00 in²" in doc[0].get_text()
+    doc.close()
+    qpdf_check(out)

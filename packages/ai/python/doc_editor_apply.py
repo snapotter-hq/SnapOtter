@@ -33,7 +33,7 @@ import re
 from datetime import datetime, timezone
 
 from doc_editor_inspect import has_signatures, open_document
-from pdfedit_annots import ReplyKeeper, apply_annotations, apply_meta
+from pdfedit_annots import PageKeeper, apply_annotations, apply_meta
 from pdfedit_carry import (
     carry_attachments,
     carry_catalog_keys,
@@ -339,7 +339,7 @@ def _apply_page(ctx, page, objects, search, hit_totals):
     def of(*types):
         return [o for o in objects if o["type"] in types]
 
-    keeper = ReplyKeeper(page)
+    keeper = PageKeeper(page)
     edits = of("textEdit")
     found = []
     if edits:
@@ -377,11 +377,13 @@ def _apply_page(ctx, page, objects, search, hit_totals):
         apply_annotations(
             page, annots, ctx.author, ctx.date, ctx.images, ctx.warnings, keeper=keeper
         )
-    keeper.settle()
 
     fields = of("formField")
     if fields:
         create_fields(page, fields, ctx.warnings)
+    # Last: adding any annotation to the page, a widget included, can rebuild
+    # the appearances the keeper finishes.
+    keeper.settle()
 
 
 def _set_rotations(doc, rotations):

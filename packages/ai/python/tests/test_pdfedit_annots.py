@@ -16,7 +16,7 @@ from pdfedit_annots import (  # noqa: E402
     apply_annotations,
     apply_meta,
     delete_annotation,
-    ReplyKeeper,
+    PageKeeper,
     measure_area,
     measure_label,
     measure_length,
@@ -808,7 +808,7 @@ def _thread_doc(tmp_path):
         page, {"id": "n", "type": "note", "point": pt(50, 50), "meta": meta}, "alice", "2026-12-21"
     )
     doc.xref_set_key(out["replies"][0], "T", "(bob)")
-    keeper = ReplyKeeper(page)
+    keeper = PageKeeper(page)
     keeper.track(out["replies"])
     keeper.settle()
     saved = fitz.open(stream=doc.tobytes())
@@ -986,7 +986,7 @@ def test_existing_replies_are_left_alone_and_new_ones_are_quiet(tmp_path):
 def test_replacing_keeps_the_thread_named_in_meta(tmp_path):
     doc, page, parent, (reply, status) = _thread_doc(tmp_path)
     reply_before, status_before = _snapshot(doc, reply), _snapshot(doc, status)
-    keeper = ReplyKeeper(page)
+    keeper = PageKeeper(page)
     warnings = []
     made = add_annotation(
         page,
@@ -1031,3 +1031,117 @@ def test_replacing_drops_replies_left_out_of_meta(tmp_path):
     xrefs = [a.xref for a in page.annots()]
     assert reply not in xrefs and status not in xrefs
     assert _kids(page, made["xref"]) == []
+
+
+def _baked_text(doc):
+    """The page text once annotations are flattened into the content."""
+    copy = fitz.open(stream=doc.tobytes())
+    copy.bake(annots=True)
+    return copy[0].get_text()
+
+
+def _measure_obj(kind, points, unit="in", pdf_points=72, value=1, **extra):
+    return {
+        "id": f"{kind}{len(points)}{unit}",
+        "pageId": "p",
+        "type": "measure",
+        "kind": kind,
+        "points": [pt(*p) for p in points],
+        "scale": {"pdfPoints": pdf_points, "value": value, "unit": unit},
+        **extra,
+    }
+
+
+def _measure(page, kind, points, unit="in", pdf_points=72, value=1):
+    obj = _measure_obj(kind, points, unit, pdf_points, value)
+    return apply_annotations(page, [obj], AUTHOR, DATE)[obj["id"]]
+
+
+def test_measure_labels_are_in_the_saved_appearance(tmp_path):
+    doc, page = open_page(tmp_path)
+    apply_annotations(
+        page,
+        [
+            _measure_obj("distance", [(100, 100), (172, 100)]),
+            _measure_obj("area", [(100, 300), (172, 300), (172, 372), (100, 372)], "cm", 72, 2.54),
+            _measure_obj("perimeter", [(300, 300), (372, 300), (372, 372)]),
+        ],
+        AUTHOR,
+        DATE,
+    )
+    text = _baked_text(doc)
+    assert "1.00 in" in text
+    assert "6.45 cm²" in text
+    assert "3.41 in" in text
+    out = os.path.join(tmp_path, "m.pdf")
+    doc.save(out)
+    import subprocess
+
+    check = subprocess.run(["qpdf", "--check", out], capture_output=True, text=True)
+    assert check.returncode == 0, check.stdout + check.stderr
+
+
+def test_distance_caption_reads_upright_and_has_end_ticks(tmp_path):
+    doc, page = open_page(tmp_path)
+    # Drawn right to left and top to bottom: stored the other way round.
+    xref = _measure(page, "distance", [(300, 200), (228, 200)])
+    line = annot_of(page, xref)
+    assert line.line_ends == (fitz.PDF_ANNOT_LE_BUTT, fitz.PDF_ANNOT_LE_BUTT)
+    assert doc.xref_get_key(xref, "Cap") == ("bool", "true")
+    assert doc.xref_get_key(xref, "CP") == ("name", "/Top")
+    ap = int(doc.xref_get_key(xref, "AP/N")[1].split()[0])
+    stream = doc.xref_stream(ap).decode("latin-1")
+    assert "(1.00 in) Tj" in stream
+    # An upright caption matrix has a positive x scale.
+    assert float(stream.split(" cm")[0].split("\n")[-1].split()[0]) > 0
+    assert line.info["content"] == "1.00 in"
+
+
+def test_measure_comment_does_not_leak_into_the_caption(tmp_path):
+    doc, page = open_page(tmp_path)
+    scale = {"pdfPoints": 72, "value": 1, "unit": "in"}
+    out = add(
+        page,
+        {
+            "type": "measure",
+            "kind": "distance",
+            "points": [pt(100, 100), pt(172, 100)],
+            "scale": scale,
+            "meta": {"contents": "check this wall"},
+        },
+    )
+    ap = int(doc.xref_get_key(out["xref"], "AP/N")[1].split()[0])
+    assert "check this wall" not in doc.xref_stream(ap).decode("latin-1")
+    assert annot_of(page, out["xref"]).info["content"] == "1.00 in\ncheck this wall"
+
+
+def test_moving_a_measure_keeps_its_label(tmp_path):
+    doc, page = open_page(tmp_path)
+    area_obj = _measure_obj("area", [(100, 300), (172, 300), (172, 372), (100, 372)])
+    line_obj = _measure_obj("distance", [(100, 100), (172, 100)])
+    made = apply_annotations(page, [area_obj, line_obj], AUTHOR, DATE)
+    area, line = made[area_obj["id"]], made[line_obj["id"]]
+    patches = []
+    for xref in (area, line):
+        old = annot_of(page, xref).rect
+        patches.append(
+            {
+                "id": f"mv{xref}",
+                "pageId": "p",
+                "type": "annotPatch",
+                "xref": xref,
+                "rect": r(old.x0 + 50, old.y0 + 50, old.x1 + 50, old.y1 + 50),
+            }
+        )
+    apply_annotations(page, patches, AUTHOR, DATE)
+    text = _baked_text(doc)
+    assert "1.00 in²" in text and "1.00 in" in text
+    moved = annot_of(page, area).rect
+    assert moved.x0 > 100
+
+
+def test_measure_rect_grows_to_hold_the_label(tmp_path):
+    doc, page = open_page(tmp_path)
+    xref = _measure(page, "area", [(100, 300), (110, 300), (110, 310)], "cm", 72, 2.54)
+    rect = annot_of(page, xref).rect
+    assert rect.width + 0.01 >= fitz.get_text_length("0.02 cm²", fontname="helv", fontsize=10)

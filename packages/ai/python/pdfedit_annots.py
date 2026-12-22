@@ -170,14 +170,16 @@ def _quiet_reply(page, xref):
     doc.xref_set_key(xref, "RT", "/R")
 
 
-class ReplyKeeper:
-    """Keeps a page's comment replies as they should be after an edit.
+class PageKeeper:
+    """Finishes a page's annotations once none will be added or updated.
 
     PyMuPDF regenerates a Text annotation's /Rect when another annotation is
     added or updated. The keeper snapshots the replies already on the page,
     tracks the ones this job creates, and settle() quiets only the created ones
     (no popup, zero rect, /RT /R) and restores the raw /Rect of the existing
-    ones, so source replies keep their popups and rects."""
+    ones, so source replies keep their popups and rects. Polygon and polyline
+    measures are tracked too: their labels are drawn into the appearance last,
+    because a later annotation on the page would rebuild it."""
 
     def __init__(self, page):
         self.page = page
@@ -186,9 +188,13 @@ class ReplyKeeper:
             a.xref: doc.xref_get_key(a.xref, "Rect")[1] for a in page.annots() if a.irt_xref
         }
         self.created = set()
+        self.measures = set()
 
     def track(self, xrefs):
         self.created.update(xrefs)
+
+    def track_measure(self, xref):
+        self.measures.add(xref)
 
     def settle(self):
         doc = self.page.parent
@@ -198,6 +204,10 @@ class ReplyKeeper:
                 doc.xref_set_key(xref, "Rect", raw)
         for xref in self.created:
             _quiet_reply(self.page, xref)
+        for xref in self.measures:
+            annot = _find_annot(self.page, xref)
+            if annot is not None:
+                refresh_measure(self.page, annot)
 
 
 def _add_reply(page, parent, text, author, date_text, state=None, name=None):
@@ -536,11 +546,149 @@ def _add_stamp(page, obj, image_paths):
     return annot, subject, contents
 
 
+LABEL_SIZE = 10
+LABEL_GAP = 3
+
+
+def _centroid(points):
+    """Area centroid of a polygon, or the bounding-box center when it is flat."""
+    twice = cx = cy = 0.0
+    for i, (x0, y0) in enumerate(points):
+        x1, y1 = points[(i + 1) % len(points)]
+        cross = x0 * y1 - x1 * y0
+        twice += cross
+        cx += (x0 + x1) * cross
+        cy += (y0 + y1) * cross
+    if abs(twice) < 1e-9:
+        xs, ys = [p[0] for p in points], [p[1] for p in points]
+        return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    return cx / (3 * twice), cy / (3 * twice)
+
+
+def _label_spot(kind, points):
+    """Page point the label's baseline center sits at, for polygon and
+    polyline measures: the centroid for an area; for a perimeter or a
+    polyline distance the middle of the last segment (the longest one for a
+    distance), lifted so the text clears the stroke."""
+    if kind == "area":
+        x, y = _centroid(points)
+        return x, y + LABEL_SIZE / 3
+    segments = list(zip(points, points[1:], strict=False))
+    if kind == "distance":
+        segments = [max(segments, key=lambda s: math.dist(s[0], s[1]))]
+    (x0, y0), (x1, y1) = segments[-1]
+    return (x0 + x1) / 2, (y0 + y1) / 2 - LABEL_GAP
+
+
+def _pdf_literal(text):
+    """A PDF literal string of `text` in WinAnsi (the label's characters are
+    Latin-1: digits, the unit and a superscript two)."""
+    out = []
+    for byte in text.encode("cp1252", errors="replace"):
+        char = chr(byte)
+        out.append("\\" + char if char in "()\\" else char if 32 <= byte < 127 else f"\\{byte:03o}")
+    return "(" + "".join(out) + ")"
+
+
+def _label_font(doc):
+    xref = doc.get_new_xref()
+    doc.update_object(
+        xref,
+        "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>",
+    )
+    return xref
+
+
+def _stamp_label(page, annot, label, spot):
+    """Append `label`, centered on `spot` (page coordinates), to the annotation's
+    appearance stream and grow /BBox and /Rect to hold it. update() rebuilds the
+    appearance from scratch, so this runs after the last update()."""
+    fitz = load_fitz()
+    doc = page.parent
+    kind, value = doc.xref_get_key(annot.xref, "AP/N")
+    if kind != "xref":
+        return
+    ap = int(value.split()[0])
+    width = fitz.get_text_length(label, fontname="helv", fontsize=LABEL_SIZE)
+    x, y = spot[0] - width / 2, spot[1]
+    box = fitz.Rect(x, y - LABEL_SIZE, x + width, y + LABEL_SIZE * 0.3)
+    px, py = fitz.Point(x, y) * page.transformation_matrix
+    stream = doc.xref_stream(ap) + (
+        f"\nq\nBT\n0 g\n/SOLbl {LABEL_SIZE} Tf\n{px:.3f} {py:.3f} Td\n"
+        f"{_pdf_literal(label)} Tj\nET\nQ\n"
+    ).encode("latin-1")
+    doc.update_stream(ap, stream)
+    doc.xref_set_key(ap, "Resources/Font/SOLbl", f"{_label_font(doc)} 0 R")
+    grown = fitz.Rect(annot.rect) | box
+    pdf_grown = grown * page.transformation_matrix
+    doc.xref_set_key(
+        ap, "BBox", f"[{pdf_grown.x0:.3f} {pdf_grown.y0:.3f} {pdf_grown.x1:.3f} {pdf_grown.y1:.3f}]"
+    )
+    # MuPDF's set_rect is ignored for polygons (the rect follows the vertices),
+    # so /Rect is written raw. That marks the annotation stale: the next
+    # annotation added to the page rebuilds its appearance, which is why labels
+    # are drawn last (PageKeeper.settle).
+    doc.xref_set_key(
+        annot.xref,
+        "Rect",
+        f"[{pdf_grown.x0:.3f} {pdf_grown.y0:.3f} {pdf_grown.x1:.3f} {pdf_grown.y1:.3f}]",
+    )
+
+
+def _render_measure(page, annot, label, kind):
+    """(Re)build a measure's appearance so the saved file shows its value.
+
+    A Line uses the standard caption (/Cap, /CP /Top), which MuPDF draws along
+    the line; /Contents is only the caption's source, so it is set to the bare
+    label while update() runs and restored after (a user comment can follow the
+    label there). Polylines and polygons have no caption in PDF, so the label
+    is appended to the appearance stream."""
+    doc = page.parent
+    subtype = annot.type[1]
+    if subtype == "Line":
+        saved = annot.info.get("content", "")
+        doc.xref_set_key(annot.xref, "Cap", "true")
+        doc.xref_set_key(annot.xref, "CP", "/Top")
+        annot.set_info(content=label)
+        annot.update()
+        annot.set_info(content=saved)
+        return
+    annot.update()
+    points = [tuple(v) for v in annot.vertices]
+    _stamp_label(page, annot, label, _label_spot(kind, points))
+
+
+def _is_measure(page, annot):
+    return page.parent.xref_get_key(annot.xref, "SnapLabel")[0] == "string"
+
+
+def _finish_measure(page, annot, keeper):
+    """Draw a measure's label now, or leave it to the keeper when the
+    appearance would be rebuilt by the next annotation on the page."""
+    if keeper is not None and annot.type[1] != "Line":
+        keeper.track_measure(annot.xref)
+    else:
+        refresh_measure(page, annot)
+
+
+def refresh_measure(page, annot):
+    """Redraw the label of an existing measure after its geometry changed;
+    a no-op for annotations that carry no measure label."""
+    kind, label = page.parent.xref_get_key(annot.xref, "SnapLabel")
+    if kind != "string":
+        return
+    _, subject = page.parent.xref_get_key(annot.xref, "Subj")
+    _render_measure(page, annot, label, subject.lower())
+
+
 def _add_measure(page, obj):
-    """Line, PolyLine or Polygon whose /Contents is the measured value and
-    whose /IT marks it as a dimension. distance with two points is a Line,
-    more points a PolyLine summed along its segments; perimeter is a closed
-    Polygon (a Line when only two points); area is a Polygon."""
+    """Line, PolyLine or Polygon whose /Contents is the measured value, whose
+    /IT marks it as a dimension and whose appearance shows the label (see
+    _render_measure). distance with two points is a Line drawn left to right
+    (bottom to top when vertical) so its caption reads upright, with a tick at
+    each end; more points are a PolyLine summed along its segments; perimeter
+    is a closed Polygon (a Line when only two points); area is a Polygon."""
+    fitz = load_fitz()
     doc = page.parent
     kind = obj["kind"]
     pts = [_xy(p) for p in obj["points"]]
@@ -557,12 +705,18 @@ def _add_measure(page, obj):
     else:
         label = measure_label(measure_length(pts, scale), unit)
         if len(pts) == 2:
+            (x0, y0), (x1, y1) = pts
+            if x1 < x0 - 1e-6 or (abs(x1 - x0) <= 1e-6 and y1 > y0):
+                pts = pts[::-1]
             annot, dimension = page.add_line_annot(pts[0], pts[1]), "LineDimension"
         else:
             annot, dimension = page.add_polyline_annot(pts), "PolyLineDimension"
+        annot.set_line_ends(fitz.PDF_ANNOT_LE_BUTT, fitz.PDF_ANNOT_LE_BUTT)
     _style(annot, obj.get("color", "#e11d48"), width=obj.get("width", 1))
     doc.xref_set_key(annot.xref, "IT", f"/{dimension}")
     annot.set_info(content=label, subject=kind.capitalize())
+    # The bare label, for redrawing after the geometry moves (/Contents may hold more).
+    doc.xref_set_key(annot.xref, "SnapLabel", fitz.get_pdf_str(label))
     return annot, label
 
 
@@ -586,13 +740,15 @@ def delete_annotation(page, xref):
     return False
 
 
-def add_annotation(page, obj, author, date, image_paths=None, warnings=None):
+def add_annotation(page, obj, author, date, image_paths=None, warnings=None, keeper=None):
     """Create one markup, note, ink, shape, stamp or measure object.
 
     Returns {"xref": int, "replies": [xref, ...]}. A replacesXref annotation is
     replaced: its comment thread moves to the new one and is updated from meta
     as a patch would (see _take_over); when it is gone already ANNOT_NOT_FOUND
-    is added to `warnings` and the new one is still created."""
+    is added to `warnings` and the new one is still created. A polygon or
+    polyline measure's label is drawn by `keeper.settle()` when a PageKeeper is
+    given, else at once (fine when nothing is added to the page afterwards)."""
     _assert_unrotated(page)
     kind = obj["type"]
     replaces = int(obj["replacesXref"]) if obj.get("replacesXref") else None
@@ -621,6 +777,7 @@ def add_annotation(page, obj, author, date, image_paths=None, warnings=None):
             page.parent.xref_set_key(annot.xref, "Contents", "null")
     elif kind == "measure":
         annot, label = _add_measure(page, obj)
+        _finish_measure(page, annot, keeper)
         extra = (meta or {}).get("contents")
         meta = {**(meta or {}), "contents": f"{label}\n{extra}" if extra else label}
     else:
@@ -667,7 +824,7 @@ _GEOMETRY_KEY = {
 }
 
 
-def _move_geometry(page, annot, new_rect):
+def _move_geometry(page, annot, new_rect, keeper=None):
     """Move (and scale) a vertex-defined annotation so its /Rect becomes
     `new_rect`. The points are mapped from their own bounding box to the new
     rect shrunk by the padding the old rect had around them (stroke width,
@@ -709,19 +866,21 @@ def _move_geometry(page, annot, new_rect):
         annot.xref, key, groups[0] if key != "InkList" else "[" + " ".join(groups) + "]"
     )
     annot.update()
+    if _is_measure(page, annot):
+        _finish_measure(page, annot, keeper)
 
 
 def patch_annotation(page, obj, author, date, keeper=None):
     """annotPatch: move or resize (rect) and update the comment thread (meta).
     Returns False when the xref is not an annotation of this page. Replies it
-    creates are tracked on `keeper` (a ReplyKeeper) when one is given."""
+    creates are tracked on `keeper` (a PageKeeper) when one is given."""
     _assert_unrotated(page)
     annot = _find_annot(page, int(obj["xref"]))
     if annot is None:
         return False
     if obj.get("rect"):
         if annot.type[1] in _GEOMETRY_KEY:
-            _move_geometry(page, annot, rect(obj["rect"]))
+            _move_geometry(page, annot, rect(obj["rect"]), keeper)
         else:
             annot.set_rect(rect(obj["rect"]))
     meta = obj.get("meta")
@@ -739,11 +898,11 @@ def apply_annotations(page, objects, author, date, image_paths=None, warnings=No
 
     Returns {objectId: xref} for every created annotation. Missing xrefs add
     ANNOT_NOT_FOUND to `warnings`. The page's replies are settled at the end
-    (see ReplyKeeper); pass the orchestrator's `keeper` to settle there instead
+    (see PageKeeper); pass the orchestrator's `keeper` to settle there instead
     and keep replies from earlier steps on the same page in view."""
     warnings = warnings if warnings is not None else []
     own = keeper is None
-    keeper = ReplyKeeper(page) if own else keeper
+    keeper = PageKeeper(page) if own else keeper
     created = {}
     for obj in objects:
         if obj["type"] == "annotDelete" and not delete_annotation(page, int(obj["xref"])):
@@ -753,7 +912,7 @@ def apply_annotations(page, objects, author, date, image_paths=None, warnings=No
             warnings.append(warning("ANNOT_NOT_FOUND", obj["id"], "the annotation was not found"))
     for obj in objects:
         if obj["type"] in ("markup", "note", "ink", "shape", "stamp", "measure"):
-            made = add_annotation(page, obj, author, date, image_paths, warnings)
+            made = add_annotation(page, obj, author, date, image_paths, warnings, keeper)
             created[obj["id"]] = made["xref"]
             keeper.track(made["replies"])
     if own:
