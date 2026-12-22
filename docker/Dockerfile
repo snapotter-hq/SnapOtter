@@ -41,7 +41,7 @@ RUN go mod download all && go mod verify && \
 # these binaries ship inside the runtime image, so they must be built for
 # TARGETPLATFORM. Pinning this to the build platform would put a foreign-arch
 # redis-server in the image, which fails the same way #734 did.
-FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS redis-builder
+FROM node:22.23.5-bookworm@sha256:452a97b71465cc1dfb61eddf8e5f3b6f156bab7de21f37d25d8a61eaccc24844 AS redis-builder
 ARG REDIS_VERSION=8.10.5
 # The local deb carries Ubuntu's redis epoch so Trivy compares 8.10.5 above the
 # 7.0.15 fixes in the 24.04 tracker. Without it every already-patched CVE would
@@ -114,7 +114,7 @@ RUN set -eux; \
 # Run on the native build platform to avoid QEMU crashes with esbuild on
 # Apple Silicon.  The output (HTML/CSS/JS) is architecture-agnostic so it
 # is safe to build on arm64 and copy into the amd64 production layer.
-FROM --platform=$BUILDPLATFORM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS builder
+FROM --platform=$BUILDPLATFORM node:22.23.5-bookworm@sha256:452a97b71465cc1dfb61eddf8e5f3b6f156bab7de21f37d25d8a61eaccc24844 AS builder
 
 RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
 
@@ -378,7 +378,7 @@ FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04@sha256:ac55d124da4882b497f732d
 
 # Node.js donor: provides Node binaries for both Ubuntu runtime images without
 # relying on NodeSource apt repos or Ubuntu mirrors (which are flaky on CI).
-FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS node-bins
+FROM node:22.23.5-bookworm@sha256:452a97b71465cc1dfb61eddf8e5f3b6f156bab7de21f37d25d8a61eaccc24844 AS node-bins
 
 # ============================================
 # Stage 4: Production runtime
