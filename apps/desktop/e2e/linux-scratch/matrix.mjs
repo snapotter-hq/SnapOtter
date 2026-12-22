@@ -529,6 +529,102 @@ async function mAnalyticsOn(s) {
   await quitWith("ctrl+q");
 }
 
+/** A new user's shortest way to a finished tool, by mouse, every click counted. Analytics stays on. */
+async function mClicks(s) {
+  const t0 = Date.now();
+  const at = () => `${((Date.now() - t0) / 1000).toFixed(1)} s`;
+  const steps = [];
+  const click = async (what, sel) => {
+    await s.click(await waitFor(what, () => s.findOrNull(sel), 60_000));
+    steps.push(`${steps.length + 1}. ${what} at ${at()}`);
+  };
+  await waitFor("the first card", () => s.findOrNull("[data-testid=prereq-action], [data-testid=setup-start]"), 120_000);
+  if (await s.findOrNull("[data-testid=prereq-action]")) {
+    note(`permission card: ${await card(s)}`);
+    await shot(s, "permission");
+    await click("Add the permission (then the system asks for a password)", "[data-testid=prereq-action]");
+  }
+  await waitFor("Start", () => s.findOrNull("[data-testid=setup-start]"), 60_000);
+  note(`analytics checkbox on the setup card: ${(await s.findOrNull("[data-testid=setup-analytics-checkbox]")) ? "yes" : "no"}`);
+  await shot(s, "setup");
+  await click("Start setup", "[data-testid=setup-start]");
+  await waitFor("the app page", async () => {
+    await failFast(s);
+    return (await s.url()).startsWith("http://127.0.0.1:");
+  }, 40 * 60_000, 500);
+  steps.push(`(app page at ${at()})`);
+  await waitFor("the home page", () => s.findOrNull("a[href$='/image/convert']"), 60_000);
+  await shot(s, "home");
+  await click("the Convert tool on the home page", "a[href$='/image/convert']");
+  await waitFor("the dropzone", () => s.findOrNull("section.border-dashed button"), 60_000);
+  await shot(s, "tool");
+  const before = windows();
+  await click("Upload", "section.border-dashed button");
+  await pick(before, join(FX, "image/formats/sample.png"));
+  steps.push("(a file and Open in the picker: 2 more clicks, typed here)");
+  await waitFor("the file", () => s.exec("const b = document.querySelector('[data-testid=convert-submit]'); return !!b && !b.disabled"), 30_000);
+  await click("Convert", "[data-testid=convert-submit]");
+  await waitFor("the result", () => s.exec("return !!document.querySelector('[data-download-button]')"), 60_000, 100);
+  const n = steps.filter((x) => /^\d/u.test(x)).length + 2;
+  check("a new user reaches a finished tool", true, `${n} clicks in the app, ${at()} from launch: ${steps.join("; ")}`);
+  await sleep(2000);
+  await shot(s, "done");
+  await quitWith("ctrl+q");
+}
+const analytics = async (s) => (await get(s, "/api/v1/settings")).body.settings?.analyticsEnabled;
+/** Opens Settings, System Settings with the mouse; returns the analytics switch. */
+async function privacySwitch(s) {
+  await s.click(await waitFor("the user menu", () => s.findOrNull("[data-testid=user-menu]"), 30_000));
+  await s.click(await waitFor("Settings", () => s.findOrNull("[data-testid=open-settings]"), 10_000));
+  await waitFor("System Settings", () => button(s, "^System Settings$"), 15_000);
+  await clickText(s, "^System Settings$");
+  const sel = "[role=switch][aria-label='Anonymous Product Analytics']";
+  const sw = await waitFor("the analytics switch", () => s.findOrNull(sel), 15_000);
+  await s.exec("document.querySelector(arguments[0]).scrollIntoView({ block: 'center' })", [sel]);
+  return { sw, state: () => s.exec("return document.querySelector(arguments[0])?.getAttribute('aria-checked')", [sel]) };
+}
+async function busyMinute(s) {
+  const origin = new URL(await s.url()).origin;
+  for (const p of ["/", "/image/convert", "/pdf/merge-pdf"]) {
+    await s.go(`${origin}${p}`);
+    await sleep(2000);
+  }
+  await wide(s, [WIDE[0]]);
+  await sleep(80_000);
+}
+async function mTeleOn(s) {
+  await openApp(s);
+  const v = await analytics(s);
+  check("control: analytics is on", v !== "false", String(v));
+  await busyMinute(s);
+  await quitWith("ctrl+q");
+}
+async function mTeleOff(s) {
+  await openApp(s);
+  const p = await privacySwitch(s);
+  check("control: the switch starts on", (await p.state()) === "true");
+  await shot(s, "privacy-on");
+  await s.click(p.sw);
+  await clickText(s, "^Save Settings$");
+  await waitFor("the setting to be saved", async () => (await analytics(s)) === "false", 15_000);
+  // Requests made while the switch was still on may be in flight.
+  await sleep(1000);
+  writeFileSync(join(EVIDENCE, "..", "opted-out"), String(Date.now() / 1000));
+  check("Settings, System Settings, Privacy turns analytics off", (await p.state()) === "false");
+  await shot(s, "privacy-off");
+  await busyMinute(s);
+  await quitWith("ctrl+q");
+}
+async function mTeleStill(s) {
+  await openApp(s);
+  check("analytics is still off after a restart", (await analytics(s)) === "false");
+  const p = await privacySwitch(s);
+  check("the switch still shows off", (await p.state()) === "false");
+  await shot(s, "privacy-after-restart");
+  await busyMinute(s);
+  await quitWith("ctrl+q");
+}
+
 /** "Remove SnapOtter Data": needs a window manager for Alt+F4 and X. */
 async function mReset(s) {
   await openApp(s);
@@ -595,4 +691,4 @@ async function mReset(s) {
   check("reset dialog: Remove Data returns to setup", back);
   note(`left in the data folder: ${existsSync(DATA_ROOT) ? readdirSync(DATA_ROOT).join(", ") : "nothing"}`);
 }
-const MATRIX = { "m-offline": mOffline, "m-resume": mResume, "m-disk": mDisk, "m-port": mPort, "m-work": mWork, "m-ai": mAi, "m-offline-use": mOfflineUse, "m-ui": mUi, "m-local": mLocal, "m-crash": mCrash, "m-kept": mKept, "m-idle": mIdle, "m-analytics-on": mAnalyticsOn, "m-reset": mReset };
+const MATRIX = { "m-clicks": mClicks, "m-tele-on": mTeleOn, "m-tele-off": mTeleOff, "m-tele-still": mTeleStill, "m-offline": mOffline, "m-resume": mResume, "m-disk": mDisk, "m-port": mPort, "m-work": mWork, "m-ai": mAi, "m-offline-use": mOfflineUse, "m-ui": mUi, "m-local": mLocal, "m-crash": mCrash, "m-kept": mKept, "m-idle": mIdle, "m-analytics-on": mAnalyticsOn, "m-reset": mReset };

@@ -1,6 +1,7 @@
 name: Linux test matrix
 
-# Temporary: release matrix on throwaway VMs. Never merged.
+# Temporary: the release matrix on throwaway VMs. Never merged.
+# Each job builds its own packages (see linux-test-open.yml).
 on:
   push:
     branches: [linux-test/ci-scratch]
@@ -8,60 +9,44 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
-  seed:
-    # The dry run's packages, moved to the cache so its artifact can go.
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - id: dist
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: dist
-          key: linux-test-dist-50956444343
-      - if: steps.dist.outputs.cache-hit != 'true'
-        run: gh run download 50956444343 -R "$GITHUB_REPOSITORY" -n desktop-linux-2.4.0 -D dist
-      - run: cd dist && sha256sum * && echo '3bdaf666204bdf62592a309bf7c6b3bcecf3490fbcca3d5f66add4126d7c00e8  snapotter_2.4.0_amd64.deb' | sha256sum -c
-
   matrix:
-    needs: seed
     strategy:
       fail-fast: false
       matrix:
-        format: [deb, appimage]
+        what: [deb, appimage]
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 240
+    env:
+      WHAT: ${{ matrix.what }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cargo/bin/tauri-driver
-          key: linux-test-tauri-driver-ubuntu-24.04
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: dist
-          key: linux-test-dist-50956444343
-          fail-on-cache-miss: true
+      - uses: ./.github/actions/setup
+      - name: Build
+        run: bash apps/desktop/e2e/linux-scratch/build-in-jammy.sh
       - name: Tools
         run: |
           set -eux
+          sudo chown -R "$(id -u):$(id -g)" ~/.cargo ~/.rustup apps/desktop fleet-out 2>/dev/null || true
+          sudo rm -rf apps/desktop/src-tauri/target; df -h /
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver polkitd pkexec poppler-utils ffmpeg tshark tcpdump xclip psmisc openbox wmctrl unzip jq >/dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file webkit2gtk-driver polkitd pkexec ffmpeg jq tshark tcpdump openbox xclip poppler-utils psmisc wmctrl libglib2.0-bin qpdf unzip >/dev/null
           [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
-          mkdir -p "$RUNNER_TEMP/dist"
-          cp dist/* "$RUNNER_TEMP/dist/"
-      - run: set -o pipefail; bash apps/desktop/e2e/linux-scratch/matrix.sh ${{ matrix.format }} "$RUNNER_TEMP/dist" 2>&1 | bash apps/desktop/e2e/linux-scratch/redact.sh
+          mkdir -p ~/lt
+      - name: Run
+        run: |
+          set -o pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cd apps/desktop/e2e/linux-scratch
+          bash matrix.sh "$WHAT" "$GITHUB_WORKSPACE/apps/desktop/dist-linux" 2>&1 | bash redact.sh
       - if: always()
         run: bash apps/desktop/e2e/linux-scratch/redact.sh "$RUNNER_TEMP/pub" /tmp/ev
       - if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: matrix-${{ matrix.format }}
+          name: matrix-${{ matrix.what }}
           path: ${{ runner.temp }}/pub
-          retention-days: 3
+          retention-days: 1
