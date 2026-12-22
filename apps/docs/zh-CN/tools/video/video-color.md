@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 3adaee4befd8
 ---
 
-# Video Color {#video-color}
+# 视频色彩 {#video-color}
 
 调整视频的亮度、对比度、饱和度和伽马校正。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 接受包含视频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | 亮度调整（-1 到 1） |
-| contrast | number | No | `1` | 对比度倍数（0-4） |
-| saturation | number | No | `1` | 饱和度倍数（0-3）。设为 0 表示灰度 |
-| gamma | number | No | `1` | 伽马校正（0.1-10） |
+| brightness | number | 否 | `0` | 亮度调整（-1 到 1） |
+| contrast | number | 否 | `1` | 对比度倍数（0-4） |
+| saturation | number | 否 | `1` | 饱和度倍数（0-3）。设为 0 表示灰度 |
+| gamma | number | 否 | `1` | 伽马校正（0.1-10） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 所有值都为默认值（亮度 0，对比度 1，饱和度 1，伽马 1）时不会产生任何变化。
 - 将饱和度设置为 `0` 会将视频转换为灰度。

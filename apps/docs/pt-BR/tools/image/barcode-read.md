@@ -9,7 +9,7 @@ i18n_output_hash: c934653c0c44
 
 Escaneie imagens enviadas em busca de todos os tipos de códigos de barras e QR codes. Retorna o texto decodificado, o tipo de código de barras e dados de posição para cada código detectado. Também gera uma imagem anotada com caixas delimitadoras coloridas ao redor dos códigos detectados.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-read`
 

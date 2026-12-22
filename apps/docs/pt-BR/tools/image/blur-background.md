@@ -2,7 +2,7 @@
 description: "Desfoque o fundo mantendo o objeto nítido usando IA."
 i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 4b947524f09a
+i18n_output_hash: 1564e50095ea
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Desfoque o fundo de uma imagem mantendo o objeto nítido. O modelo de IA isola o objeto, aplica um desfoque ao fundo original e compõe o objeto nítido por cima.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-background`
 

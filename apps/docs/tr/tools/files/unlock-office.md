@@ -2,7 +2,7 @@
 description: "Office dosyalarından sayfa ve çalışma kitabı korumasını kaldırın veya bir dosyayı bilinen parolayla şifresini çözün."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 3b1931b1cd8b
+i18n_output_hash: 78284ee44fa1
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Bir Excel dosyasından sayfa ve çalışma kitabı korumasını kaldırın veya parolasını bildiğiniz .xlsx, .docx ya da .pptx dosyasının şifresini çözün.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Bir Office dosyası ve JSON alanı içeren multipart form verisini kabul eder `settings`.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 | Parametre | Tür | Gerekli | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | Şifrelenmiş bir dosyanın şifresini çözmek için parola (1-256 karakter) |
+| password | string | Hayır | - | Şifrelenmiş bir dosyanın şifresini çözmek için parola (1-256 karakter) |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Sayfa ve çalışma kitabı koruması şifreleme değildir. Parolasız kaldırmak için parola alanını boş bırakın.
 - Açılış parolasıyla şifrelenmiş bir dosya için o parolayı ayarlar alanına girin.

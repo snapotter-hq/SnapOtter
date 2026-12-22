@@ -2,28 +2,28 @@
 description: "Gere arquivos de legenda a partir das faixas de áudio de vídeos usando IA."
 i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: c325fa0c5103
+i18n_output_hash: 9fd9fc00eb38
 i18n_hash_version: 2
 ---
 
-# Auto Subtitles {#auto-subtitles}
+# Legendas automáticas {#auto-subtitles}
 
 Gere arquivos de legenda a partir da faixa de áudio de um vídeo usando reconhecimento de fala com tecnologia de IA (faster-whisper). Oferece suporte à detecção automática e a 10 idiomas explícitos.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/auto-subtitles`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`. Este é um endpoint assíncrono - ele retorna `202 Accepted` imediatamente e o progresso é transmitido via SSE em `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
 | language | string | Não | `"auto"` | Idioma da fala: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
 | format | string | Não | `"srt"` | Formato de legenda de saída: `srt`, `vtt` |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
   -F 'settings={"language": "en", "format": "srt"}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Esta é uma ferramenta de IA que requer que o pacote de recurso **transcription** esteja instalado. Se o pacote não estiver instalado, a API retorna `409 Feature Not Installed` com instruções para instalá-lo pela interface de administração.
 - A opção de idioma `auto` usa a detecção de idioma integrada do whisper. Especificar o idioma explicitamente melhora a precisão e a velocidade.

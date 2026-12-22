@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: e4c42c6529af
 ---
 
-# PNG Transparency Fixer {#png-transparency-fixer}
+# แก้ไขความโปร่งใส PNG {#png-transparency-fixer}
 
 แก้ไข PNG ที่โปร่งใสปลอมได้ในคลิกเดียว ใช้การแมตต์ด้วย AI (โมเดล BiRefNet HR Matting) เพื่อสร้างความโปร่งใส alpha ที่แท้จริง พร้อมการประมวลผลภายหลังด้วย defringe เพื่อล้างขอบ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/transparency-fixer`
 
@@ -17,16 +17,16 @@ i18n_output_hash: e4c42c6529af
 
 **ชุดโมเดล:** `background-removal` (4-5 GB)
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์ภาพ (multipart) |
-| defringe | number | No | `30` | ความเข้มของ defringe (0-100) ลบพิกเซลขอบกึ่งโปร่งใสรอบขอบภาพ |
-| outputFormat | string | No | `"png"` | รูปแบบผลลัพธ์: `png` หรือ `webp` |
-| removeWatermark | boolean | No | `false` | ใช้การประมวลผลลบลายน้ำก่อน (median filter) |
+| file | file | ใช่ | - | ไฟล์ภาพ (multipart) |
+| defringe | number | ไม่ | `30` | ความเข้มของ defringe (0-100) ลบพิกเซลขอบกึ่งโปร่งใสรอบขอบภาพ |
+| outputFormat | string | ไม่ | `"png"` | รูปแบบผลลัพธ์: `png` หรือ `webp` |
+| removeWatermark | boolean | ไม่ | `false` | ใช้การประมวลผลลบลายน้ำก่อน (median filter) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
   -F 'settings={"defringe":40,"outputFormat":"png"}'
 ```
 
-## Response {#response}
+## การตอบกลับ {#response}
 
 ### การตอบกลับเริ่มต้น (202 Accepted) {#initial-response-202-accepted}
 
@@ -68,7 +68,7 @@ data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - จำเป็นต้องติดตั้งชุดโมเดล `background-removal` (4-5 GB)
 - ใช้ `birefnet-hr-matting` เป็นโมเดลหลักสำหรับการแมตต์ alpha คุณภาพสูง จะย้อนกลับไปใช้ `birefnet-general` หากโมเดล HR หน่วยความจำไม่พอ

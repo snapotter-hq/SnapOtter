@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: cf41d5eb1bda
 ---
 
-# Stabilize Video {#stabilize-video}
+# กันสั่นวิดีโอ {#stabilize-video}
 
 ลดการสั่นของกล้องในภาพที่ถ่ายด้วยมือโดยใช้การปรับเสถียรภาพแบบสองรอบ vidstab ของ FFmpeg
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings` นี่คือ endpoint แบบ async โดยจะคืนค่า `202 Accepted` ทันที และความคืบหน้าจะถูกสตรีมผ่าน SSE ที่ `GET /api/v1/jobs/{jobId}/progress`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| smoothing | integer | No | `15` | ขนาดหน้าต่างการปรับให้เรียบเป็นเฟรม (5-60) ค่าที่สูงขึ้นจะให้การเคลื่อนไหวที่เรียบเนียนกว่า |
+| smoothing | integer | ไม่ | `15` | ขนาดหน้าต่างการปรับให้เรียบเป็นเฟรม (5-60) ค่าที่สูงขึ้นจะให้การเคลื่อนไหวที่เรียบเนียนกว่า |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - การปรับเสถียรภาพเป็นกระบวนการสองรอบ: รอบแรกวิเคราะห์การเคลื่อนไหวของกล้อง และรอบที่สองใช้การแก้ไข กระบวนการนี้ใช้เวลาราวสองเท่าของเครื่องมือแบบรอบเดียว
 - ค่าการปรับให้เรียบที่สูงขึ้นจะลดการสั่นได้มากกว่าแต่อาจทำให้เกิดการครอบตัดซูมเล็กน้อยที่ขอบ

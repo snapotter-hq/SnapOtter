@@ -2,11 +2,11 @@
 description: "Catatan rilis dan riwayat versi untuk SnapOtter. Lihat apa yang baru, ditingkatkan, dan diperbaiki di setiap rilis."
 i18n_source_hash: 7569f8b732cc
 i18n_provenance: machine
-i18n_output_hash: fa8787f5bbe4
+i18n_output_hash: 3cadad18ae16
 i18n_hash_version: 2
 ---
 
-# Changelog {#changelog}
+# Catatan perubahan {#changelog}
 
 ## Belum dirilis {#unreleased}
 
@@ -484,7 +484,7 @@ SnapOtter 2.0 mengubah toolkit gambar menjadi rangkaian manipulasi file yang len
 
 2.0 mengganti basis data SQLite tertanam dengan Postgres 17 dan menambahkan Redis 8 untuk antrean job. Data 1.x Anda bermigrasi secara otomatis pada boot pertama, tetapi stack kontainer berubah, jadi cadangkan seluruh volume `/data` Anda terlebih dahulu (1.x menjalankan SQLite dalam mode WAL, jadi data yang telah di-commit biasanya berada di `snapotter.db-wal`). Kemudian pilih image kontainer tunggal (Postgres dan Redis tertanam, hanya root) atau stack Compose (aplikasi plus Postgres 17 dan Redis 8). Lihat [panduan migrasi](https://github.com/snapotter-hq/SnapOtter/blob/main/MIGRATING.md) dan [panduan upgrade](/id/guide/upgrading).
 
-### Upgrade {#upgrade}
+### Pemutakhiran {#upgrade}
 
 ```bash
 docker pull snapotter/snapotter:2.0.0
@@ -539,7 +539,7 @@ Tool HTML ke Image baru, aksesibilitas WCAG 2.2 AA, penguatan keamanan dari peng
 - Bypass SSRF IPv6 heksadesimal diblokir. (Kredit: @tonghuaroot)
 - Image dasar Dockerfile disematkan berdasarkan digest.
 
-### Upgrade {#upgrade-1}
+### Pemutakhiran {#upgrade-1}
 
 ```bash
 docker pull snapotter/snapotter:1.17.2
@@ -584,7 +584,7 @@ Demo langsung, halaman landing per tool, dan sekumpulan perbaikan penyempurnaan.
 - Tes CI diparalelkan menjadi 4 shard dengan fixture yang diperkecil.
 - 41 pembaruan dependensi.
 
-### Upgrade {#upgrade-2}
+### Pemutakhiran {#upgrade-2}
 
 ```bash
 docker pull snapotter/snapotter:1.17.1
@@ -644,7 +644,7 @@ Lima tool baru, editor gambar lengkap, login SSO, 20 bahasa. Mungkin seharusnya 
 - SVGZ ditangani oleh SVG-to-raster.
 - Nama file non-ASCII diperbaiki melalui header X-File-Results yang di-percent-encode.
 
-### Upgrade {#upgrade-3}
+### Pemutakhiran {#upgrade-3}
 
 ```bash
 docker pull snapotter/snapotter:1.17.0

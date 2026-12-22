@@ -9,7 +9,7 @@ i18n_output_hash: 76f871222bea
 
 Ganti nama beberapa gambar menggunakan templat pola dengan placeholder untuk indeks, indeks berpad, dan nama berkas asli. Mengembalikan arsip ZIP yang berisi semua gambar yang telah diganti namanya.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/bulk-rename`
 

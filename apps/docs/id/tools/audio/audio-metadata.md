@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 4421b188dcfe
 ---
 
-# Audio Metadata {#audio-metadata}
+# Metadata Audio {#audio-metadata}
 
 Lihat, edit, atau hapus tag metadata audio seperti judul, artis, dan album (ID3 dan format tag serupa).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/audio-metadata`
 

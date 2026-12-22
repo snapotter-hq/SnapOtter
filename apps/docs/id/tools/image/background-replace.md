@@ -2,7 +2,7 @@
 description: "Ganti latar belakang gambar dengan warna solid atau gradien menggunakan AI."
 i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: ad398caa7d99
+i18n_output_hash: 865238115cd4
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Ganti latar belakang gambar dengan warna solid atau gradien. Model AI mendeteksi subjek, menghapus latar belakang asli, dan menggabungkan subjek ke latar belakang pilihan Anda.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/background-replace`
 

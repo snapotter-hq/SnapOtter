@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 14e07fbc6592
 ---
 
-# Audio Speed {#audio-speed}
+# Ses Hızı {#audio-speed}
 
 Bir hız çarpanı uygulayarak ses oynatmayı hızlandırın veya yavaşlatın.
 

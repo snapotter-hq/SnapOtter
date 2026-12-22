@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: cb1d84eb18a5
 ---
 
-# Resize Video {#resize-video}
+# Video herschalen {#resize-video}
 
 Schaal een video naar een nieuwe resolutie met aangepaste pixelafmetingen of een standaardpreset.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
@@ -25,7 +25,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 
 Wanneer `preset` `"custom"` is, moet ten minste een van `width` of `height` worden opgegeven. De andere dimensie schaalt proportioneel mee.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Presetwaarden komen overeen met standaardhoogtes (bijv. `720p` = 1280x720, `1080p` = 1920x1080). De breedte schaalt proportioneel mee vanuit de beeldverhouding van de bron.
 - Afmetingen worden afgerond op even getallen, zoals de meeste videocodecs vereisen.

@@ -2,11 +2,11 @@
 description: "Ordna om, rotera, ta bort och hämta in sidor från andra PDF-filer i en editor eller via API."
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 9ece227b5b55
+i18n_output_hash: 869fd54fcb97
 i18n_hash_version: 2
 ---
 
-# PDF Multi-Tool {#multi-tool-pdf}
+# PDF-multiverktyg {#multi-tool-pdf}
 
 Bygg ihop en PDF från en explicit sidplan: ordna om, duplicera, rotera eller ta bort sidor, och hämta in sidor från ytterligare PDF-filer – allt i en begäran.
 

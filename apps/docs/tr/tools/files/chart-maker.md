@@ -2,30 +2,30 @@
 description: "CSV veya JSON verilerinden çubuk, çizgi veya pasta grafikleri oluşturun."
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: 3134237de304
+i18n_output_hash: 8316c9730310
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# Grafik Oluşturucu {#chart-maker}
 
 CSV veya JSON verilerinden çubuk, çizgi veya pasta grafikleri oluşturun. İşlenmiş grafiğin PNG görüntüsünü döndürür.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 Bir CSV veya JSON dosyası ve JSON `settings` alanı içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| kind | string | No | `"bar"` | Grafik türü: `bar`, `line`, `pie` |
-| title | string | No | - | Grafik başlığı (maks. 120 karakter) |
-| width | integer | No | `960` | Piksel cinsinden grafik genişliği (320-2048) |
-| height | integer | No | `540` | Piksel cinsinden grafik yüksekliği (240-1536) |
+| kind | string | Hayır | `"bar"` | Grafik türü: `bar`, `line`, `pie` |
+| title | string | Hayır | - | Grafik başlığı (maks. 120 karakter) |
+| width | integer | Hayır | `960` | Piksel cinsinden grafik genişliği (320-2048) |
+| height | integer | Hayır | `540` | Piksel cinsinden grafik yüksekliği (240-1536) |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Bir `.csv` veya `.json` dosyası yükleyin. Veri biçimi dosyanın içeriğinden okunur, bu nedenle `.json` adlı bir CSV dosyası yine de işlenir.
 - Değer sütunu, satırlarının yarısından fazlasında sayı bulunan en sağdaki sütundur. Negatif değerler içeren en sağdaki sütun atlanır, çünkü grafik değerleri negatif olamaz.

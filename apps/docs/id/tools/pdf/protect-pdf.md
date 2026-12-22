@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 583b8082e980
 ---
 
-# Protect PDF {#protect-pdf}
+# Lindungi PDF {#protect-pdf}
 
 Tambahkan perlindungan kata sandi ke PDF menggunakan enkripsi AES-256.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 Menerima data form multipart berisi file PDF dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| userPassword | string | Yes | - | Kata sandi yang diperlukan untuk membuka PDF (1-256 karakter) |
-| ownerPassword | string | No | Sama dengan `userPassword` | Kata sandi pemilik untuk izin (1-256 karakter) |
+| userPassword | string | Ya | - | Kata sandi yang diperlukan untuk membuka PDF (1-256 karakter) |
+| ownerPassword | string | Tidak | Sama dengan `userPassword` | Kata sandi pemilik untuk izin (1-256 karakter) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Enkripsi menggunakan AES-256.
 - Jika `ownerPassword` dihilangkan, ia default ke nilai yang sama dengan `userPassword`.

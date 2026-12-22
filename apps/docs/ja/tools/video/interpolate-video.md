@@ -2,7 +2,7 @@
 description: "新しい中間フレームを生成して動画のフレームレートを上げます。"
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: cb0c2baf0578
+i18n_output_hash: b9104fb213ef
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 動き推定で新しい中間フレームを生成し、動画のフレームレートを上げます。30 fps のクリップは各フレームを複製するのではなく、実際の 60 fps になります。CPU 負荷が高く、[FPS 変更](/ja/tools/video/change-fps) よりはるかに時間がかかります。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け取ります。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 | パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` は絶対的な目標レートを設定します。`multiplier` は元のレートを掛けます |
-| fps | number | No | `60` | 目標フレームレート (1-240)。`mode` が `fps` のときに使います |
-| multiplier | number | No | `2` | 元レートの倍率。`2` または `4`。`mode` が `multiplier` のときに使います |
-| quality | string | No | `standard` | `standard` または `high`。`high` は動き探索を広げ、CPU 時間がかなり増えます |
+| mode | string | いいえ | `fps` | `fps` は絶対的な目標レートを設定します。`multiplier` は元のレートを掛けます |
+| fps | number | いいえ | `60` | 目標フレームレート (1-240)。`mode` が `fps` のときに使います |
+| multiplier | number | いいえ | `2` | 元レートの倍率。`2` または `4`。`mode` が `multiplier` のときに使います |
+| quality | string | いいえ | `standard` | `standard` または `high`。`high` は動き探索を広げ、CPU 時間がかなり増えます |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 出力は元のコンテナと音声を維持します。音声トラックはコピーされるため、長さと同期は変わりません。
 - 動き推定はオクルージョンや急なカットが苦手で、輪郭がにじむことがあります。`high` は探索を広げますが、それを解消はしません。

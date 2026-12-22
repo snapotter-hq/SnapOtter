@@ -2,23 +2,23 @@
 description: "将文本转换为大写、小写、标题格式、句首大写等。"
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: 9d6bd14e9475
+i18n_output_hash: 2d943edc6d29
 i18n_hash_version: 2
 ---
 
-# Convert Case {#convert-case}
+# 大小写转换 {#convert-case}
 
 粘贴文本，选择一种大小写格式，然后复制结果。文本只会发送到你自己的 SnapOtter 服务器，不会发往其他任何地方。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 
 接受 JSON 请求体而非 multipart 表单数据，并返回转换后的文本，而不是可下载的文件。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Name | Type | Default | Description |
+| 名称 | 类型 | 默认值 | 说明 |
 |------|------|---------|-------------|
 | `text` | string | （必填） | 要转换的文本。最多 1,000,000 个字符。 |
 | `mode` | string | （必填） | 下列模式之一。 |
@@ -38,7 +38,7 @@ i18n_hash_version: 2
 | `snake` | `The quick brown fox` | `the_quick_brown_fox` |
 | `kebab` | `The quick brown fox` | `the-quick-brown-fox` |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
   -d '{"text": "the lord of the rings", "mode": "title"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - `title` 会让简短的英文单词（a、an、and、of、the、to 等）保持小写，除非它们位于行首或行尾。`capitalized` 会将每个单词的首字母大写。
 - `sentence` 会在文本开头、换行之后，以及 `.`、`!`、`?` 或 `…` 后跟空格的位置开始新的句子，因此 `snapotter.com` 或 `3.5` 中的点不算数。

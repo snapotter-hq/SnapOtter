@@ -2,7 +2,7 @@
 description: "Extrayez localement le texte des PDF numérisés avec Tesseract intégré ou le runtime RapidOCR haute précision en option."
 i18n_source_hash: 9eaea1789626
 i18n_provenance: human
-i18n_output_hash: d5c095330ff4
+i18n_output_hash: 49c03da369ae
 i18n_hash_version: 2
 ---
 
@@ -26,7 +26,7 @@ Accepte des données de formulaire multipart avec un fichier PDF et un champ `se
 | pages | string | Non | `"all"` | Sélection de pages, par exemple `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | Non | Dépend du niveau | Améliorer le contraste local avant la reconnaissance. Fast l'applique directement ; Equilibré et Meilleur conservent la variante uniquement lorsque la notation calibrée améliore le résultat. La valeur par défaut est `true` pour `best` et `false` pour `fast`/`balanced` |
 | outputFormat | string | Non | `"text"` | Format de sortie : `text` renvoie une transcription en texte brut (`.txt`). `pdf` renvoie les pages sélectionnées sous forme de PDF consultable avec une couche de texte invisible (`.pdf`). `pdf` fonctionne avec tous les niveaux ; `balanced` et `best` nécessitent un pack OCR précis prenant en charge la couche de texte |
-| engine | string | Non | - | Alias ​​de compatibilité obsolète. Utilisez plutôt `quality`. `tesseract` correspond à `fast` ; la valeur `paddleocr` héritée est mappée à `balanced` mais ne charge pas PaddlePaddle |
+| engine | string | Non | - | Alias de compatibilité obsolète. Utilisez plutôt `quality`. `tesseract` correspond à `fast` ; la valeur `paddleocr` héritée est mappée à `balanced` mais ne charge pas PaddlePaddle |
 
 Lorsque `quality` et `engine` sont omis, SnapOtter choisit le meilleur niveau disponible dans cet ordre : `best`, `balanced`, `fast`. Pour le coréen et l’arabe, `fast` n’est jamais choisi : `best`, puis `balanced` sont utilisés, sinon une erreur d’installation ou de compatibilité du moteur précis est renvoyée.
 

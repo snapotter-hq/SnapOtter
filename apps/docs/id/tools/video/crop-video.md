@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: d39bff80ab88
 ---
 
-# Crop Video {#crop-video}
+# Potong Area Video {#crop-video}
 
 Memotong sebuah region persegi panjang dari video dengan menentukan ukuran dan posisi region tersebut.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
 Menerima multipart form data dengan file video dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| width | integer | Yes | - | Lebar region potong dalam piksel (minimum 16) |
-| height | integer | Yes | - | Tinggi region potong dalam piksel (minimum 16) |
-| x | integer | No | `0` | Offset horizontal dari sudut kiri atas |
-| y | integer | No | `0` | Offset vertikal dari sudut kiri atas |
+| width | integer | Ya | - | Lebar region potong dalam piksel (minimum 16) |
+| height | integer | Ya | - | Tinggi region potong dalam piksel (minimum 16) |
+| x | integer | Tidak | `0` | Offset horizontal dari sudut kiri atas |
+| y | integer | Tidak | `0` | Offset vertikal dari sudut kiri atas |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Region potong harus muat di dalam dimensi video. Jika `x + width` atau `y + height` melebihi ukuran sumber, permintaan akan mengembalikan galat 400.
 - Ukuran potong minimum adalah 16x16 piksel.

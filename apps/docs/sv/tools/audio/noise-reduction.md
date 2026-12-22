@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: a00ce4a3137c
 ---
 
-# Noise Reduction {#noise-reduction}
+# Brusreducering {#noise-reduction}
 
 Minska bakgrundsljud i en ljudfil med FFT-baserad brusreducering med valbar styrka.
 

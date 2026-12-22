@@ -2,7 +2,7 @@
 description: "يرفع معدل إطارات الفيديو عبر توليد إطارات بينية جديدة."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 0d7c93d569b2
+i18n_output_hash: ee4b16eab70d
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 يرفع معدل إطارات الفيديو عبر توليد إطارات بينية بتقدير الحركة. يصبح مقطع 30 إطارًا في الثانية 60 إطارًا حقيقيًا بدل تكرار كل إطار. يستهلك المعالج كثيرًا وهو أبطأ بكثير من [تغيير معدل الإطارات](/ar/tools/video/change-fps).
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 يقبل بيانات multipart مع ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 | المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` يضبط معدلًا مستهدفًا مطلقًا. `multiplier` يضاعف معدل المصدر |
-| fps | number | No | `60` | معدل الإطارات المستهدف (1-240)، يُستخدم عندما يكون `mode` هو `fps` |
-| multiplier | number | No | `2` | مضاعف معدل المصدر، `2` أو `4`، يُستخدم عندما يكون `mode` هو `multiplier` |
-| quality | string | No | `standard` | `standard` أو `high`. `high` يوسّع البحث عن الحركة ويكلف وقت معالج أكبر بكثير |
+| mode | string | لا | `fps` | `fps` يضبط معدلًا مستهدفًا مطلقًا. `multiplier` يضاعف معدل المصدر |
+| fps | number | لا | `60` | معدل الإطارات المستهدف (1-240)، يُستخدم عندما يكون `mode` هو `fps` |
+| multiplier | number | لا | `2` | مضاعف معدل المصدر، `2` أو `4`، يُستخدم عندما يكون `mode` هو `multiplier` |
+| quality | string | لا | `standard` | `standard` أو `high`. `high` يوسّع البحث عن الحركة ويكلف وقت معالج أكبر بكثير |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يحتفظ الناتج بحاوية المصدر وصوته. تُنسخ مسار الصوت، لذا لا تتغير مدته ولا تزامنه.
 - يعاني تقدير الحركة عند الاحتجاب والقطوع الحادة، وقد يلطّخ الحواف. جودة `high` تبحث أوسع لكنها لا تزيل ذلك.

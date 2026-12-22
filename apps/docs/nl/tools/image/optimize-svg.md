@@ -2,7 +2,7 @@
 description: "Minimaliseer SVG-bestanden met svgo en bewaar het resultaat als vector-SVG, met instellingen voor precisie, meerdere doorgangen, metadata en opmaak."
 i18n_source_hash: 07a564ab53dd
 i18n_provenance: machine
-i18n_output_hash: 8b8b65e1567c
+i18n_output_hash: 1971ed8eac7a
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Maak SVG-bestanden kleiner door editorresten, overbodige attributen en te veel decimalen te verwijderen, en download het resultaat als SVG. Anders dan bij “Optimaliseren voor web” wordt de uitvoer nooit gerasterd.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/optimize-svg`
 
@@ -25,7 +25,7 @@ Accepteert multipart-formuliergegevens met een `.svg`- of `.svgz`-bestand en een
 | removeMetadata | boolean | Nee | `true` | Opmerkingen, `<metadata>`, lege of door editors gegenereerde `<desc>`-elementen en editorspecifieke gegevens verwijderen. Zet dit uit om ze te behouden. |
 | pretty | boolean | Nee | `false` | De uitvoer inspringen voor leesbaarheid in plaats van over weinig regels te minimaliseren |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/optimize-svg \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-svg \
   -F 'settings={"precision":3,"multipass":true,"removeMetadata":true,"pretty":false}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-svg \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De invoer moet een SVG- of SVGZ-bestand zijn. Een rasterafbeelding wordt geweigerd met `400` en de code `IMAGE_UNDECODABLE`.
 - `.svgz`-invoer wordt eerst uitgepakt, en de uitvoer is altijd een gewone `.svg`.

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 45b76d4ed060
 ---
 
-# CSV to Excel {#csv-to-excel}
+# CSV와 Excel 변환 {#csv-to-excel}
 
 CSV와 Excel(XLSX) 형식 간에 양방향으로 변환합니다. CSV 또는 TSV 파일을 업로드하여 XLSX를 얻거나, XLSX 파일을 업로드하여 CSV를 얻으세요.
 

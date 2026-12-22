@@ -2,21 +2,21 @@
 description: "Läs och skriv metadata för PDF-dokument."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: f8b43193b722
+i18n_output_hash: 506d6ba184eb
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# PDF-metadata {#pdf-metadata}
 
 Läs och uppdatera metadatafält för PDF-dokument, såsom titel, författare, ämne och nyckelord, eller ta bort dokumentets metadata helt. När inga inställningar anges returneras befintlig metadata utan ändring.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett valfritt JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
@@ -29,7 +29,7 @@ Tar emot multipart-formulärdata med en PDF-fil och ett valfritt JSON-fält `set
 
 Alla parametrar är valfria. Utelämnade fält lämnas oförändrade om inte `stripAll` är satt.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkänt indataformat: `.pdf`.
 - Detta är ett snabbt (synkront) verktyg som returnerar resultatet direkt.

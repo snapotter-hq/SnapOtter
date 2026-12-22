@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 8a597c036b75
 ---
 
-# Grayscale PDF {#grayscale-pdf}
+# PDF Grayscale {#grayscale-pdf}
 
 Konversi semua warna dalam PDF menjadi skala abu-abu, menghasilkan versi hitam-putih dari dokumen.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/grayscale-pdf`
 
 Menerima data form multipart berisi file PDF. Tidak diperlukan field `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter pengaturan. Unggah file PDF secara langsung.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Semua ruang warna (RGB, CMYK) dikonversi menjadi skala abu-abu, termasuk gambar yang tertanam, grafik vektor, dan teks.
 - File output sering kali lebih kecil dari aslinya karena data skala abu-abu membutuhkan lebih sedikit byte per piksel.

@@ -9,26 +9,26 @@ i18n_output_hash: 22d6b7c3538e
 
 Menggabungkan beberapa gambar berdampingan, ditumpuk secara vertikal, atau disusun dalam grid. Mendukung perataan, celah, tepi, radius sudut, dan beberapa mode pengubahan ukuran.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/stitch`
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| direction | string | No | `"horizontal"` | Arah tata letak: `horizontal`, `vertical`, `grid` |
-| gridColumns | integer | No | 2 | Jumlah kolom ketika direction adalah `grid` (2 hingga 100) |
-| resizeMode | string | No | `"fit"` | Cara gambar diubah ukurannya: `fit`, `original`, `stretch`, `crop` |
-| alignment | string | No | `"center"` | Perataan sumbu-silang: `start`, `center`, `end` |
-| gap | number | No | 0 | Celah antar gambar dalam piksel (0 hingga 1000) |
-| border | number | No | 0 | Lebar tepi luar dalam piksel (0 hingga 500) |
-| cornerRadius | number | No | 0 | Radius sudut yang diterapkan pada keluaran akhir (0 hingga 500) |
-| backgroundColor | string | No | `"#FFFFFF"` | Warna latar belakang/tepi sebagai hex (mis. `#FF0000`) |
-| format | string | No | `"png"` | Format keluaran: `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | Kualitas keluaran (1 hingga 100) |
+| direction | string | Tidak | `"horizontal"` | Arah tata letak: `horizontal`, `vertical`, `grid` |
+| gridColumns | integer | Tidak | 2 | Jumlah kolom ketika direction adalah `grid` (2 hingga 100) |
+| resizeMode | string | Tidak | `"fit"` | Cara gambar diubah ukurannya: `fit`, `original`, `stretch`, `crop` |
+| alignment | string | Tidak | `"center"` | Perataan sumbu-silang: `start`, `center`, `end` |
+| gap | number | Tidak | 0 | Celah antar gambar dalam piksel (0 hingga 1000) |
+| border | number | Tidak | 0 | Lebar tepi luar dalam piksel (0 hingga 500) |
+| cornerRadius | number | Tidak | 0 | Radius sudut yang diterapkan pada keluaran akhir (0 hingga 500) |
+| backgroundColor | string | Tidak | `"#FFFFFF"` | Warna latar belakang/tepi sebagai hex (mis. `#FF0000`) |
+| format | string | Tidak | `"png"` | Format keluaran: `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | Tidak | 90 | Kualitas keluaran (1 hingga 100) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
   -F 'settings={"direction":"horizontal","resizeMode":"fit","gap":10,"backgroundColor":"#FFFFFF","format":"png"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Memerlukan setidaknya 2 gambar. Unggah beberapa file gambar dalam permintaan multipart.
 - Mendukung format masukan HEIC, RAW, PSD, dan SVG (otomatis didekode).

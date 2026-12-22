@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 7224a9a029ee
 ---
 
-# Merge Videos {#merge-videos}
+# Video's samenvoegen {#merge-videos}
 
 Voeg meerdere videoclips samen tot één MP4-bestand. Alle invoer wordt genormaliseerd naar de resolutie van de eerste video en 30 fps.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/merge-videos`
 
@@ -19,7 +19,7 @@ Accepteert multipart form data met twee of meer videobestanden. Dit is een async
 
 Deze tool heeft geen instellingsparameters. Upload 2-10 videobestanden als meerdere `file`-delen.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
   -F "file=@outro.mp4"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Clips worden aaneengeschakeld in de volgorde waarin ze zijn geüpload.
 - Alle clips worden opnieuw geëncodeerd om overeen te komen met de resolutie, framerate (30 fps) en codec (H.264) van de eerste clip. Niet-overeenkomende invoer wordt automatisch genormaliseerd.

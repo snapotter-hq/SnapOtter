@@ -2,7 +2,7 @@
 description: "SnapOtter के लिए सुरक्षा hardening गाइड। Container सुरक्षा, network isolation, Docker secrets, Kubernetes deployment, और compliance artifacts।"
 i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: cd874dcac7c3
+i18n_output_hash: 8400bb9540f1
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ SnapOtter फ़ाइलों को पूरी तरह आपके अ�
 
 Container एक समर्पित non-root उपयोगकर्ता (`snapotter`) के रूप में चलता है, जिसमें न्यूनतम आवश्यक सेट को छोड़कर सभी Linux capabilities हटा दी जाती हैं। पूरी vulnerability disclosure policy और सुरक्षा architecture के लिए GitHub पर [SECURITY.md](https://github.com/snapotter-hq/SnapOtter/blob/main/SECURITY.md) देखें।
 
-## Container Hardening {#container-hardening}
+## कंटेनर की सुरक्षा मज़बूत करना {#container-hardening}
 
 Canonical [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) और [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) Compose फ़ाइलें ही सत्य का स्रोत हैं। संक्षिप्त उदाहरण को production में कॉपी न करें; उस release tag की फ़ाइल deploy करें जिसे आपने सत्यापित किया है।
 
@@ -30,7 +30,7 @@ Canonical [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/doc
 
 `read_only: true` सेट नहीं है क्योंकि [PUID](/hi/guide/configuration#env-puid)/[PGID](/hi/guide/configuration#env-pgid) remapping startup पर `/etc/passwd` और `/etc/group` में लिखता है। यदि आप PUID/PGID के बजाय Docker के `--user` flag या Kubernetes `runAsUser` का उपयोग करते हैं, तो आप read-only root filesystem सुरक्षित रूप से सक्षम कर सकते हैं। यदि आप read-only root पर PUID या PGID को 999 के अलावा कुछ भी सेट करते हैं, तो container startup पर रुक जाता है और इसका संदेश देता है, इससे पहले कि वह /data में पहले से मौजूद किसी चीज़ का owner बदले। All-in-one image भी, जब PUID और PGID सेट न हों, read-only root के साथ चलती है, बशर्ते /run और /tmp tmpfs mounts हों और /run में exec की अनुमति हो, क्योंकि s6-overlay अपना supervisor वहीं से शुरू करता है।
 
-## Network Isolation {#network-isolation}
+## नेटवर्क आइसोलेशन {#network-isolation}
 
 फ़ाइल प्रोसेसिंग local है, लेकिन डिफ़ॉल्ट इंस्टॉलेशन **egress-मुक्त सिस्टम नहीं है**। Telemetry सक्षम होने पर गुमनाम product analytics PostHog का और crash reporting Sentry का उपयोग करती है। दोनों बंद करने के लिए `SNAPOTTER_TELEMETRY=0` सेट करें (या Settings > System > Privacy में analytics बंद करें)। SnapOtter उन events में अपलोड की गई फ़ाइलें, फ़ाइल नाम, OCR output, दस्तावेज़ का टेक्स्ट, या अन्य फ़ाइल सामग्री कभी शामिल नहीं करता।
 
@@ -55,7 +55,7 @@ Production deployments में secrets को plain-text environment variables
 
 **समर्थित secrets:**
 
-| Variable | `_FILE` समकक्ष |
+| वेरिएबल | `_FILE` समकक्ष |
 |---|---|
 | `DEFAULT_PASSWORD` | `DEFAULT_PASSWORD_FILE` |
 | `COOKIE_SECRET` | `COOKIE_SECRET_FILE` |
@@ -90,7 +90,7 @@ secrets:
 Docker Compose secrets (Swarm के बिना) के लिए Compose v2.23 या उससे नया संस्करण चाहिए।
 :::
 
-## Kubernetes Deployment {#kubernetes-deployment}
+## Kubernetes पर डिप्लॉयमेंट {#kubernetes-deployment}
 
 Entrypoint पहचान लेता है कि container पहले से non-root के रूप में चल रहा है (जैसे Kubernetes `runAsUser` के ज़रिए) और gosu privilege drop अपने आप छोड़ देता है। उस स्थिति में वह mount किए गए volumes पर खुद chown नहीं कर सकता, इसलिए वह जाँचता है कि वे writable हैं या नहीं, और न होने पर उपयोगी मार्गदर्शन के साथ जल्दी बाहर निकल जाता है। [Storage permissions](/hi/guide/deployment#storage-permissions) देखें, `fsGroup` और foreign-UID सेटअप (TrueNAS, OpenShift) के लिए।
 
@@ -178,7 +178,7 @@ Production Compose stack चार volumes परिभाषित करता
 
 Compose आम तौर पर volume नामों के आगे project का नाम जोड़ता है। असली source volume को mount किए गए container से पता करें, यह मानकर न चलें कि `SnapOtter-data` जैसा कोई प्रदर्शित नाम ही Docker volume का नाम है।
 
-### Database backup {#database-backup}
+### डेटाबेस बैकअप {#database-backup}
 
 PostgreSQL के custom archive format का उपयोग करें और backup को पूर्ण मानने से पहले archive सत्यापित करें:
 
@@ -220,7 +220,7 @@ sha256sum backup/snapotter-*.tar.gz > backup/SHA256SUMS
 
 Application से पहले Redis को दोबारा शुरू करें। यदि आप जानबूझकर `/data/ai` को बाहर रखते हैं, तो models या virtual environment के बिना `installed.json` रिकॉर्ड रखने के बजाय पूरा AI subtree हटा दें। Backup फ़ाइलों को encrypted, access-controlled, और SnapOtter चलाने वाले host से अलग रखें।
 
-## Compliance Artifacts {#compliance-artifacts}
+## अनुपालन सामग्री {#compliance-artifacts}
 
 हर SnapOtter release में ये सुरक्षा artifacts शामिल होते हैं:
 

@@ -2,7 +2,7 @@
 description: "Cambia el tamaño de cada página de un PDF a A4, Carta, una etiqueta de envío de 4x6 in o un tamaño personalizado."
 i18n_source_hash: 9db88016c07b
 i18n_provenance: machine
-i18n_output_hash: 06bc587ddfcd
+i18n_output_hash: 202d0eace619
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Cambia el tamaño de página de todas las páginas de un PDF. El contenido se escala para ajustarse a la nueva página y se centra, así que el texto, el arte vectorial y los códigos de barras siguen nítidos. Úsalo para convertir una etiqueta de envío en una página de 4x6 in para una impresora térmica, o para pasar un documento de A4 a US Letter.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/resize-pdf-pages`
 

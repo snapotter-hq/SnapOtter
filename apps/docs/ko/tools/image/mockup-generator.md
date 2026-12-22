@@ -2,11 +2,11 @@
 description: "원근 변환으로 디자인을 휴대폰, 노트북, 포스터, 머그잔, 티셔츠 템플릿이나 직접 만든 템플릿 이미지에 배치합니다."
 i18n_source_hash: fd56c74fd8d0
 i18n_provenance: machine
-i18n_output_hash: 35c3b9b9cd31
+i18n_output_hash: 03bfbb8f4a5f
 i18n_hash_version: 2
 ---
 
-# Mockup Generator {#mockup-generator}
+# 목업 생성기 {#mockup-generator}
 
 디자인을 제품 템플릿에 배치합니다. 디자인은 원근 변환으로 템플릿의 화면 또는 인쇄 영역에 맞게 변형된 뒤, 선택적인 그림자와 배경과 함께 합성됩니다. 기본 제공 템플릿에는 휴대폰, 태블릿, 노트북, 모니터, 포스터, 머그잔, 티셔츠가 있습니다. custom 모드는 직접 만든 템플릿 이미지와 인쇄 영역의 네 모서리를 받습니다.
 

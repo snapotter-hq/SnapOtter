@@ -2,15 +2,15 @@
 description: "แปลงเสียงระหว่างรูปแบบ MP3, WAV, OGG, FLAC และ M4A หรือไปยังขนาดไฟล์เป้าหมาย"
 i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 22b3d0b65886
+i18n_output_hash: 77a3902e5f6f
 i18n_hash_version: 2
 ---
 
-# Convert Audio {#convert-audio}
+# แปลงเสียง {#convert-audio}
 
 แปลงไฟล์เสียงระหว่างรูปแบบทั่วไป เช่น MP3, WAV, OGG, FLAC และ M4A พร้อมบิตเรตและอัตราสุ่มตัวอย่างเอาต์พุตที่กำหนดได้ หรือบีบอัดให้ได้ตามขนาดไฟล์เป้าหมายเพื่อให้พอดีกับขีดจำกัดการอัปโหลด
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/convert-audio`
 

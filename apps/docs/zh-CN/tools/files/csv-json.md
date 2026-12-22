@@ -2,26 +2,26 @@
 description: "在 CSV 与 JSON 之间双向转换。"
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: 9156cbfb3785
+i18n_output_hash: c47ad7519c8f
 ---
 
-# CSV to JSON {#csv-to-json}
+# CSV 转 JSON {#csv-to-json}
 
 在 CSV 与 JSON 格式之间双向转换。上传 CSV 或 TSV 文件可得到 JSON 对象数组，或上传 JSON（对象数组，或包着一个对象数组的对象）可得到 CSV 文件。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 
 接受包含 CSV、TSV 或 JSON 文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | 以带缩进的方式美化输出 JSON |
+| pretty | boolean | 否 | `true` | 以带缩进的方式美化输出 JSON |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 CSV 转 JSON：
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 转换方向根据输入文件扩展名自动检测：`.csv` 或 `.tsv` 生成 `.json`，而 `.json` 生成 `.csv`。
 - `pretty` 参数只影响 JSON 输出。设为 `false` 时，输出为紧凑的单行 JSON 字符串。

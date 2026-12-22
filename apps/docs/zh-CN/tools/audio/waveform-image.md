@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: bab1cdd0c8ea
 ---
 
-# Waveform Image {#waveform-image}
+# 波形图 {#waveform-image}
 
 从音频文件生成波形可视化的 PNG 图片，尺寸和颜色可配置。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 
 接受包含音频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `1024` | 图片宽度（单位像素，256 到 3840） |
-| height | integer | No | `256` | 图片高度（单位像素，64 到 1080） |
-| color | string | No | `"#4f46e5"` | 波形的十六进制颜色（例如 `"#4f46e5"`） |
+| width | integer | 否 | `1024` | 图片宽度（单位像素，256 到 3840） |
+| height | integer | 否 | `256` | 图片高度（单位像素，64 到 1080） |
+| color | string | 否 | `"#4f46e5"` | 波形的十六进制颜色（例如 `"#4f46e5"`） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
   -F 'settings={"width": 1920, "height": 400, "color": "#e07832"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 无论输入音频格式如何，输出始终是 PNG 图片。
 - 波形在透明背景上渲染。

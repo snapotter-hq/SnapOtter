@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 7cca6387bd1c
 ---
 
-# Noise Removal {#noise-removal}
+# ลดสัญญาณรบกวน {#noise-removal}
 
 การกำจัดสัญญาณรบกวนและเกรนด้วย AI พร้อมตัวเลือกคุณภาพหลายระดับ โดยใช้ Python sidecar (โมเดล SCUNet)
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/noise-removal`
 
@@ -17,19 +17,19 @@ i18n_output_hash: 7cca6387bd1c
 
 **Model bundle:** `upscale-enhance` (5-6 GB)
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์รูปภาพ (multipart) |
-| tier | string | No | `"balanced"` | ระดับคุณภาพ: `quick`, `balanced`, `quality`, `maximum` |
-| strength | number | No | `50` | ความเข้มในการลดสัญญาณรบกวน (0-100) |
-| detailPreservation | number | No | `50` | ปริมาณรายละเอียดที่ต้องการรักษาไว้ (0-100) ค่ายิ่งสูงยิ่งรักษาพื้นผิวไว้มากขึ้น |
-| colorNoise | number | No | `30` | ความเข้มในการลดสัญญาณรบกวนสี (0-100) |
-| format | string | No | `"original"` | รูปแบบเอาต์พุต: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | `90` | คุณภาพการเข้ารหัสเอาต์พุต (1-100) |
+| file | file | ใช่ | - | ไฟล์รูปภาพ (multipart) |
+| tier | string | ไม่ | `"balanced"` | ระดับคุณภาพ: `quick`, `balanced`, `quality`, `maximum` |
+| strength | number | ไม่ | `50` | ความเข้มในการลดสัญญาณรบกวน (0-100) |
+| detailPreservation | number | ไม่ | `50` | ปริมาณรายละเอียดที่ต้องการรักษาไว้ (0-100) ค่ายิ่งสูงยิ่งรักษาพื้นผิวไว้มากขึ้น |
+| colorNoise | number | ไม่ | `30` | ความเข้มในการลดสัญญาณรบกวนสี (0-100) |
+| format | string | ไม่ | `"original"` | รูปแบบเอาต์พุต: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | ไม่ | `90` | คุณภาพการเข้ารหัสเอาต์พุต (1-100) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
@@ -37,9 +37,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
   -F 'settings={"tier":"quality","strength":60,"detailPreservation":70,"colorNoise":40}'
 ```
 
-## Response {#response}
+## การตอบกลับ {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### การตอบกลับเริ่มต้น (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -48,14 +48,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### ความคืบหน้า (SSE ที่ `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Denoising...","percent":65}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### ผลลัพธ์สุดท้าย (ผ่าน SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Denoising...","percent":65}
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต้องติดตั้ง model bundle `upscale-enhance` (5-6 GB)
 - ระดับคุณภาพจะแลกความเร็วกับคุณภาพ: `quick` เร็วที่สุดพร้อมการลดสัญญาณรบกวนพื้นฐาน ส่วน `maximum` ใช้วิธีแบบหลายรอบที่ละเอียดที่สุด

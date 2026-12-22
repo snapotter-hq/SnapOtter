@@ -2,36 +2,36 @@
 description: "รวมภาพหลายภาพเข้าเป็นคอลลาจแบบกริดด้วยเทมเพลตหลากหลายรูปแบบ ปรับช่องว่างและมุมได้ พร้อมแพนและซูมแยกตามแต่ละช่อง"
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: 5418e25bc180
+i18n_output_hash: 7dd8e6b6d6b5
 ---
 
 # คอลลาจและกริด {#collage-grid}
 
 รวมภาพหลายภาพเข้าเป็นคอลลาจแบบกริดที่สวยงามด้วยเทมเพลตหลากหลายรูปแบบ รองรับเลย์เอาต์ตั้งแต่ 2 ถึง 9 ภาพ พร้อมปรับแต่งช่องว่าง รัศมีมุม สีพื้นหลัง และตัวควบคุมแพน/ซูมแยกตามแต่ละช่อง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/collage`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| templateId | string | Yes | - | ID เลย์เอาต์เทมเพลต (เช่น `2-h-equal`, `3-left-large`, `4-grid`, `9-grid`) |
-| cells | array | No | - | อาร์เรย์การตั้งค่าแยกตามแต่ละช่อง พร้อม `imageIndex`, `panX`, `panY`, `zoom`, `objectFit` |
-| cells[].imageIndex | integer | Yes | - | ดัชนีของภาพที่จะวางในช่องนี้ (เริ่มจาก 0) |
-| cells[].panX | number | No | 0 | ระยะออฟเซ็ตแพนแนวนอน (-100 ถึง 100) |
-| cells[].panY | number | No | 0 | ระยะออฟเซ็ตแพนแนวตั้ง (-100 ถึง 100) |
-| cells[].zoom | number | No | 1 | ระดับการซูม (1 ถึง 10) |
-| cells[].objectFit | string | No | `"cover"` | วิธีที่ภาพเติมเต็มช่อง: `cover` หรือ `contain` |
-| gap | number | No | 8 | ช่องว่างระหว่างช่องเป็นพิกเซล (0 ถึง 500) |
-| cornerRadius | number | No | 0 | รัศมีมุมของแต่ละช่องเป็นพิกเซล (0 ถึง 500) |
-| backgroundColor | string | No | `"#FFFFFF"` | สีพื้นหลังเป็นค่า hex หรือ `"transparent"` |
-| aspectRatio | string | No | `"free"` | สัดส่วนภาพของแคนวาส: `free`, `1:1`, `4:3`, `3:2`, `16:9`, `9:16`, `4:5` |
-| outputFormat | string | No | `"png"` | รูปแบบเอาต์พุต: `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | คุณภาพเอาต์พุต (1 ถึง 100) |
+| templateId | string | ใช่ | - | ID เลย์เอาต์เทมเพลต (เช่น `2-h-equal`, `3-left-large`, `4-grid`, `9-grid`) |
+| cells | array | ไม่ | - | อาร์เรย์การตั้งค่าแยกตามแต่ละช่อง พร้อม `imageIndex`, `panX`, `panY`, `zoom`, `objectFit` |
+| cells[].imageIndex | integer | ใช่ | - | ดัชนีของภาพที่จะวางในช่องนี้ (เริ่มจาก 0) |
+| cells[].panX | number | ไม่ | 0 | ระยะออฟเซ็ตแพนแนวนอน (-100 ถึง 100) |
+| cells[].panY | number | ไม่ | 0 | ระยะออฟเซ็ตแพนแนวตั้ง (-100 ถึง 100) |
+| cells[].zoom | number | ไม่ | 1 | ระดับการซูม (1 ถึง 10) |
+| cells[].objectFit | string | ไม่ | `"cover"` | วิธีที่ภาพเติมเต็มช่อง: `cover` หรือ `contain` |
+| gap | number | ไม่ | 8 | ช่องว่างระหว่างช่องเป็นพิกเซล (0 ถึง 500) |
+| cornerRadius | number | ไม่ | 0 | รัศมีมุมของแต่ละช่องเป็นพิกเซล (0 ถึง 500) |
+| backgroundColor | string | ไม่ | `"#FFFFFF"` | สีพื้นหลังเป็นค่า hex หรือ `"transparent"` |
+| aspectRatio | string | ไม่ | `"free"` | สัดส่วนภาพของแคนวาส: `free`, `1:1`, `4:3`, `3:2`, `16:9`, `9:16`, `4:5` |
+| outputFormat | string | ไม่ | `"png"` | รูปแบบเอาต์พุต: `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | ไม่ | 90 | คุณภาพเอาต์พุต (1 ถึง 100) |
 
-## Available Templates {#available-templates}
+## เทมเพลตที่มีให้ {#available-templates}
 
 | Template ID | Images | Layout |
 |-------------|--------|--------|
@@ -59,7 +59,7 @@ i18n_output_hash: 5418e25bc180
 | `8-mosaic` | 8 | เลย์เอาต์แบบโมเสก |
 | `9-grid` | 9 | กริด 3x3 |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/collage \
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/collage \
   -F 'settings={"templateId":"4-grid","gap":12,"cornerRadius":8,"backgroundColor":"#F5F5F5","outputFormat":"png","quality":90}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -81,7 +81,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/collage \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - อัปโหลดไฟล์ภาพหลายไฟล์ในคำขอ multipart ภาพจะถูกกำหนดให้กับช่องของเทมเพลตตามลำดับการอัปโหลด
 - หากไม่ส่ง `cells` ให้ส่งภาพหนึ่งภาพต่อหนึ่งช่องของเทมเพลต หากส่งภาพน้อยกว่านั้น ระบบจะตอบ 400 พร้อมรหัส `INVALID_SETTINGS` และจำนวนภาพที่เทมเพลตต้องการ หากต้องการเว้นช่องว่างไว้ ให้ส่ง `cells` และตั้งค่า `imageIndex` เป็น `-1` สำหรับทุกช่องที่ว่าง

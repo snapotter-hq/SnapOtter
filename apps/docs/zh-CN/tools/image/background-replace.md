@@ -2,23 +2,23 @@
 description: "使用 AI 将图像背景替换为纯色或渐变。"
 i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 4d60c766e6ef
+i18n_output_hash: 5cb03edc7894
 i18n_hash_version: 2
 ---
 
-# Background Replace {#background-replace}
+# 替换背景 {#background-replace}
 
 将图像背景替换为纯色或渐变。AI 模型会检测主体、移除原始背景，并将主体合成到你选择的背景上。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/image/background-replace`
 
 接受包含图像文件和一个 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | backgroundType | string | 否 | `"color"` | 背景模式：`color` 或 `gradient` |
 | color | string | 否 | `"#ffffff"` | 背景十六进制颜色（当 backgroundType 为 `color` 时） |
@@ -28,7 +28,7 @@ i18n_hash_version: 2
 | feather | integer | 否 | `0` | 边缘羽化半径（0-20） |
 | format | string | 否 | `"png"` | 输出格式：`png` 或 `webp` |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
   -F 'settings={"backgroundType": "color", "color": "#2563eb", "feather": 2}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
 
 通过 `GET /api/v1/jobs/{jobId}/progress` 处的 SSE 跟踪进度。任务完成后，SSE 流会发出一个带下载 URL 的 `completed` 事件。
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 这是一个 AI 驱动的工具，返回 `202 Accepted` 并异步处理。连接到 SSE 端点以接收进度更新和最终结果。
 - 需要安装 **background-removal** 功能包。如果该包不可用，则返回 `409`。

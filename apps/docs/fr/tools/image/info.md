@@ -83,7 +83,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/info \
 | pages | number | Nombre de pages (pour les formats multi-pages comme TIFF, GIF) |
 | histogram | array | Statistiques par canal (min, max, moyenne, écart type) |
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Il s'agit d'un point de terminaison en lecture seule. Il ne produit pas de fichier de sortie téléchargeable ni de `jobId`.
 - Pour les images au format RAW (DNG, CR2, NEF, ARW, etc.), ExifTool est utilisé pour extraire les vraies dimensions du capteur et les indicateurs de métadonnées que Sharp ne peut pas lire directement.

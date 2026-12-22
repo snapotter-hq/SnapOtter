@@ -2,7 +2,7 @@
 description: "Convierte un PDF a Markdown y conserva los encabezados, las listas y las tablas que tenga el PDF."
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: 0457a94ca701
+i18n_output_hash: 12f8d79b78cc
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 Convierte un PDF en un archivo Markdown que puedes llevar a una wiki, un sitio estático o un flujo con LLM.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 Acepta datos de formulario multipart con un archivo PDF.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 Esta herramienta no tiene parámetros configurables. Sube un PDF y recibirás un archivo `.md`.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
 
 Un PDF grande puede tardar más que la ventana síncrona. Entonces la API responde `202` con `jobId`, y sigues el progreso en `/api/v1/jobs/{jobId}/progress`.
 
-## What gets kept {#what-gets-kept}
+## Qué se conserva {#what-gets-kept}
 
 Un PDF guarda texto posicionado, no estructura, así que el conversor la deduce:
 
@@ -53,7 +53,7 @@ Un PDF guarda texto posicionado, no estructura, así que el conversor la deduce:
 
 Las imágenes se descartan. Los diseños de varias columnas y las páginas poco habituales se tratan lo mejor posible, así que revisa la salida antes de fiarte de ella.
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada aceptado: `.pdf`.
 - El campo `chars` de la respuesta es la longitud de la salida en Markdown.

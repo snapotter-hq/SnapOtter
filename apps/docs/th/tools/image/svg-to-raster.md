@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 2207b6c82f0d
 ---
 
-# SVG to Raster {#svg-to-raster}
+# SVG เป็นภาพแรสเตอร์ {#svg-to-raster}
 
 แปลงไฟล์ SVG เป็นรูปแบบภาพแรสเตอร์ (PNG, JPEG, WebP, AVIF, TIFF, GIF, HEIF หรือ JXL) ที่ความละเอียดและ DPI ที่กำหนดเอง รองรับการแปลง SVG หลายไฟล์แบบชุดด้วย
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | ความกว้างเป้าหมายเป็นพิกเซล (1 ถึง 65536) รักษาสัดส่วนภาพหากกำหนดเพียงมิติเดียว |
-| height | integer | No | - | ความสูงเป้าหมายเป็นพิกเซล (1 ถึง 65536) รักษาสัดส่วนภาพหากกำหนดเพียงมิติเดียว |
-| dpi | integer | No | 300 | DPI ในการเรนเดอร์ ควบคุมความหนาแน่นพื้นฐานของการทำแรสเตอร์ (36 ถึง 2400) |
-| quality | number | No | 90 | คุณภาพผลลัพธ์สำหรับรูปแบบแบบสูญเสียข้อมูล (1 ถึง 100) |
-| backgroundColor | string | No | `"#00000000"` | สีพื้นหลังแบบ hex (6 หรือ 8 อักขระ, 8 อักขระรวมค่า alpha) |
-| outputFormat | string | No | `"png"` | รูปแบบผลลัพธ์: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heif`, `jxl` |
+| width | integer | ไม่ | - | ความกว้างเป้าหมายเป็นพิกเซล (1 ถึง 65536) รักษาสัดส่วนภาพหากกำหนดเพียงมิติเดียว |
+| height | integer | ไม่ | - | ความสูงเป้าหมายเป็นพิกเซล (1 ถึง 65536) รักษาสัดส่วนภาพหากกำหนดเพียงมิติเดียว |
+| dpi | integer | ไม่ | 300 | DPI ในการเรนเดอร์ ควบคุมความหนาแน่นพื้นฐานของการทำแรสเตอร์ (36 ถึง 2400) |
+| quality | number | ไม่ | 90 | คุณภาพผลลัพธ์สำหรับรูปแบบแบบสูญเสียข้อมูล (1 ถึง 100) |
+| backgroundColor | string | ไม่ | `"#00000000"` | สีพื้นหลังแบบ hex (6 หรือ 8 อักขระ, 8 อักขระรวมค่า alpha) |
+| outputFormat | string | ไม่ | `"png"` | รูปแบบผลลัพธ์: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heif`, `jxl` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
   -F 'settings={"width":1024,"dpi":300,"outputFormat":"png","backgroundColor":"#FFFFFF"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -44,19 +44,19 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
 }
 ```
 
-## Batch Endpoint {#batch-endpoint}
+## เอนด์พอยต์แบบกลุ่ม {#batch-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster/batch`
 
 แปลงไฟล์ SVG หลายไฟล์ในคำขอเดียว คืนค่าเป็นไฟล์ ZIP
 
-### Additional Batch Parameters {#additional-batch-parameters}
+### พารามิเตอร์เพิ่มเติมสำหรับแบบกลุ่ม {#additional-batch-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| clientJobId | string | No | - | job ID ที่ไคลเอนต์กำหนดสำหรับติดตามความคืบหน้า (ไม่บังคับ, สูงสุด 128 อักขระ) |
+| clientJobId | string | ไม่ | - | job ID ที่ไคลเอนต์กำหนดสำหรับติดตามความคืบหน้า (ไม่บังคับ, สูงสุด 128 อักขระ) |
 
-### Batch Example Request {#batch-example-request}
+### ตัวอย่างคำขอแบบกลุ่ม {#batch-example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster/batch \
@@ -66,14 +66,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster/batch \
   -F 'settings={"width":512,"outputFormat":"png","dpi":150}'
 ```
 
-### Batch Response {#batch-response}
+### การตอบกลับแบบกลุ่ม {#batch-response}
 
 endpoint แบบชุดจะสตรีมไฟล์ ZIP ออกมาโดยตรงพร้อมส่วนหัว:
 - `Content-Type: application/zip`
 - `X-Job-Id: <jobId>`
 - `X-File-Results: <url-encoded JSON mapping of index to filename>`
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รับเฉพาะไฟล์ SVG และ SVGZ เท่านั้น (ตรวจสอบเนื้อหา ไม่ใช่เพียงนามสกุลไฟล์) ไฟล์ SVGZ จะถูกคลายการบีบอัดอัตโนมัติ
 - เนื้อหา SVG จะถูกทำความสะอาดก่อนเรนเดอร์เพื่อป้องกัน XSS และการโหลดทรัพยากรภายนอก

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 2bb8d1313e7f
 ---
 
-# Optimize for Web {#optimize-for-web}
+# Tối ưu cho Web {#optimize-for-web}
 
 Tối ưu ảnh cho phân phối web trong một bước duy nhất. Kết hợp chuyển đổi định dạng, điều chỉnh chất lượng, thay đổi kích thước tùy chọn, mã hóa lũy tiến và loại bỏ metadata.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/optimize-for-web`
 
@@ -17,18 +17,18 @@ Chấp nhận multipart form data với một tệp ảnh và một trường JS
 
 Cũng có sẵn một endpoint xem trước trực tiếp tại `POST /api/v1/tools/image/optimize-for-web/preview`, trả về ảnh đã xử lý trực tiếp dưới dạng nhị phân (không tạo workspace) để tinh chỉnh tham số theo thời gian thực.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"webp"` | Định dạng đầu ra: `webp`, `jpeg`, `avif`, `png`, `jxl` |
-| quality | number | No | `80` | Chất lượng đầu ra (1-100) |
-| maxWidth | number | No | - | Chiều rộng tối đa tính bằng pixel. Ảnh sẽ được thu nhỏ nếu rộng hơn. |
-| maxHeight | number | No | - | Chiều cao tối đa tính bằng pixel. Ảnh sẽ được thu nhỏ nếu cao hơn. |
-| progressive | boolean | No | `true` | Bật mã hóa lũy tiến/xen kẽ |
-| stripMetadata | boolean | No | `true` | Loại bỏ metadata EXIF, GPS, ICC và XMP |
+| format | string | Không | `"webp"` | Định dạng đầu ra: `webp`, `jpeg`, `avif`, `png`, `jxl` |
+| quality | number | Không | `80` | Chất lượng đầu ra (1-100) |
+| maxWidth | number | Không | - | Chiều rộng tối đa tính bằng pixel. Ảnh sẽ được thu nhỏ nếu rộng hơn. |
+| maxHeight | number | Không | - | Chiều cao tối đa tính bằng pixel. Ảnh sẽ được thu nhỏ nếu cao hơn. |
+| progressive | boolean | Không | `true` | Bật mã hóa lũy tiến/xen kẽ |
+| stripMetadata | boolean | Không | `true` | Loại bỏ metadata EXIF, GPS, ICC và XMP |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
   -F 'settings={"format": "avif", "quality": 50, "maxWidth": 1200, "maxHeight": 800}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
 }
 ```
 
-### Preview Endpoint Response {#preview-endpoint-response}
+### Phản hồi của điểm cuối xem trước {#preview-endpoint-response}
 
 Endpoint xem trước (`/api/v1/tools/image/optimize-for-web/preview`) trả về ảnh nhị phân trực tiếp cùng với các header thông tin:
 
@@ -65,7 +65,7 @@ Endpoint xem trước (`/api/v1/tools/image/optimize-for-web/preview`) trả v�
 - `X-Processed-Size` - Kích thước tệp đã xử lý tính bằng byte
 - `X-Output-Filename` - Tên tệp đầu ra đã mã hóa URL
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Công cụ này được thiết kế như một pipeline tối ưu một cửa cho tài nguyên web. Nó xử lý chuyển đổi định dạng, tinh chỉnh chất lượng, giới hạn kích thước tối đa và loại bỏ metadata trong một lượt duy nhất.
 - Phần mở rộng tên tệp đầu ra được cập nhật để khớp với định dạng đã chọn.

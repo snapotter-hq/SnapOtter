@@ -2,14 +2,14 @@
 description: "Convierte entre CSV y JSON, en ambas direcciones."
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: 35ded8b984b4
+i18n_output_hash: 04e3f135f1d1
 ---
 
 # CSV a JSON {#csv-to-json}
 
 Convierte entre los formatos CSV y JSON en ambas direcciones. Sube un archivo CSV o TSV para obtener un arreglo JSON de objetos, o sube JSON (un arreglo de objetos, o un objeto que contenga uno) para obtener un archivo CSV.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 

@@ -5,15 +5,15 @@ i18n_provenance: human
 i18n_output_hash: 926f667fefe0
 ---
 
-# PDF to Image {#pdf-to-image}
+# PDF в изображение {#pdf-to-image}
 
 Преобразуйте страницы PDF в высококачественные растровые изображения. Поддерживает выбор страниц, несколько выходных форматов, управление DPI и цветовые режимы. Включает под-маршруты info и preview для просмотра PDF перед преобразованием.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-image`
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ i18n_output_hash: 926f667fefe0
 | colorMode | string | Нет | `"color"` | Цветовой режим: `color`, `grayscale`, `bw` (порог чёрно-белого) |
 | pages | string | Нет | `"all"` | Выбор страниц: `all`, одна страница (`3`), диапазон (`1-5`) или список через запятую (`1,3,5-8`) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
   -F 'settings={"format":"png","dpi":300,"pages":"1-3","colorMode":"color"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -61,20 +61,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## Подмаршрут Info {#info-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/info`
 
 Возвращает количество страниц PDF без рендеринга каких-либо страниц.
 
-### Info Request {#info-request}
+### Запрос Info {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
   -F "file=@document.pdf"
 ```
 
-### Info Response {#info-response}
+### Ответ Info {#info-response}
 
 ```json
 {
@@ -82,20 +82,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
 }
 ```
 
-## Preview Sub-Route {#preview-sub-route}
+## Подмаршрут предпросмотра {#preview-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/preview`
 
 Возвращает миниатюры всех страниц в низком разрешении в формате JPEG как base64-URL данных. Полезно для построения интерфейса выбора страниц.
 
-### Preview Request {#preview-request}
+### Запрос предпросмотра {#preview-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
   -F "file=@document.pdf"
 ```
 
-### Preview Response {#preview-response}
+### Ответ предпросмотра {#preview-response}
 
 ```json
 {
@@ -117,7 +117,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Использует MuPDF для рендеринга PDF, обеспечивая высокоточный вывод с корректным рендерингом шрифтов и векторной графики.
 - PDF, защищённые паролем, не поддерживаются и вернут ошибку 400.

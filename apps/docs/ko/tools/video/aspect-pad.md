@@ -2,30 +2,30 @@
 description: "단색 막대, 흐림 채우기 또는 크롭으로 비디오를 소셜 화면비에 맞춥니다."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: a2cbcb52fa3a
+i18n_output_hash: bd1ae2512845
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# 종횡비 패딩 {#aspect-pad}
 
 비디오를 목표 화면비에 맞춥니다. 단색 막대를 추가하거나, 여분의 공간을 비디오의 흐린 복사본으로 채우거나, 프레임을 목표 모양으로 크롭할 수 있습니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 비디오 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"9:16"` | 목표 화면비: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` 또는 `custom` |
-| ratioW | integer | No | `1` | 사용자 지정 비율 너비(1-100), `target`이(가) `custom`일 때 사용합니다 |
-| ratioH | integer | No | `1` | 사용자 지정 비율 높이(1-100), `target`이(가) `custom`일 때 사용합니다 |
-| fill | string | No | `"pad"` | 목표 비율에 도달하는 방법: `pad`, `blur` 또는 `crop` |
-| color | string | No | `"#000000"` | `fill`이(가) `pad`일 때 막대의 16진수 색상(예: 검은색은 `"#000000"`) |
-| blur | number | No | `20` | `fill`이(가) `blur`일 때 배경의 가우시안 흐림 시그마(2-50) |
+| target | string | 아니요 | `"9:16"` | 목표 화면비: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` 또는 `custom` |
+| ratioW | integer | 아니요 | `1` | 사용자 지정 비율 너비(1-100), `target`이(가) `custom`일 때 사용합니다 |
+| ratioH | integer | 아니요 | `1` | 사용자 지정 비율 높이(1-100), `target`이(가) `custom`일 때 사용합니다 |
+| fill | string | 아니요 | `"pad"` | 목표 비율에 도달하는 방법: `pad`, `blur` 또는 `crop` |
+| color | string | 아니요 | `"#000000"` | `fill`이(가) `pad`일 때 막대의 16진수 색상(예: 검은색은 `"#000000"`) |
+| blur | number | 아니요 | `20` | `fill`이(가) `blur`일 때 배경의 가우시안 흐림 시그마(2-50) |
 
 ## 프리셋 및 채우기 모드 {#presets-and-fill-modes}
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 원본이 이미 목표 비율과 일치하면 추가할 막대가 없으며 출력은 원본 크기를 유지합니다.
 - 세로/인물 모드 소셜 미디어 형식(TikTok, Reels, Shorts)에는 `9:16`을(를), Instagram 피드 게시물에는 `4:5`을(를) 사용하세요. 1:1보다 세로 공간이 넓으면서 Reel 전체 높이까지는 필요하지 않을 때 적합합니다.

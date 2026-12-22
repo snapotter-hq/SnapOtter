@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: f629ea082a40
 ---
 
-# Bulk Rename {#bulk-rename}
+# बल्क रीनेम {#bulk-rename}
 
 इंडेक्स, पैडेड इंडेक्स, और मूल फ़ाइल नाम के लिए प्लेसहोल्डर वाले पैटर्न टेम्प्लेट का उपयोग करके कई इमेज का नाम बदलें। सभी नाम-बदली गई इमेज वाला एक ZIP संग्रह लौटाता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/bulk-rename`
 
@@ -17,16 +17,16 @@ i18n_output_hash: f629ea082a40
 
 अपलोड की गई हर फ़ाइल इमेज होनी चाहिए। ZIP शुरू होने से पहले हर फ़ाइल का हेडर जाँचा जाता है, और फिर बाइट्स को बिना री-एनकोड किए जैसे हैं वैसे ही ज़िप किया जाता है। यदि कोई फ़ाइल पहचानी गई इमेज नहीं है, या `MAX_MEGAPIXELS` से अधिक है, तो पूरा अनुरोध `400` के साथ विफल हो जाता है और त्रुटि में उस फ़ाइल का नाम होता है, उदाहरण के लिए `Invalid file "notes.txt": Unrecognized image format`।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| pattern | string | No | `"image-{{index}}"` | प्लेसहोल्डर के साथ नामकरण पैटर्न (अधिकतम 1000 वर्ण) |
-| startIndex | number | No | `1` | प्रारंभिक इंडेक्स संख्या |
+| pattern | string | नहीं | `"image-{{index}}"` | प्लेसहोल्डर के साथ नामकरण पैटर्न (अधिकतम 1000 वर्ण) |
+| startIndex | number | नहीं | `1` | प्रारंभिक इंडेक्स संख्या |
 
-### Pattern Placeholders {#pattern-placeholders}
+### पैटर्न प्लेसहोल्डर {#pattern-placeholders}
 
-| Placeholder | Description | Example |
+| Placeholder | विवरण | उदाहरण |
 |-------------|-------------|---------|
 | `{{index}}` | `startIndex` से शुरू होने वाली क्रमिक संख्या | `1`, `2`, `3` |
 | `{{padded}}` | शून्य-पैडेड क्रमिक संख्या | `01`, `02`, `03` |
@@ -34,7 +34,7 @@ i18n_output_hash: f629ea082a40
 
 मूल फ़ाइल एक्सटेंशन हमेशा संरक्षित रहता है।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/bulk-rename \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/bulk-rename \
 
 यह उत्पन्न करता है: `2024-trip-IMG_001-1.jpg`, `2024-trip-IMG_002-2.jpg`
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 प्रतिक्रिया एक ZIP फ़ाइल है जो सीधे स्ट्रीम की जाती है (JSON प्रतिक्रिया नहीं)। प्रतिक्रिया हेडर हैं:
 
@@ -68,7 +68,7 @@ Content-Type: application/zip
 Content-Disposition: attachment; filename="renamed-a1b2c3d4.zip"
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - यह टूल छवियों को प्रोसेस नहीं करता। यह केवल फ़ाइलों का नाम बदलता है और उन्हें एक ZIP संग्रह में पैकेज करता है।
 - `{{padded}}` के लिए शून्य-पैडिंग चौड़ाई फ़ाइलों की कुल संख्या के आधार पर स्वचालित रूप से निर्धारित होती है (उदा. 100 फ़ाइलें 3-अंकीय पैडिंग का उपयोग करेंगी: `001`, `002`, आदि)।

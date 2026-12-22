@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 34c0def55e9d
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# ترقيم صفحات PDF {#pdf-page-numbers}
 
 أضف أرقام الصفحات بصيغة "Page N of M" إلى كل صفحة في ملف PDF.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF وحقل `settings` بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bc"` | موضع رقم الصفحة: `bl` أو `bc` أو `br` أو `tl` أو `tc` أو `tr` |
-| fontSize | integer | No | `10` | حجم الخط بالنقاط (من 6 إلى 24) |
+| position | string | لا | `"bc"` | موضع رقم الصفحة: `bl` أو `bc` أو `br` أو `tl` أو `tc` أو `tr` |
+| fontSize | integer | لا | `10` | حجم الخط بالنقاط (من 6 إلى 24) |
 
-### Position Values {#position-values}
+### قيم الموضع {#position-values}
 
 - `tl` أعلى اليسار، `tc` أعلى الوسط، `tr` أعلى اليمين
 - `bl` أسفل اليسار، `bc` أسفل الوسط، `br` أسفل اليمين
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - تُعرض أرقام الصفحات بالصيغة "Page 1 of 10".
 - تُضاف الأرقام إلى كل صفحة، بما في ذلك أي صفحات عنوان أو غلاف موجودة.

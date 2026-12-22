@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: e972d6730756
 ---
 
-# Rotate Video {#rotate-video}
+# Xoay video {#rotate-video}
 
 Xoay video 90, 180 hoặc 270 độ, hoặc lật nó theo chiều ngang hoặc chiều dọc.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| transform | string | Yes | - | Phép biến đổi cần áp dụng: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
+| transform | string | Có | - | Phép biến đổi cần áp dụng: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
 
-### Transform Values {#transform-values}
+### Giá trị biến đổi {#transform-values}
 
 - **cw90** - Xoay 90 độ theo chiều kim đồng hồ
 - **ccw90** - Xoay 90 độ ngược chiều kim đồng hồ
@@ -29,7 +29,7 @@ Nhận multipart form data gồm một file video và một trường JSON `sett
 - **hflip** - Lật ngang (soi gương)
 - **vflip** - Lật dọc
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Xoay 90 hoặc 270 độ sẽ hoán đổi chiều rộng và chiều cao của video.
 - Các thao tác lật (hflip, vflip) không thay đổi kích thước video.

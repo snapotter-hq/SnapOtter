@@ -5,34 +5,34 @@ i18n_provenance: human
 i18n_output_hash: a439daab9132
 ---
 
-# Adjust Colors {#adjust-colors}
+# रंग समायोजन {#adjust-colors}
 
 एक ही एंडपॉइंट में चमक, कंट्रास्ट, एक्सपोज़र, संतृप्ति, तापमान, टिंट, ह्यू रोटेशन, प्रति-चैनल स्तर, और एक-क्लिक प्रभावों (ग्रेस्केल, सेपिया, इनवर्ट) को मिलाने वाला व्यापक रंग समायोजन टूल।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/adjust-colors`
 
 एक छवि फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | चमक समायोजन (-100 से 100) |
-| contrast | number | No | `0` | कंट्रास्ट समायोजन (-100 से 100) |
-| exposure | number | No | `0` | एक्सपोज़र / मिडटोन गामा (-100 से 100) |
-| saturation | number | No | `0` | रंग संतृप्ति (-100 से 100) |
-| temperature | number | No | `0` | व्हाइट बैलेंस: ठंडा/नीला से गर्म/नारंगी (-100 से 100) |
-| tint | number | No | `0` | टिंट शिफ्ट: हरा से मैजेंटा (-100 से 100) |
-| hue | number | No | `0` | डिग्री में ह्यू रोटेशन। कोई भी पूर्णांक स्वीकार किया जाता है और -180 से 180 में लपेटा जाता है। |
-| sharpness | number | No | `0` | शार्पनिंग की ताकत (0 से 100) |
-| red | number | No | `100` | लाल चैनल स्तर (0 से 200, 100 = अपरिवर्तित) |
-| green | number | No | `100` | हरा चैनल स्तर (0 से 200, 100 = अपरिवर्तित) |
-| blue | number | No | `100` | नीला चैनल स्तर (0 से 200, 100 = अपरिवर्तित) |
-| effect | string | No | `"none"` | रंग प्रभाव: `none`, `grayscale`, `sepia`, `invert` |
+| brightness | number | नहीं | `0` | चमक समायोजन (-100 से 100) |
+| contrast | number | नहीं | `0` | कंट्रास्ट समायोजन (-100 से 100) |
+| exposure | number | नहीं | `0` | एक्सपोज़र / मिडटोन गामा (-100 से 100) |
+| saturation | number | नहीं | `0` | रंग संतृप्ति (-100 से 100) |
+| temperature | number | नहीं | `0` | व्हाइट बैलेंस: ठंडा/नीला से गर्म/नारंगी (-100 से 100) |
+| tint | number | नहीं | `0` | टिंट शिफ्ट: हरा से मैजेंटा (-100 से 100) |
+| hue | number | नहीं | `0` | डिग्री में ह्यू रोटेशन। कोई भी पूर्णांक स्वीकार किया जाता है और -180 से 180 में लपेटा जाता है। |
+| sharpness | number | नहीं | `0` | शार्पनिंग की ताकत (0 से 100) |
+| red | number | नहीं | `100` | लाल चैनल स्तर (0 से 200, 100 = अपरिवर्तित) |
+| green | number | नहीं | `100` | हरा चैनल स्तर (0 से 200, 100 = अपरिवर्तित) |
+| blue | number | नहीं | `100` | नीला चैनल स्तर (0 से 200, 100 = अपरिवर्तित) |
+| effect | string | नहीं | `"none"` | रंग प्रभाव: `none`, `grayscale`, `sepia`, `invert` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
   -F 'settings={"temperature": 40, "saturation": -15, "contrast": 10, "effect": "sepia"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - सभी पैरामीटर तटस्थ मानों पर डिफ़ॉल्ट होते हैं ताकि आप केवल वही समायोजित कर सकें जिसकी आपको आवश्यकता है।
 - समायोजन इस क्रम में लागू किए जाते हैं: चमक, कंट्रास्ट, एक्सपोज़र, संतृप्ति/ह्यू, तापमान/टिंट, शार्पनेस, चैनल, प्रभाव।

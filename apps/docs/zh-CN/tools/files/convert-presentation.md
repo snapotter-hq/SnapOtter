@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 395ff35f7db7
 ---
 
-# Convert Presentation {#convert-presentation}
+# 转换演示文稿 {#convert-presentation}
 
 在 PowerPoint（PPTX）和 OpenDocument 演示文稿（ODP）格式之间转换演示文稿。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-presentation`
 
 接受包含 PowerPoint/ODP 文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | 输出格式：`pptx`、`odp` |
+| format | string | 是 | - | 输出格式：`pptx`、`odp` |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
   -F 'settings={"format": "odp"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 返回 `202 Accepted`。通过 `/api/v1/jobs/{jobId}/progress` 处的 SSE 跟踪进度。
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.pptx`、`.ppt`、`.odp`。
 - 转换由服务器上以无头模式运行的 LibreOffice 处理。

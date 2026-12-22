@@ -2,7 +2,7 @@
 description: "Ändra text till VERSALER, gemener, Titel, Mening och mer."
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: b1ce1e6b3769
+i18n_output_hash: 20430910e8b2
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 Klistra in text, välj ett skiftläge och kopiera resultatet. Texten skickas till din egen SnapOtter-server och ingen annanstans.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 
 Tar emot en JSON-kropp, inte multipart-formulärdata, och svarar med den konverterade texten i stället för en fil att ladda ner.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Name | Type | Default | Description |
+| Namn | Typ | Standard | Beskrivning |
 |------|------|---------|-------------|
 | `text` | string | (obligatorisk) | Text att konvertera. Upp till 1 000 000 tecken. |
 | `mode` | string | (obligatorisk) | Ett av lägena nedan. |
@@ -38,7 +38,7 @@ Tar emot en JSON-kropp, inte multipart-formulärdata, och svarar med den konvert
 | `snake` | `The quick brown fox` | `the_quick_brown_fox` |
 | `kebab` | `The quick brown fox` | `the-quick-brown-fox` |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
   -d '{"text": "the lord of the rings", "mode": "title"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - `title` behåller korta engelska ord (a, an, and, of, the, to och liknande) med gemener om de inte står först eller sist på raden. `capitalized` skriver varje ord med versal inledande bokstav.
 - `sentence` inleder en ny mening i början av texten, efter en radbrytning och efter `.`, `!`, `?` eller `…` följt av ett blanksteg, så punkten i `snapotter.com` eller `3.5` räknas inte.

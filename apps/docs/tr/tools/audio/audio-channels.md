@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 2c63d35c99a7
 ---
 
-# Audio Channels {#audio-channels}
+# Ses Kanalları {#audio-channels}
 
 Sesi mono ve stereo düzenler arasında dönüştürün veya bir stereo dosyanın sol ve sağ kanallarını değiştirin.
 

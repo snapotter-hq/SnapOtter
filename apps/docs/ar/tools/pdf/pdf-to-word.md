@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: db57b8202eb1
 ---
 
-# PDF to Word {#pdf-to-word}
+# PDF إلى Word {#pdf-to-word}
 
 حوّل ملف PDF قائماً على النص إلى مستند Word (DOCX). الأنسب لملفات PDF ذات النص القابل للتحديد؛ ستحتاج الصفحات الممسوحة ضوئياً إلى OCR أولاً.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-word`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 ليس لهذه الأداة أي معاملات قابلة للتهيئة. ارفع ملف PDF وسيُحوَّل إلى DOCX.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 يُعيد `202 Accepted`. تتبّع التقدّم عبر SSE على `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - صيغة الإدخال المقبولة: `.pdf`.
 - يعمل على أفضل وجه مع ملفات PDF القائمة على النص. ستُنتِج الصفحات الممسوحة ضوئياً أو القائمة على الصور فقط مخرجات فارغة أو ضئيلة؛ استخدم [PDF OCR](./ocr-pdf) لإضافة طبقة نصية أولاً.

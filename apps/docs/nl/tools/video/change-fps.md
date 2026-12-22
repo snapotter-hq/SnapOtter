@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 2f397c66c881
 ---
 
-# Change FPS {#change-fps}
+# FPS wijzigen {#change-fps}
 
 Wijzig de framerate van een video naar een doelwaarde tussen 1 en 120 fps.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
@@ -21,7 +21,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 |-----------|------|----------|---------|-------------|
 | fps | number | Nee | `30` | Doelframerate (1-120) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Een lagere framerate laat frames vallen en verkleint de bestandsgrootte. Een hogere framerate dupliceert frames om het gat op te vullen, maar voegt geen echte bewegingsdetails toe.
 - Gebruikelijke doelwaarden: 24 (cinema), 30 (web/broadcast), 60 (vloeiende weergave).

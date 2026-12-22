@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: fe9a5e8c26e7
 ---
 
-# Reverse Video {#reverse-video}
+# Odwróć wideo {#reverse-video}
 
 Odtwarza klip wideo od tyłu. Ścieżka audio również jest odwracana.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 Przyjmuje dane formularza multipart z plikiem wideo. To narzędzie nie ma konfigurowalnych ustawień.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma parametrów. Odwraca całe wideo.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Ograniczone do klipów o długości do 5 minut. Dłuższe filmy są odrzucane z błędem 400.
 - Odwracane są zarówno ścieżki wideo, jak i audio. Aby odwrócić wideo bez audio, najpierw je wycisz.

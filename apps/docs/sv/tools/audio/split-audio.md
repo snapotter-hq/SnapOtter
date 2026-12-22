@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 1c9add2dc75c
 ---
 
-# Split Audio {#split-audio}
+# Dela ljud {#split-audio}
 
 Dela upp en ljudfil i segment efter fasta tidsintervall, lika delar eller automatisk tystnadsdetektering. Returnerar ett ZIP-arkiv med segmenten.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 Tar emot multipart-formulärdata med en ljudfil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"time"` | Uppdelningsstrategi: `time`, `parts`, `silence` |
-| segmentS | number | No | `60` | Segmentlängd i sekunder, 1 till 3600 (används när mode är `time`) |
-| parts | integer | No | `2` | Antal lika delar, 2 till 20 (används när mode är `parts`) |
-| thresholdDb | number | No | `-40` | Tystnadströskel i dB, -80 till -20 (används när mode är `silence`) |
-| minSilenceS | number | No | `0.3` | Minsta tystnadsmellanrum i sekunder, 0,1 till 10 (används när mode är `silence`) |
+| mode | string | Nej | `"time"` | Uppdelningsstrategi: `time`, `parts`, `silence` |
+| segmentS | number | Nej | `60` | Segmentlängd i sekunder, 1 till 3600 (används när mode är `time`) |
+| parts | integer | Nej | `2` | Antal lika delar, 2 till 20 (används när mode är `parts`) |
+| thresholdDb | number | Nej | `-40` | Tystnadströskel i dB, -80 till -20 (används när mode är `silence`) |
+| minSilenceS | number | Nej | `0.3` | Minsta tystnadsmellanrum i sekunder, 0,1 till 10 (används när mode är `silence`) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 Dela upp i 30-sekunderssegment:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - `downloadUrl` pekar på ett ZIP-arkiv som innehåller alla segment.
 - Endast de parametrar som är relevanta för det valda `mode` används; övriga ignoreras.

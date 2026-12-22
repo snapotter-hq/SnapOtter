@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: d1fcb8585155
 ---
 
-# Audio Speed {#audio-speed}
+# Kecepatan Audio {#audio-speed}
 
 Percepat atau perlambat pemutaran audio dengan menerapkan pengali kecepatan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/audio-speed`
 

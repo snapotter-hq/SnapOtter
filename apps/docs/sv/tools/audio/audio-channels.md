@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 71433b2fbabd
 ---
 
-# Audio Channels {#audio-channels}
+# Ljudkanaler {#audio-channels}
 
 Konvertera ljud mellan mono- och stereolayouter, eller byt plats på vänster och höger kanal i en stereofil.
 

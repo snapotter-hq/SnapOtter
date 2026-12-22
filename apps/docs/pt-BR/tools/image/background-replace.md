@@ -2,7 +2,7 @@
 description: "Substitua o fundo da imagem por uma cor sólida ou gradiente usando IA."
 i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: b2f2f85d2ce2
+i18n_output_hash: 4ca2a4fd4701
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Substitua o fundo de uma imagem por uma cor sólida ou gradiente. O modelo de IA detecta o objeto, remove o fundo original e compõe o objeto sobre o fundo escolhido.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/background-replace`
 

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 94b3a252b194
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# PDF-paginanummers {#pdf-page-numbers}
 
 Voeg "Pagina N van M"-paginanummers toe aan elke pagina van een PDF.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
@@ -22,12 +22,12 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 | position | string | Nee | `"bc"` | Plaatsing van het paginanummer: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
 | fontSize | integer | Nee | `10` | Lettergrootte in punten (6-24) |
 
-### Position Values {#position-values}
+### Positiewaarden {#position-values}
 
 - `tl` linksboven, `tc` middenboven, `tr` rechtsboven
 - `bl` linksonder, `bc` middenonder, `br` rechtsonder
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Paginanummers worden weergegeven in de indeling "Pagina 1 van 10".
 - Nummers worden aan elke pagina toegevoegd, inclusief eventuele bestaande titel- of omslagpagina's.

@@ -2,29 +2,29 @@
 description: "Trích xuất track phụ đề từ video thành file SRT, WebVTT hoặc ASS."
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: 6e5e2ba151b4
+i18n_output_hash: e985b72fb8dc
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# Trích xuất phụ đề {#extract-subtitles}
 
 Trích xuất track phụ đề nhúng từ một container video và tải xuống dưới dạng file SRT, WebVTT hoặc ASS.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 Nhận multipart form data gồm một file video và một chuỗi JSON `settings` tùy chọn.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Name | Type | Default | Description |
+| Tên | Kiểu | Mặc định | Mô tả |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | Định dạng đầu ra: `srt`, `vtt` (WebVTT) hoặc `ass` |
 
 Track phụ đề đầu tiên tìm thấy trong container video sẽ được trích xuất.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Video phải chứa một track phụ đề nhúng. Nếu không tìm thấy track phụ đề nào, yêu cầu trả về lỗi 400.
 - Nếu video có nhiều track phụ đề, track đầu tiên sẽ được trích xuất.

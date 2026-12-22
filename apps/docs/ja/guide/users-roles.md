@@ -2,7 +2,7 @@
 description: "SnapOtter でユーザー、組み込みおよびカスタムロール、権限、API キー、チーム、セッション、監査ログを管理します。"
 i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 0095119b778f
+i18n_output_hash: 76adafccccb8
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ SnapOtter は 3 つの組み込みロール、17 の細粒度な権限、そし�
 
 初回起動時に SnapOtter はデフォルトの管理者アカウントを作成します。認証情報は環境変数から取得されます:
 
-| Variable | Default | Description |
+| 変数 | デフォルト | 説明 |
 |---|---|---|
 | `DEFAULT_USERNAME` | `admin` | 初期管理者アカウントのユーザー名 |
 | `DEFAULT_PASSWORD` | `admin` | 初期管理者アカウントのパスワード |
@@ -78,7 +78,7 @@ SnapOtter には 3 つの組み込みロールが含まれています。これ�
 
 ## 権限リファレンス {#permissions-reference}
 
-| Permission | Description |
+| パーミッション | 説明 |
 |---|---|
 | `tools:use` | 任意の処理ツールを使用する |
 | `files:own` | 自分のファイルを表示・管理する |
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/roles \
 
 チームはストレージと保持の管理のためにユーザーをグループ化します。初回起動時に `Default` チームが作成されます。
 
-| Field | Type | Description |
+| フィールド | 型 | 説明 |
 |---|---|---|
 | `name` | string | 一意のチーム名（1〜50 文字） |
 | `storageQuota` | number | チームごとのストレージ上限（バイト単位、エンタープライズなしで機能） |

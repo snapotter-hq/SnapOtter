@@ -2,7 +2,7 @@
 description: "Detecta y desenfoca caras automáticamente en imágenes con detección facial por IA para privacidad y anonimización conforme al RGPD."
 i18n_source_hash: b20c3adb62e6
 i18n_provenance: machine
-i18n_output_hash: 37b6af556cc9
+i18n_output_hash: 6ea5dc569eed
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Detecta y desenfoca caras automáticamente en imágenes usando detección facial impulsada por IA (MediaPipe).
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-faces`
 
@@ -18,15 +18,15 @@ Detecta y desenfoca caras automáticamente en imágenes usando detección facial
 
 **Paquete de modelos:** `face-detection` (30-60 MB)
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | file | file | Sí | - | Archivo de imagen (multipart) |
 | blurRadius | number | No | `30` | Radio de desenfoque aplicado a las caras detectadas (1-100) |
 | sensitivity | number | No | `0.5` | Sensibilidad de la detección facial (0-1). Los valores más bajos detectan menos caras con mayor confianza |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
   -F 'settings={"blurRadius":40,"sensitivity":0.3}'
 ```
 
-## Response {#response}
+## Respuesta {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Respuesta inicial (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Progreso (SSE en `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Resultado final (mediante SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -73,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 }
 ```
 
-### No Faces Detected {#no-faces-detected}
+### No se detectan rostros {#no-faces-detected}
 
 Si no se encuentran caras, el resultado incluye una advertencia:
 
@@ -88,7 +88,7 @@ Si no se encuentran caras, el resultado incluye una advertencia:
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Requiere que esté instalado el paquete de modelos `face-detection` (30-60 MB).
 - El formato de salida coincide automáticamente con el de entrada.

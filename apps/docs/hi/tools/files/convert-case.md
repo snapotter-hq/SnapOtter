@@ -2,23 +2,23 @@
 description: "टेक्स्ट को UPPER, lower, Title, Sentence केस और अन्य में बदलें।"
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: 5be92a535de8
+i18n_output_hash: 0b64e43841b7
 i18n_hash_version: 2
 ---
 
-# Convert Case {#convert-case}
+# केस बदलें {#convert-case}
 
 टेक्स्ट पेस्ट करें, केस चुनें और नतीजा कॉपी करें। टेक्स्ट आपके अपने SnapOtter सर्वर पर जाता है और कहीं और नहीं।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 
 multipart form data के बजाय JSON बॉडी स्वीकार करता है, और डाउनलोड के लिए फ़ाइल के बजाय कन्वर्ट किया गया टेक्स्ट लौटाता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Name | Type | Default | Description |
+| नाम | प्रकार | डिफ़ॉल्ट | विवरण |
 |------|------|---------|-------------|
 | `text` | string | (आवश्यक) | कन्वर्ट करने के लिए टेक्स्ट। अधिकतम 1,000,000 अक्षर। |
 | `mode` | string | (आवश्यक) | नीचे दिए गए मोड में से एक। |
@@ -38,7 +38,7 @@ multipart form data के बजाय JSON बॉडी स्वीकार 
 | `snake` | `The quick brown fox` | `the_quick_brown_fox` |
 | `kebab` | `The quick brown fox` | `the-quick-brown-fox` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
   -d '{"text": "the lord of the rings", "mode": "title"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `title` छोटे अंग्रेज़ी शब्दों (a, an, and, of, the, to और इसी तरह के) को छोटे अक्षरों में रखता है, जब तक वे पंक्ति की शुरुआत या अंत में न हों। `capitalized` हर शब्द को कैपिटल करता है।
 - `sentence` टेक्स्ट की शुरुआत में, लाइन ब्रेक के बाद, और `.`, `!`, `?` या `…` के बाद स्पेस आने पर नया वाक्य शुरू करता है, इसलिए `snapotter.com` या `3.5` में आया बिंदु नहीं गिना जाता।

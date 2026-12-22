@@ -6,33 +6,33 @@ i18n_output_hash: ae302d590ad8
 i18n_hash_version: 2
 ---
 
-# Text Overlay {#text-overlay}
+# ซ้อนข้อความ {#text-overlay}
 
 เพิ่มข้อความที่จัดสไตล์แล้วลงบนภาพพร้อมเงาตกกระทบและกล่องพื้นหลังกึ่งโปร่งใสตามต้องการ เหมาะสำหรับหัวเรื่อง คำบรรยาย หรือคำอธิบายบนภาพถ่าย
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/text-overlay`
 
 รับ multipart form data พร้อมไฟล์ภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | ข้อความที่จะซ้อนทับ ไม่มีการจำกัดความยาวแบบตายตัว ขนาดเพย์โหลดการตั้งค่าเป็นขีดจำกัด |
-| fontSize | number | No | `48` | ขนาดฟอนต์เป็นพิกเซล (8 ถึง 200) |
-| color | string | No | `"#FFFFFF"` | สีข้อความในรูปแบบ hex (`#RRGGBB`) |
-| position | string | No | `"bottom"` | ตำแหน่ง: `top`, `center`, `bottom` หรือ `custom` เพื่อวางข้อความที่ `x` และ `y` |
-| x | number | No | `50` | จุดกึ่งกลางแนวนอนของบล็อกข้อความเป็นเปอร์เซ็นต์ของความกว้างภาพ (0 ถึง 100) ใช้เฉพาะเมื่อ `position` เป็น `custom` |
-| y | number | No | `50` | จุดกึ่งกลางแนวตั้งของบล็อกข้อความเป็นเปอร์เซ็นต์ของความสูงภาพ (0 ถึง 100) ใช้เฉพาะเมื่อ `position` เป็น `custom` |
-| wrap | boolean | No | `true` | ตัดข้อความยาวขึ้นบรรทัดใหม่ |
-| maxWidth | number | No | `90` | ความกว้างสูงสุดของบรรทัดที่ตัดขึ้นบรรทัดใหม่ เป็นเปอร์เซ็นต์ของความกว้างภาพ (10 ถึง 100) |
-| backgroundBox | boolean | No | `false` | แสดงสี่เหลี่ยมพื้นหลังกึ่งโปร่งใสด้านหลังข้อความ |
-| backgroundColor | string | No | `"#000000"` | สีกล่องพื้นหลังในรูปแบบ hex (`#RRGGBB`) |
-| shadow | boolean | No | `true` | ใส่เงาตกกระทบด้านหลังข้อความ |
+| text | string | ใช่ | - | ข้อความที่จะซ้อนทับ ไม่มีการจำกัดความยาวแบบตายตัว ขนาดเพย์โหลดการตั้งค่าเป็นขีดจำกัด |
+| fontSize | number | ไม่ | `48` | ขนาดฟอนต์เป็นพิกเซล (8 ถึง 200) |
+| color | string | ไม่ | `"#FFFFFF"` | สีข้อความในรูปแบบ hex (`#RRGGBB`) |
+| position | string | ไม่ | `"bottom"` | ตำแหน่ง: `top`, `center`, `bottom` หรือ `custom` เพื่อวางข้อความที่ `x` และ `y` |
+| x | number | ไม่ | `50` | จุดกึ่งกลางแนวนอนของบล็อกข้อความเป็นเปอร์เซ็นต์ของความกว้างภาพ (0 ถึง 100) ใช้เฉพาะเมื่อ `position` เป็น `custom` |
+| y | number | ไม่ | `50` | จุดกึ่งกลางแนวตั้งของบล็อกข้อความเป็นเปอร์เซ็นต์ของความสูงภาพ (0 ถึง 100) ใช้เฉพาะเมื่อ `position` เป็น `custom` |
+| wrap | boolean | ไม่ | `true` | ตัดข้อความยาวขึ้นบรรทัดใหม่ |
+| maxWidth | number | ไม่ | `90` | ความกว้างสูงสุดของบรรทัดที่ตัดขึ้นบรรทัดใหม่ เป็นเปอร์เซ็นต์ของความกว้างภาพ (10 ถึง 100) |
+| backgroundBox | boolean | ไม่ | `false` | แสดงสี่เหลี่ยมพื้นหลังกึ่งโปร่งใสด้านหลังข้อความ |
+| backgroundColor | string | ไม่ | `"#000000"` | สีกล่องพื้นหลังในรูปแบบ hex (`#RRGGBB`) |
+| shadow | boolean | ไม่ | `true` | ใส่เงาตกกระทบด้านหลังข้อความ |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
   -F 'settings={"text": "Caption", "fontSize": 36, "position": "bottom", "backgroundBox": true, "backgroundColor": "#000000"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - เมื่อใช้ `top`, `center` หรือ `bottom` ข้อความจะจัดกึ่งกลางในแนวนอน ส่วน `top` และ `bottom` จะเว้นระยะจากขอบเท่ากับขนาดฟอนต์
 - เมื่อใช้ `custom` บล็อกจะจัดกึ่งกลางที่ `x` และ `y` และอยู่ภายในภาพเมื่อพอดี

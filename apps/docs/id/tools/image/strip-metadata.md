@@ -9,33 +9,33 @@ i18n_output_hash: 522e570f7a41
 
 Menghapus metadata EXIF, GPS, profil warna ICC, dan XMP dari gambar. Berguna untuk privasi (menghapus koordinat GPS, info kamera) dan mengurangi ukuran file.
 
-## API Endpoints {#api-endpoints}
+## API Endpoint {#api-endpoints}
 
-### Strip Metadata {#strip-metadata}
+### Hapus Metadata {#strip-metadata}
 
 `POST /api/v1/tools/image/strip-metadata`
 
 Memproses gambar dan mengembalikan versi bersih dengan metadata yang dipilih dihapus.
 
-### Inspect Metadata {#inspect-metadata}
+### Inspeksi Metadata {#inspect-metadata}
 
 `POST /api/v1/tools/image/strip-metadata/inspect`
 
 Mengembalikan metadata yang telah diurai sebagai JSON tanpa memodifikasi gambar. Berguna untuk melihat pratinjau metadata apa saja yang ada sebelum dihapus.
 
-## Parameters (Strip) {#parameters-strip}
+## Parameter (Hapus) {#parameters-strip}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| stripExif | boolean | No | `false` | Menghapus data EXIF (pengaturan kamera, tanggal, dll.) |
-| stripGps | boolean | No | `false` | Menghapus data GPS/lokasi saja |
-| stripIcc | boolean | No | `false` | Menghapus profil warna ICC |
-| stripXmp | boolean | No | `false` | Menghapus metadata XMP (Adobe, IPTC) |
-| stripAll | boolean | No | `true` | Menghapus semua metadata sekaligus |
+| stripExif | boolean | Tidak | `false` | Menghapus data EXIF (pengaturan kamera, tanggal, dll.) |
+| stripGps | boolean | Tidak | `false` | Menghapus data GPS/lokasi saja |
+| stripIcc | boolean | Tidak | `false` | Menghapus profil warna ICC |
+| stripXmp | boolean | Tidak | `false` | Menghapus metadata XMP (Adobe, IPTC) |
+| stripAll | boolean | Tidak | `true` | Menghapus semua metadata sekaligus |
 
 Ketika `stripAll` bernilai `true`, itu menggantikan flag individual dan menghapus segalanya.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Menghapus semua metadata:
 
@@ -63,7 +63,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
   -F "file=@photo.jpg"
 ```
 
-## Example Response (Strip) {#example-response-strip}
+## Contoh Respons (Hapus) {#example-response-strip}
 
 ```json
 {
@@ -74,7 +74,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
 }
 ```
 
-## Example Response (Inspect) {#example-response-inspect}
+## Contoh Respons (Periksa) {#example-response-inspect}
 
 ```json
 {
@@ -105,7 +105,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Gambar dienkode ulang dalam format aslinya setelah dihapus. JPEG menggunakan mozjpeg pada kualitas 90, PNG menggunakan level kompresi 9, WebP menggunakan kualitas 85.
 - Menghapus profil ICC dapat menyebabkan pergeseran warna yang halus jika gambar ditandai dengan profil non-sRGB. Gunakan `stripIcc: false` jika akurasi warna penting.

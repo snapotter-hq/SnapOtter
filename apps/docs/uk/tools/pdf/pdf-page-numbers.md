@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 6e8b122c6dc2
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# Нумерація сторінок PDF {#pdf-page-numbers}
 
 Додавайте номери сторінок у форматі «Page N of M» на кожну сторінку PDF.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bc"` | Розміщення номера сторінки: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
-| fontSize | integer | No | `10` | Розмір шрифту в пунктах (6-24) |
+| position | string | Ні | `"bc"` | Розміщення номера сторінки: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
+| fontSize | integer | Ні | `10` | Розмір шрифту в пунктах (6-24) |
 
-### Position Values {#position-values}
+### Значення позиції {#position-values}
 
 - `tl` угорі ліворуч, `tc` угорі по центру, `tr` угорі праворуч
 - `bl` внизу ліворуч, `bc` внизу по центру, `br` внизу праворуч
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Номери сторінок відображаються у форматі «Page 1 of 10».
 - Номери додаються на кожну сторінку, включно з будь-якими наявними титульними або обкладинковими сторінками.

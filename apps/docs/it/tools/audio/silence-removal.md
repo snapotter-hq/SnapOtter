@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 0224e21cff57
 ---
 
-# Silence Removal {#silence-removal}
+# Rimozione Silenzi {#silence-removal}
 
 Rileva e rimuove le sezioni silenziose da un file audio in base a una soglia e a una durata minima configurabili.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 Accetta dati form multipart con un file audio e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | thresholdDb | number | No | `-50` | Soglia di silenzio in dB (da -80 a -20). L'audio al di sotto di questo livello viene considerato silenzio. |
 | minSilenceS | number | No | `0.5` | Durata minima del silenzio in secondi da rimuovere (da 0.1 a 5) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Una soglia più alta (meno negativa) è più aggressiva e rimuove anche i passaggi più silenziosi oltre al silenzio vero e proprio.
 - Aumenta `minSilenceS` per eliminare solo le pause più lunghe mantenendo i brevi intervalli naturali.

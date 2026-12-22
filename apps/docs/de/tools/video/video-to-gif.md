@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 8de2f0e20107
 ---
 
-# Video to GIF {#video-to-gif}
+# Video zu GIF {#video-to-gif}
 
 Einen Videoclip in ein animiertes GIF mit konfigurierbarer Bildrate, Breite, Startzeit und Dauer verwandeln.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-gif`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` entgegen. Dies ist ein asynchroner Endpunkt: Er gibt sofort `202 Accepted` zurück, und der Fortschritt wird per SSE unter `GET /api/v1/jobs/{jobId}/progress` gestreamt.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | Ausgabe-Bildrate (1-30) |
-| width | integer | No | `480` | Ausgabebreite in Pixeln (64-1280). Die Höhe skaliert proportional |
-| startS | number | No | `0` | Startzeit in Sekunden (muss >= 0 sein) |
-| durationS | number | No | `5` | Dauer in Sekunden (über 0, max. 60) |
+| fps | integer | Nein | `12` | Ausgabe-Bildrate (1-30) |
+| width | integer | Nein | `480` | Ausgabebreite in Pixeln (64-1280). Die Höhe skaliert proportional |
+| startS | number | Nein | `0` | Startzeit in Sekunden (muss >= 0 sein) |
+| durationS | number | Nein | `5` | Dauer in Sekunden (über 0, max. 60) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
   -F 'settings={"fps": 15, "width": 320, "startS": 2, "durationS": 8}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Niedrigere Werte für `fps` und `width` erzeugen kleinere GIF-Dateien. Ein 480px breites GIF mit 12 fps ist meist ein guter Kompromiss.
 - Die maximale Dauer beträgt 60 Sekunden. Längere Clips erzeugen sehr große Dateien.

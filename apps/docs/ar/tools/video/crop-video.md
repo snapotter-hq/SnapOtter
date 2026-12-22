@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: c2f4dad8b556
 ---
 
-# Crop Video {#crop-video}
+# اقتصاص الفيديو {#crop-video}
 
 اقتصاص منطقة مستطيلة من الفيديو بتحديد حجم المنطقة وموضعها.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| width | integer | Yes | - | عرض منطقة الاقتصاص بالبكسل (بحد أدنى 16) |
-| height | integer | Yes | - | ارتفاع منطقة الاقتصاص بالبكسل (بحد أدنى 16) |
-| x | integer | No | `0` | الإزاحة الأفقية من الزاوية العلوية اليسرى |
-| y | integer | No | `0` | الإزاحة الرأسية من الزاوية العلوية اليسرى |
+| width | integer | نعم | - | عرض منطقة الاقتصاص بالبكسل (بحد أدنى 16) |
+| height | integer | نعم | - | ارتفاع منطقة الاقتصاص بالبكسل (بحد أدنى 16) |
+| x | integer | لا | `0` | الإزاحة الأفقية من الزاوية العلوية اليسرى |
+| y | integer | لا | `0` | الإزاحة الرأسية من الزاوية العلوية اليسرى |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يجب أن تتسع منطقة الاقتصاص ضمن أبعاد الفيديو. إذا تجاوز `x + width` أو `y + height` حجم المصدر، يُرجع الطلب خطأ 400.
 - الحد الأدنى لحجم الاقتصاص هو 16x16 بكسل.

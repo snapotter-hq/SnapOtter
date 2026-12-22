@@ -2,15 +2,15 @@
 description: "Cắt ảnh sản phẩm chụp studio quanh vật thể và nâng độ phơi sáng cho từng ảnh, dùng tính năng xóa nền bằng AI để cắt."
 i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 461b20c6447a
+i18n_output_hash: 475850a9ae11
 i18n_hash_version: 2
 ---
 
-# Product Photo Finish {#product-photo-finish}
+# Hoàn thiện ảnh sản phẩm {#product-photo-finish}
 
 Tìm vật thể trong ảnh sản phẩm chụp studio, cắt quanh vật thể với một khoảng lề và nâng độ phơi sáng cho từng ảnh. Công cụ này dành cho mọi thứ được chụp trên phông studio trơn: vùng cắt bám theo vật thể chứ không theo nền, nên phông chuyển sắc, bóng đổ mềm và đạo cụ chạm mép khung hình không làm nó sai lệch như Auto Trim của Smart Crop có thể gặp.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/product-photo-finish`
 

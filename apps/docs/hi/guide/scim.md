@@ -2,11 +2,11 @@
 description: "अपने identity provider से SnapOtter में users और groups को sync करने के लिए SCIM 2.0 provisioning सेट करें। Okta, Azure AD / Entra ID, और custom integrations को कवर करता है।"
 i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: 3a40749581a5
+i18n_output_hash: 8b7233cb788d
 i18n_hash_version: 2
 ---
 
-# SCIM Provisioning {#scim-provisioning}
+# SCIM प्रोविज़निंग {#scim-provisioning}
 
 SnapOtter स्वचालित user और group provisioning के लिए SCIM 2.0 (System for Cross-domain Identity Management) लागू करता है। आपका identity provider user accounts को स्वचालित रूप से बना, अपडेट, निष्क्रिय, और पुनः सक्रिय कर सकता है और group memberships को sync कर सकता है।
 
@@ -14,14 +14,14 @@ SnapOtter स्वचालित user और group provisioning के लि�
 SCIM provisioning के लिए `scim` feature वाली एक **enterprise** license आवश्यक है। यह team plan पर उपलब्ध नहीं है। इस feature के बिना, सभी SCIM endpoints (discovery को छोड़कर) 403 लौटाते हैं।
 :::
 
-## Prerequisites {#prerequisites}
+## पूर्वापेक्षाएँ {#prerequisites}
 
 - एक चालू SnapOtter instance जो एक public URL पर पहुँच योग्य हो
 - `scim` feature वाली एक enterprise license key
 - पूर्ण प्रभावी अनुमति सेट के साथ एक अंतर्निहित SnapOtter `admin` खाता। एक प्रत्यायोजित कस्टम भूमिका या एक व्यवस्थापक एपीआई कुंजी जिसमें कोई व्यवस्थापक अनुमति नहीं है, वैश्विक SCIM टोकन उत्पन्न या निरस्त नहीं कर सकता है।
 - आपके identity provider की provisioning settings तक admin access
 
-## Quick start {#quick-start}
+## झटपट शुरुआत {#quick-start}
 
 1. एक SCIM bearer token जनरेट करें:
 
@@ -44,11 +44,11 @@ Response में token होता है। इसे तुरंत सह
    - **Base URL**: `https://photos.example.com/api/v1/scim/v2`
    - **Authentication**: Bearer token (step 1 का token पेस्ट करें)
 
-## Authentication {#authentication}
+## प्रमाणीकरण {#authentication}
 
 SCIM endpoints एक समर्पित Bearer token का उपयोग करते हैं, जो user sessions और API keys से अलग है।
 
-### Generating a token {#generating-a-token}
+### टोकन बनाना {#generating-a-token}
 
 `POST /api/v1/enterprise/scim/token` एक नया SCIM टोकन उत्पन्न करता है। क्योंकि टोकन पूरे इंस्टेंस में उपयोगकर्ताओं को प्रावधानित और परिवर्तित कर सकता है, इस एंडपॉइंट के लिए संपूर्ण प्रभावी व्यवस्थापक अनुमति सेट के साथ अंतर्निहित `admin` भूमिका की आवश्यकता होती है। `users:manage` को कस्टम भूमिका में रखना पर्याप्त नहीं है।
 
@@ -60,28 +60,28 @@ Token plaintext में ठीक एक बार लौटाया जा�
 लीगेसी अपरिवर्तित SCIM टोकन अस्वीकार कर दिए गए हैं। `so_scim_v2_...` टोकन जारी करने वाली रिलीज़ में अपग्रेड करने के बाद, एक नया टोकन जेनरेट करें और प्रावधान फिर से शुरू करने से पहले अपने पहचान प्रदाता को अपडेट करें।
 :::
 
-### Revoking a token {#revoking-a-token}
+### टोकन रद्द करना {#revoking-a-token}
 
 `DELETE /api/v1/enterprise/scim/token` वर्तमान SCIM टोकन को रद्द कर देता है। इसमें टोकन जेनरेशन के समान पूर्ण अंतर्निहित व्यवस्थापक आवश्यकता है।
 
-### Rate limiting {#rate-limiting}
+### दर सीमा {#rate-limiting}
 
 SCIM endpoints प्रति token प्रति मिनट 1000 requests तक rate-limited हैं। इस सीमा से अधिक होने पर HTTP 429 लौटाया जाता है।
 
-## Supported resources {#supported-resources}
+## समर्थित संसाधन {#supported-resources}
 
 | SCIM resource | SnapOtter concept | Create | Read | Update | Delete |
 |---|---|---|---|---|---|
-| User | User account | Yes | Yes | Yes | Soft delete |
-| Group | Team | Yes | Yes | Yes | Yes |
+| User | User account | हाँ | हाँ | हाँ | Soft delete |
+| Group | Team | हाँ | हाँ | हाँ | हाँ |
 
 ::: warning 
 SCIM Groups SnapOtter **teams** से मैप होते हैं, roles से नहीं। SCIM किसी user की role सेट नहीं कर सकता। SCIM के माध्यम से बनाए गए सभी users को `user` role सौंपी जाती है। किसी user की role बदलने के लिए, SnapOtter admin UI का उपयोग करें।
 :::
 
-## User operations {#user-operations}
+## उपयोगकर्ता संचालन {#user-operations}
 
-### Create user {#create-user}
+### उपयोगकर्ता बनाएँ {#create-user}
 
 `POST /api/v1/scim/v2/Users`
 
@@ -89,7 +89,7 @@ SCIM Groups SnapOtter **teams** से मैप होते हैं, roles �
 
 आवश्यक attributes: `userName`। वैकल्पिक: `externalId`, `emails`, `active` (default `true`)।
 
-### List and filter users {#list-and-filter-users}
+### उपयोगकर्ताओं की सूची और फ़िल्टर {#list-and-filter-users}
 
 `GET /api/v1/scim/v2/Users`
 
@@ -102,19 +102,19 @@ Filtering केवल इन attributes पर `eq` (equals) का समर�
 
 अन्य filter operators और attributes HTTP 400 लौटाते हैं।
 
-### Get user {#get-user}
+### उपयोगकर्ता प्राप्त करें {#get-user}
 
 `GET /api/v1/scim/v2/Users/:id`
 
 किसी user को उसके SnapOtter user ID द्वारा एकल रूप में लौटाता है।
 
-### Replace user {#replace-user}
+### उपयोगकर्ता बदलें {#replace-user}
 
 `PUT /api/v1/scim/v2/Users/:id`
 
 user के attributes को बदल देता है। `userName`, `externalId`, `emails`, और `active` का समर्थन करता है। `userName` और `externalId` दोनों को अन्य SCIM users के साथ conflicts के लिए जाँचा जाता है। किसी अन्य user द्वारा पहले से रखा गया username 409 के साथ `detail: "userName already taken"` लौटाता है; किसी अन्य user द्वारा पहले से रखा गया `externalId` 409 के साथ `detail: "externalId already assigned to another user"` लौटाता है। दोनों में `scimType: "uniqueness"` होता है।
 
-### Patch user {#patch-user}
+### उपयोगकर्ता में आंशिक बदलाव करें {#patch-user}
 
 `PATCH /api/v1/scim/v2/Users/:id`
 
@@ -130,7 +130,7 @@ SCIM PatchOp का उपयोग करके आंशिक अपडेट
 
 Valueless `replace` operations (जहाँ value एक object है जिसमें `path` नहीं है) भी समर्थित हैं, keys `userName`, `externalId`, `emails`, और `active` के साथ।
 
-### Deactivate user (soft delete) {#deactivate-user-soft-delete}
+### उपयोगकर्ता निष्क्रिय करें (सॉफ़्ट डिलीट) {#deactivate-user-soft-delete}
 
 `DELETE /api/v1/scim/v2/Users/:id`
 
@@ -143,7 +143,7 @@ SnapOtter SCIM के माध्यम से users को hard-delete नह�
 
 user अब log in नहीं कर सकता या किसी API key का उपयोग नहीं कर सकता। उनका data (files, history) बरकरार रहता है।
 
-### Reactivate user {#reactivate-user}
+### उपयोगकर्ता फिर से सक्रिय करें {#reactivate-user}
 
 पहले से निष्क्रिय किए गए user को पुनः सक्रिय करने के लिए, एक `PUT` या `PATCH` request भेजें, जिसमें `active: true` हो। SnapOtter deactivation से पहले की मूल role को पुनर्स्थापित करता है (जैसे `disabled:editor` फिर से `editor` बन जाता है)। यदि मूल role निर्धारित नहीं की जा सकती, तो यह `user` पर वापस आ जाती है।
 
@@ -167,52 +167,52 @@ user अब log in नहीं कर सकता या किसी API key 
 ```
 :::
 
-## Group operations {#group-operations}
+## समूह संचालन {#group-operations}
 
 SCIM Groups SnapOtter teams से मैप होते हैं। एक group बनाने से एक team बनती है। Group membership नियंत्रित करती है कि कोई user किस team से संबंधित है।
 
-### Create group {#create-group}
+### समूह बनाएँ {#create-group}
 
 `POST /api/v1/scim/v2/Groups`
 
 आवश्यक: `displayName`। वैकल्पिक: `members` (`{ value: userId }` का array)।
 
-### List and filter groups {#list-and-filter-groups}
+### समूहों की सूची और फ़िल्टर {#list-and-filter-groups}
 
 `GET /api/v1/scim/v2/Groups`
 
 Filtering केवल `displayName eq "..."` का समर्थन करती है। `startIndex` और `count` के साथ paginated (अधिकतम 200 results प्रति page)।
 
-### Get group {#get-group}
+### समूह प्राप्त करें {#get-group}
 
 `GET /api/v1/scim/v2/Groups/:id`
 
-### Replace group {#replace-group}
+### समूह बदलें {#replace-group}
 
 `PUT /api/v1/scim/v2/Groups/:id`
 
 group name और पूरी membership सूची को बदल देता है। नई सूची में न होने वाले मौजूदा members को Default team में स्थानांतरित कर दिया जाता है।
 
-### Patch group {#patch-group}
+### समूह में आंशिक बदलाव करें {#patch-group}
 
 `PATCH /api/v1/scim/v2/Groups/:id`
 
 इन operations का समर्थन करता है:
 
-| Operation | Path | Effect |
+| Operation | पथ | Effect |
 |---|---|---|
 | `add` | `members` | users को team में जोड़ता है |
 | `remove` | `members[value eq "userId"]` | user को Default team में स्थानांतरित करता है |
 | `replace` | `displayName` | team का नाम बदलता है |
 | `replace` | `members` | सभी members को बदल देता है (हटाए गए members Default team में चले जाते हैं) |
 
-### Delete group {#delete-group}
+### समूह हटाएँ {#delete-group}
 
 `DELETE /api/v1/scim/v2/Groups/:id`
 
 team को हटा देता है। हटाई गई team के सभी members को Default team में स्थानांतरित कर दिया जाता है। users को निष्क्रिय या हटाया नहीं जाता।
 
-## IdP setup {#idp-setup}
+## IdP सेटअप {#idp-setup}
 
 ### Okta {#okta}
 
@@ -241,11 +241,11 @@ team को हटा देता है। हटाई गई team के स
 
 Azure एक निश्चित sync cycle पर users और groups को provision करता है (आमतौर पर हर 40 मिनट में)।
 
-## Discovery endpoints {#discovery-endpoints}
+## डिस्कवरी एंडपॉइंट {#discovery-endpoints}
 
 ये तीन endpoints authentication के बिना उपलब्ध हैं और SCIM server की क्षमताओं का वर्णन करते हैं:
 
-| Endpoint | Description |
+| Endpoint | विवरण |
 |---|---|
 | `GET /api/v1/scim/v2/ServiceProviderConfig` | Server capabilities और supported features |
 | `GET /api/v1/scim/v2/Schemas` | User और Group schema definitions |
@@ -255,14 +255,14 @@ Azure एक निश्चित sync cycle पर users और groups को 
 
 | Feature | Supported |
 |---|---|
-| Patch | Yes |
-| Bulk | No |
+| Patch | हाँ |
+| Bulk | नहीं |
 | Filter | Yes (अधिकतम 200 results, केवल `eq` operator) |
-| Change password | No |
-| Sort | No |
-| ETag | No |
+| Change password | नहीं |
+| Sort | नहीं |
+| ETag | नहीं |
 
-## Limitations {#limitations}
+## सीमाएँ {#limitations}
 
 - **Filtering**: केवल `eq` operator समर्थित है। Complex filters, `and`/`or` operators, `co` (contains), और `sw` (starts with) लागू नहीं किए गए हैं।
 - **Bulk operations**: समर्थित नहीं।
@@ -272,7 +272,7 @@ Azure एक निश्चित sync cycle पर users और groups को 
 - **One token**: एक समय में केवल एक SCIM token सक्रिय हो सकता है। यदि कई IdPs को SCIM access की आवश्यकता है, तो उन्हें token साझा करना होगा।
 - **Groups are teams**: SCIM Groups teams के अनुरूप होते हैं, roles या permission groups के नहीं।
 
-## Troubleshooting {#troubleshooting}
+## समस्या निवारण {#troubleshooting}
 
 ### 403 "SCIM provisioning requires an enterprise license with the scim feature" {#_403-scim-provisioning-requires-an-enterprise-license-with-the-scim-feature}
 
@@ -300,7 +300,7 @@ update (`PUT` या `PATCH`) उस field का नाम बताता ह�
 
 IdP प्रति मिनट 1000 से अधिक requests भेज रहा है। यह आमतौर पर एक बड़े प्रारंभिक sync के दौरान होता है। अधिकांश IdPs rate limit window रीसेट होने के बाद स्वचालित रूप से पुनः प्रयास करते हैं। यदि समस्या बनी रहती है, तो अपने IdP का provisioning sync interval जाँचें।
 
-### Users deprovisioned but not removed from the UI {#users-deprovisioned-but-not-removed-from-the-ui}
+### डीप्रोविज़न किए गए उपयोगकर्ता UI से नहीं हटे {#users-deprovisioned-but-not-removed-from-the-ui}
 
 SCIM DELETE एक soft deactivation है। निष्क्रिय किए गए users अभी भी admin user सूची में disabled status के साथ दिखाई देते हैं। यह डिज़ाइन के अनुसार है ताकि उनका data संरक्षित रहे। उनकी role `disabled:<original-role>` के रूप में दिखाई देती है।
 

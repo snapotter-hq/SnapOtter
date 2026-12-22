@@ -2,7 +2,7 @@
 description: "Cắt chữ ký theo vùng mực, đặt khung pixel chính xác và giữ dung lượng dưới giới hạn KB."
 i18n_source_hash: 5fefbe282325
 i18n_provenance: machine
-i18n_output_hash: 4d55d29ab495
+i18n_output_hash: 24593a582325
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Biến ảnh chụp hoặc bản quét chữ ký thành một ảnh sạch, đúng kích thước cho biểu mẫu trực tuyến. Công cụ phân ngưỡng bản quét thành mực và giấy, cắt phần lề trống, đặt mực vừa vào khung bạn chọn, rồi nén kết quả dưới giới hạn dung lượng.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/signature-for-forms`
 
@@ -18,14 +18,14 @@ Nhận dữ liệu biểu mẫu multipart gồm một tệp ảnh và một trư
 
 ## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `140` | Chiều rộng của khung chữ ký tính bằng pixel |
-| height | integer | No | `60` | Chiều cao của khung chữ ký tính bằng pixel |
-| background | string | No | `"white"` | `white` giữ nền trắng không trong suốt; `transparent` chỉ giữ mực và buộc đầu ra là PNG |
-| format | string | No | `"png"` | `png` hoặc `jpeg`. Nền trong suốt luôn trả về PNG |
-| maxSizeKb | number | No | `10` | Dung lượng tệp lớn nhất mà công cụ được trả về, tính bằng KB (1 KB = 1000 byte), tối đa 10240 |
-| threshold | integer | No | `180` | Ngưỡng cắt từ 1 đến 254. Các pixel tối hơn mức này được tính là mực |
+| width | integer | Không | `140` | Chiều rộng của khung chữ ký tính bằng pixel |
+| height | integer | Không | `60` | Chiều cao của khung chữ ký tính bằng pixel |
+| background | string | Không | `"white"` | `white` giữ nền trắng không trong suốt; `transparent` chỉ giữ mực và buộc đầu ra là PNG |
+| format | string | Không | `"png"` | `png` hoặc `jpeg`. Nền trong suốt luôn trả về PNG |
+| maxSizeKb | number | Không | `10` | Dung lượng tệp lớn nhất mà công cụ được trả về, tính bằng KB (1 KB = 1000 byte), tối đa 10240 |
+| threshold | integer | Không | `180` | Ngưỡng cắt từ 1 đến 254. Các pixel tối hơn mức này được tính là mực |
 
 ### Công cụ làm gì {#what-the-tool-does}
 

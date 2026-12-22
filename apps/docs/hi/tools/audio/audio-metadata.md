@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: a68733a6d7d7
 ---
 
-# Audio Metadata {#audio-metadata}
+# ऑडियो मेटाडेटा {#audio-metadata}
 
 audio मेटाडेटा टैग जैसे title, artist, और album (ID3 और समान टैग फ़ॉर्मैट) देखें, संपादित करें, या हटाएँ।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/audio-metadata`
 
 एक audio फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| strip | boolean | No | `false` | सभी मौजूदा मेटाडेटा टैग हटाएँ |
-| title | string | No | - | title टैग सेट करें (अधिकतम 500 अक्षर) |
-| artist | string | No | - | artist टैग सेट करें (अधिकतम 500 अक्षर) |
-| album | string | No | - | album टैग सेट करें (अधिकतम 500 अक्षर) |
+| strip | boolean | नहीं | `false` | सभी मौजूदा मेटाडेटा टैग हटाएँ |
+| title | string | नहीं | - | title टैग सेट करें (अधिकतम 500 अक्षर) |
+| artist | string | नहीं | - | artist टैग सेट करें (अधिकतम 500 अक्षर) |
+| album | string | नहीं | - | album टैग सेट करें (अधिकतम 500 अक्षर) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 मेटाडेटा टैग संपादित करें:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/audio-metadata \
   -F 'settings={"strip": true}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/audio-metadata \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - रिस्पॉन्स में container फ़ॉर्मैट, duration, bitrate, और मौजूदा टैग के साथ एक `metadata` ऑब्जेक्ट शामिल होता है।
 - जब `strip` `true` होता है, तो सभी टैग फ़ील्ड नज़रअंदाज़ किए जाते हैं और हर मौजूदा टैग हटा दिया जाता है।

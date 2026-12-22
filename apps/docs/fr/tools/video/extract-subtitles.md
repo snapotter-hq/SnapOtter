@@ -2,29 +2,29 @@
 description: "Extrait la piste de sous-titres d'une vidéo sous forme de fichier SRT, WebVTT ou ASS."
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: d090a4dd74ba
+i18n_output_hash: d5741b44c853
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# Extraire les sous-titres {#extract-subtitles}
 
 Extrait la piste de sous-titres intégrée d'un conteneur vidéo et la télécharge sous forme de fichier SRT, WebVTT ou ASS.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et une chaîne JSON `settings` facultative.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Name | Type | Default | Description |
+| Nom | Type | Par défaut | Description |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | Format de sortie : `srt`, `vtt` (WebVTT) ou `ass` |
 
 La première piste de sous-titres trouvée dans le conteneur vidéo est extraite.
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - La vidéo doit contenir une piste de sous-titres intégrée. Si aucune piste de sous-titres n'est trouvée, la requête renvoie une erreur 400.
 - Si la vidéo comporte plusieurs pistes de sous-titres, la première est extraite.

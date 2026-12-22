@@ -9,7 +9,7 @@ i18n_output_hash: 477c07b546cd
 
 Divida um arquivo CSV ou TSV grande em arquivos menores por contagem de linhas. Retorna um arquivo ZIP contendo as partes.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/files/split-csv`
 

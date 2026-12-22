@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 772a5e405a9d
 ---
 
-# Ringtone Maker {#ringtone-maker}
+# Ringsignalsskapare {#ringtone-maker}
 
 Skapa ett ringsignalklipp (.m4r) från valfri ljudfil genom att välja en starttid och längd.
 

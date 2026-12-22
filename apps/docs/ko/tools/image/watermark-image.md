@@ -5,32 +5,32 @@ i18n_provenance: human
 i18n_output_hash: 86c2a20d62be
 ---
 
-# Image Watermark {#image-watermark}
+# 이미지 워터마크 {#image-watermark}
 
 로고나 보조 이미지를 기본 이미지에 워터마크로 오버레이합니다. 워터마크는 기본 이미지 너비에 상대적으로 크기가 조정되며 모서리 또는 중앙에 배치됩니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-image`
 
 **두 개**의 이미지 파일과 JSON `settings` 필드를 담은 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bottom-right"` | 워터마크 배치: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
-| opacity | number | No | `50` | 워터마크 불투명도 백분율 (0 ~ 100) |
-| scale | number | No | `25` | 메인 이미지 너비에 대한 워터마크 너비 백분율 (1 ~ 100) |
+| position | string | 아니요 | `"bottom-right"` | 워터마크 배치: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| opacity | number | 아니요 | `50` | 워터마크 불투명도 백분율 (0 ~ 100) |
+| scale | number | 아니요 | `25` | 메인 이미지 너비에 대한 워터마크 너비 백분율 (1 ~ 100) |
 
-### File Fields {#file-fields}
+### 파일 필드 {#file-fields}
 
-| Field Name | Required | Description |
+| Field Name | 필수 | 설명 |
 |------------|----------|-------------|
-| file | Yes | 메인/기본 이미지 |
-| watermark | Yes | 워터마크/로고 이미지 |
+| file | 예 | 메인/기본 이미지 |
+| watermark | 예 | 워터마크/로고 이미지 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
   -F 'settings={"position": "bottom-right", "opacity": 60, "scale": 20}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 두 이미지 모두 검증되고 디코딩됩니다(HEIC, RAW, PSD, SVG 지원).
 - 워터마크는 너비가 메인 이미지 너비의 `scale`%가 되도록 비례적으로 리사이즈됩니다.

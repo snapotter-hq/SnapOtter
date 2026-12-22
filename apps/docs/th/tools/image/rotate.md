@@ -2,7 +2,7 @@
 description: "หมุนรูปภาพในมุมใดก็ได้และพลิกในแนวนอนหรือแนวตั้ง"
 i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: 078d2a620f50
+i18n_output_hash: 34b26cfe90f7
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 หมุนรูปภาพในมุมใดก็ได้ และ/หรือพลิกในแนวนอนหรือแนวตั้ง การหมุนและการพลิกสามารถทำร่วมกันในคำขอเดียวได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/rotate`
 
 รับ multipart form data พร้อมไฟล์รูปภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| angle | number | No | `0` | มุมการหมุนเป็นองศา (ตามเข็มนาฬิกา) รับค่าตัวเลขใดก็ได้ |
-| horizontal | boolean | No | `false` | พลิกรูปภาพในแนวนอน (สะท้อนกระจก) |
-| vertical | boolean | No | `false` | พลิกรูปภาพในแนวตั้ง |
-| transparent | boolean | No | `false` | เติมความโปร่งใสให้มุมที่เกิดจากการหมุนที่ไม่ใช่มุมฉาก เฉพาะรูปแบบ PNG, WebP, AVIF, TIFF และ JXL เท่านั้นที่เก็บช่องอัลฟาได้ ส่วน JPEG และ GIF ยังเป็นสีดำทึบ สีพื้นหลังที่ระบุไว้อย่างชัดเจนยังคงมีความสำคัญกว่า |
+| angle | number | ไม่ | `0` | มุมการหมุนเป็นองศา (ตามเข็มนาฬิกา) รับค่าตัวเลขใดก็ได้ |
+| horizontal | boolean | ไม่ | `false` | พลิกรูปภาพในแนวนอน (สะท้อนกระจก) |
+| vertical | boolean | ไม่ | `false` | พลิกรูปภาพในแนวตั้ง |
+| transparent | boolean | ไม่ | `false` | เติมความโปร่งใสให้มุมที่เกิดจากการหมุนที่ไม่ใช่มุมฉาก เฉพาะรูปแบบ PNG, WebP, AVIF, TIFF และ JXL เท่านั้นที่เก็บช่องอัลฟาได้ ส่วน JPEG และ GIF ยังเป็นสีดำทึบ สีพื้นหลังที่ระบุไว้อย่างชัดเจนยังคงมีความสำคัญกว่า |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 หมุน 90 องศาตามเข็มนาฬิกา:
 
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
   -F 'settings={"angle": 45, "vertical": true}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - การหมุนจะถูกใช้ก่อน แล้วจึงเป็นการพลิก
 - การหมุนที่ไม่ใช่ 90 องศา (เช่น 45 องศา) จะขยายผืนภาพให้พอดีกับรูปภาพที่หมุนแล้ว มุมที่เปิดออกจะโปร่งใสเมื่อ `transparent` เป็น true และรูปแบบเอาต์พุตมีช่องอัลฟา (PNG, WebP, AVIF, TIFF, JXL) ส่วน JPEG และ GIF ยังคงมีมุมสีดำทึบ

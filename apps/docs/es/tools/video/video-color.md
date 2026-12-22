@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: a1440b59a23a
 ---
 
-# Video Color {#video-color}
+# Color de vídeo {#video-color}
 
 Ajusta el brillo, el contraste, la saturación y la corrección de gamma de un vídeo.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | brightness | number | No | `0` | Ajuste de brillo (-1 a 1) |
 | contrast | number | No | `1` | Multiplicador de contraste (0-4) |
 | saturation | number | No | `1` | Multiplicador de saturación (0-3). Ponlo en 0 para escala de grises |
 | gamma | number | No | `1` | Corrección de gamma (0.1-10) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Todos los valores en sus predeterminados (brillo 0, contraste 1, saturación 1, gamma 1) no producen ningún cambio.
 - Establecer la saturación en `0` convierte el vídeo a escala de grises.

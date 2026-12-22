@@ -2,7 +2,7 @@
 description: "21 idiomas suportados e como criar ou aprimorar traduções para o SnapOtter usando o sistema de i18n reforçado por TypeScript."
 i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 82b10068966e
+i18n_output_hash: 209aced57441
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ O SnapOtter já vem com 21 idiomas prontos para uso. O sistema de i18n usa um ru
 
 ## Idiomas suportados {#supported-languages}
 
-| Code | Language | Native Name | Direction |
+| Código | Language | Native Name | Direction |
 |------|----------|-------------|-----------|
 | `en` | Inglês | English | LTR |
 | `zh-CN` | Chinês (Simplificado) | 简体中文 | LTR |
@@ -169,7 +169,7 @@ DEFAULT_LOCALE: "de"  # German as the default for all new users
 
 ## Referência de arquivos {#file-reference}
 
-| File | Purpose |
+| File | Finalidade |
 |------|---------|
 | `packages/shared/src/i18n/en.ts` | Strings em inglês (locale de referência, ~1500 chaves) |
 | `packages/shared/src/i18n/index.ts` | `SUPPORTED_LOCALES`, `loadTranslations()`, exportações de tipos |

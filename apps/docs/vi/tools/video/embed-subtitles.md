@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 0c0843db5789
 ---
 
-# Embed Subtitles {#embed-subtitles}
+# Nhúng phụ đề {#embed-subtitles}
 
 Ghép một file phụ đề vào container video dưới dạng track phụ đề mềm mà người xem có thể bật hoặc tắt.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/embed-subtitles`
 
 Nhận multipart form data gồm một file video và một file phụ đề, cùng với một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| language | string | No | `"eng"` | Mã ngôn ngữ ISO 639-2/B (3 chữ cái thường, ví dụ `"eng"`, `"fra"`, `"deu"`) |
+| language | string | Không | `"eng"` | Mã ngôn ngữ ISO 639-2/B (3 chữ cái thường, ví dụ `"eng"`, `"fra"`, `"deu"`) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
   -F 'settings={"language": "fra"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Tải lên hai file: file đầu tiên phải là video, file thứ hai phải là file phụ đề (.srt, .vtt hoặc .ass).
 - Phụ đề nhúng (mềm) có thể được người xem bật/tắt trong trình phát media của họ. Để có phụ đề luôn hiển thị vĩnh viễn, hãy dùng công cụ Burn Subtitles.

@@ -2,7 +2,7 @@
 description: "Organiza varias páginas de PDF por hoja (2 por hoja, 4 por hoja, etc.)."
 i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: 5995a2535a9c
+i18n_output_hash: 462bc1fc6254
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Organiza varias páginas por hoja para ahorrar papel al imprimir, como los diseños de 2 por hoja o 4 por hoja.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/nup-pdf`
 
 Acepta datos de formulario multipart con un archivo PDF y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Acepta datos de formulario multipart con un archivo PDF y un campo JSON `setting
 | border | boolean | No | `true` | Dibuja un borde alrededor de cada página. Establécelo en `false` para imprimir sin las líneas entre páginas |
 | margin | number | No | `0` | Espacio alrededor de cada página organizada, en puntos (0-72). `0` mantiene el diseño predeterminado |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
   -F 'settings={"perSheet": 4}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Las páginas se organizan en orden de lectura (de izquierda a derecha, de arriba abajo).
 - El tamaño de la página de salida coincide con el original; las páginas individuales se reducen para ajustarse a la cuadrícula.

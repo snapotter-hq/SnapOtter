@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 43e1f6049aa4
 ---
 
-# SVG to Raster {#svg-to-raster}
+# SVGからラスター {#svg-to-raster}
 
 SVGファイルを、カスタム解像度とDPIでラスター画像フォーマット（PNG、JPEG、WebP、AVIF、TIFF、GIF、HEIF、JXL）に変換します。複数のSVGのバッチ変換にも対応します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster`
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | 目標の幅（ピクセル、1〜65536）。片方の寸法のみ設定した場合はアスペクト比を維持します。 |
-| height | integer | No | - | 目標の高さ（ピクセル、1〜65536）。片方の寸法のみ設定した場合はアスペクト比を維持します。 |
-| dpi | integer | No | 300 | レンダリングDPI。ラスタライズの基準となる密度を制御します（36〜2400） |
-| quality | number | No | 90 | 非可逆フォーマットの出力品質（1〜100） |
-| backgroundColor | string | No | `"#00000000"` | 背景色（16進、6文字または8文字。8文字はアルファを含む） |
-| outputFormat | string | No | `"png"` | 出力フォーマット: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heif`, `jxl` |
+| width | integer | いいえ | - | 目標の幅（ピクセル、1〜65536）。片方の寸法のみ設定した場合はアスペクト比を維持します。 |
+| height | integer | いいえ | - | 目標の高さ（ピクセル、1〜65536）。片方の寸法のみ設定した場合はアスペクト比を維持します。 |
+| dpi | integer | いいえ | 300 | レンダリングDPI。ラスタライズの基準となる密度を制御します（36〜2400） |
+| quality | number | いいえ | 90 | 非可逆フォーマットの出力品質（1〜100） |
+| backgroundColor | string | いいえ | `"#00000000"` | 背景色（16進、6文字または8文字。8文字はアルファを含む） |
+| outputFormat | string | いいえ | `"png"` | 出力フォーマット: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heif`, `jxl` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
   -F 'settings={"width":1024,"dpi":300,"outputFormat":"png","backgroundColor":"#FFFFFF"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -44,19 +44,19 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
 }
 ```
 
-## Batch Endpoint {#batch-endpoint}
+## バッチエンドポイント {#batch-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster/batch`
 
 1回のリクエストで複数のSVGファイルを変換します。ZIPアーカイブを返します。
 
-### Additional Batch Parameters {#additional-batch-parameters}
+### バッチの追加パラメータ {#additional-batch-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| clientJobId | string | No | - | 進捗追跡用にクライアントが指定する任意のジョブID（最大128文字） |
+| clientJobId | string | いいえ | - | 進捗追跡用にクライアントが指定する任意のジョブID（最大128文字） |
 
-### Batch Example Request {#batch-example-request}
+### バッチのリクエスト例 {#batch-example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster/batch \
@@ -66,14 +66,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster/batch \
   -F 'settings={"width":512,"outputFormat":"png","dpi":150}'
 ```
 
-### Batch Response {#batch-response}
+### バッチのレスポンス {#batch-response}
 
 バッチエンドポイントは、以下のヘッダーとともにZIPファイルを直接ストリーミングします:
 - `Content-Type: application/zip`
 - `X-Job-Id: <jobId>`
 - `X-File-Results: <url-encoded JSON mapping of index to filename>`
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - SVGおよびSVGZファイルのみを受け付けます（拡張子だけでなく内容も検証します）。SVGZは自動的に展開されます。
 - SVGの内容は、XSSや外部リソースの読み込みを防ぐため、レンダリング前にサニタイズされます。

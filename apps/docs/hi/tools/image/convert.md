@@ -2,7 +2,7 @@
 description: "AVIF, JXL, और HEIC जैसे आधुनिक फ़ॉर्मेट सहित छवियों को फ़ॉर्मेट के बीच परिवर्तित करें।"
 i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: 4a3ce51f4dad
+i18n_output_hash: da8934cd975a
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 छवियों को फ़ॉर्मेट के बीच परिवर्तित करें। सामान्य वेब फ़ॉर्मेट के साथ-साथ HEIC, JXL, BMP, ICO, JP2, QOI, और PSD जैसे विशेष फ़ॉर्मेट का समर्थन करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/convert`
 
 एक छवि फ़ाइल और एक JSON `settings` फ़ील्ड के साथ मल्टीपार्ट फ़ॉर्म डेटा स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | लक्षित फ़ॉर्मेट: `jpg`, `png`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl`, `bmp`, `ico`, `jp2`, `qoi`, `psd`, `ppm`, `eps`, `tga` |
-| quality | number | No | - | आउटपुट गुणवत्ता (1-100)। jpg, webp, avif, heic जैसे हानिकर फ़ॉर्मेट पर लागू होती है। |
+| format | string | हाँ | - | लक्षित फ़ॉर्मेट: `jpg`, `png`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl`, `bmp`, `ico`, `jp2`, `qoi`, `psd`, `ppm`, `eps`, `tga` |
+| quality | number | नहीं | - | आउटपुट गुणवत्ता (1-100)। jpg, webp, avif, heic जैसे हानिकर फ़ॉर्मेट पर लागू होती है। |
 
-## Supported Output Formats {#supported-output-formats}
+## समर्थित आउटपुट फ़ॉर्मेट {#supported-output-formats}
 
-| Format | Type | Notes |
+| Format | प्रकार | नोट्स |
 |--------|------|-------|
 | jpg | Lossy | JPEG, सर्वोत्तम संगतता |
 | png | Lossless | पारदर्शिता का समर्थन करता है |
@@ -44,7 +44,7 @@ i18n_hash_version: 2
 | eps | Vector | Encapsulated PostScript |
 | tga | Lossless | Targa छवि फ़ॉर्मेट |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 WebP में परिवर्तित करें:
 
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
   -F 'settings={"format": "png"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -75,7 +75,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - आउटपुट फ़ाइलनाम एक्सटेंशन स्वचालित रूप से लक्षित फ़ॉर्मेट से मेल खाने के लिए अद्यतन किया जाता है।
 - एनिमेटेड GIF या WebP में हर फ़्रेम सुरक्षित रहता है, जब लक्ष्य GIF, WebP या AVIF हो। एनिमेटेड AVIF को FFmpeg से एन्कोड किया जाता है। अन्य लक्ष्यों के लिए पहला फ़्रेम लिया जाता है।

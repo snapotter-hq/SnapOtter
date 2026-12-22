@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 98391c164b73
 ---
 
-# Silence Removal {#silence-removal}
+# साइलेंस रिमूवल {#silence-removal}
 
 एक कॉन्फ़िगर करने योग्य थ्रेशोल्ड और न्यूनतम अवधि के आधार पर किसी ऑडियो फ़ाइल से मौन खंडों का पता लगाएं और उन्हें हटाएं।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 एक ऑडियो फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| thresholdDb | number | No | `-50` | dB में मौन थ्रेशोल्ड (-80 से -20)। इस स्तर से नीचे का ऑडियो मौन माना जाता है। |
-| minSilenceS | number | No | `0.5` | हटाने के लिए सेकंड में न्यूनतम मौन अवधि (0.1 से 5) |
+| thresholdDb | number | नहीं | `-50` | dB में मौन थ्रेशोल्ड (-80 से -20)। इस स्तर से नीचे का ऑडियो मौन माना जाता है। |
+| minSilenceS | number | नहीं | `0.5` | हटाने के लिए सेकंड में न्यूनतम मौन अवधि (0.1 से 5) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - एक अधिक (कम ऋणात्मक) थ्रेशोल्ड ज़्यादा आक्रामक होता है और वास्तविक मौन के साथ-साथ शांत हिस्सों को भी हटा देता है।
 - केवल लंबे विरामों को हटाने और छोटे प्राकृतिक अंतरालों को बनाए रखने के लिए `minSilenceS` बढ़ाएं।

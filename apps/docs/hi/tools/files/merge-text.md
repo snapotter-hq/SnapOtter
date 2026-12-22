@@ -2,7 +2,7 @@
 description: "अपनी चुनी हुई क्रम में कई टेक्स्ट, Markdown या ईमेल फ़ाइलों को एक में जोड़ें।"
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: 0efc4d462c77
+i18n_output_hash: 3a8033bf0b02
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 कई टेक्स्ट, Markdown या ईमेल फ़ाइलों को एक ही फ़ाइल में जोड़ें। फ़ाइलें अपलोड के क्रम में जोड़ी जाती हैं, इसलिए क्रम महत्वपूर्ण होने पर चलाने से पहले फ़ाइल सूची में उन्हें फिर से क्रमबद्ध करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-text`
 
 दो या अधिक टेक्स्ट फ़ाइलों और वैकल्पिक `settings` JSON स्ट्रिंग वाला multipart फ़ॉर्म डेटा स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Default | Description |
+| पैरामीटर | प्रकार | डिफ़ॉल्ट | विवरण |
 |-----------|------|---------|-------------|
 | `separator` | string | `"blank-line"` | फ़ाइलों के बीच क्या रखा जाए: `"blank-line"`, `"rule"` (`---` पंक्ति) या `"filename-heading"` (हर फ़ाइल का नाम शीर्षक के रूप में) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
   -F 'settings={"separator":"filename-heading"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `.txt`, `.md`, `.markdown`, `.csv`, `.log` और `.eml` फ़ाइलें स्वीकार करता है, प्रति अनुरोध 2 से 50 के बीच।
 - हर टेक्स्ट फ़ाइल UTF-8 टेक्स्ट होनी चाहिए। बाइनरी या गैर-UTF-8 टेक्स्ट फ़ाइल अस्वीकार कर दी जाती है और त्रुटि में उसका नाम दिखता है।

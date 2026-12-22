@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 8773bef48ae7
 ---
 
-# Fade Audio {#fade-audio}
+# Audio faden {#fade-audio}
 
 Voeg fade-in- en fade-out-effecten toe aan het begin en einde van een audiobestand.
 

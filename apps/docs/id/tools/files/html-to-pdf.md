@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 8ea754992c7f
 ---
 
-# HTML to PDF {#html-to-pdf}
+# HTML ke PDF {#html-to-pdf}
 
 Konversi file HTML menjadi dokumen PDF yang tergaya. Sumber daya jarak jauh (gambar eksternal, stylesheet, skrip) dinonaktifkan demi privasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/html-to-pdf`
 
 Menerima multipart form data berisi file HTML.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Tool ini tidak memiliki parameter yang dapat dikonfigurasi. Unggah file HTML dan file tersebut akan dikonversi ke PDF.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
   -F "file=@page.html"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.html`, `.htm`.
 - Sumber daya jarak jauh (gambar, stylesheet, skrip yang dirujuk via URL) tidak diambil demi privasi dan keamanan.

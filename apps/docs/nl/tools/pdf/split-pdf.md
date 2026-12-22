@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: ed6456076bd6
 ---
 
-# Split PDF {#split-pdf}
+# PDF splitsen {#split-pdf}
 
 Extraheer een reeks pagina's naar een nieuwe PDF, of splits een document in stukken van N pagina's.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
@@ -23,7 +23,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 | range | string | Wanneer mode `range` is | - | Paginabereik in qpdf-syntaxis, bijv. `"1-5,8,10-z"` |
 | everyN | integer | Wanneer mode `every` is | - | Splitsen in stukken van N pagina's (1-500) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 Specifieke pagina's extraheren:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - In de modus `range` wordt een enkele PDF met de geselecteerde pagina's teruggegeven.
 - In de modus `every` is het resultaat een ZIP-archief met de afzonderlijke delen.

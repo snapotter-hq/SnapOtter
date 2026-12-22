@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: a166fd66890e
 ---
 
-# Replace Audio {#replace-audio}
+# Audio ersetzen {#replace-audio}
 
 Die Audiospur eines Videos durch eine Audiodatei ersetzen. Laden Sie sowohl ein Video als auch eine Audiodatei hoch.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 Nimmt Multipart-Formulardaten mit genau zwei Dateien entgegen: einer Videodatei, gefolgt von einer Audiodatei.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine Einstellungsparameter. Laden Sie eine Videodatei und eine Audiodatei als zwei `file`-Teile hoch.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Es müssen genau zwei Dateien hochgeladen werden: Die erste muss ein Video sein, die zweite eine Audiodatei.
 - Wenn die Audiodatei länger als das Video ist, wird sie auf die Videodauer gekürzt. Ist sie kürzer, läuft das verbleibende Video ohne Ton.

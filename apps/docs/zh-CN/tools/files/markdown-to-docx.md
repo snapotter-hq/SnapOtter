@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 7fdfdb0b0c80
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown 转 Word {#markdown-to-word}
 
 将 Markdown 文件转换为 Word 文档（DOCX），保留标题、列表、代码块及其他格式。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 
 接受包含 Markdown 文件的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。上传 Markdown 文件即可将其转换为 DOCX。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
   -F "file=@README.md"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.md`、`.markdown`。
 - 这是一个快速（同步）工具，直接返回结果。

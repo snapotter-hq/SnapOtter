@@ -2,26 +2,26 @@
 description: "在 CSV 與 JSON 之間雙向轉換。"
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: 50a262af872e
+i18n_output_hash: 3d97689aeb1d
 ---
 
 # CSV 轉 JSON {#csv-to-json}
 
 在 CSV 與 JSON 格式之間雙向轉換。上傳 CSV 或 TSV 檔案以取得一個物件的 JSON 陣列，或上傳 JSON（物件陣列，或包著一個物件陣列的物件）以取得 CSV 檔案。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 
 接受包含一個 CSV、TSV 或 JSON 檔案以及一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | 以縮排美化輸出 JSON |
+| pretty | boolean | 否 | `true` | 以縮排美化輸出 JSON |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 CSV 轉 JSON：
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 轉換方向會依輸入檔案的副檔名自動偵測：`.csv` 或 `.tsv` 會產生 `.json`，而 `.json` 會產生 `.csv`。
 - `pretty` 參數只會影響 JSON 輸出。設為 `false` 時，輸出為緊湊的單行 JSON 字串。

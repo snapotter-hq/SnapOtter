@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 1cc8739214b4
 ---
 
-# Remove Pages {#remove-pages}
+# حذف صفحات {#remove-pages}
 
 احذف صفحات محدّدة من ملف PDF، مع الحفاظ على جميع الصفحات المتبقية سليمة.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/remove-pages`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF وحقل `settings` بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| pages | string | Yes | - | نطاق الصفحات المراد حذفها بصيغة qpdf، مثل `"3,5-7"` |
+| pages | string | نعم | - | نطاق الصفحات المراد حذفها بصيغة qpdf، مثل `"3,5-7"` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
   -F 'settings={"pages": "3,5-7"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - لا يمكنك حذف كل صفحة من المستند؛ يجب أن تبقى صفحة واحدة على الأقل.
 - تستخدم نطاقات الصفحات صيغة qpdf: `3` لصفحة واحدة، و`5-7` لنطاق، والفواصل للدمج (مثل `1,3,5-7`).

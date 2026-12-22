@@ -105,7 +105,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
 | isBest | boolean | Indique s'il s'agit de la version de meilleure qualité (le plus de pixels, le plus gros fichier) |
 | thumbnail | string ou null | Miniature JPEG en Base64 (200 px de large) pour l'aperçu |
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Utilise un dHash de 128 bits (64 bits en ligne + 64 bits en colonne) pour la détection de similarité perceptuelle. Cela détecte les doublons même à travers les redimensionnements, la recompression et les modifications mineures.
 - Le seuil représente la distance de Hamming maximale entre les hachages. La valeur par défaut de 8 détecte les quasi-doublons tout en évitant les faux positifs. Utilisez 0 pour une correspondance strictement identique au pixel près, ou 15-20 pour une correspondance très souple.

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 7c9264264ad4
 ---
 
-# Flatten PDF {#flatten-pdf}
+# Spłaszcz PDF {#flatten-pdf}
 
 Wtop interaktywne pola formularzy i adnotacje w treść strony, tworząc statyczny plik PDF wyglądający tak samo wszędzie.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/flatten-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma konfigurowalnych parametrów. Prześlij plik PDF, a wszystkie formularze i adnotacje zostaną spłaszczone.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
   -F "file=@form.pdf"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Akceptowany format wejściowy: `.pdf`.
 - To szybkie (synchroniczne) narzędzie, które zwraca wynik bezpośrednio.

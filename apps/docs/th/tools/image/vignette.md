@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: e9342cffd091
 ---
 
-# Vignette {#vignette}
+# วิกเน็ตต์ {#vignette}
 
 เพิ่มเอฟเฟกต์ vignette ที่ทำให้ขอบภาพเข้มขึ้นหรือย้อมสี รองรับการปรับความแรง สี รัศมี ความนุ่มนวล ความกลม และตำแหน่งจุดศูนย์กลาง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/vignette`
 
 รับ multipart form data พร้อมไฟล์ภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| strength | number | No | `0.5` | ความทึบของ vignette (0.1-1) |
-| color | string | No | `"#000000"` | สี vignette แบบ hex |
-| radius | integer | No | `70` | รัศมีด้านนอกเป็นเปอร์เซ็นต์ของครึ่งเส้นทแยงมุม (0-100) |
-| softness | integer | No | `50` | ความนุ่มนวลของขอบเบลอ (0-100) ค่ายิ่งสูงยิ่งไล่จางลงอย่างค่อยเป็นค่อยไป |
-| roundness | integer | No | `100` | รูปทรง: 100 = วงกลม, 0 = วงรีตามสัดส่วนภาพ |
-| centerX | integer | No | `50` | ตำแหน่งจุดศูนย์กลางแนวนอนเป็นเปอร์เซ็นต์ (0-100) |
-| centerY | integer | No | `50` | ตำแหน่งจุดศูนย์กลางแนวตั้งเป็นเปอร์เซ็นต์ (0-100) |
+| strength | number | ไม่ | `0.5` | ความทึบของ vignette (0.1-1) |
+| color | string | ไม่ | `"#000000"` | สี vignette แบบ hex |
+| radius | integer | ไม่ | `70` | รัศมีด้านนอกเป็นเปอร์เซ็นต์ของครึ่งเส้นทแยงมุม (0-100) |
+| softness | integer | ไม่ | `50` | ความนุ่มนวลของขอบเบลอ (0-100) ค่ายิ่งสูงยิ่งไล่จางลงอย่างค่อยเป็นค่อยไป |
+| roundness | integer | ไม่ | `100` | รูปทรง: 100 = วงกลม, 0 = วงรีตามสัดส่วนภาพ |
+| centerX | integer | ไม่ | `50` | ตำแหน่งจุดศูนย์กลางแนวนอนเป็นเปอร์เซ็นต์ (0-100) |
+| centerY | integer | ไม่ | `50` | ตำแหน่งจุดศูนย์กลางแนวตั้งเป็นเปอร์เซ็นต์ (0-100) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
   -F 'settings={"strength": 0.7, "radius": 60, "softness": 70}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ค่า `radius` ที่เล็กลงจะทำให้ภาพเข้มขึ้นมากขึ้น ส่วนรัศมีที่ใหญ่ขึ้นจะจำกัด vignette ไว้ที่ขอบสุดๆ
 - ใช้ `color` ที่ไม่ใช่สีดำ (เช่น สีขาวหรือเฉดสีซีเปีย) เพื่อสร้างเอฟเฟกต์ vignette เชิงสร้างสรรค์

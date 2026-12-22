@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: d27fda098d78
 ---
 
-# Merge Videos {#merge-videos}
+# 合併影片 {#merge-videos}
 
 將多個影片片段合併為單一 MP4 檔案。所有輸入都會正規化為第一段影片的解析度和 30 fps。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/merge-videos`
 
 接受包含兩個或以上影片檔案的 multipart form data。這是一個非同步端點，它會立即回傳 `202 Accepted`，進度則透過 SSE 於 `GET /api/v1/jobs/{jobId}/progress` 串流傳送。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有設定參數。以多個 `file` 部分上傳 2-10 個影片檔案。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
   -F "file=@outro.mp4"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 片段會依上傳順序串接。
 - 所有片段都會重新編碼，以符合第一段片段的解析度、影格率（30 fps）和編解碼器（H.264）。不一致的輸入會自動正規化。

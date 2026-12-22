@@ -9,7 +9,7 @@ i18n_output_hash: 2a197547d5bd
 
 Chỉnh sửa các trường metadata của ảnh bao gồm EXIF, IPTC, tọa độ GPS, ngày tháng và từ khóa. Sử dụng ExifTool bên dưới, nên metadata được ghi tại chỗ mà không mã hóa lại pixel, giữ nguyên chất lượng ảnh đầy đủ.
 
-## API Endpoints {#api-endpoints}
+## Các API Endpoint {#api-endpoints}
 
 ### Chỉnh sửa metadata {#edit-metadata-1}
 

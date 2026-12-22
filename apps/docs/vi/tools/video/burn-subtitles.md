@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: beecb810bd54
 ---
 
-# Burn Subtitles {#burn-subtitles}
+# Ghi phụ đề cố định {#burn-subtitles}
 
 Kết xuất vĩnh viễn (hard-code) phụ đề từ file SRT, VTT hoặc ASS lên mọi khung hình của video.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/burn-subtitles`
 
 Nhận multipart form data gồm một file video và một file phụ đề. Đây là endpoint bất đồng bộ - nó trả về `202 Accepted` ngay lập tức và tiến độ được truyền qua SSE tại `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| fontSize | integer | No | `24` | Cỡ chữ phụ đề tính bằng pixel (8-72) |
+| fontSize | integer | Không | `24` | Cỡ chữ phụ đề tính bằng pixel (8-72) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/burn-subtitles \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/burn-subtitles \
   -F 'settings={"fontSize": 28}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/burn-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Tải lên hai file: file đầu tiên phải là video, file thứ hai phải là file phụ đề (.srt, .vtt hoặc .ass).
 - Phụ đề đã burn là một phần vĩnh viễn của video và người xem không thể tắt được. Để có phụ đề bật/tắt được, hãy dùng công cụ Embed Subtitles.

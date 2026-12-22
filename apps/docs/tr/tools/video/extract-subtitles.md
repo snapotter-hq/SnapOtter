@@ -2,29 +2,29 @@
 description: "Bir videodaki altyazı parçasını SRT, WebVTT veya ASS dosyası olarak çıkarın."
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: d15c6625f604
+i18n_output_hash: a34ec049c954
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# Altyazı Çıkar {#extract-subtitles}
 
 Gömülü altyazı parçasını bir video konteynerinden çıkarın ve SRT, WebVTT veya ASS dosyası olarak indirin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 Bir video dosyası ve isteğe bağlı bir `settings` JSON dizgesi içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Name | Type | Default | Description |
+| Ad | Tür | Varsayılan | Açıklama |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | Çıktı formatı: `srt`, `vtt` (WebVTT) veya `ass` |
 
 Video konteynerinde bulunan ilk altyazı parçası çıkarılır.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Video, gömülü bir altyazı parçası içermelidir. Altyazı parçası bulunamazsa, istek 400 hatası döndürür.
 - Videoda birden fazla altyazı parçası varsa, ilki çıkarılır.

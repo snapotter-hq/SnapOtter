@@ -9,7 +9,7 @@ i18n_output_hash: 298691128597
 
 Конвертуйте анімовані файли GIF у WebP і навпаки, зберігаючи всі кадри та тайминг анімації. Анімації WebP зазвичай на 25-35% менші за еквівалентні GIF.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/gif-webp`
 

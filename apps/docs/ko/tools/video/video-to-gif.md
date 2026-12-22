@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 55b4fbec9f67
 ---
 
-# Video to GIF {#video-to-gif}
+# 동영상을 GIF로 {#video-to-gif}
 
 비디오 클립을 프레임 레이트, 너비, 시작 시간, 지속 시간을 구성할 수 있는 애니메이션 GIF로 만듭니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-gif`
 
 비디오 파일과 JSON `settings` 필드가 담긴 multipart form data를 받습니다. 이 엔드포인트는 비동기입니다. 즉시 `202 Accepted`를 반환하고 진행 상황은 `GET /api/v1/jobs/{jobId}/progress`에서 SSE를 통해 스트리밍됩니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | 출력 프레임 레이트(1-30) |
-| width | integer | No | `480` | 출력 너비(픽셀, 64-1280). 높이는 비례하여 스케일됨 |
-| startS | number | No | `0` | 시작 시간(초, >= 0이어야 함) |
-| durationS | number | No | `5` | 지속 시간(초, 0 초과, 최대 60) |
+| fps | integer | 아니요 | `12` | 출력 프레임 레이트(1-30) |
+| width | integer | 아니요 | `480` | 출력 너비(픽셀, 64-1280). 높이는 비례하여 스케일됨 |
+| startS | number | 아니요 | `0` | 시작 시간(초, >= 0이어야 함) |
+| durationS | number | 아니요 | `5` | 지속 시간(초, 0 초과, 최대 60) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
   -F 'settings={"fps": 15, "width": 320, "startS": 2, "durationS": 8}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-gif \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `fps`과 `width` 값이 낮을수록 더 작은 GIF 파일을 생성합니다. 12 fps의 480px 너비 GIF가 보통 좋은 균형입니다.
 - 최대 지속 시간은 60초입니다. 더 긴 클립은 매우 큰 파일을 생성합니다.

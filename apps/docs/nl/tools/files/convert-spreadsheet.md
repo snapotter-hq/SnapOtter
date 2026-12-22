@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 0ba897028f70
 ---
 
-# Convert Spreadsheet {#convert-spreadsheet}
+# Spreadsheet converteren {#convert-spreadsheet}
 
 Converteer spreadsheets tussen Excel (XLSX), OpenDocument Spreadsheet (ODS) en CSV-formaten. Werkmappen met meerdere bladen exporteren het eerste blad bij conversie naar CSV.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-spreadsheet`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formulierdata met een Excel-/ODS-/CSV-bestand en een JSON-v
 |-----------|------|----------|---------|-------------|
 | format | string | Ja | - | Uitvoerformaat: `xlsx`, `ods`, `csv` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
   -F 'settings={"format": "csv"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/p
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerde invoerformaten: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Bij conversie van een werkmap met meerdere bladen naar CSV wordt alleen het eerste blad geëxporteerd.

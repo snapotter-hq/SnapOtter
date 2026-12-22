@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 11f7faf6e35d
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# เลขหน้า PDF {#pdf-page-numbers}
 
 เพิ่มหมายเลขหน้าแบบ "Page N of M" ลงในทุกหน้าของ PDF
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bc"` | ตำแหน่งวางหมายเลขหน้า: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
-| fontSize | integer | No | `10` | ขนาดฟอนต์เป็นพอยต์ (6-24) |
+| position | string | ไม่ | `"bc"` | ตำแหน่งวางหมายเลขหน้า: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
+| fontSize | integer | ไม่ | `10` | ขนาดฟอนต์เป็นพอยต์ (6-24) |
 
-### Position Values {#position-values}
+### ค่าตำแหน่ง {#position-values}
 
 - `tl` บนซ้าย, `tc` บนกลาง, `tr` บนขวา
 - `bl` ล่างซ้าย, `bc` ล่างกลาง, `br` ล่างขวา
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - หมายเลขหน้าจะแสดงผลในรูปแบบ "Page 1 of 10"
 - หมายเลขจะถูกเพิ่มลงในทุกหน้า รวมถึงหน้าชื่อเรื่องหรือหน้าปกที่มีอยู่

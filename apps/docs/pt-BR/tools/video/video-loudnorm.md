@@ -2,24 +2,24 @@
 description: "Normalize o volume do áudio do vídeo para uma meta de streaming de -16 LUFS."
 i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 8157df5c916e
+i18n_output_hash: 5424bbc273f3
 ---
 
 # Normalizar Áudio do Vídeo {#normalize-audio}
 
 Normalize o volume do áudio do vídeo para -16 LUFS, uma meta para streaming e podcasts, usando a medição de loudness EBU R128.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-loudnorm`
 
 Aceita dados de formulário multipart com um arquivo de vídeo. Esta ferramenta não tem configurações ajustáveis.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 Esta ferramenta não tem parâmetros. Ela aplica a normalização de loudness EBU R128 em -16 LUFS à faixa de áudio.
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Usa o filtro `loudnorm` do FFmpeg, com alvo de -16 LUFS de loudness integrado, -1.5 dBTP de pico verdadeiro e 11 LU de faixa de loudness. EBU R128 é a medição de loudness; -16 LUFS é uma meta para streaming e podcasts.
 - A taxa de amostragem do áudio de origem é preservada na saída.

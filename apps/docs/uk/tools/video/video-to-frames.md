@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 73b6293120c3
 ---
 
-# Video to Frames {#video-to-frames}
+# Відео у кадри {#video-to-frames}
 
 Витягує окремі кадри з відео й завантажує їх як ZIP-архів зображень PNG або JPG.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 Приймає дані форми multipart із відеофайлом і полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | Режим витягування: `all`, `nth`, `timestamps` |
-| n | integer | No | `10` | Витягувати кожен N-й кадр (2-1000). Використовується лише коли режим `"nth"` |
-| timestamps | string | No | `""` | Мітки часу в секундах через кому. Обов'язково, коли режим `"timestamps"` |
-| format | string | No | `"png"` | Формат зображення для витягнутих кадрів: `png`, `jpg` |
+| mode | string | Ні | `"all"` | Режим витягування: `all`, `nth`, `timestamps` |
+| n | integer | Ні | `10` | Витягувати кожен N-й кадр (2-1000). Використовується лише коли режим `"nth"` |
+| timestamps | string | Ні | `""` | Мітки часу в секундах через кому. Обов'язково, коли режим `"timestamps"` |
+| format | string | Ні | `"png"` | Формат зображення для витягнутих кадрів: `png`, `jpg` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 Витягнути кожен 30-й кадр як JPG:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Режим `all` витягує кожен кадр і може створювати дуже великі ZIP-файли для довгих відео. Для вибіркового витягування використовуйте режим `nth` або `timestamps`.
 - PNG зберігає повну якість, але створює більші файли. JPG менший, але з втратами.

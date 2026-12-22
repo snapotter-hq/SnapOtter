@@ -2,25 +2,25 @@
 description: "動画からメタデータを取り除き、見つかった内容を報告します。"
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: dc8863f2a4bf
+i18n_output_hash: 3d55f14f0830
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# 動画メタデータ削除 {#clean-video-metadata}
 
 動画からメタデータ（作成日、GPS 座標、カメラモデル、ソフトウェアタグなど）を取り除き、削除された内容を報告します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 動画ファイルを含む multipart フォームデータを受け付けます。このツールに設定可能な項目はありません。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールにパラメータはありません。動画コンテナからすべてのメタデータを取り除きます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `metadata.removed` には、削除されたコンテナタグの名前が一覧されます。値は返されません。空の配列は、何も削除されなかったことを意味します。
 - 取り除かれるメタデータには、作成タイムスタンプ、GPS/位置情報、カメラ/デバイス情報、ソフトウェアタグが含まれます。

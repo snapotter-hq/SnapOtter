@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 93d1f5cb2e90
 ---
 
-# Resize Video {#resize-video}
+# Video skalieren {#resize-video}
 
 Ein Video mit benutzerdefinierten Pixelabmessungen oder einer Standardvoreinstellung auf eine neue Auflösung skalieren.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` entgegen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | Zielbreite in Pixeln (16-7680) |
-| height | integer | No | - | Zielhöhe in Pixeln (16-4320) |
-| preset | string | No | `"custom"` | Auflösungsvoreinstellung: `custom`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` |
+| width | integer | Nein | - | Zielbreite in Pixeln (16-7680) |
+| height | integer | Nein | - | Zielhöhe in Pixeln (16-4320) |
+| preset | string | Nein | `"custom"` | Auflösungsvoreinstellung: `custom`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` |
 
 Wenn `preset` `"custom"` ist, muss mindestens einer von `width` oder `height` angegeben werden. Die andere Dimension wird proportional skaliert.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Voreinstellungswerte werden auf Standardhöhen abgebildet (z. B. `720p` = 1280x720, `1080p` = 1920x1080). Die Breite skaliert proportional zum Seitenverhältnis der Quelle.
 - Abmessungen werden auf gerade Zahlen gerundet, wie es die meisten Videocodecs erfordern.

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 052180b3adef
 ---
 
-# Merge CSVs {#merge-csvs}
+# Ghép CSV {#merge-csvs}
 
 Gộp nhiều tệp CSV hoặc TSV có các cột trùng khớp thành một tệp đã hợp nhất. Tất cả tệp đầu vào phải có cùng tiêu đề cột.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-csvs`
 
 Chấp nhận dữ liệu biểu mẫu multipart với hai tệp CSV trở lên. Không cần trường settings.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số nào có thể cấu hình. Tải lên 2-20 tệp CSV hoặc TSV có tiêu đề cột trùng khớp.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
   -F "file=@march.csv"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Yêu cầu từ 2 đến 20 tệp đầu vào.
 - Tất cả tệp phải có chung tiêu đề cột. Việc gộp sẽ thất bại nếu các cột không trùng khớp.

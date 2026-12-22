@@ -2,36 +2,36 @@
 description: "कई छवियों को विभिन्न टेम्पलेट, समायोज्य गैप और कोने, और प्रति-सेल पैन तथा ज़ूम के साथ ग्रिड कोलाज में संयोजित करें।"
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: 11994a4ae4e5
+i18n_output_hash: 298923933f81
 ---
 
 # कोलाज और ग्रिड {#collage-grid}
 
 कई छवियों को विभिन्न टेम्पलेट के साथ सुंदर ग्रिड कोलाज में संयोजित करें। अनुकूलन योग्य गैप, कोने की त्रिज्या, पृष्ठभूमि रंग, और प्रति-सेल पैन/ज़ूम नियंत्रण के साथ 2-9 छवि लेआउट का समर्थन करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/collage`
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| templateId | string | Yes | - | टेम्पलेट लेआउट ID (उदा. `2-h-equal`, `3-left-large`, `4-grid`, `9-grid`) |
-| cells | array | No | - | प्रति-सेल सेटिंग्स सरणी, जिसमें `imageIndex`, `panX`, `panY`, `zoom`, `objectFit` शामिल हैं |
-| cells[].imageIndex | integer | Yes | - | इस सेल में रखी जाने वाली छवि का सूचकांक (0-आधारित) |
-| cells[].panX | number | No | 0 | क्षैतिज पैन ऑफ़सेट (-100 से 100) |
-| cells[].panY | number | No | 0 | ऊर्ध्वाधर पैन ऑफ़सेट (-100 से 100) |
-| cells[].zoom | number | No | 1 | ज़ूम स्तर (1 से 10) |
-| cells[].objectFit | string | No | `"cover"` | छवि सेल को कैसे भरती है: `cover` या `contain` |
-| gap | number | No | 8 | सेलों के बीच का गैप पिक्सेल में (0 से 500) |
-| cornerRadius | number | No | 0 | प्रत्येक सेल के लिए कोने की त्रिज्या पिक्सेल में (0 से 500) |
-| backgroundColor | string | No | `"#FFFFFF"` | हेक्स के रूप में पृष्ठभूमि रंग या `"transparent"` |
-| aspectRatio | string | No | `"free"` | कैनवास पहलू अनुपात: `free`, `1:1`, `4:3`, `3:2`, `16:9`, `9:16`, `4:5` |
-| outputFormat | string | No | `"png"` | आउटपुट फ़ॉर्मेट: `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | आउटपुट गुणवत्ता (1 से 100) |
+| templateId | string | हाँ | - | टेम्पलेट लेआउट ID (उदा. `2-h-equal`, `3-left-large`, `4-grid`, `9-grid`) |
+| cells | array | नहीं | - | प्रति-सेल सेटिंग्स सरणी, जिसमें `imageIndex`, `panX`, `panY`, `zoom`, `objectFit` शामिल हैं |
+| cells[].imageIndex | integer | हाँ | - | इस सेल में रखी जाने वाली छवि का सूचकांक (0-आधारित) |
+| cells[].panX | number | नहीं | 0 | क्षैतिज पैन ऑफ़सेट (-100 से 100) |
+| cells[].panY | number | नहीं | 0 | ऊर्ध्वाधर पैन ऑफ़सेट (-100 से 100) |
+| cells[].zoom | number | नहीं | 1 | ज़ूम स्तर (1 से 10) |
+| cells[].objectFit | string | नहीं | `"cover"` | छवि सेल को कैसे भरती है: `cover` या `contain` |
+| gap | number | नहीं | 8 | सेलों के बीच का गैप पिक्सेल में (0 से 500) |
+| cornerRadius | number | नहीं | 0 | प्रत्येक सेल के लिए कोने की त्रिज्या पिक्सेल में (0 से 500) |
+| backgroundColor | string | नहीं | `"#FFFFFF"` | हेक्स के रूप में पृष्ठभूमि रंग या `"transparent"` |
+| aspectRatio | string | नहीं | `"free"` | कैनवास पहलू अनुपात: `free`, `1:1`, `4:3`, `3:2`, `16:9`, `9:16`, `4:5` |
+| outputFormat | string | नहीं | `"png"` | आउटपुट फ़ॉर्मेट: `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | नहीं | 90 | आउटपुट गुणवत्ता (1 से 100) |
 
-## Available Templates {#available-templates}
+## उपलब्ध टेम्पलेट {#available-templates}
 
 | Template ID | Images | Layout |
 |-------------|--------|--------|
@@ -59,7 +59,7 @@ i18n_output_hash: 11994a4ae4e5
 | `8-mosaic` | 8 | मोज़ेक लेआउट |
 | `9-grid` | 9 | 3x3 ग्रिड |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/collage \
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/collage \
   -F 'settings={"templateId":"4-grid","gap":12,"cornerRadius":8,"backgroundColor":"#F5F5F5","outputFormat":"png","quality":90}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -81,7 +81,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/collage \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - मल्टीपार्ट अनुरोध में कई छवि फ़ाइलें अपलोड करें। छवियाँ अपलोड क्रम में टेम्पलेट सेलों को असाइन की जाती हैं।
 - `cells` के बिना, टेम्पलेट के हर सेल के लिए एक छवि भेजें। कम छवियाँ भेजने पर 400 मिलता है, जिसमें कोड `INVALID_SETTINGS` और टेम्पलेट को चाहिए छवियों की संख्या होती है। सेल खाली छोड़ने के लिए `cells` भेजें और हर खाली सेल का `imageIndex` `-1` रखें।

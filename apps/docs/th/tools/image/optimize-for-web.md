@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: b756224c0dea
 ---
 
-# Optimize for Web {#optimize-for-web}
+# เพิ่มประสิทธิภาพสำหรับเว็บ {#optimize-for-web}
 
 ปรับแต่งรูปภาพให้เหมาะกับการส่งผ่านเว็บในขั้นตอนเดียว รวมการแปลงรูปแบบ การปรับคุณภาพ การปรับขนาดตามต้องการ การเข้ารหัสแบบ progressive และการลบเมทาดาทา
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/optimize-for-web`
 
@@ -17,18 +17,18 @@ i18n_output_hash: b756224c0dea
 
 ยังมี endpoint สำหรับพรีวิวแบบสดที่ `POST /api/v1/tools/image/optimize-for-web/preview` ซึ่งคืนค่ารูปภาพที่ประมวลผลแล้วโดยตรงในรูปแบบไบนารี (ไม่มีการสร้าง workspace) สำหรับการปรับพารามิเตอร์แบบเรียลไทม์
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"webp"` | รูปแบบเอาต์พุต: `webp`, `jpeg`, `avif`, `png`, `jxl` |
-| quality | number | No | `80` | คุณภาพเอาต์พุต (1-100) |
-| maxWidth | number | No | - | ความกว้างสูงสุดเป็นพิกเซล รูปภาพจะถูกลดขนาดลงหากกว้างกว่านี้ |
-| maxHeight | number | No | - | ความสูงสูงสุดเป็นพิกเซล รูปภาพจะถูกลดขนาดลงหากสูงกว่านี้ |
-| progressive | boolean | No | `true` | เปิดใช้การเข้ารหัสแบบ progressive/interlaced |
-| stripMetadata | boolean | No | `true` | ลบเมทาดาทา EXIF, GPS, ICC และ XMP |
+| format | string | ไม่ | `"webp"` | รูปแบบเอาต์พุต: `webp`, `jpeg`, `avif`, `png`, `jxl` |
+| quality | number | ไม่ | `80` | คุณภาพเอาต์พุต (1-100) |
+| maxWidth | number | ไม่ | - | ความกว้างสูงสุดเป็นพิกเซล รูปภาพจะถูกลดขนาดลงหากกว้างกว่านี้ |
+| maxHeight | number | ไม่ | - | ความสูงสูงสุดเป็นพิกเซล รูปภาพจะถูกลดขนาดลงหากสูงกว่านี้ |
+| progressive | boolean | ไม่ | `true` | เปิดใช้การเข้ารหัสแบบ progressive/interlaced |
+| stripMetadata | boolean | ไม่ | `true` | ลบเมทาดาทา EXIF, GPS, ICC และ XMP |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
   -F 'settings={"format": "avif", "quality": 50, "maxWidth": 1200, "maxHeight": 800}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
 }
 ```
 
-### Preview Endpoint Response {#preview-endpoint-response}
+### การตอบกลับของเอนด์พอยต์ตัวอย่าง {#preview-endpoint-response}
 
 endpoint สำหรับพรีวิว (`/api/v1/tools/image/optimize-for-web/preview`) คืนค่ารูปภาพไบนารีโดยตรงพร้อมส่วนหัวข้อมูล:
 
@@ -65,7 +65,7 @@ endpoint สำหรับพรีวิว (`/api/v1/tools/image/optimize-for
 - `X-Processed-Size` - ขนาดไฟล์ที่ประมวลผลแล้วเป็นไบต์
 - `X-Output-Filename` - ชื่อไฟล์เอาต์พุตที่เข้ารหัสแบบ URL
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - เครื่องมือนี้ออกแบบมาเป็นไปป์ไลน์ปรับแต่งครบวงจรสำหรับแอสเซตเว็บ จัดการการแปลงรูปแบบ การปรับคุณภาพ การจำกัดขนาดสูงสุด และการลบเมทาดาทาในรอบเดียว
 - นามสกุลของชื่อไฟล์เอาต์พุตจะถูกอัปเดตให้ตรงกับรูปแบบที่เลือก

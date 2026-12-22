@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: da749f3cf1bb
 ---
 
-# Noise Reduction {#noise-reduction}
+# 노이즈 감소 {#noise-reduction}
 
 선택 가능한 강도의 FFT 기반 노이즈 제거를 사용해 오디오 파일의 배경 잡음을 줄입니다.
 
@@ -17,9 +17,9 @@ i18n_output_hash: da749f3cf1bb
 
 ## 파라미터 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| strength | string | No | `"medium"` | 노이즈 제거 강도: `light`, `medium`, `strong` |
+| strength | string | 아니요 | `"medium"` | 노이즈 제거 강도: `light`, `medium`, `strong` |
 
 ## 요청 예시 {#example-request}
 

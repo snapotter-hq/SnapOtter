@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: ea7a25764301
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF till text {#pdf-to-text}
 
 Extrahera all läsbar vanlig text från ett PDF-dokument till en textfil.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
 Tar emot multipart-formulärdata med en PDF-fil.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga konfigurerbara parametrar. Ladda upp en PDF så extraheras dess textinnehåll.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkänt indataformat: `.pdf`.
 - Detta är ett snabbt (synkront) verktyg som returnerar resultatet direkt.

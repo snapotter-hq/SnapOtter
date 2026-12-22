@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: f73ed48361d1
 ---
 
-# Audio Metadata {#audio-metadata}
+# 오디오 메타데이터 {#audio-metadata}
 
 제목, 아티스트, 앨범과 같은 오디오 메타데이터 태그(ID3 및 유사 태그 형식)를 조회, 편집 또는 제거합니다.
 
@@ -17,12 +17,12 @@ i18n_output_hash: f73ed48361d1
 
 ## 파라미터 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| strip | boolean | No | `false` | 기존 메타데이터 태그를 모두 제거 |
-| title | string | No | - | 제목 태그 설정(최대 500자) |
-| artist | string | No | - | 아티스트 태그 설정(최대 500자) |
-| album | string | No | - | 앨범 태그 설정(최대 500자) |
+| strip | boolean | 아니요 | `false` | 기존 메타데이터 태그를 모두 제거 |
+| title | string | 아니요 | - | 제목 태그 설정(최대 500자) |
+| artist | string | 아니요 | - | 아티스트 태그 설정(최대 500자) |
+| album | string | 아니요 | - | 앨범 태그 설정(최대 500자) |
 
 ## 요청 예시 {#example-request}
 

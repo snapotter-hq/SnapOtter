@@ -9,28 +9,28 @@ i18n_output_hash: 8697010cf3c4
 
 Lägg en logotyp eller sekundär bild som vattenstämpel på en basbild. Vattenstämpeln skalas i förhållande till basbildens bredd och placeras i ett hörn eller i mitten.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-image`
 
 Tar emot multipart-formulärdata med **två** bildfiler och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bottom-right"` | Placering av vattenstämpel: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
-| opacity | number | No | `50` | Vattenstämpelns opacitet i procent (0 till 100) |
-| scale | number | No | `25` | Vattenstämpelns bredd som procent av huvudbildens bredd (1 till 100) |
+| position | string | Nej | `"bottom-right"` | Placering av vattenstämpel: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| opacity | number | Nej | `50` | Vattenstämpelns opacitet i procent (0 till 100) |
+| scale | number | Nej | `25` | Vattenstämpelns bredd som procent av huvudbildens bredd (1 till 100) |
 
-### File Fields {#file-fields}
+### Filfält {#file-fields}
 
-| Field Name | Required | Description |
+| Field Name | Obligatorisk | Beskrivning |
 |------------|----------|-------------|
-| file | Yes | Huvud-/basbilden |
-| watermark | Yes | Vattenstämpel-/logotypbilden |
+| file | Ja | Huvud-/basbilden |
+| watermark | Ja | Vattenstämpel-/logotypbilden |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
   -F 'settings={"position": "bottom-right", "opacity": 60, "scale": 20}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Båda bilderna valideras och avkodas (HEIC, RAW, PSD, SVG stöds).
 - Vattenstämpeln storleksändras proportionellt så att dess bredd är lika med `scale` % av huvudbildens bredd.

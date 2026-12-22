@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 0466287cba05
 ---
 
-# Grayscale PDF {#grayscale-pdf}
+# PDF グレースケール化 {#grayscale-pdf}
 
 PDF 内のすべての色をグレースケールに変換し、ドキュメントの白黒バージョンを生成します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/grayscale-pdf`
 
 PDF ファイルを含む multipart フォームデータを受け付けます。`settings` フィールドは不要です。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定パラメータはありません。PDF ファイルをそのままアップロードしてください。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - すべての色空間（RGB、CMYK）が、埋め込み画像、ベクターグラフィック、テキストを含めてグレースケールに変換されます。
 - グレースケールデータは 1 ピクセルあたりのバイト数が少なくて済むため、出力ファイルは元よりも小さくなることが多いです。

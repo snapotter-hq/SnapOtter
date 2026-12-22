@@ -2,24 +2,24 @@
 description: "将视频音频音量归一化到 -16 LUFS 的流媒体目标。"
 i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 97e92c202de5
+i18n_output_hash: f03c707c40b0
 ---
 
 # 视频音频标准化 {#normalize-audio}
 
 使用 EBU R128 响度测量，将视频音频音量归一化到 -16 LUFS，这是面向流媒体和播客的目标。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/video-loudnorm`
 
 接受包含视频文件的 multipart 表单数据。此工具没有可配置的设置。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有参数。它会对音轨应用 -16 LUFS 的 EBU R128 响度归一化。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 使用 FFmpeg 的 `loudnorm` 滤镜，目标为 -16 LUFS 综合响度、-1.5 dBTP 真峰值和 11 LU 响度范围。EBU R128 是响度测量方法，-16 LUFS 是面向流媒体和播客的目标。
 - 源音频采样率会在输出中保留。

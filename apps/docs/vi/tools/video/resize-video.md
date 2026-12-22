@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: d47762829e04
 ---
 
-# Resize Video {#resize-video}
+# Thay đổi kích thước video {#resize-video}
 
 Đổi tỷ lệ video sang độ phân giải mới bằng cách dùng kích thước pixel tùy chỉnh hoặc một preset chuẩn.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | Chiều rộng mục tiêu tính bằng pixel (16-7680) |
-| height | integer | No | - | Chiều cao mục tiêu tính bằng pixel (16-4320) |
-| preset | string | No | `"custom"` | Preset độ phân giải: `custom`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` |
+| width | integer | Không | - | Chiều rộng mục tiêu tính bằng pixel (16-7680) |
+| height | integer | Không | - | Chiều cao mục tiêu tính bằng pixel (16-4320) |
+| preset | string | Không | `"custom"` | Preset độ phân giải: `custom`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` |
 
 Khi `preset` là `"custom"`, phải cung cấp ít nhất một trong `width` hoặc `height`. Kích thước còn lại đổi tỷ lệ theo tương ứng.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Các giá trị preset ánh xạ tới các chiều cao chuẩn (ví dụ `720p` = 1280x720, `1080p` = 1920x1080). Chiều rộng đổi tỷ lệ theo tỷ lệ khung hình của nguồn.
 - Kích thước được làm tròn thành số chẵn theo yêu cầu của hầu hết các codec video.

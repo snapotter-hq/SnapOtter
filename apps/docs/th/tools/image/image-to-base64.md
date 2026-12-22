@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 639591f76c1a
 ---
 
-# Image to Base64 {#image-to-base64}
+# ภาพเป็น Base64 {#image-to-base64}
 
 แปลงภาพหนึ่งภาพหรือมากกว่าเป็นสตริงที่เข้ารหัส base64 และ data URI รองรับการแปลงรูปแบบ การควบคุมคุณภาพ และการปรับขนาดที่เป็นทางเลือก มีประโยชน์สำหรับการฝังภาพโดยตรงใน HTML, CSS, JSON หรือเทมเพลตอีเมล
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-to-base64`
 
 รับข้อมูลแบบ multipart form data ที่มีไฟล์ภาพหนึ่งไฟล์หรือมากกว่า และฟิลด์ JSON `settings` ที่เป็นทางเลือก
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"original"` | แปลงก่อนการเข้ารหัส: `original`, `jpeg`, `png`, `webp`, `avif`, `jxl` |
-| quality | number | No | `80` | คุณภาพผลลัพธ์สำหรับรูปแบบ lossy (1 ถึง 100) |
-| maxWidth | number | No | `0` | ความกว้างสูงสุดเป็นพิกเซล (0 = ไม่ปรับขนาด จะไม่ขยาย) |
-| maxHeight | number | No | `0` | ความสูงสูงสุดเป็นพิกเซล (0 = ไม่ปรับขนาด จะไม่ขยาย) |
+| outputFormat | string | ไม่ | `"original"` | แปลงก่อนการเข้ารหัส: `original`, `jpeg`, `png`, `webp`, `avif`, `jxl` |
+| quality | number | ไม่ | `80` | คุณภาพผลลัพธ์สำหรับรูปแบบ lossy (1 ถึง 100) |
+| maxWidth | number | ไม่ | `0` | ความกว้างสูงสุดเป็นพิกเซล (0 = ไม่ปรับขนาด จะไม่ขยาย) |
+| maxHeight | number | ไม่ | `0` | ความสูงสูงสุดเป็นพิกเซล (0 = ไม่ปรับขนาด จะไม่ขยาย) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
   -F 'settings={"outputFormat": "original"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -65,16 +65,16 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
 }
 ```
 
-## Response Fields {#response-fields}
+## ฟิลด์ในการตอบกลับ {#response-fields}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | results | array | ภาพที่แปลงสำเร็จ |
 | errors | array | ภาพที่ประมวลผลล้มเหลว (พร้อมชื่อไฟล์และข้อความแสดงข้อผิดพลาด) |
 
-### Result Object {#result-object}
+### ออบเจ็กต์ผลลัพธ์ {#result-object}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | filename | string | ชื่อไฟล์เดิม |
 | mimeType | string | MIME type ของผลลัพธ์ที่เข้ารหัส |
@@ -86,7 +86,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-base64 \
 | base64 | string | ข้อมูลภาพที่เข้ารหัส base64 ดิบ |
 | dataUri | string | data URI ที่สมบูรณ์พร้อมใช้งานในแอตทริบิวต์ `src` |
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - การเข้ารหัส base64 มักเพิ่มขนาดประมาณ 33% เมื่อเทียบกับไฟล์ไบนารี ฟิลด์ `overheadPercent` แสดงความแตกต่างที่แท้จริง
 - เมื่อ `outputFormat` เป็น `"original"` ไฟล์ HEIC/HEIF จะถูกแปลงเป็น JPEG (เนื่องจากเบราว์เซอร์ไม่สามารถแสดง HEIC ใน data URI ได้)

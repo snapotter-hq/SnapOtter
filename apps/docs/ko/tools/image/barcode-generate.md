@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 29dbc7c506e9
 ---
 
-# Barcode Generator {#barcode-generator}
+# 바코드 생성기 {#barcode-generator}
 
 텍스트 입력으로부터 바코드 이미지를 생성합니다. Code 128, EAN-13, UPC-A, Code 39, ITF-14, Data Matrix 형식을 지원합니다.
 

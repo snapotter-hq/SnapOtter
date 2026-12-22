@@ -2,7 +2,7 @@
 description: "Vergrößert ein Video mit Real-ESRGAN um das Zwei- oder Vierfache, Bild für Bild, und behält den Originalton."
 i18n_source_hash: 0ffb265e39f3
 i18n_provenance: machine
-i18n_output_hash: d83f13623279
+i18n_output_hash: 9af96666f9c4
 i18n_hash_version: 2
 ---
 
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/upscale-video \
 }
 ```
 
-## Limits {#limits}
+## Einschränkungen {#limits}
 
 Jedes Limit ist eine Umgebungsvariable, und `0` schaltet das jeweilige Limit ab.
 

@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 1c6abf754787
 ---
 
-# Silence Removal {#silence-removal}
+# Xóa khoảng lặng {#silence-removal}
 
 Phát hiện và loại bỏ các đoạn im lặng khỏi tệp âm thanh dựa trên ngưỡng và thời lượng tối thiểu có thể cấu hình.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 Nhận dữ liệu multipart form với một tệp âm thanh và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| thresholdDb | number | No | `-50` | Ngưỡng im lặng tính bằng dB (-80 đến -20). Âm thanh dưới mức này được coi là im lặng. |
-| minSilenceS | number | No | `0.5` | Thời lượng im lặng tối thiểu tính bằng giây cần loại bỏ (0.1 đến 5) |
+| thresholdDb | number | Không | `-50` | Ngưỡng im lặng tính bằng dB (-80 đến -20). Âm thanh dưới mức này được coi là im lặng. |
+| minSilenceS | number | Không | `0.5` | Thời lượng im lặng tối thiểu tính bằng giây cần loại bỏ (0.1 đến 5) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Ngưỡng cao hơn (ít âm hơn) sẽ mạnh tay hơn và loại bỏ cả những đoạn nhỏ tiếng lẫn im lặng thực sự.
 - Tăng `minSilenceS` để chỉ cắt bỏ những khoảng dừng dài hơn trong khi vẫn giữ lại những khoảng lặng tự nhiên ngắn.

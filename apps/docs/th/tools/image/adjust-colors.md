@@ -5,34 +5,34 @@ i18n_provenance: human
 i18n_output_hash: b9d7b8daed14
 ---
 
-# Adjust Colors {#adjust-colors}
+# ปรับสี {#adjust-colors}
 
 เครื่องมือปรับสีแบบครอบคลุมที่รวมความสว่าง, คอนทราสต์, การเปิดรับแสง, ความอิ่มตัว, อุณหภูมิ, โทนสี, การหมุนเฉดสี, ระดับต่อแชนเนล และเอฟเฟกต์แบบคลิกเดียว (ขาวดำ, ซีเปีย, กลับสี) ไว้ในเอนด์พอยต์เดียว
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/adjust-colors`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์รูปภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | การปรับความสว่าง (-100 ถึง 100) |
-| contrast | number | No | `0` | การปรับคอนทราสต์ (-100 ถึง 100) |
-| exposure | number | No | `0` | การเปิดรับแสง / แกมมาโทนกลาง (-100 ถึง 100) |
-| saturation | number | No | `0` | ความอิ่มตัวของสี (-100 ถึง 100) |
-| temperature | number | No | `0` | สมดุลแสงขาว: เย็น/น้ำเงิน ถึง อุ่น/ส้ม (-100 ถึง 100) |
-| tint | number | No | `0` | การปรับโทนสี: เขียว ถึง ม่วงแดง (-100 ถึง 100) |
-| hue | number | No | `0` | การหมุนเฉดสีเป็นองศา รับจำนวนเต็มใดก็ได้และหมุนเข้าสู่ช่วง -180 ถึง 180 |
-| sharpness | number | No | `0` | ความแรงของการเพิ่มความคม (0 ถึง 100) |
-| red | number | No | `100` | ระดับแชนเนลสีแดง (0 ถึง 200, 100 = ไม่เปลี่ยนแปลง) |
-| green | number | No | `100` | ระดับแชนเนลสีเขียว (0 ถึง 200, 100 = ไม่เปลี่ยนแปลง) |
-| blue | number | No | `100` | ระดับแชนเนลสีน้ำเงิน (0 ถึง 200, 100 = ไม่เปลี่ยนแปลง) |
-| effect | string | No | `"none"` | เอฟเฟกต์สี: `none`, `grayscale`, `sepia`, `invert` |
+| brightness | number | ไม่ | `0` | การปรับความสว่าง (-100 ถึง 100) |
+| contrast | number | ไม่ | `0` | การปรับคอนทราสต์ (-100 ถึง 100) |
+| exposure | number | ไม่ | `0` | การเปิดรับแสง / แกมมาโทนกลาง (-100 ถึง 100) |
+| saturation | number | ไม่ | `0` | ความอิ่มตัวของสี (-100 ถึง 100) |
+| temperature | number | ไม่ | `0` | สมดุลแสงขาว: เย็น/น้ำเงิน ถึง อุ่น/ส้ม (-100 ถึง 100) |
+| tint | number | ไม่ | `0` | การปรับโทนสี: เขียว ถึง ม่วงแดง (-100 ถึง 100) |
+| hue | number | ไม่ | `0` | การหมุนเฉดสีเป็นองศา รับจำนวนเต็มใดก็ได้และหมุนเข้าสู่ช่วง -180 ถึง 180 |
+| sharpness | number | ไม่ | `0` | ความแรงของการเพิ่มความคม (0 ถึง 100) |
+| red | number | ไม่ | `100` | ระดับแชนเนลสีแดง (0 ถึง 200, 100 = ไม่เปลี่ยนแปลง) |
+| green | number | ไม่ | `100` | ระดับแชนเนลสีเขียว (0 ถึง 200, 100 = ไม่เปลี่ยนแปลง) |
+| blue | number | ไม่ | `100` | ระดับแชนเนลสีน้ำเงิน (0 ถึง 200, 100 = ไม่เปลี่ยนแปลง) |
+| effect | string | ไม่ | `"none"` | เอฟเฟกต์สี: `none`, `grayscale`, `sepia`, `invert` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
   -F 'settings={"temperature": 40, "saturation": -15, "contrast": 10, "effect": "sepia"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - พารามิเตอร์ทั้งหมดมีค่าเริ่มต้นเป็นค่ากลาง จึงปรับได้เฉพาะที่ต้องการ
 - การปรับจะใช้ตามลำดับนี้: ความสว่าง, คอนทราสต์, การเปิดรับแสง, ความอิ่มตัว/เฉดสี, อุณหภูมิ/โทนสี, ความคม, แชนเนล, เอฟเฟกต์

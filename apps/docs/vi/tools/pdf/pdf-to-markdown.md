@@ -2,25 +2,25 @@
 description: "Chuyển đổi PDF sang Markdown, giữ tiêu đề, danh sách và bảng khi PDF có sẵn."
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: 58df1cc1c25e
+i18n_output_hash: e522bf763f54
 i18n_hash_version: 2
 ---
 
-# PDF to Markdown {#pdf-to-markdown}
+# PDF sang Markdown {#pdf-to-markdown}
 
 Biến PDF thành tệp Markdown để bạn đưa vào wiki, trang tĩnh hoặc pipeline LLM.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số nào có thể cấu hình. Tải lên một PDF và nhận lại một tệp `.md`.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -53,7 +53,7 @@ PDF lưu văn bản đã định vị chứ không lưu cấu trúc, nên bộ c
 
 Hình ảnh bị loại bỏ. Bố cục nhiều cột và thiết kế trang khác thường chỉ được xử lý ở mức cố gắng tối đa, nên hãy kiểm tra đầu ra trước khi dựa vào nó.
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Định dạng đầu vào được chấp nhận: `.pdf`.
 - Trường `chars` trong phản hồi là độ dài của đầu ra Markdown.

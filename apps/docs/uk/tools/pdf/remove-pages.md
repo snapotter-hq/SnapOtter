@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 7115e2ab1265
 ---
 
-# Remove Pages {#remove-pages}
+# Видалення сторінок {#remove-pages}
 
 Видаляйте конкретні сторінки з PDF, зберігаючи всі інші сторінки недоторканими.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/remove-pages`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| pages | string | Yes | - | Діапазон сторінок для видалення в синтаксисі qpdf, наприклад `"3,5-7"` |
+| pages | string | Так | - | Діапазон сторінок для видалення в синтаксисі qpdf, наприклад `"3,5-7"` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
   -F 'settings={"pages": "3,5-7"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Ви не можете видалити кожну сторінку з документа; має залишитися щонайменше одна сторінка.
 - Діапазони сторінок використовують синтаксис qpdf: `3` для однієї сторінки, `5-7` для діапазону, а коми поєднують (наприклад `1,3,5-7`).

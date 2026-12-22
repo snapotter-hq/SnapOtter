@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: ebd3678d3230
 ---
 
-# Create ZIP {#create-zip}
+# 创建 ZIP {#create-zip}
 
 将任意类型的多个文件打包成单个 ZIP 压缩包。重复的文件名会被自动去重。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
 接受包含两个或更多文件的 multipart 表单数据。不需要 settings 字段。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。上传 2 到 50 个任意类型的文件进行打包。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 需要 2 到 50 个输入文件。
 - 接受任意文件类型；对输入格式没有限制。

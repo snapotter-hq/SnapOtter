@@ -2,15 +2,15 @@
 description: "إعادة تحجيم بنحت الشقوق تضيف أو تزيل بكسلات على طول المسارات الأقل أهمية للحفاظ على المحتوى الأساسي والوجوه."
 i18n_source_hash: 80f3a367ed3a
 i18n_provenance: machine
-i18n_output_hash: b9a21759ecc0
+i18n_output_hash: 05e0e7ccd293
 i18n_hash_version: 2
 ---
 
-# Content-Aware Resize {#content-aware-resize}
+# تغيير حجم ذكي {#content-aware-resize}
 
 إعادة تحجيم بنحت الشقوق تزيل أو تضيف البكسلات بذكاء على طول المسارات الأقل أهمية بصريًا، مع الحفاظ على المحتوى المهم وحماية الوجوه اختياريًا.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/content-aware-resize`
 
@@ -18,21 +18,21 @@ i18n_hash_version: 2
 
 **حزمة النموذج:** لا حاجة إليها للتشغيل الأساسي. تستخدم حماية الوجوه حزمة `face-detection` (30-60 ميغابايت) إذا كانت مفعّلة.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ملف الصورة (multipart) |
-| width | number | No | - | العرض المستهدف بالبكسل |
-| height | number | No | - | الارتفاع المستهدف بالبكسل |
-| protectFaces | boolean | No | `false` | اكتشاف الوجوه وحمايتها من إزالة الشقوق |
-| blurRadius | number | No | `4` | نصف قطر التمويه للمعالجة المسبقة لحساب الطاقة (0-20) |
-| sobelThreshold | number | No | `2` | عتبة اكتشاف حواف Sobel (1-20). القيم الأعلى تجعل الخوارزمية أكثر حدّة |
-| square | boolean | No | `false` | إعادة التحجيم إلى مربع (يستخدم البُعد الأصغر) |
+| file | file | نعم | - | ملف الصورة (multipart) |
+| width | number | لا | - | العرض المستهدف بالبكسل |
+| height | number | لا | - | الارتفاع المستهدف بالبكسل |
+| protectFaces | boolean | لا | `false` | اكتشاف الوجوه وحمايتها من إزالة الشقوق |
+| blurRadius | number | لا | `4` | نصف قطر التمويه للمعالجة المسبقة لحساب الطاقة (0-20) |
+| sobelThreshold | number | لا | `2` | عتبة اكتشاف حواف Sobel (1-20). القيم الأعلى تجعل الخوارزمية أكثر حدّة |
+| square | boolean | لا | `false` | إعادة التحجيم إلى مربع (يستخدم البُعد الأصغر) |
 
 يجب تحديد واحد على الأقل من `width` أو `height` أو `square`.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/content-aware-resize \
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/content-aware-resize \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يستخدم مكتبة نحت الشقوق `caire` لإعادة التحجيم المدركة للمحتوى.
 - يصغّر الأبعاد بإزالة الشقوق أو يكبّرها بإدراجها. يمكن أن يزيد كل جانب حتى ضعف حجمه الأصلي كحد أقصى.

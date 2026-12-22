@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 4e39b9675ce7
 ---
 
-# JSON to XML {#json-to-xml}
+# JSON у XML {#json-to-xml}
 
 Конвертація між форматами JSON та XML в обох напрямках. Завантажте файл JSON, щоб отримати XML, або завантажте файл XML, щоб отримати JSON.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 
 Приймає дані форми multipart з файлом JSON чи XML та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | Форматований вивід з відступами |
+| pretty | boolean | Ні | `true` | Форматований вивід з відступами |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 JSON у XML:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
   -F 'settings={"pretty": true}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Напрямок конвертації визначається автоматично з розширення вхідного файлу: `.json` дає `.xml`, а `.xml` дає `.json`.
 - Параметр `pretty` застосовується в обох напрямках. Коли `false`, вивід є компактним без відступів.

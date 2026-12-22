@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: e7c30823278f
 ---
 
-# Web-Optimize PDF {#web-optimize-pdf}
+# Webboptimera PDF {#web-optimize-pdf}
 
 Linjärisera en PDF så att den kan laddas ner och visas progressivt i webbläsare utan att vänta på hela filen.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil. Inget fält `settings` krävs.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga inställningsparametrar. Ladda upp PDF-filen direkt.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Linjärisering ordnar om PDF-filens interna struktur så att den första sidan kan renderas innan hela filen har laddats ner.
 - Utdatafilen kan bli något större än indatafilen på grund av den tillagda linjäriseringsdatan.

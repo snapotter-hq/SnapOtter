@@ -9,13 +9,13 @@ i18n_output_hash: 8c3efda683e2
 
 Verringern Sie die PDF-Dateigröße, indem Sie eingebettete Bilder herunterskalieren. Wählen Sie zwischen einem Qualitätsregler und einer Zieldateigröße.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `sett
 | quality | integer | Nein | `75` | Komprimierungsqualität, 1-100 (höher = weniger Komprimierung). Wird im Modus `quality` verwendet |
 | targetSizeKb | number | Nein | - | Zieldateigröße in Kilobyte. Wird im Modus `targetSize` verwendet |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 Nach Qualität komprimieren:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Im Modus `quality` erzeugen niedrigere Werte kleinere Dateien mit stärkerer Bildverschlechterung.
 - Im Modus `targetSize` findet eine binäre Suche die höchste DPI-Auflösung, die in die angeforderte Größe passt.

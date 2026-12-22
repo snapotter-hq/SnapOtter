@@ -2,34 +2,34 @@
 description: "قراءة وكتابة البيانات الوصفية لمستند PDF."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: c35c397d628e
+i18n_output_hash: 1474239a8c9f
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# بيانات PDF الوصفية {#pdf-metadata}
 
 اقرأ وحدّث حقول البيانات الوصفية لمستند PDF مثل العنوان والمؤلف والموضوع والكلمات المفتاحية، أو أزل البيانات الوصفية للمستند بالكامل. عندما لا تُقدَّم أي إعدادات، تُعاد البيانات الوصفية الموجودة دون تعديل.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF وحقل `settings` اختياري بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| title | string | No | - | عنوان المستند (بحد أقصى 500 حرف) |
-| author | string | No | - | مؤلف المستند (بحد أقصى 500 حرف) |
-| subject | string | No | - | موضوع المستند (بحد أقصى 500 حرف) |
-| keywords | string | No | - | الكلمات المفتاحية للمستند (بحد أقصى 500 حرف) |
-| stripAll | boolean | No | false | إزالة قاموس Info بالكامل (التواريخ وCreator وProducer والمفاتيح المخصصة)، وكل تدفقات XMP (المستند والصفحات والصور) وجميع بيانات تطبيقات PieceInfo، ثم كتابة أي حقول مذكورة أعلاه |
-| removeAttachments | boolean | No | false | إزالة الملفات المضمّنة أيضًا: قائمة مرفقات المستند وتعليقات المرفقات الملفية والملفات المرتبطة (`/AF`). يتطلب `stripAll` |
+| title | string | لا | - | عنوان المستند (بحد أقصى 500 حرف) |
+| author | string | لا | - | مؤلف المستند (بحد أقصى 500 حرف) |
+| subject | string | لا | - | موضوع المستند (بحد أقصى 500 حرف) |
+| keywords | string | لا | - | الكلمات المفتاحية للمستند (بحد أقصى 500 حرف) |
+| stripAll | boolean | لا | false | إزالة قاموس Info بالكامل (التواريخ وCreator وProducer والمفاتيح المخصصة)، وكل تدفقات XMP (المستند والصفحات والصور) وجميع بيانات تطبيقات PieceInfo، ثم كتابة أي حقول مذكورة أعلاه |
+| removeAttachments | boolean | لا | false | إزالة الملفات المضمّنة أيضًا: قائمة مرفقات المستند وتعليقات المرفقات الملفية والملفات المرتبطة (`/AF`). يتطلب `stripAll` |
 
 جميع المعاملات اختيارية. تُترك الحقول المحذوفة دون تغيير ما لم يُضبط `stripAll`.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - صيغة الإدخال المقبولة: `.pdf`.
 - هذه أداة سريعة (متزامنة) تُعيد النتيجة مباشرة.

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 3553408332ad
 ---
 
-# Flatten PDF {#flatten-pdf}
+# PDF フラット化 {#flatten-pdf}
 
 インタラクティブなフォームフィールドと注釈をページコンテンツに焼き込み、どこでも同じ見た目になる静的な PDF を生成します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/flatten-pdf`
 
 PDF ファイルを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定可能なパラメータはありません。PDF をアップロードすると、すべてのフォームと注釈が焼き込まれます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
   -F "file=@form.pdf"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.pdf`。
 - これは結果を直接返す高速（同期）ツールです。

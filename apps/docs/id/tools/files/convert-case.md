@@ -2,23 +2,23 @@
 description: "Ubah teks menjadi HURUF BESAR, huruf kecil, Title, Sentence case, dan lainnya."
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: da217a05848b
+i18n_output_hash: 388a58330a16
 i18n_hash_version: 2
 ---
 
-# Convert Case {#convert-case}
+# Ubah Huruf Besar/Kecil {#convert-case}
 
 Tempel teks, pilih jenis huruf, lalu salin hasilnya. Teks dikirim ke server SnapOtter Anda sendiri dan tidak ke tempat lain.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 
 Menerima body JSON, bukan multipart form data, dan menjawab dengan teks hasil konversi, bukan file untuk diunduh.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Name | Type | Default | Description |
+| Nama | Tipe | Default | Deskripsi |
 |------|------|---------|-------------|
 | `text` | string | (wajib) | Teks yang akan dikonversi. Hingga 1.000.000 karakter. |
 | `mode` | string | (wajib) | Salah satu mode di bawah. |
@@ -38,7 +38,7 @@ Menerima body JSON, bukan multipart form data, dan menjawab dengan teks hasil ko
 | `snake` | `The quick brown fox` | `the_quick_brown_fox` |
 | `kebab` | `The quick brown fox` | `the-quick-brown-fox` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
   -d '{"text": "the lord of the rings", "mode": "title"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - `title` mempertahankan kata bahasa Inggris pendek (a, an, and, of, the, to, dan sejenisnya) dalam huruf kecil kecuali di awal atau akhir baris. `capitalized` mengkapitalisasi setiap kata.
 - `sentence` memulai kalimat baru di awal teks, setelah jeda baris, dan setelah `.`, `!`, `?`, atau `…` yang diikuti spasi, sehingga titik pada `snapotter.com` atau `3.5` tidak dihitung.

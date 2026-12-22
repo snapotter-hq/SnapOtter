@@ -9,7 +9,7 @@ i18n_output_hash: 51f4009930de
 
 Convierte archivos SVG a formatos de imagen ráster (PNG, JPEG, WebP, AVIF, TIFF, GIF, HEIF o JXL) con resolución y DPI personalizados. También admite la conversión por lotes de varios SVG.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster`
 

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 03079e663052
 ---
 
-# Web-Optimize PDF {#web-optimize-pdf}
+# Web 优化 PDF {#web-optimize-pdf}
 
 对 PDF 进行线性化，使其可以在网页浏览器中渐进式下载和显示，无需等待整个文件。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 接受包含一个 PDF 文件的 multipart 表单数据。无需 `settings` 字段。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有设置参数。直接上传 PDF 文件即可。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 线性化会重新排列 PDF 的内部结构，使第一页可以在整个文件下载完成之前先渲染。
 - 由于添加了线性化数据，输出文件可能会比输入文件略大。

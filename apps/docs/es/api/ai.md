@@ -2,7 +2,7 @@
 description: "Referencia del motor de IA con todas las herramientas de ML locales. Eliminación de fondo, escalado, OCR, detección de rostros, restauración de fotos y más."
 i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: c3c621702f79
+i18n_output_hash: 622b21d8be99
 i18n_hash_version: 2
 ---
 
@@ -197,8 +197,8 @@ Desenfoca el fondo mientras mantiene nítido al sujeto.
 |-----------|------|---------|-------------|
 | `quality` | `"fast"` \| `"balanced"` \| `"best"` | Dinámica | Nivel de procesamiento. Si se omite quality, se elige el nivel disponible más alto en este orden: `best`, `balanced`, `fast`. Para coreano y árabe nunca se elige `fast`; sin un nivel preciso, devuelve el error de instalación o compatibilidad del entorno preciso |
 | `language` | string | `"auto"` | Idioma: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast no admite `ko` ni `ar` |
-| `enhance` | booleano | Dependiente del nivel | Mejorar el contraste local. Fast lo aplica directamente; los niveles precisos mantienen la variante solo cuando la puntuación calibrada mejora OCR. Valor predeterminado activado para Mejor |
-| `engine` | cadena | - | Alias de compatibilidad obsoleto. Asigna `tesseract` a `fast` y el valor heredado de `paddleocr` a `balanced`; no carga PaddlePaddle |
+| `enhance` | boolean | Dependiente del nivel | Mejorar el contraste local. Fast lo aplica directamente; los niveles precisos mantienen la variante solo cuando la puntuación calibrada mejora OCR. Valor predeterminado activado para Mejor |
+| `engine` | string | - | Alias de compatibilidad obsoleto. Asigna `tesseract` a `fast` y el valor heredado de `paddleocr` a `balanced`; no carga PaddlePaddle |
 
 Devuelve el texto extraído más metadatos de procedencia: motor, calidad solicitada y real, dispositivo, proveedor, estado de degradación, advertencias y versiones de modelo/tiempo de ejecución preciso cuando corresponda. Las solicitudes de calidad explícitas nunca recaen en otro nivel. Si `balanced` o `best` no están disponibles, API devuelve `FEATURE_NOT_INSTALLED` o `FEATURE_INCOMPATIBLE` en lugar de ejecutar `fast` de forma silenciosa. Un `tesseract` explícito o el alias heredado con coreano o árabe devuelve `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` o `fast-arabic-unsupported` y la guía del paquete preciso antes de encolar la tarea.
 
@@ -214,8 +214,8 @@ Extrae texto de documentos PDF escaneados usando OCR con IA, página por página
 | `quality` | `"fast"` \| `"balanced"` \| `"best"` | Dinámica | Nivel de procesamiento. Si se omite quality, se elige el nivel disponible más alto en este orden: `best`, `balanced`, `fast`. Para coreano y árabe nunca se elige `fast`; sin un nivel preciso, devuelve el error de instalación o compatibilidad del entorno preciso |
 | `language` | string | `"auto"` | Idioma: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast no admite `ko` ni `ar` |
 | `pages` | string | `"all"` | Selección de páginas: `"all"`, `"1-3"`, `"1,3,5"` |
-| `enhance` | booleano | Dependiente del nivel | Mejorar el contraste local. Fast lo aplica directamente; los niveles precisos mantienen la variante solo cuando la puntuación calibrada mejora OCR. Valor predeterminado activado para Mejor |
-| `engine` | cadena | - | Alias de compatibilidad obsoleto. Asigna `tesseract` a `fast` y el valor heredado de `paddleocr` a `balanced`; no carga PaddlePaddle |
+| `enhance` | boolean | Dependiente del nivel | Mejorar el contraste local. Fast lo aplica directamente; los niveles precisos mantienen la variante solo cuando la puntuación calibrada mejora OCR. Valor predeterminado activado para Mejor |
+| `engine` | string | - | Alias de compatibilidad obsoleto. Asigna `tesseract` a `fast` y el valor heredado de `paddleocr` a `balanced`; no carga PaddlePaddle |
 
 Se aplican a PDF OCR las mismas reglas de no degradación y de compatibilidad con el coreano y el árabe. Las páginas PDF se rasterizan antes del reconocimiento y una solicitud puede seleccionar como máximo `MAX_OCR_PDF_PAGES` páginas (50 por defecto; 0 significa ilimitado).
 

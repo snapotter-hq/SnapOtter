@@ -2,31 +2,31 @@
 description: "เพิ่มกล่องข้อความ สี่เหลี่ยม และเส้นที่ตำแหน่งใดก็ได้บน PDF"
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: e354d1133a9f
+i18n_output_hash: 3c699be30922
 i18n_hash_version: 2
 ---
 
-# Annotate PDF {#annotate-pdf}
+# ใส่คำอธิบายประกอบ PDF {#annotate-pdf}
 
 เพิ่มข้อความ สี่เหลี่ยม และเส้นใหม่ลงในหน้าของ PDF ในแอปให้คลิก **เพิ่มข้อความและรูปร่าง** เลือกเครื่องมือ แล้วลากบนหน้า เลือกรายการเพื่อเปลี่ยนข้อความ แบบอักษร ขนาด สี การเติม หรือความกว้างของเส้น
 
 เครื่องมือนี้เพิ่มเนื้อหาใหม่เท่านั้น ไม่รองรับการแก้ไขข้อความที่มีอยู่ใน PDF แล้ว หากต้องการลบข้อความที่มีอยู่ ให้ใช้ [Redact PDF](/th/tools/pdf/redact-pdf)
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 รับข้อมูลแบบ multipart form data ที่มีไฟล์ PDF และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
 | items | object[] | ใช่ | - | 1-200 รายการที่จะวาด แต่ละรายการมี `kind` เป็น `text`, `rect` หรือ `line` พร้อมฟิลด์ตำแหน่งวางด้านล่าง |
 
 ทุกรายการมีตำแหน่งวาง โดยใช้สัดส่วนของหน้าแบบเดียวกับ [Sign PDF](/th/tools/pdf/sign-pdf):
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | page | integer | ดัชนีหน้า PDF เริ่มจากศูนย์ |
 | x, y | number | มุมซ้ายบนเป็นสัดส่วนของหน้าตามที่แสดงผล (คำนวณการหมุนหน้าและ crop box แล้ว) |
@@ -34,7 +34,7 @@ i18n_hash_version: 2
 
 รายการข้อความ (`kind: "text"`):
 
-| Field | Type | Default | Description |
+| ฟิลด์ | ชนิด | ค่าเริ่มต้น | คำอธิบาย |
 |-------|------|---------|-------------|
 | text | string | - | สูงสุด 2000 ตัวอักษร ใช้ได้เฉพาะตัวอักษรละติน ตัวเลข และเครื่องหมายวรรคตอนทั่วไป |
 | fontSize | number | `12` | ขนาดเป็นพอยต์ 4-144 ข้อความที่จะล้นกล่องจะถูกย่อลงจนพอดี |
@@ -46,7 +46,7 @@ i18n_hash_version: 2
 
 รายการเส้น (`kind: "line"`): `color`, `strokeWidth` (พอยต์ 0.25-24 ค่าเริ่มต้น `2`) และ `flip` เส้นจะลากจากมุมซ้ายบนของกล่องไปยังมุมขวาล่าง ส่วน `flip: true` จะลากจากมุมซ้ายล่างไปยังมุมขวาบน
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบอินพุตที่รองรับ: `.pdf`
 - นี่เป็นเครื่องมือที่ทำงานเร็ว (แบบซิงโครนัส) ซึ่งส่งผลลัพธ์กลับมาโดยตรง

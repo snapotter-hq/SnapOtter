@@ -2,7 +2,7 @@
 description: "Calcule a largura ou a altura que falta para manter a proporção e simplifique a razão."
 i18n_source_hash: 2f975049563e
 i18n_provenance: machine
-i18n_output_hash: e69093f41667
+i18n_output_hash: 69d2b00603f7
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Informe a largura e a altura originais, depois uma nova largura ou uma nova altura, e receba o outro lado de volta para manter as proporções. A razão volta na forma mais simples, então 1920 × 1080 é 16:9. No aplicativo web, você pode partir de uma proporção comum (16:9, 4:3, 3:2, 1:1, 21:9, 9:16, 4:5) e alternar entre paisagem e retrato.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/aspect-ratio-calculator`
 

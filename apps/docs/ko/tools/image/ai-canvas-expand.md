@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: ef9af902ccbc
 ---
 
-# AI Canvas Expand {#ai-canvas-expand}
+# AI 캔버스 확장 {#ai-canvas-expand}
 
 AI 기반 채우기(아웃페인팅)로 이미지 캔버스를 확장합니다. 이미지를 어느 방향으로든 늘리고 기존 이미지와 어울리는 AI 생성 콘텐츠로 새 영역을 채웁니다.
 

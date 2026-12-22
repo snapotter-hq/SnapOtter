@@ -2,21 +2,21 @@
 description: "SnapOtter टूल कैटलॉग से उत्पन्न समर्पित कन्वर्ज़न प्रीसेट एंडपॉइंट।"
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: d886ea74a503
+i18n_output_hash: 8e5b3857a638
 i18n_hash_version: 2
 ---
 
-# Conversion Presets {#conversion-presets}
+# कन्वर्ज़न प्रीसेट {#conversion-presets}
 
 SnapOtter बेस कन्वर्टर टूल के अलावा 121 समर्पित कन्वर्ज़न प्रीसेट एंडपॉइंट प्रदान करता है। प्रत्येक प्रीसेट आउटपुट फ़ॉर्मेट को लॉक करता है और अपनी बेस प्रोसेसिंग पाइपलाइन को सौंप देता है, इसलिए व्यवहार, सत्यापन, और आउटपुट कॉन्ट्रैक्ट नीचे सूचीबद्ध बेस टूल से मेल खाता है।
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## API एंडपॉइंट का पैटर्न {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 एक `file` भाग और वैकल्पिक `settings` JSON स्ट्रिंग के साथ `multipart/form-data` भेजें। प्रीसेट बेस टूल के रिस्पॉन्स कॉन्ट्रैक्ट का पालन करते हैं। फ़ास्ट प्रीसेट आमतौर पर एक `downloadUrl` के साथ `200` लौटाते हैं, लेकिन यदि वे सिंक्रोनस प्रतीक्षा विंडो से अधिक हो जाते हैं तो `202` लौटा सकते हैं। वीडियो प्रीसेट और लंबे file/document प्रीसेट `202` और `/api/v1/jobs/<jobId>/progress` से प्रगति स्ट्रीम लौटाते हैं। PDF-to-image प्रीसेट पेज डाउनलोड URL के साथ एक ZIP URL लौटाते हैं।
 
-## Image Presets {#image-presets}
+## इमेज प्रीसेट {#image-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ SnapOtter बेस कन्वर्टर टूल के अलावा 12
 | `gif-to-pdf` | GIF to PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS to PDF | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## वीडियो प्रीसेट {#video-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ SnapOtter बेस कन्वर्टर टूल के अलावा 12
 | `ass-to-srt` | ASS to SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | none |
 | `srt-to-ass` | SRT to ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | none |
 
-## Audio Presets {#audio-presets}
+## ऑडियो प्रीसेट {#audio-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ SnapOtter बेस कन्वर्टर टूल के अलावा 12
 | `aiff-to-ogg` | AIFF to OGG | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | none |
 | `aiff-to-m4a` | AIFF to M4A | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | none |
 
-## PDF Presets {#pdf-presets}
+## PDF प्रीसेट {#pdf-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ SnapOtter बेस कन्वर्टर टूल के अलावा 12
 | `pdf-to-png` | PDF to PNG | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF to TIFF | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## फ़ाइल प्रीसेट {#files-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ SnapOtter बेस कन्वर्टर टूल के अलावा 12
 | `woff2-to-ttf` | WOFF2 to TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | none |
 | `ttf-to-woff2` | TTF to WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | none |
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - प्रीसेट फ़र्स्ट-क्लास API एंडपॉइंट हैं और batch अनुरोधों में भी मान्य हैं जहां उनका बेस रूट batch प्रोसेसिंग का समर्थन करता है।
 - वीडियो कन्वर्ज़न का उपयोग करने वाले प्रीसेट `202 Accepted` लौटा सकते हैं; परिणाम डाउनलोड करने से पहले job प्रगति SSE एंडपॉइंट से कनेक्ट करें।

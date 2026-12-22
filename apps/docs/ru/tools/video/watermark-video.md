@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 12b129e357eb
 ---
 
-# Watermark Video {#watermark-video}
+# Водяной знак на видео {#watermark-video}
 
 Встраивание текстового водяного знака в каждый кадр видео с настраиваемым положением, размером, непрозрачностью и цветом.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 Принимает multipart form data с файлом видео и полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Текст водяного знака (1-200 символов) |
-| position | string | No | `"br"` | Положение на кадре: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `36` | Размер шрифта в пикселях (8-120) |
-| opacity | number | No | `0.5` | Непрозрачность водяного знака (0.05-1) |
-| color | string | No | `"#ffffff"` | Цвет текста в формате hex (например, `"#ffffff"`) |
+| text | string | Да | - | Текст водяного знака (1-200 символов) |
+| position | string | Нет | `"br"` | Положение на кадре: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | Нет | `36` | Размер шрифта в пикселях (8-120) |
+| opacity | number | Нет | `0.5` | Непрозрачность водяного знака (0.05-1) |
+| color | string | Нет | `"#ffffff"` | Цвет текста в формате hex (например, `"#ffffff"`) |
 
-### Position Values {#position-values}
+### Значения положения {#position-values}
 
 - **tl** - Сверху слева, **tc** - Сверху по центру, **tr** - Сверху справа
 - **l** - По центру слева, **c** - По центру, **r** - По центру справа
 - **bl** - Снизу слева, **bc** - Снизу по центру, **br** - Снизу справа
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Водяной знак постоянно встраивается в кадры видео и не может быть удалён после обработки.
 - Водяной знак использует шрифт без засечек, встроенный в FFmpeg.

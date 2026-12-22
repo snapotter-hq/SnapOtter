@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: aafd7dd1ba0c
 ---
 
-# Reverse Video {#reverse-video}
+# 倒放影片 {#reverse-video}
 
 倒轉播放影片片段。音訊軌也會一併倒轉。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 接受包含一個影片檔案的 multipart form data。此工具沒有可設定的選項。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有參數。它會倒轉整段影片。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 限制片段長度不超過 5 分鐘。較長的影片會被拒絕並回傳 400 錯誤。
 - 影片和音訊軌都會被倒轉。若要在不倒轉音訊的情況下倒轉影片，請先將其靜音。

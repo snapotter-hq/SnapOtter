@@ -2,23 +2,23 @@
 description: "किसी छवि को एक ठोस रंग, पारदर्शी, या धुँधली पृष्ठभूमि के साथ किसी लक्ष्य aspect ratio तक pad करें।"
 i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: a0724be387ad
+i18n_output_hash: 75deb7fc7659
 i18n_hash_version: 2
 ---
 
-# Image Pad {#image-pad}
+# इमेज पैड {#image-pad}
 
 किसी छवि के चारों ओर एक ठोस रंग, पारदर्शी, या धुँधली पृष्ठभूमि जोड़कर उसे किसी लक्ष्य aspect ratio तक pad करें। सोशल मीडिया या प्रिंट के लिए बिना क्रॉप किए छवियों को निश्चित aspect ratios में फ़िट करने के लिए उपयोगी।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/image-pad`
 
 एक image फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | target | string | नहीं | `"1:1"` | लक्ष्य aspect ratio: `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, या `custom` |
 | ratioW | integer | नहीं | `1` | कस्टम अनुपात चौड़ाई (1-100, जब target `custom` हो तब उपयोग होती है) |
@@ -27,7 +27,7 @@ i18n_hash_version: 2
 | color | string | नहीं | `"#ffffff"` | Background hex रंग (जब background `color` हो) |
 | padding | integer | नहीं | `0` | canvas के प्रतिशत के रूप में अतिरिक्त padding (0-50) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
   -F 'settings={"target": "16:9", "background": "blur", "padding": 5}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `blur` background मोड pad भराव के रूप में मूल छवि की एक धुँधली प्रति बनाता है, जिससे दृश्य रूप से सुसंगत परिणाम मिलता है।
 - `transparent` पृष्ठभूमि का उपयोग करते समय, स्थिर छवियों को PNG में और एनिमेटेड इनपुट (जैसे GIF या एनिमेटेड WebP) को एनिमेटेड WebP में बदला जाता है ताकि 8-बिट अल्फा और एनिमेशन फ़्रेम दोनों सुरक्षित रहें (APNG और मल्टी-पेज TIFF अपना मूल प्रारूप बनाए रखते हैं)।

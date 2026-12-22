@@ -2,32 +2,32 @@
 description: "تحويل مجموعة من الصور إلى فيديو عرض شرائح أو GIF متحرك أو WebP متحرك."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 740b802da0ae
+i18n_output_hash: 9f2a15f73f77
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# صور إلى فيديو {#images-to-video}
 
 تحويل مجموعة من الصور إلى فيديو عرض شرائح مع مدة قابلة للتهيئة لكل صورة، ودقة، ومعدل إطارات، أو إلى GIF أو WebP متحرك بزمن ثابت لكل إطار وعدد مرات تكرار.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملفي صورة أو أكثر وحقل JSON بصيغة `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | صيغة الإخراج: `mp4`، `gif`، `webp` |
-| secondsPerImage | number | No | `2` | لـ MP4 فقط. مدة عرض كل صورة بالثواني (0.5-10) |
-| resolution | string | No | `"720p"` | لـ MP4 فقط. دقة الإخراج: `1080p` أو `720p` أو `square` |
-| fps | integer | No | `30` | لـ MP4 فقط. معدل إطارات الإخراج (10-60) |
-| frameDelayMs | integer | No | `500` | لـ GIF و WebP فقط. زمن عرض كل صورة بالميلي ثانية (20-10000) |
-| loop | integer | No | `0` | لـ GIF و WebP فقط. عدد مرات تشغيل الرسم المتحرك؛ `0` يكرره إلى ما لا نهاية (0-100) |
+| outputFormat | string | لا | `"mp4"` | صيغة الإخراج: `mp4`، `gif`، `webp` |
+| secondsPerImage | number | لا | `2` | لـ MP4 فقط. مدة عرض كل صورة بالثواني (0.5-10) |
+| resolution | string | لا | `"720p"` | لـ MP4 فقط. دقة الإخراج: `1080p` أو `720p` أو `square` |
+| fps | integer | لا | `30` | لـ MP4 فقط. معدل إطارات الإخراج (10-60) |
+| frameDelayMs | integer | لا | `500` | لـ GIF و WebP فقط. زمن عرض كل صورة بالميلي ثانية (20-10000) |
+| loop | integer | لا | `0` | لـ GIF و WebP فقط. عدد مرات تشغيل الرسم المتحرك؛ `0` يكرره إلى ما لا نهاية (0-100) |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يقبل 2-60 ملف صورة لكل طلب. تظهر الصور في الفيديو بترتيب الرفع.
 - في MP4، تُغيَّر أبعاد الصور وتُبطَّن لتلائم الدقة المستهدفة مع الحفاظ على نسبة العرض إلى الارتفاع.

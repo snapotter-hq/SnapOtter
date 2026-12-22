@@ -2,7 +2,7 @@
 description: "Sépare un morceau en voix, batterie, basse et autres stems avec Demucs, sous forme de fichiers distincts dans un ZIP."
 i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: e7fecf2cb936
+i18n_output_hash: 6ddb91d718e7
 i18n_hash_version: 2
 ---
 
@@ -46,7 +46,7 @@ Il s'agit d'un outil asynchrone. L'API renvoie `202 Accepted` immédiatement :
 
 Suivez la progression via SSE sur `GET /api/v1/jobs/{jobId}/progress`. Lorsque la tâche est terminée, le flux SSE livre le résultat final avec un `downloadUrl`. Le téléchargement est un ZIP nommé `<file>_stems.zip` contenant un fichier par stem, par exemple `song_vocals.wav` et `song_drums.wav`. Le résultat de la tâche liste les noms des stems dans `resultPayload.stems`.
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Nécessite que le bundle de fonctionnalités **stem-separation** soit installé. Renvoie `409` avec le code `FEATURE_NOT_INSTALLED`, le `feature` manquant, `featureName` et `estimatedSize` si le bundle n'est pas disponible. Le bundle pèse environ 2-3 Go et inclut les poids des deux modèles, donc rien n'est téléchargé au moment de la requête.
 - La séparation est lente sur un CPU : comptez plusieurs fois la durée du morceau, et environ quatre fois plus avec `htdemucs_ft`. Un GPU NVIDIA l'accélère beaucoup.

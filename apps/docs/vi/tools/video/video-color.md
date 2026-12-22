@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 65c3dcdcaba5
 ---
 
-# Video Color {#video-color}
+# Màu sắc video {#video-color}
 
 Điều chỉnh độ sáng, độ tương phản, độ bão hòa và hiệu chỉnh gamma trên video.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | Điều chỉnh độ sáng (-1 đến 1) |
-| contrast | number | No | `1` | Hệ số nhân độ tương phản (0-4) |
-| saturation | number | No | `1` | Hệ số nhân độ bão hòa (0-3). Đặt về 0 để có ảnh xám |
-| gamma | number | No | `1` | Hiệu chỉnh gamma (0.1-10) |
+| brightness | number | Không | `0` | Điều chỉnh độ sáng (-1 đến 1) |
+| contrast | number | Không | `1` | Hệ số nhân độ tương phản (0-4) |
+| saturation | number | Không | `1` | Hệ số nhân độ bão hòa (0-3). Đặt về 0 để có ảnh xám |
+| gamma | number | Không | `1` | Hiệu chỉnh gamma (0.1-10) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Tất cả các giá trị ở mặc định (brightness 0, contrast 1, saturation 1, gamma 1) không tạo ra thay đổi nào.
 - Đặt saturation về `0` sẽ chuyển video thành ảnh xám.

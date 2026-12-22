@@ -2,7 +2,7 @@
 description: "Bir Word belgesini Markdown'a dönüştürür, görseller media klasöründe kalır."
 i18n_source_hash: 5914acfdd8cd
 i18n_provenance: human
-i18n_output_hash: 78f13d8d95be
+i18n_output_hash: b2e16253d057
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 Bir Word belgesini (DOCX), wiki'de, dokümantasyon sitesinde veya Git deposunda tutabileceğiniz Markdown'a çevirin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/docx-to-markdown`
 
 `.docx` dosyası içeren multipart form verisini kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın ayarlanabilir parametresi yok. Bir Word belgesi yükleyin ve Markdown alın.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ Görsel içermeyen belge tek bir `.md` dosyası olarak döner. Görsel içeren b
 
 Başlıklar, listeler, kalın, italik, bağlantılar, kod blokları ve tablolar Markdown'a aktarılır. Dönüştürme sunucuda Pandoc ile çalışır.
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Kabul edilen giriş biçimi: `.docx`.
 - Bozuk veya okunamayan bir DOCX, boş dosya döndürmek yerine `400` ve `DOCUMENT_UNREADABLE` koduyla reddedilir.

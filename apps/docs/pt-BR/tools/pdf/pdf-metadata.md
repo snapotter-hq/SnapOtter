@@ -2,21 +2,21 @@
 description: "Leia e escreva metadados de documentos PDF."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: 3c97cb69b159
+i18n_output_hash: 80620b2d43f5
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# Metadados do PDF {#pdf-metadata}
 
 Leia e atualize campos de metadados de documentos PDF, como título, autor, assunto e palavras-chave, ou remova por completo os metadados do documento. Quando nenhuma configuração é fornecida, os metadados existentes são retornados sem modificação.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settings` opcional.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -29,7 +29,7 @@ Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settin
 
 Todos os parâmetros são opcionais. Os campos omitidos permanecem inalterados, a menos que `stripAll` esteja definido.
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada aceito: `.pdf`.
 - Esta é uma ferramenta rápida (síncrona) que retorna o resultado diretamente.

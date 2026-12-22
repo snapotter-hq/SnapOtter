@@ -9,7 +9,7 @@ i18n_output_hash: c0b5517a5c0c
 
 Ekstrak elemen berulang dari berkas XML ke dalam tabel CSV datar. Alat ini secara otomatis menemukan larik objek pertama dalam pohon XML dan memetakan setiap elemen ke sebuah baris.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/xml-to-csv`
 

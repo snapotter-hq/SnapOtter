@@ -2,15 +2,15 @@
 description: "AI-aangedreven generator voor pasfoto's en ID-foto's met gezichtsdetectie, achtergrondverwijdering en het tegelen van printvellen."
 i18n_source_hash: 95ef3e208b62
 i18n_provenance: machine
-i18n_output_hash: f0c82607f275
+i18n_output_hash: 2232405a8d9e
 i18n_hash_version: 2
 ---
 
-# Passport Photo {#passport-photo}
+# Pasfoto {#passport-photo}
 
 AI-aangedreven generator voor pasfoto's en ID-foto's. Workflow in twee fasen: analyseren (gezichtsdetectie + achtergrondverwijdering) en vervolgens genereren (bijsnijden, verkleinen en tegelen voor het printen).
 
-## API Endpoints {#api-endpoints}
+## API-eindpunten {#api-endpoints}
 
 Deze tool gebruikt een flow in twee fasen met aparte endpoints voor analyse en generatie.
 
@@ -18,7 +18,7 @@ Deze tool gebruikt een flow in twee fasen met aparte endpoints voor analyse en g
 
 ---
 
-### Phase 1: Analyze {#phase-1-analyze}
+### Fase 1: Analyseren {#phase-1-analyze}
 
 `POST /api/v1/tools/image/passport-photo/analyze`
 
@@ -31,14 +31,14 @@ Detecteert gezichtskenmerken en verwijdert de achtergrond. Geeft kenmerkgegevens
 | file | file | Ja | - | Afbeeldingsbestand (multipart) |
 | clientJobId | string | Nee | - | Optioneel job-ID voor voortgangsregistratie via SSE |
 
-#### Example Request {#example-request}
+#### Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
   -F "file=@headshot.jpg"
 ```
 
-#### Response (200 OK) {#response-200-ok}
+#### Antwoord (200 OK) {#response-200-ok}
 
 ```json
 {
@@ -62,11 +62,11 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 }
 ```
 
-#### Progress (SSE, optional) {#progress-sse-optional}
+#### Voortgang (SSE, optioneel) {#progress-sse-optional}
 
 Als `clientJobId` is opgegeven, wordt de voortgang gestreamd (0-30% voor gezichtsdetectie, 30-95% voor achtergrondverwijdering).
 
-#### Error: No Face Detected (422) {#error-no-face-detected-422}
+#### Fout: geen gezicht gedetecteerd (422) {#error-no-face-detected-422}
 
 ```json
 {
@@ -77,7 +77,7 @@ Als `clientJobId` is opgegeven, wordt de voortgang gestreamd (0-30% voor gezicht
 
 ---
 
-### Phase 2: Generate {#phase-2-generate}
+### Fase 2: Genereren {#phase-2-generate}
 
 `POST /api/v1/tools/image/passport-photo/generate`
 
@@ -85,7 +85,7 @@ Snijdt de foto bij, verkleint deze en tegelt hem optioneel op een printvel. Gebr
 
 De bijsnijding draait als een job in de wachtrij. Als die binnen het synchrone wachtvenster klaar is, krijg je het onderstaande resultaat met `200`. Een tragere antwoordt met `202` en `{"jobId":"...","async":true}`, en het resultaat komt binnen op de voortgangsstream van de job; volg die zoals beschreven in [Progress Tracking](/nl/api/rest#progress-tracking). De job kan worden geannuleerd met `POST /api/v1/jobs/{jobId}/cancel`. Tot en met 2.3.0 wachtte dit endpoint altijd en antwoordde `200`, dus scripts die alleen `200` afhandelen, moeten ook `202` afhandelen.
 
-#### Parameters (JSON body) {#parameters-json-body}
+#### Parameters (JSON-body) {#parameters-json-body}
 
 | Parameter | Type | Vereist | Standaard | Beschrijving |
 |-----------|------|----------|---------|-------------|
@@ -107,7 +107,7 @@ De bijsnijding draait als een job in de wachtrij. Als die binnen het synchrone w
 | imageHeight | number | Ja | - | Afbeeldingshoogte uit de respons van Fase 1 |
 | clientJobId | string | Nee | (gegenereerd) | Je eigen job-ID, zodat je de voortgangsstream kunt openen voordat het antwoord binnenkomt |
 
-#### Example Request {#example-request-1}
+#### Voorbeeldverzoek {#example-request-1}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
@@ -129,7 +129,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
   }'
 ```
 
-#### Response (200 OK) {#response-200-ok-1}
+#### Antwoord (200 OK) {#response-200-ok-1}
 
 ```json
 {
@@ -169,7 +169,7 @@ Een `jobId` of `filename` die geen opgeslagen bestand kan aanwijzen (een padsche
 
 ---
 
-### Base Route {#base-route}
+### Basisroute {#base-route}
 
 `POST /api/v1/tools/image/passport-photo`
 
@@ -181,7 +181,7 @@ Geeft richtlijnen om het juiste sub-endpoint te gebruiken.
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Vereist dat de modelbundels `background-removal` en `face-detection` zijn geïnstalleerd.
 - Fase 1 draait de AI (gezichtskenmerken + achtergrondverwijdering) en slaat de resultaten op in de cache. Fase 2 is pure beeldbewerking met Sharp (snel, geen AI nodig).

@@ -9,17 +9,17 @@ i18n_output_hash: 05ef368e1850
 
 Przekształć plik PDF na archiwalny format PDF/A-2, odpowiedni do długoterminowego przechowywania i zgodności z przepisami.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdfa-convert`
 
 Przyjmuje dane formularza multipart z plikiem PDF. Pole `settings` nie jest wymagane.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma parametrów ustawień. Prześlij plik PDF bezpośrednio.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Wynik jest zgodny ze standardem PDF/A-2.
 - PDF/A osadza wszystkie czcionki i nie dopuszcza odwołań zewnętrznych, więc plik wynikowy może być większy od oryginału.

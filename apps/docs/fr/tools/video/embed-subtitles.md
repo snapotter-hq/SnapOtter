@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 7eecafb0406d
 ---
 
-# Embed Subtitles {#embed-subtitles}
+# Intégrer les sous-titres {#embed-subtitles}
 
 Multiplexe un fichier de sous-titres dans le conteneur vidéo sous forme de piste de sous-titres souple que les spectateurs peuvent activer ou désactiver.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/embed-subtitles`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un fichier de sous-titres, plus un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| language | string | No | `"eng"` | Code de langue ISO 639-2/B (3 lettres minuscules, par exemple `"eng"`, `"fra"`, `"deu"`) |
+| language | string | Non | `"eng"` | Code de langue ISO 639-2/B (3 lettres minuscules, par exemple `"eng"`, `"fra"`, `"deu"`) |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
   -F 'settings={"language": "fra"}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Téléversez deux fichiers : le premier doit être une vidéo, le second doit être un fichier de sous-titres (.srt, .vtt ou .ass).
 - Les sous-titres intégrés (souples) peuvent être activés par le spectateur dans son lecteur multimédia. Pour des sous-titres visibles en permanence, utilisez plutôt l'outil Burn Subtitles.

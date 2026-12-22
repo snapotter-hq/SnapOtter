@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: d2adc9bc2ba7
 ---
 
-# Pitch Shift {#pitch-shift}
+# Perde Kaydırma {#pitch-shift}
 
 Bir ses dosyasının perdesini, oynatma hızını değiştirmeden belirli sayıda yarım ton yükseltin veya düşürün.
 

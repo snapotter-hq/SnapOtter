@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 0fde41386c51
 ---
 
-# Extract Audio {#extract-audio}
+# Trích xuất âm thanh {#extract-audio}
 
 Trích xuất track âm thanh từ một file video và lưu dưới dạng MP3, WAV, M4A hoặc OGG.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-audio`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | Định dạng âm thanh đầu ra: `mp3`, `wav`, `m4a`, `ogg` |
+| format | string | Không | `"mp3"` | Định dạng âm thanh đầu ra: `mp3`, `wav`, `m4a`, `ogg` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
   -F 'settings={"format": "mp3"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Nếu video không có track âm thanh, yêu cầu trả về lỗi 400.
 - MP3 có mất dữ liệu nhưng tương thích rộng rãi. WAV không mất dữ liệu nhưng lớn. M4A (AAC) mang lại sự cân bằng tốt giữa chất lượng và kích thước. OGG có sẵn cho các quy trình dùng codec mở.

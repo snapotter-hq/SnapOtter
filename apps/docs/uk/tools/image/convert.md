@@ -2,7 +2,7 @@
 description: "Конвертуйте зображення між форматами, включно із сучасними форматами, як-от AVIF, JXL та HEIC."
 i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: 7b258fe99c41
+i18n_output_hash: 950f82f189a7
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Конвертуйте зображення між форматами. Підтримує поширені веб-формати, а також спеціалізовані формати, як-от HEIC, JXL, BMP, ICO, JP2, QOI та PSD.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/convert`
 
 Приймає дані форми multipart із файлом зображення та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Цільовий формат: `jpg`, `png`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl`, `bmp`, `ico`, `jp2`, `qoi`, `psd`, `ppm`, `eps`, `tga` |
-| quality | number | No | - | Якість вихідного файлу (1-100). Застосовується до форматів зі втратами, як-от jpg, webp, avif, heic. |
+| format | string | Так | - | Цільовий формат: `jpg`, `png`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl`, `bmp`, `ico`, `jp2`, `qoi`, `psd`, `ppm`, `eps`, `tga` |
+| quality | number | Ні | - | Якість вихідного файлу (1-100). Застосовується до форматів зі втратами, як-от jpg, webp, avif, heic. |
 
-## Supported Output Formats {#supported-output-formats}
+## Підтримувані вихідні формати {#supported-output-formats}
 
-| Format | Type | Notes |
+| Format | Тип | Примітки |
 |--------|------|-------|
 | jpg | Lossy | JPEG, найкраща сумісність |
 | png | Lossless | Підтримує прозорість |
@@ -44,7 +44,7 @@ i18n_hash_version: 2
 | eps | Vector | Encapsulated PostScript |
 | tga | Lossless | Формат зображень Targa |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 Конвертувати у WebP:
 
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
   -F 'settings={"format": "png"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -75,7 +75,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Розширення вихідного файлу автоматично оновлюється відповідно до цільового формату.
 - Анімований GIF або WebP зберігає всі кадри, коли цільовий формат GIF, WebP або AVIF. Анімований AVIF кодується за допомогою FFmpeg. Для інших цільових форматів береться перший кадр.

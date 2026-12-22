@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: a465f59b0912
 ---
 
-# Create ZIP {#create-zip}
+# ZIP 作成 {#create-zip}
 
 任意の種類の複数ファイルを 1 つの ZIP アーカイブにまとめます。重複するファイル名は自動的に重複が解消されます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
 2 つ以上のファイルを含む multipart フォームデータを受け付けます。settings フィールドは不要です。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールには設定可能なパラメータはありません。まとめる任意の種類のファイルを 2〜50 個アップロードします。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 2〜50 個の入力ファイルが必要です。
 - 任意のファイル形式を受け付けます。入力形式に制限はありません。

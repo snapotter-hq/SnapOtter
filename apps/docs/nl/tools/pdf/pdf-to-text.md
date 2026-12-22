@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: ffbc8e1471fd
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF naar tekst {#pdf-to-text}
 
 Extraheer alle leesbare platte tekst uit een PDF-document naar een tekstbestand.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand.
 
 Dit hulpmiddel heeft geen configureerbare parameters. Upload een PDF en de tekstinhoud wordt geëxtraheerd.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd invoerformaat: `.pdf`.
 - Dit is een snel (synchroon) hulpmiddel dat het resultaat direct teruggeeft.

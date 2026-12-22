@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 10d32a7068f3
 ---
 
-# Convert Spreadsheet {#convert-spreadsheet}
+# स्प्रेडशीट कन्वर्ट {#convert-spreadsheet}
 
 स्प्रेडशीट को Excel (XLSX), OpenDocument Spreadsheet (ODS), और CSV फ़ॉर्मेट के बीच कन्वर्ट करें। CSV में कन्वर्ट करते समय multi-sheet वर्कबुक पहली शीट को निर्यात करती हैं।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-spreadsheet`
 
 एक Excel/ODS/CSV फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | आउटपुट फ़ॉर्मेट: `xlsx`, `ods`, `csv` |
+| format | string | हाँ | - | आउटपुट फ़ॉर्मेट: `xlsx`, `ods`, `csv` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
   -F 'settings={"format": "csv"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 `202 Accepted` लौटाता है। `/api/v1/jobs/{jobId}/progress` पर SSE के माध्यम से प्रगति को ट्रैक करें।
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.xlsx`, `.xls`, `.ods`, `.csv`।
 - multi-sheet वर्कबुक को CSV में कन्वर्ट करते समय, केवल पहली शीट निर्यात की जाती है।

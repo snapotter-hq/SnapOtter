@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: febba953c6c4
 ---
 
-# Sprite Sheet {#sprite-sheet}
+# スプライトシート {#sprite-sheet}
 
 複数の画像を1枚のスプライトシートグリッドに結合します。各画像は最初の画像の寸法に合わせてリサイズされ、グリッドに配置されます。フレームごとの座標メタデータとともにスプライトシート画像を返します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/sprite-sheet`
 
 2枚以上の画像ファイルとJSON形式の`settings`フィールドを含むmultipartフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| columns | integer | No | `4` | グリッドの列数（1〜16） |
-| padding | integer | No | `0` | セル間の余白（ピクセル、0〜64） |
-| background | string | No | `"#ffffff"` | 背景の16進カラー |
-| format | string | No | `"png"` | 出力フォーマット: `png`, `webp`, または`jpeg` |
-| quality | integer | No | `90` | 出力品質（1〜100） |
+| columns | integer | いいえ | `4` | グリッドの列数（1〜16） |
+| padding | integer | いいえ | `0` | セル間の余白（ピクセル、0〜64） |
+| background | string | いいえ | `"#ffffff"` | 背景の16進カラー |
+| format | string | いいえ | `"png"` | 出力フォーマット: `png`, `webp`, または`jpeg` |
+| quality | integer | いいえ | `90` | 出力品質（1〜100） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
   -F 'settings={"columns": 2, "padding": 4, "format": "png"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 2〜64枚の画像を受け付けます。すべての画像は、最初にアップロードした画像の寸法に合わせてリサイズされます。
 - `frames`配列は、出力内の各フレームの正確なピクセル座標を提供し、CSSスプライト定義やゲームエンジンのフレームマップに利用できます。

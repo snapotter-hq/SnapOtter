@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 6715ae69a4ae
 ---
 
-# Create ZIP {#create-zip}
+# Створення ZIP {#create-zip}
 
 Об'єднання кількох файлів будь-якого типу в один архів ZIP. Дублікати імен файлів автоматично усуваються.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
 Приймає дані форми multipart із двома або більше файлами. Поле налаштувань не потрібне.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має налаштовуваних параметрів. Завантажте від 2 до 50 файлів будь-якого типу для об'єднання.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Потребує від 2 до 50 вхідних файлів.
 - Приймається будь-який тип файлу; немає обмежень щодо вхідного формату.

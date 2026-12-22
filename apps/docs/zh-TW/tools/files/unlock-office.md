@@ -2,7 +2,7 @@
 description: "從 Office 檔案中移除工作表和活頁簿保護，或用已知密碼解密檔案。"
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: c717dd5b718b
+i18n_output_hash: 9b3dec702e2d
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 從 Excel 檔案中移除工作表和活頁簿保護，或在知道密碼時解密 .xlsx、.docx 或 .pptx 檔案。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 接受包含 Office 檔案和 JSON 欄位的 multipart 表單資料 `settings`。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 | 參數 | 類型 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | 用於解密加密檔案的密碼（1-256 個字元） |
+| password | string | 否 | - | 用於解密加密檔案的密碼（1-256 個字元） |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 工作表和活頁簿保護不是加密。將密碼留空即可在沒有密碼的情況下移除保護。
 - 對於使用開啟密碼加密的檔案，請在設定欄位中輸入該密碼。

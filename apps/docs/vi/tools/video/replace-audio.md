@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: c7e7556e8aef
 ---
 
-# Replace Audio {#replace-audio}
+# Thay thế âm thanh {#replace-audio}
 
 Thay track âm thanh của video bằng một file âm thanh. Tải lên cả một video và một file âm thanh.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 Nhận multipart form data gồm chính xác hai file: một file video theo sau là một file âm thanh.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số cài đặt nào. Tải lên một file video và một file âm thanh dưới dạng hai phần `file`.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Phải tải lên chính xác hai file: file đầu tiên phải là video, file thứ hai phải là file âm thanh.
 - Nếu file âm thanh dài hơn video, nó được cắt để khớp với thời lượng video. Nếu ngắn hơn, phần video còn lại phát trong im lặng.

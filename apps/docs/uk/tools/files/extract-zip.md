@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: f4282fb1e671
 ---
 
-# Extract ZIP {#extract-zip}
+# Розпакування ZIP {#extract-zip}
 
 Безпечне вилучення файлів з архіву ZIP. Архіви з одним файлом повертають вміщений файл безпосередньо; архіви з кількома файлами повертають плаский ZIP із вилученим вмістом.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/extract-zip`
 
 Приймає дані форми multipart з файлом ZIP. Поле налаштувань не потрібне.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має налаштовуваних параметрів. Завантажте файл `.zip` для вилучення.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
   -F "file=@archive.zip"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Як вхідні дані приймаються лише файли `.zip`.
 - Якщо архів містить один файл, цей файл повертається безпосередньо (не загорнутий у ZIP).

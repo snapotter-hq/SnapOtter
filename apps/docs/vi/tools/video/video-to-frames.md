@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 816aa65c95ac
 ---
 
-# Video to Frames {#video-to-frames}
+# Video sang khung hình {#video-to-frames}
 
 Trích xuất các khung hình riêng lẻ từ video và tải xuống dưới dạng file ZIP chứa ảnh PNG hoặc JPG.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | Chế độ trích xuất: `all`, `nth`, `timestamps` |
-| n | integer | No | `10` | Trích xuất mỗi khung hình thứ N (2-1000). Chỉ dùng khi mode là `"nth"` |
-| timestamps | string | No | `""` | Các dấu thời gian phân tách bằng dấu phẩy tính bằng giây. Bắt buộc khi mode là `"timestamps"` |
-| format | string | No | `"png"` | Định dạng ảnh cho các khung hình trích xuất: `png`, `jpg` |
+| mode | string | Không | `"all"` | Chế độ trích xuất: `all`, `nth`, `timestamps` |
+| n | integer | Không | `10` | Trích xuất mỗi khung hình thứ N (2-1000). Chỉ dùng khi mode là `"nth"` |
+| timestamps | string | Không | `""` | Các dấu thời gian phân tách bằng dấu phẩy tính bằng giây. Bắt buộc khi mode là `"timestamps"` |
+| format | string | Không | `"png"` | Định dạng ảnh cho các khung hình trích xuất: `png`, `jpg` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 Trích xuất mỗi khung hình thứ 30 dưới dạng JPG:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Chế độ `all` trích xuất mọi khung hình và có thể tạo ra file ZIP rất lớn với các video dài. Dùng chế độ `nth` hoặc `timestamps` để trích xuất có chọn lọc.
 - PNG giữ nguyên chất lượng đầy đủ nhưng tạo ra file lớn hơn. JPG nhỏ hơn nhưng có mất dữ liệu.

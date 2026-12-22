@@ -2,7 +2,7 @@
 description: "Verhoogt de framerate van een video door nieuwe tussenframes te genereren."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 26ec613ad734
+i18n_output_hash: 14087e881662
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Verhoogt de framerate van een video door nieuwe tussenframes te genereren met bewegingsschatting. Een clip van 30 fps wordt echte 60 fps in plaats van elk frame te dupliceren. Dit kost veel CPU en is veel langzamer dan [FPS wijzigen](/nl/tools/video/change-fps).
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
@@ -20,12 +20,12 @@ Accepteert multipart-formulierdata met een videobestand en een JSON-veld `settin
 
 | Parameter | Type | Verplicht | Standaard | Beschrijving |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` zet een absolute doelframerate. `multiplier` vermenigvuldigt de bronframerate |
-| fps | number | No | `60` | Doelframerate (1-240), gebruikt wanneer `mode` gelijk is aan `fps` |
-| multiplier | number | No | `2` | Vermenigvuldiger voor de bronframerate, `2` of `4`, gebruikt wanneer `mode` gelijk is aan `multiplier` |
-| quality | string | No | `standard` | `standard` of `high`. `high` verbreedt de bewegingszoektocht en kost flink meer CPU |
+| mode | string | Nee | `fps` | `fps` zet een absolute doelframerate. `multiplier` vermenigvuldigt de bronframerate |
+| fps | number | Nee | `60` | Doelframerate (1-240), gebruikt wanneer `mode` gelijk is aan `fps` |
+| multiplier | number | Nee | `2` | Vermenigvuldiger voor de bronframerate, `2` of `4`, gebruikt wanneer `mode` gelijk is aan `multiplier` |
+| quality | string | Nee | `standard` | `standard` of `high`. `high` verbreedt de bewegingszoektocht en kost flink meer CPU |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De uitvoer behoudt de container en audio van de bron. De audiotrack wordt gekopieerd, dus duur en synchronisatie blijven gelijk.
 - Bewegingsschatting heeft moeite met occlusie en harde cuts, wat randen kan uitsmeren. `high` zoekt breder maar haalt dat niet weg.

@@ -9,20 +9,20 @@ i18n_output_hash: e29f249c4708
 
 根據可設定的門檻值與最短持續時間，偵測並移除音訊檔案中的靜音區段。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 接受包含一個音訊檔案以及一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| thresholdDb | number | No | `-50` | 以 dB 為單位的靜音門檻值（-80 至 -20）。低於此音量的音訊會被視為靜音。 |
-| minSilenceS | number | No | `0.5` | 要移除的最短靜音持續時間（秒），範圍 0.1 至 5 |
+| thresholdDb | number | 否 | `-50` | 以 dB 為單位的靜音門檻值（-80 至 -20）。低於此音量的音訊會被視為靜音。 |
+| minSilenceS | number | 否 | `0.5` | 要移除的最短靜音持續時間（秒），範圍 0.1 至 5 |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 較高（較不負）的門檻值更為積極，會連同較安靜的段落一併移除，而不只是真正的靜音。
 - 提高 `minSilenceS` 可只移除較長的停頓，同時保留較短的自然間隔。

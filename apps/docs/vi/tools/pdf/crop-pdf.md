@@ -2,21 +2,21 @@
 description: "Cắt xén tất cả các trang của một PDF theo lề hoặc theo một vùng."
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: c94560c7e098
+i18n_output_hash: 5973c8d6f8be
 i18n_hash_version: 2
 ---
 
-# Crop PDF {#crop-pdf}
+# Cắt PDF {#crop-pdf}
 
 Cắt xén tất cả các trang của một PDF bằng một lề chung cho mọi cạnh, một lề riêng cho từng cạnh, hoặc cắt xuống một vùng như nhãn vận chuyển được in ở một góc của tờ giấy.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
@@ -26,7 +26,7 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một
 | x, y | number | Không | `0` | Chế độ `region`: độ lệch của vùng so với cạnh trái và cạnh trên của trang tính bằng điểm |
 | width, height | number | Không | `288`, `432` | Chế độ `region`: kích thước của vùng tính bằng điểm (nhãn 4x6 in) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Tất cả giá trị tính bằng điểm PDF (1 điểm = 1/72 inch). Một trang US Letter có kích thước 612 x 792 điểm.
 - Mỗi chế độ chỉ đọc các trường của riêng nó, nên một yêu cầu chỉ gửi `margin` vẫn hoạt động bình thường.

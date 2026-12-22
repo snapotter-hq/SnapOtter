@@ -17,12 +17,12 @@ i18n_output_hash: d6159db82b94
 
 ## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| strip | boolean | No | `false` | 移除所有現有的中繼資料標籤 |
-| title | string | No | - | 設定標題標籤（最多 500 個字元） |
-| artist | string | No | - | 設定演出者標籤（最多 500 個字元） |
-| album | string | No | - | 設定專輯標籤（最多 500 個字元） |
+| strip | boolean | 否 | `false` | 移除所有現有的中繼資料標籤 |
+| title | string | 否 | - | 設定標題標籤（最多 500 個字元） |
+| artist | string | 否 | - | 設定演出者標籤（最多 500 個字元） |
+| album | string | 否 | - | 設定專輯標籤（最多 500 個字元） |
 
 ## 範例請求 {#example-request}
 

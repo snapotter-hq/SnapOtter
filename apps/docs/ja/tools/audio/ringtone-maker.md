@@ -17,10 +17,10 @@ i18n_output_hash: b3159e74efe2
 
 ## パラメータ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| startS | number | No | `0` | 開始時間（秒、最小 0） |
-| durationS | number | No | `30` | クリップの長さ（秒、1〜30） |
+| startS | number | いいえ | `0` | 開始時間（秒、最小 0） |
+| durationS | number | いいえ | `30` | クリップの長さ（秒、1〜30） |
 
 ## リクエスト例 {#example-request}
 

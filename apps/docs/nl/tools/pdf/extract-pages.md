@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 6481de8aa202
 ---
 
-# Extract Pages {#extract-pages}
+# Pagina's extraheren {#extract-pages}
 
 Haal geselecteerde pagina's uit een PDF in een nieuw, kleiner document.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/extract-pages`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 |-----------|------|----------|---------|-------------|
 | range | string | Ja | - | Paginabereik in qpdf-syntaxis, bijv. `"1-5,8,10-z"` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
   -F 'settings={"range": "1-5,8,10-z"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Paginabereiken gebruiken qpdf-syntaxis: `1-5` voor pagina's 1 tot en met 5, `z` voor de laatste pagina, en komma's om bereiken te combineren (bijv. `1-3,7,10-z`).
 - De geëxtraheerde pagina's behouden hun oorspronkelijke opmaak, annotaties en links.

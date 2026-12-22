@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: f8d7e1a5e2f7
 ---
 
-# Booklet PDF {#booklet-pdf}
+# Buklet PDF {#booklet-pdf}
 
 Menyusun halaman untuk pencetakan dupleks sehingga lembar yang tercetak dapat dilipat menjadi buklet.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/booklet-pdf`
 
 Menerima data formulir multipart dengan sebuah file PDF dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| perSheet | integer | No | `2` | Halaman per lembar: `2`, `4`, `6`, atau `8` |
+| perSheet | integer | Tidak | `2` | Halaman per lembar: `2`, `4`, `6`, atau `8` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/booklet-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/booklet-pdf \
   -F 'settings={"perSheet": 2}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/booklet-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Default `perSheet: 2` menempatkan dua halaman berdampingan pada setiap lembar, yang merupakan tata letak buklet standar untuk pencetakan dupleks.
 - Halaman kosong ditambahkan secara otomatis jika jumlah total halaman bukan kelipatan dari ukuran lembar.

@@ -9,7 +9,7 @@ i18n_output_hash: 41c466c756ee
 
 Chuyển ảnh đen trắng hoặc ảnh xám thành ảnh màu đầy đủ bằng AI (mô hình DDColor với phương án dự phòng OpenCV DNN).
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/colorize`
 

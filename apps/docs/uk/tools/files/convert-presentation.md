@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: bcacb2d65bb7
 ---
 
-# Convert Presentation {#convert-presentation}
+# Конвертація презентації {#convert-presentation}
 
 Конвертація презентацій між форматами PowerPoint (PPTX) та OpenDocument Presentation (ODP).
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-presentation`
 
 Приймає дані форми multipart з файлом PowerPoint/ODP та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Формат виводу: `pptx`, `odp` |
+| format | string | Так | - | Формат виводу: `pptx`, `odp` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
   -F 'settings={"format": "odp"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 Повертає `202 Accepted`. Відстежуйте прогрес через SSE за адресою `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятні вхідні формати: `.pptx`, `.ppt`, `.odp`.
 - Конвертація обробляється LibreOffice, що працює в безголовому режимі на сервері.

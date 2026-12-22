@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 355e04fae319
 ---
 
-# Audio Speed {#audio-speed}
+# ความเร็วเสียง {#audio-speed}
 
 เร่งหรือลดความเร็วในการเล่นเสียงโดยใช้ตัวคูณความเร็ว
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/audio-speed`
 

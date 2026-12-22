@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 34a2293939b2
 ---
 
-# Barcode Reader {#barcode-reader}
+# อ่านบาร์โค้ด {#barcode-reader}
 
 สแกนรูปภาพที่อัปโหลดหาบาร์โค้ดและ QR code ทุกประเภท ส่งคืนข้อความที่ถอดรหัส, ประเภทบาร์โค้ด และข้อมูลตำแหน่งของแต่ละโค้ดที่ตรวจพบ นอกจากนี้ยังสร้างรูปภาพที่มีคำอธิบายกำกับพร้อมกล่องขอบเขตสีรอบ ๆ โค้ดที่ตรวจพบ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-read`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์รูปภาพและฟิลด์ JSON `settings` ที่เป็นทางเลือก
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| tryHarder | boolean | No | `true` | เปิดใช้โหมดสแกนแบบเข้มข้นสำหรับบาร์โค้ดที่อ่านยากกว่า (ช้ากว่าแต่ละเอียดกว่า) |
+| tryHarder | boolean | ไม่ | `true` | เปิดใช้โหมดสแกนแบบเข้มข้นสำหรับบาร์โค้ดที่อ่านยากกว่า (ช้ากว่าแต่ละเอียดกว่า) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
   -F 'settings={"tryHarder": true}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -62,30 +62,30 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
 }
 ```
 
-## Response Fields {#response-fields}
+## ฟิลด์ในการตอบกลับ {#response-fields}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | filename | string | ชื่อไฟล์ต้นฉบับ |
 | barcodes | array | อาร์เรย์ของอ็อบเจกต์บาร์โค้ดที่ตรวจพบ |
 | annotatedUrl | string or null | URL สำหรับดาวน์โหลดรูปภาพที่มีคำอธิบายกำกับ (null หากไม่พบบาร์โค้ด) |
 | previewUrl | string or null | เหมือนกับ annotatedUrl (เพื่อความเข้ากันได้กับการแสดงตัวอย่างในฟรอนต์เอนด์) |
 
-### Barcode Object {#barcode-object}
+### ออบเจ็กต์บาร์โค้ด {#barcode-object}
 
-| Field | Type | Description |
+| ฟิลด์ | ชนิด | คำอธิบาย |
 |-------|------|-------------|
 | type | string | รูปแบบบาร์โค้ด (QRCode, EAN-13, Code128, DataMatrix, PDF417 ฯลฯ) |
 | text | string | เนื้อหาที่ถอดรหัสของบาร์โค้ด |
 | position | object | กล่องขอบเขตพร้อมพิกัด topLeft, topRight, bottomLeft, bottomRight |
 
-## Supported Barcode Types {#supported-barcode-types}
+## ประเภทบาร์โค้ดที่รองรับ {#supported-barcode-types}
 
 บาร์โค้ด 1 มิติ: Code128, Code39, Code93, Codabar, EAN-8, EAN-13, ITF, UPC-A, UPC-E
 
 บาร์โค้ด 2 มิติ: QRCode, DataMatrix, PDF417, Aztec, MaxiCode
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ใช้ไลบรารี zxing-wasm สำหรับตรวจจับบาร์โค้ด
 - รูปภาพที่มีคำอธิบายกำกับจะซ้อนกล่องขอบเขตรูปหลายเหลี่ยมสีและป้ายกำกับที่มีหมายเลขบนบาร์โค้ดที่ตรวจพบแต่ละอัน

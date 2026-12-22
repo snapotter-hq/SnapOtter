@@ -2,7 +2,7 @@
 description: "Preencha os campos de formulário de um PDF e achate o resultado."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: 1a598ed2a756
+i18n_output_hash: eba727cc59da
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Digite valores nos campos AcroForm de um PDF e, por padrão, grave-os na página para que o download não seja mais um formulário editável.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ Os nomes vêm do próprio PDF. Um nome compartilhado por vários widgets trata o
 
 O aplicativo web lê os mesmos nomes quando você envia um PDF: ele mostra todos os campos, deixa os somente leitura desativados, pula as assinaturas e envia os valores editáveis como `fields`.
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada aceito: `.pdf`.
 - Esta é uma ferramenta rápida (síncrona) que retorna o resultado diretamente.

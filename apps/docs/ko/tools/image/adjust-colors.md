@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: b1465d8e117e
 ---
 
-# Adjust Colors {#adjust-colors}
+# 색상 조정 {#adjust-colors}
 
 밝기, 대비, 노출, 채도, 색온도, 틴트, 색조 회전, 채널별 레벨, 원클릭 효과(회색조, 세피아, 반전)를 단일 엔드포인트에서 결합한 종합 색상 조정 도구입니다.
 

@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: db47e6d98839
 ---
 
-# Waveform Image {#waveform-image}
+# Wellenform-Bild {#waveform-image}
 
 Erzeugt aus einer Audiodatei eine Wellenform-Visualisierung als PNG-Bild mit konfigurierbaren Abmessungen und Farbe.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 
 Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem JSON-Feld `set
 | height | integer | Nein | `256` | Bildhöhe in Pixeln (64 bis 1080) |
 | color | string | Nein | `"#4f46e5"` | Hex-Farbe der Wellenform (z. B. `"#4f46e5"`) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
   -F 'settings={"width": 1920, "height": 400, "color": "#e07832"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Die Ausgabe ist unabhängig vom Eingabe-Audioformat immer ein PNG-Bild.
 - Die Wellenform wird auf einem transparenten Hintergrund gerendert.

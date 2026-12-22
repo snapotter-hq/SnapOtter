@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: e9050d1a1b08
 ---
 
-# Unlock PDF {#unlock-pdf}
+# Desbloquear PDF {#unlock-pdf}
 
 Remova a proteção por senha de um PDF criptografado fornecendo a senha correta.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
 | password | string | Sim | - | Senha para descriptografar o PDF (1-256 caracteres) |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - A senha correta deve ser fornecida; uma senha incorreta retorna um erro 400.
 - Tanto a senha do usuário quanto a senha do proprietário funcionam para a descriptografia.

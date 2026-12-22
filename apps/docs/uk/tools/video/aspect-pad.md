@@ -2,30 +2,30 @@
 description: "Підгонка відео під соціальне співвідношення сторін за допомогою суцільних смуг, розмитого заповнення або обрізання."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: 1e57f9fb94d8
+i18n_output_hash: 8c0d52cfbd42
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# Відступи за пропорціями {#aspect-pad}
 
 Впишіть відео в цільове співвідношення сторін. Інструмент може додати суцільні смуги, заповнити зайвий простір розмитою копією відео або обрізати кадр до цільової форми.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 Приймає багаточастинні (multipart) дані форми з відеофайлом та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"9:16"` | Цільове співвідношення сторін: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` або `custom` |
-| ratioW | integer | No | `1` | Ширина користувацького співвідношення (1-100), використовується коли `target` дорівнює `custom` |
-| ratioH | integer | No | `1` | Висота користувацького співвідношення (1-100), використовується коли `target` дорівнює `custom` |
-| fill | string | No | `"pad"` | Спосіб досягнення цільового співвідношення: `pad`, `blur` або `crop` |
-| color | string | No | `"#000000"` | Шістнадцятковий колір смуг, коли `fill` дорівнює `pad` (наприклад `"#000000"` для чорного) |
-| blur | number | No | `20` | Сигма гауссового розмиття фону, коли `fill` дорівнює `blur` (2-50) |
+| target | string | Ні | `"9:16"` | Цільове співвідношення сторін: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` або `custom` |
+| ratioW | integer | Ні | `1` | Ширина користувацького співвідношення (1-100), використовується коли `target` дорівнює `custom` |
+| ratioH | integer | Ні | `1` | Висота користувацького співвідношення (1-100), використовується коли `target` дорівнює `custom` |
+| fill | string | Ні | `"pad"` | Спосіб досягнення цільового співвідношення: `pad`, `blur` або `crop` |
+| color | string | Ні | `"#000000"` | Шістнадцятковий колір смуг, коли `fill` дорівнює `pad` (наприклад `"#000000"` для чорного) |
+| blur | number | Ні | `20` | Сигма гауссового розмиття фону, коли `fill` дорівнює `blur` (2-50) |
 
 ## Пресети та режими заповнення {#presets-and-fill-modes}
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Якщо джерело вже відповідає цільовому співвідношенню, додавати смуги не потрібно, і вивід зберігає розміри джерела.
 - Використовуйте `9:16` для вертикальних/портретних форматів соціальних мереж (TikTok, Reels, Shorts) і `4:5` для дописів у стрічці Instagram, які дають більше вертикального простору, ніж 1:1, але без висоти повного Reel.

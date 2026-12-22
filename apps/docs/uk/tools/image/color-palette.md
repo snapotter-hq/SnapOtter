@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 10405a729af0
 ---
 
-# Color Palette {#color-palette}
+# Кольорова палітра {#color-palette}
 
 Витягуйте домінантні кольори із зображення та повертайте їх у вигляді hex-значень кольорів. Використовує квантований частотний аналіз для визначення найпомітніших і візуально відмінних кольорів.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/color-palette`
 
 Приймає дані форми multipart із файлом зображення та необов'язковим полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| count | integer | No | `8` | Кількість кольорів для витягування (2-16) |
-| format | string | No | `"hex"` | Формат кольору: `hex`, `rgb`, `hsl` |
+| count | integer | Ні | `8` | Кількість кольорів для витягування (2-16) |
+| format | string | Ні | `"hex"` | Формат кольору: `hex`, `rgb`, `hsl` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
   -F 'settings={"count": 6, "format": "hex"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -56,16 +56,16 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
 }
 ```
 
-## Response Fields {#response-fields}
+## Поля відповіді {#response-fields}
 
-| Field | Type | Description |
+| Поле | Тип | Опис |
 |-------|------|-------------|
 | filename | string | Очищена назва файлу |
 | colors | array | Масив рядків кольорів у запитаному форматі, впорядкований за домінантністю (найчастіший першим) |
 | hex | array | Масив hex-рядків кольорів (завжди hex, незалежно від налаштування `format`) |
 | count | number | Кількість витягнутих кольорів |
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Повертає до `count` домінантних кольорів (за замовчуванням 8, діапазон 2-16), відсортованих за частотою (найпоширеніший першим).
 - Зображення внутрішньо зменшується до 100x100 пікселів для аналізу, тож палітра відображає загальний розподіл кольорів, а не дрібні деталі.

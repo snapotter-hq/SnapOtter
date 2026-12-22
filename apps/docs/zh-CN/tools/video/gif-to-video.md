@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 6ca9b1d058c3
 ---
 
-# GIF to Video {#gif-to-video}
+# GIF 转视频 {#gif-to-video}
 
 将动画 GIF 转换为紧凑的 MP4、WebM 或 MOV 视频文件。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/gif-to-video`
 
 接受包含 GIF 文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp4"` | 输出格式：`mp4`、`webm`、`mov` |
+| format | string | 否 | `"mp4"` | 输出格式：`mp4`、`webm`、`mov` |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
   -F 'settings={"format": "mp4"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 将 GIF 转换为视频通常可在保持相同视觉质量的同时将文件大小减小 80-90%。
 - 仅接受动画 GIF 文件。静态图像应使用图像 Convert 工具。

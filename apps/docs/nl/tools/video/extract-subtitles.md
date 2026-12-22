@@ -2,15 +2,15 @@
 description: "Haal het ondertitelspoor uit een video als SRT-, WebVTT- of ASS-bestand."
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: 7c4c5738bb09
+i18n_output_hash: a4106d248177
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# Ondertitels extraheren {#extract-subtitles}
 
 Haal het ingebedde ondertitelspoor uit een videocontainer en download het als een SRT-, WebVTT- of ASS-bestand.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
@@ -18,13 +18,13 @@ Accepteert multipart form data met een videobestand en een optionele `settings` 
 
 ## Parameters {#parameters}
 
-| Name | Type | Default | Description |
+| Naam | Type | Standaard | Beschrijving |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | Uitvoerformaat: `srt`, `vtt` (WebVTT) of `ass` |
 
 Het eerste ondertitelspoor dat in de videocontainer wordt gevonden, wordt eruit gehaald.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De video moet een ingebed ondertitelspoor bevatten. Als er geen ondertitelspoor wordt gevonden, geeft het verzoek een 400-fout terug.
 - Als de video meerdere ondertitelsporen heeft, wordt het eerste eruit gehaald.

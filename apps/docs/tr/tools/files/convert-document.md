@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 18c7b8914520
 ---
 
-# Convert Document {#convert-document}
+# Belge Dönüştür {#convert-document}
 
 LibreOffice kullanarak belgeleri Word (DOCX), OpenDocument (ODT), RTF ve düz metin formatları arasında dönüştürün.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-document`
 
 Bir Word/ODT/RTF/TXT dosyası ve JSON `settings` alanı içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Çıktı formatı: `docx`, `odt`, `rtf`, `txt` |
+| format | string | Evet | - | Çıktı formatı: `docx`, `odt`, `rtf`, `txt` |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
   -F 'settings={"format": "odt"}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 `202 Accepted` döndürür. İlerlemeyi `/api/v1/jobs/{jobId}/progress` adresinde SSE üzerinden izleyin.
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Kabul edilen giriş formatları: `.docx`, `.doc`, `.odt`, `.rtf`, `.txt`.
 - Dönüştürme, sunucuda başsız (headless) çalışan LibreOffice tarafından gerçekleştirilir.

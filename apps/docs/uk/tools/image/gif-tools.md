@@ -2,15 +2,15 @@
 description: "Змінюйте розмір, оптимізуйте, змінюйте швидкість, реверсуйте, обертайте та витягуйте кадри з анімованих GIF в одному інструменті."
 i18n_source_hash: 1b2831fe24f0
 i18n_provenance: human
-i18n_output_hash: 6d21975413e7
+i18n_output_hash: c45794fdb2e1
 i18n_hash_version: 2
 ---
 
-# GIF Tools {#gif-tools}
+# Інструменти GIF {#gif-tools}
 
 Змінюйте розмір, оптимізуйте, змінюйте швидкість, реверсуйте, витягуйте кадри та обертайте анімовані GIF. Надає кілька режимів роботи в одному інструменті.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/gif-tools`
 

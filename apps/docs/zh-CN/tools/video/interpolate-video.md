@@ -2,7 +2,7 @@
 description: "通过生成新的中间帧来提高视频帧率。"
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 6ac56d983a71
+i18n_output_hash: 3c8fb88ba2f6
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 通过运动估计生成新的中间帧来提高视频帧率。30 fps 的片段会变成真正的 60 fps，而不是把每一帧复制一遍。这会大量占用 CPU，比[更改帧率](/zh-CN/tools/video/change-fps)慢得多。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 接受包含视频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 | 参数 | 类型 | 必需 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` 设置绝对目标帧率。`multiplier` 乘以源帧率 |
-| fps | number | No | `60` | 目标帧率（1-240），当 `mode` 为 `fps` 时使用 |
-| multiplier | number | No | `2` | 源帧率倍数，`2` 或 `4`，当 `mode` 为 `multiplier` 时使用 |
-| quality | string | No | `standard` | `standard` 或 `high`。`high` 会扩大运动搜索范围，CPU 开销明显更高 |
+| mode | string | 否 | `fps` | `fps` 设置绝对目标帧率。`multiplier` 乘以源帧率 |
+| fps | number | 否 | `60` | 目标帧率（1-240），当 `mode` 为 `fps` 时使用 |
+| multiplier | number | 否 | `2` | 源帧率倍数，`2` 或 `4`，当 `mode` 为 `multiplier` 时使用 |
+| quality | string | 否 | `standard` | `standard` 或 `high`。`high` 会扩大运动搜索范围，CPU 开销明显更高 |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 输出保留源的容器和音频。音频流直接复制，时长和同步都不会改变。
 - 运动估计在遮挡和快速剪切处容易吃力，边缘可能被抹开。`high` 质量会搜索得更广，但无法消除这一点。

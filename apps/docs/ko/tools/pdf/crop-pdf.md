@@ -2,31 +2,31 @@
 description: "모든 가장자리에 같은 여백, 가장자리별 여백 또는 특정 영역으로 PDF의 모든 페이지를 자릅니다."
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: 0a9355c08562
+i18n_output_hash: 091bb9402a47
 i18n_hash_version: 2
 ---
 
-# Crop PDF {#crop-pdf}
+# PDF 크롭 {#crop-pdf}
 
 모든 가장자리에 하나의 여백을 적용하거나, 가장자리별로 따로 여백을 지정하거나, 용지 한쪽 모서리에 인쇄된 배송 라벨 같은 영역만 남기도록 PDF의 모든 페이지를 자릅니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
 PDF 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `uniform` | `uniform`, `sides` 또는 `region` |
-| margin | number | No | `20` | `uniform` 모드: 모든 가장자리의 자르기 여백(포인트 단위, 0-2000) |
-| top, right, bottom, left | number | No | `0` | `sides` 모드: 각 가장자리의 자르기 여백(포인트 단위, 0-2000) |
-| x, y | number | No | `0` | `region` 모드: 페이지의 왼쪽 및 위쪽 가장자리에서 영역까지의 오프셋(포인트 단위) |
-| width, height | number | No | `288`, `432` | `region` 모드: 영역의 크기(포인트 단위, 4x6 in 라벨) |
+| mode | string | 아니요 | `uniform` | `uniform`, `sides` 또는 `region` |
+| margin | number | 아니요 | `20` | `uniform` 모드: 모든 가장자리의 자르기 여백(포인트 단위, 0-2000) |
+| top, right, bottom, left | number | 아니요 | `0` | `sides` 모드: 각 가장자리의 자르기 여백(포인트 단위, 0-2000) |
+| x, y | number | 아니요 | `0` | `region` 모드: 페이지의 왼쪽 및 위쪽 가장자리에서 영역까지의 오프셋(포인트 단위) |
+| width, height | number | 아니요 | `288`, `432` | `region` 모드: 영역의 크기(포인트 단위, 4x6 in 라벨) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 모든 값은 PDF 포인트 단위입니다(1포인트 = 1/72인치). US Letter 페이지는 612 x 792포인트입니다.
 - 각 모드는 자기 필드만 읽으므로 `margin`만 보내는 요청도 계속 동작합니다.

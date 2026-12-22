@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: bafa897197cd
 ---
 
-# Pixelate {#pixelate}
+# Khảm điểm ảnh {#pixelate}
 
 Áp dụng hiệu ứng pixel hóa cho toàn bộ ảnh hoặc một vùng hình chữ nhật cụ thể. Hữu ích để che nội dung nhạy cảm như khuôn mặt, biển số xe hoặc thông tin cá nhân.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/pixelate`
 
 Chấp nhận multipart form data với một tệp ảnh và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| blockSize | integer | No | `12` | Kích thước khối pixel (2-128); giá trị càng lớn tạo pixel hóa càng thô |
-| region | object | No | - | Giới hạn pixel hóa trong một hình chữ nhật (xem bên dưới) |
+| blockSize | integer | Không | `12` | Kích thước khối pixel (2-128); giá trị càng lớn tạo pixel hóa càng thô |
+| region | object | Không | - | Giới hạn pixel hóa trong một hình chữ nhật (xem bên dưới) |
 
-### Region Object {#region-object}
+### Đối tượng vùng {#region-object}
 
-| Field | Type | Required | Description |
+| Trường | Kiểu | Bắt buộc | Mô tả |
 |-------|------|----------|-------------|
-| left | integer | Yes | Độ lệch trái tính bằng pixel (>= 0) |
-| top | integer | Yes | Độ lệch trên tính bằng pixel (>= 0) |
-| width | integer | Yes | Chiều rộng vùng tính bằng pixel (>= 1) |
-| height | integer | Yes | Chiều cao vùng tính bằng pixel (>= 1) |
+| left | integer | Có | Độ lệch trái tính bằng pixel (>= 0) |
+| top | integer | Có | Độ lệch trên tính bằng pixel (>= 0) |
+| width | integer | Có | Chiều rộng vùng tính bằng pixel (>= 1) |
+| height | integer | Có | Chiều cao vùng tính bằng pixel (>= 1) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 Pixel hóa toàn bộ ảnh:
 
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
   -F 'settings={"blockSize": 16, "region": {"left": 100, "top": 50, "width": 200, "height": 150}}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -62,7 +62,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Khi bỏ qua `region`, toàn bộ ảnh sẽ được pixel hóa.
 - Tọa độ vùng tính bằng pixel tương đối với góc trên bên trái của ảnh. Vùng phải nằm trong ranh giới ảnh.

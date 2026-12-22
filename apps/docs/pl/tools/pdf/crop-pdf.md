@@ -2,31 +2,31 @@
 description: "Przytnij wszystkie strony pliku PDF według marginesów lub do wybranego obszaru."
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: 8437aec75ec9
+i18n_output_hash: 707df777ecce
 i18n_hash_version: 2
 ---
 
-# Crop PDF {#crop-pdf}
+# Kadruj PDF {#crop-pdf}
 
 Przytnij wszystkie strony pliku PDF jednym marginesem na każdej krawędzi, osobnym marginesem dla każdej krawędzi albo do wybranego obszaru, na przykład etykiety wysyłkowej wydrukowanej w rogu arkusza.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `uniform` | `uniform`, `sides`, lub `region` |
-| margin | number | No | `20` | Tryb `uniform`: margines przycięcia dla każdej krawędzi w punktach (0-2000) |
-| top, right, bottom, left | number | No | `0` | Tryb `sides`: margines przycięcia dla każdej krawędzi osobno w punktach (0-2000) |
-| x, y | number | No | `0` | Tryb `region`: odległość obszaru od lewej i górnej krawędzi strony w punktach |
-| width, height | number | No | `288`, `432` | Tryb `region`: rozmiar obszaru w punktach (etykieta 4x6 in) |
+| mode | string | Nie | `uniform` | `uniform`, `sides`, lub `region` |
+| margin | number | Nie | `20` | Tryb `uniform`: margines przycięcia dla każdej krawędzi w punktach (0-2000) |
+| top, right, bottom, left | number | Nie | `0` | Tryb `sides`: margines przycięcia dla każdej krawędzi osobno w punktach (0-2000) |
+| x, y | number | Nie | `0` | Tryb `region`: odległość obszaru od lewej i górnej krawędzi strony w punktach |
+| width, height | number | Nie | `288`, `432` | Tryb `region`: rozmiar obszaru w punktach (etykieta 4x6 in) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Wszystkie wartości są podawane w punktach PDF (1 punkt = 1/72 cala). Strona US Letter ma 612 x 792 punktów.
 - Każdy tryb odczytuje tylko własne pola, więc żądanie wysyłające wyłącznie `margin` nadal działa.

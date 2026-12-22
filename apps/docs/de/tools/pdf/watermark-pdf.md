@@ -9,13 +9,13 @@ i18n_output_hash: f67c4ace106e
 
 Stempeln Sie ein Textwasserzeichen auf jede Seite einer PDF mit konfigurierbarer Position, Größe, Deckkraft und Drehung.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -25,13 +25,13 @@ Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `sett
 | opacity | number | Nein | `0.3` | Deckkraft des Wasserzeichens (0.05-1) |
 | rotation | number | Nein | `45` | Drehwinkel in Grad (-180 bis 180) |
 
-### Position Values {#position-values}
+### Positionswerte {#position-values}
 
 - `tl` oben links, `tc` oben Mitte, `tr` oben rechts
 - `l` Mitte links, `c` Mitte, `r` Mitte rechts
 - `bl` unten links, `bc` unten Mitte, `br` unten rechts
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Das Wasserzeichen wird als Textüberlagerung auf jeder Seite gerendert.
 - Derselbe Wasserzeichentext, dieselbe Position und derselbe Stil werden einheitlich auf alle Seiten angewendet.

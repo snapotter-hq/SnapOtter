@@ -2,21 +2,21 @@
 description: "SnapOtter araç kataloğundan oluşturulan özel dönüştürme ön ayarı uç noktaları."
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: af4b387a1243
+i18n_output_hash: 94687d0f5b39
 i18n_hash_version: 2
 ---
 
-# Conversion Presets {#conversion-presets}
+# Dönüştürme Ön Ayarları {#conversion-presets}
 
 SnapOtter, temel dönüştürücü araçlarına ek olarak 121 özel dönüştürme ön ayarı uç noktası sunar. Her ön ayar çıktı formatını sabitler ve temel işleme hattına devreder, böylece davranış, doğrulama ve çıktı sözleşmesi aşağıda listelenen temel araçla eşleşir.
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## API uç nokta kalıbı {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 Bir `file` parçası ve isteğe bağlı `settings` JSON dizesi ile `multipart/form-data` gönderin. Ön ayarlar, temel aracın yanıt sözleşmesini takip eder. Hızlı ön ayarlar genellikle bir `downloadUrl` ile `200` döndürür, ancak senkron bekleme penceresini aşarlarsa `202` döndürebilirler. Video ön ayarları ve uzun dosya/belge ön ayarları `202` döndürür ve ilerleme akışlarını `/api/v1/jobs/<jobId>/progress` üzerinden yayınlar. PDF'ten görüntüye ön ayarları sayfa indirme URL'leri artı bir ZIP URL'si döndürür.
 
-## Image Presets {#image-presets}
+## Görsel Ön Ayarları {#image-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ Bir `file` parçası ve isteğe bağlı `settings` JSON dizesi ile `multipart/fo
 | `gif-to-pdf` | GIF'ten PDF'e | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS'ten PDF'e | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## Video Ön Ayarları {#video-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ Bir `file` parçası ve isteğe bağlı `settings` JSON dizesi ile `multipart/fo
 | `ass-to-srt` | ASS'ten SRT'ye | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | none |
 | `srt-to-ass` | SRT'ten ASS'e | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | none |
 
-## Audio Presets {#audio-presets}
+## Ses Ön Ayarları {#audio-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ Bir `file` parçası ve isteğe bağlı `settings` JSON dizesi ile `multipart/fo
 | `aiff-to-ogg` | AIFF'ten OGG'e | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | none |
 | `aiff-to-m4a` | AIFF'ten M4A'e | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | none |
 
-## PDF Presets {#pdf-presets}
+## PDF Ön Ayarları {#pdf-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ Bir `file` parçası ve isteğe bağlı `settings` JSON dizesi ile `multipart/fo
 | `pdf-to-png` | PDF'ten PNG'ye | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF'ten TIFF'e | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## Dosya Ön Ayarları {#files-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ Bir `file` parçası ve isteğe bağlı `settings` JSON dizesi ile `multipart/fo
 | `woff2-to-ttf` | WOFF2'den TTF'ye | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | none |
 | `ttf-to-woff2` | TTF'den WOFF2'ye | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | none |
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Ön ayarlar birinci sınıf API uç noktalarıdır ve temel rotalarının toplu işlemeyi desteklediği toplu isteklerde de geçerlidir.
 - Video dönüştürmeyi kullanan ön ayarlar `202 Accepted` döndürebilir; sonucu indirmeden önce iş ilerleme SSE uç noktasına bağlanın.

@@ -2,32 +2,32 @@
 description: "Bir dizi görüntüyü slayt gösterisi videosuna, animasyonlu GIF'e veya animasyonlu WebP'ye dönüştürün."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 12d39baf6fb3
+i18n_output_hash: 37d1ea5aee92
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# Görsellerden Video {#images-to-video}
 
 Bir dizi görüntüyü, görüntü başına yapılandırılabilir süre, çözünürlük ve kare hızıyla bir slayt gösterisi videosuna ya da kare başına sabit süre ve döngü sayısıyla animasyonlu bir GIF veya WebP'ye dönüştürün.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 İki veya daha fazla görüntü dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | Çıktı biçimi: `mp4`, `gif`, `webp` |
-| secondsPerImage | number | No | `2` | Yalnızca MP4. Saniye cinsinden görüntü başına görüntüleme süresi (0.5-10) |
-| resolution | string | No | `"720p"` | Yalnızca MP4. Çıktı çözünürlüğü: `1080p`, `720p`, `square` |
-| fps | integer | No | `30` | Yalnızca MP4. Çıktı kare hızı (10-60) |
-| frameDelayMs | integer | No | `500` | Yalnızca GIF ve WebP. Her görüntünün milisaniye cinsinden gösterilme süresi (20-10000) |
-| loop | integer | No | `0` | Yalnızca GIF ve WebP. Animasyonun kaç kez oynatılacağı; `0` sonsuza kadar döngüye alır (0-100) |
+| outputFormat | string | Hayır | `"mp4"` | Çıktı biçimi: `mp4`, `gif`, `webp` |
+| secondsPerImage | number | Hayır | `2` | Yalnızca MP4. Saniye cinsinden görüntü başına görüntüleme süresi (0.5-10) |
+| resolution | string | Hayır | `"720p"` | Yalnızca MP4. Çıktı çözünürlüğü: `1080p`, `720p`, `square` |
+| fps | integer | Hayır | `30` | Yalnızca MP4. Çıktı kare hızı (10-60) |
+| frameDelayMs | integer | Hayır | `500` | Yalnızca GIF ve WebP. Her görüntünün milisaniye cinsinden gösterilme süresi (20-10000) |
+| loop | integer | Hayır | `0` | Yalnızca GIF ve WebP. Animasyonun kaç kez oynatılacağı; `0` sonsuza kadar döngüye alır (0-100) |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - İstek başına 2-60 görüntü dosyası kabul eder. Görüntüler videoda yükleme sırasına göre görünür.
 - MP4 için görüntüler, en boy oranı korunarak hedef çözünürlüğe sığdırmak için yeniden boyutlandırılır ve doldurulur.

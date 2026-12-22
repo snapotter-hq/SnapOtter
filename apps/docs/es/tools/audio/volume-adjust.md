@@ -9,7 +9,7 @@ i18n_output_hash: e79985230aa5
 
 Aumenta o reduce el volumen de un archivo de audio aplicando una ganancia fija en decibelios.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/audio/volume-adjust`
 

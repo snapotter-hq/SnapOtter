@@ -9,7 +9,7 @@ i18n_output_hash: 961e8f8f4017
 
 Schik pagina's in voor dubbelzijdig printen zodat de gedrukte vellen tot een boekje kunnen worden gevouwen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/booklet-pdf`
 

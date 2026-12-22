@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: e1f89976f36d
 ---
 
-# JSON to XML {#json-to-xml}
+# JSON - XML {#json-to-xml}
 
 JSON ve XML formatları arasında her iki yönde dönüştürün. XML almak için bir JSON dosyası yükleyin veya JSON almak için bir XML dosyası yükleyin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 
 Bir JSON veya XML dosyası ve JSON `settings` alanı içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | Çıktıyı girintileme ile düzenli yazdır |
+| pretty | boolean | Hayır | `true` | Çıktıyı girintileme ile düzenli yazdır |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 JSON'dan XML'e:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
   -F 'settings={"pretty": true}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Dönüştürme yönü giriş dosyası uzantısından otomatik olarak algılanır: `.json` `.xml` üretir ve `.xml` `.json` üretir.
 - `pretty` parametresi her iki yöne de uygulanır. `false` olduğunda, çıktı girintileme olmadan kompakt olur.

@@ -21,12 +21,12 @@ i18n_output_hash: 320e91cbde2f
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"webp"` | 出力フォーマット: `webp`, `jpeg`, `avif`, `png`, `jxl` |
-| quality | number | No | `80` | 出力品質（1～100） |
-| maxWidth | number | No | - | 最大幅（ピクセル）。これより広い画像は縮小されます。 |
-| maxHeight | number | No | - | 最大高さ（ピクセル）。これより高い画像は縮小されます。 |
-| progressive | boolean | No | `true` | プログレッシブ／インターレースエンコードを有効にする |
-| stripMetadata | boolean | No | `true` | EXIF、GPS、ICC、XMP メタデータを除去する |
+| format | string | いいえ | `"webp"` | 出力フォーマット: `webp`, `jpeg`, `avif`, `png`, `jxl` |
+| quality | number | いいえ | `80` | 出力品質（1～100） |
+| maxWidth | number | いいえ | - | 最大幅（ピクセル）。これより広い画像は縮小されます。 |
+| maxHeight | number | いいえ | - | 最大高さ（ピクセル）。これより高い画像は縮小されます。 |
+| progressive | boolean | いいえ | `true` | プログレッシブ／インターレースエンコードを有効にする |
+| stripMetadata | boolean | いいえ | `true` | EXIF、GPS、ICC、XMP メタデータを除去する |
 
 ## リクエスト例 {#example-request}
 

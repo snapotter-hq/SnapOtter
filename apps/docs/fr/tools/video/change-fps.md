@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 7c6588a891b0
 ---
 
-# Change FPS {#change-fps}
+# Modifier les fps {#change-fps}
 
 Change la fréquence d'images d'une vidéo vers une valeur cible comprise entre 1 et 120 fps.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| fps | number | No | `30` | Fréquence d'images cible (1-120) |
+| fps | number | Non | `30` | Fréquence d'images cible (1-120) |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Réduire la fréquence d'images supprime des images et réduit la taille du fichier. L'augmenter duplique des images pour combler l'écart, mais n'ajoute pas de véritables détails de mouvement.
 - Valeurs cibles courantes : 24 (cinéma), 30 (web/diffusion), 60 (lecture fluide).

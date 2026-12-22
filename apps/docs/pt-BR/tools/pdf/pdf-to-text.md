@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: cd7140a98b01
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF para Texto {#pdf-to-text}
 
 Extraia todo o texto simples legível de um documento PDF para um arquivo de texto.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
 Aceita dados de formulário multipart com um arquivo PDF.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 Esta ferramenta não tem parâmetros configuráveis. Envie um PDF e seu conteúdo de texto será extraído.
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada aceito: `.pdf`.
 - Esta é uma ferramenta rápida (síncrona) que retorna o resultado diretamente.

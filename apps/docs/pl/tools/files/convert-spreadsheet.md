@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 08805f0ab779
 ---
 
-# Convert Spreadsheet {#convert-spreadsheet}
+# Konwertuj arkusz {#convert-spreadsheet}
 
 Konwertuje arkusze kalkulacyjne między formatami Excel (XLSX), OpenDocument Spreadsheet (ODS) i CSV. Skoroszyty wieloarkuszowe eksportują pierwszy arkusz podczas konwersji do CSV.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-spreadsheet`
 
 Przyjmuje dane formularza multipart z plikiem Excel/ODS/CSV oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
 | format | string | Tak | - | Format wyjściowy: `xlsx`, `ods`, `csv` |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
   -F 'settings={"format": "csv"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 Zwraca `202 Accepted`. Śledź postęp przez SSE pod `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Zwraca `202 Accepted`. Śledź postęp przez SSE pod `/api/v1/jobs/{jobId}/progr
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Akceptowane formaty wejściowe: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Podczas konwersji skoroszytu wieloarkuszowego do CSV eksportowany jest tylko pierwszy arkusz.

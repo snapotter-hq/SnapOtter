@@ -9,19 +9,19 @@ i18n_output_hash: bc94d0ccdea1
 
 Converte un e-book EPUB in PDF, Word (DOCX), HTML o Markdown. Le risorse remote all'interno del libro non vengono recuperate.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/epub-convert`
 
 Accetta dati form multipart con un file EPUB e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Formato di output: `pdf`, `docx`, `html`, `md` |
+| format | string | Sì | - | Formato di output: `pdf`, `docx`, `html`, `md` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
   -F 'settings={"format": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formato di input accettato: `.epub`.
 - Le risorse remote incorporate nell'EPUB (immagini e font esterni) non vengono recuperate per motivi di sicurezza.

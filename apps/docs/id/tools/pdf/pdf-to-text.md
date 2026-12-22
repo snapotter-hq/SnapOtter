@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: fa7cfd6526d0
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF ke Teks {#pdf-to-text}
 
 Ekstrak semua teks biasa yang dapat dibaca dari dokumen PDF ke dalam file teks.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
 Menerima data form multipart berisi file PDF.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter yang dapat dikonfigurasi. Unggah PDF dan konten teksnya akan diekstrak.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.pdf`.
 - Ini adalah alat cepat (sinkron) yang mengembalikan hasil secara langsung.

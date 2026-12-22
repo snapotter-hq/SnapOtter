@@ -9,26 +9,26 @@ i18n_output_hash: c557fce78939
 
 ต่อภาพหลายภาพเข้าด้วยกันแบบเรียงข้าง เรียงซ้อนแนวตั้ง หรือจัดวางแบบตาราง รองรับการจัดตำแหน่ง ช่องว่าง เส้นขอบ รัศมีมุม และโหมดการปรับขนาดหลายรูปแบบ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/stitch`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| direction | string | No | `"horizontal"` | ทิศทางการจัดวาง: `horizontal`, `vertical`, `grid` |
-| gridColumns | integer | No | 2 | จำนวนคอลัมน์เมื่อ direction เป็น `grid` (2 ถึง 100) |
-| resizeMode | string | No | `"fit"` | วิธีปรับขนาดภาพ: `fit`, `original`, `stretch`, `crop` |
-| alignment | string | No | `"center"` | การจัดตำแหน่งตามแกนขวาง: `start`, `center`, `end` |
-| gap | number | No | 0 | ช่องว่างระหว่างภาพเป็นพิกเซล (0 ถึง 1000) |
-| border | number | No | 0 | ความกว้างของเส้นขอบด้านนอกเป็นพิกเซล (0 ถึง 500) |
-| cornerRadius | number | No | 0 | รัศมีมุมที่ใช้กับผลลัพธ์สุดท้าย (0 ถึง 500) |
-| backgroundColor | string | No | `"#FFFFFF"` | สีพื้นหลัง/เส้นขอบแบบ hex (เช่น `#FF0000`) |
-| format | string | No | `"png"` | รูปแบบผลลัพธ์: `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | คุณภาพผลลัพธ์ (1 ถึง 100) |
+| direction | string | ไม่ | `"horizontal"` | ทิศทางการจัดวาง: `horizontal`, `vertical`, `grid` |
+| gridColumns | integer | ไม่ | 2 | จำนวนคอลัมน์เมื่อ direction เป็น `grid` (2 ถึง 100) |
+| resizeMode | string | ไม่ | `"fit"` | วิธีปรับขนาดภาพ: `fit`, `original`, `stretch`, `crop` |
+| alignment | string | ไม่ | `"center"` | การจัดตำแหน่งตามแกนขวาง: `start`, `center`, `end` |
+| gap | number | ไม่ | 0 | ช่องว่างระหว่างภาพเป็นพิกเซล (0 ถึง 1000) |
+| border | number | ไม่ | 0 | ความกว้างของเส้นขอบด้านนอกเป็นพิกเซล (0 ถึง 500) |
+| cornerRadius | number | ไม่ | 0 | รัศมีมุมที่ใช้กับผลลัพธ์สุดท้าย (0 ถึง 500) |
+| backgroundColor | string | ไม่ | `"#FFFFFF"` | สีพื้นหลัง/เส้นขอบแบบ hex (เช่น `#FF0000`) |
+| format | string | ไม่ | `"png"` | รูปแบบผลลัพธ์: `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | ไม่ | 90 | คุณภาพผลลัพธ์ (1 ถึง 100) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
   -F 'settings={"direction":"horizontal","resizeMode":"fit","gap":10,"backgroundColor":"#FFFFFF","format":"png"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต้องมีภาพอย่างน้อย 2 ภาพ อัปโหลดไฟล์ภาพหลายไฟล์ในคำขอ multipart
 - รองรับรูปแบบไฟล์นำเข้า HEIC, RAW, PSD และ SVG (ถอดรหัสอัตโนมัติ)

@@ -5,34 +5,34 @@ i18n_provenance: human
 i18n_output_hash: 6d1d3100b874
 ---
 
-# Adjust Colors {#adjust-colors}
+# 色調整 {#adjust-colors}
 
 明るさ、コントラスト、露出、彩度、色温度、ティント、色相回転、チャンネルごとのレベル、ワンクリックエフェクト (グレースケール、セピア、反転) を 1 つのエンドポイントにまとめた包括的なカラー調整ツールです。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/adjust-colors`
 
 画像ファイルと JSON の `settings` フィールドを含むマルチパートフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | 明るさの調整 (-100 ～ 100) |
-| contrast | number | No | `0` | コントラストの調整 (-100 ～ 100) |
-| exposure | number | No | `0` | 露出 / 中間調ガンマ (-100 ～ 100) |
-| saturation | number | No | `0` | 色の彩度 (-100 ～ 100) |
-| temperature | number | No | `0` | ホワイトバランス: 寒色/青から暖色/オレンジ (-100 ～ 100) |
-| tint | number | No | `0` | ティントのシフト: 緑からマゼンタ (-100 ～ 100) |
-| hue | number | No | `0` | 色相回転 (度)。任意の整数を受け付け、-180～180 の範囲に折り返します。 |
-| sharpness | number | No | `0` | シャープ化の強度 (0 ～ 100) |
-| red | number | No | `100` | 赤チャンネルのレベル (0 ～ 200、100 = 変更なし) |
-| green | number | No | `100` | 緑チャンネルのレベル (0 ～ 200、100 = 変更なし) |
-| blue | number | No | `100` | 青チャンネルのレベル (0 ～ 200、100 = 変更なし) |
-| effect | string | No | `"none"` | カラーエフェクト: `none`、`grayscale`、`sepia`、`invert` |
+| brightness | number | いいえ | `0` | 明るさの調整 (-100 ～ 100) |
+| contrast | number | いいえ | `0` | コントラストの調整 (-100 ～ 100) |
+| exposure | number | いいえ | `0` | 露出 / 中間調ガンマ (-100 ～ 100) |
+| saturation | number | いいえ | `0` | 色の彩度 (-100 ～ 100) |
+| temperature | number | いいえ | `0` | ホワイトバランス: 寒色/青から暖色/オレンジ (-100 ～ 100) |
+| tint | number | いいえ | `0` | ティントのシフト: 緑からマゼンタ (-100 ～ 100) |
+| hue | number | いいえ | `0` | 色相回転 (度)。任意の整数を受け付け、-180～180 の範囲に折り返します。 |
+| sharpness | number | いいえ | `0` | シャープ化の強度 (0 ～ 100) |
+| red | number | いいえ | `100` | 赤チャンネルのレベル (0 ～ 200、100 = 変更なし) |
+| green | number | いいえ | `100` | 緑チャンネルのレベル (0 ～ 200、100 = 変更なし) |
+| blue | number | いいえ | `100` | 青チャンネルのレベル (0 ～ 200、100 = 変更なし) |
+| effect | string | いいえ | `"none"` | カラーエフェクト: `none`、`grayscale`、`sepia`、`invert` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
   -F 'settings={"temperature": 40, "saturation": -15, "contrast": 10, "effect": "sepia"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - すべてのパラメータはニュートラルな値がデフォルトになっているため、必要な項目だけを調整できます。
 - 調整は次の順序で適用されます: 明るさ、コントラスト、露出、彩度/色相、色温度/ティント、シャープネス、チャンネル、エフェクト。

@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: ffa796aa161e
 ---
 
-# Compress PDF {#compress-pdf}
+# ضغط PDF {#compress-pdf}
 
 قلّل حجم ملف PDF عن طريق تقليل دقة الصور المضمّنة. اختر بين شريط تمرير للجودة أو حجم ملف مستهدف.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF وحقل `settings` بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | وضع الضغط: `quality` أو `targetSize` |
-| quality | integer | No | `75` | جودة الضغط، من 1 إلى 100 (الأعلى = ضغط أقل). يُستخدم في وضع `quality` |
-| targetSizeKb | number | No | - | حجم الملف المستهدف بالكيلوبايت. يُستخدم في وضع `targetSize` |
+| mode | string | لا | `"quality"` | وضع الضغط: `quality` أو `targetSize` |
+| quality | integer | لا | `75` | جودة الضغط، من 1 إلى 100 (الأعلى = ضغط أقل). يُستخدم في وضع `quality` |
+| targetSizeKb | number | لا | - | حجم الملف المستهدف بالكيلوبايت. يُستخدم في وضع `targetSize` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 الضغط حسب الجودة:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - في وضع `quality`، تُنتج القيم الأقل ملفات أصغر مع تدهور أكبر في الصور.
 - في وضع `targetSize`، يعثر البحث الثنائي على أعلى قيمة DPI تناسب الحجم المطلوب.

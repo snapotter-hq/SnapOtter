@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 42788c7614e3
 ---
 
-# Pitch Shift {#pitch-shift}
+# पिच शिफ़्ट {#pitch-shift}
 
 प्लेबैक स्पीड बदले बिना किसी audio फ़ाइल के pitch को कई सेमीटोन तक बढ़ाएँ या घटाएँ।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/pitch-shift`
 
 एक audio फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| semitones | integer | No | `3` | शिफ़्ट करने के लिए सेमीटोन (-12 से 12)। शून्येतर होना चाहिए। |
+| semitones | integer | नहीं | `3` | शिफ़्ट करने के लिए सेमीटोन (-12 से 12)। शून्येतर होना चाहिए। |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/pitch-shift \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/pitch-shift \
   -F 'settings={"semitones": -5}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/pitch-shift \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - धनात्मक मान pitch बढ़ाते हैं; ऋणात्मक मान इसे घटाते हैं।
 - 12 सेमीटोन का शिफ़्ट एक ऑक्टेव ऊपर के बराबर है; -12 एक ऑक्टेव नीचे के बराबर है।

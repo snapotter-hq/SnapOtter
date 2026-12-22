@@ -17,9 +17,9 @@ i18n_output_hash: 0e04a5b3b2e8
 
 ## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| semitones | integer | No | `3` | 要移动的半音数（-12 到 12）。必须为非零值。 |
+| semitones | integer | 否 | `3` | 要移动的半音数（-12 到 12）。必须为非零值。 |
 
 ## 请求示例 {#example-request}
 

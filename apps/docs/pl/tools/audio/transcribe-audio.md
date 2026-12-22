@@ -2,21 +2,21 @@
 description: "Zamienia mowę na tekst dzięki transkrypcji opartej na AI."
 i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 9b74195993d6
+i18n_output_hash: eee61970ff06
 i18n_hash_version: 2
 ---
 
-# Transcribe Audio {#transcribe-audio}
+# Transkrypcja audio {#transcribe-audio}
 
 Zamienia mowę na tekst przy użyciu transkrypcji opartej na AI (faster-whisper). Obsługuje formaty wyjściowe zwykłego tekstu, SRT i VTT z automatycznym lub ręcznym wyborem języka.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/audio/transcribe-audio`
 
 Przyjmuje dane formularza multipart z plikiem audio oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Przyjmuje dane formularza multipart z plikiem audio oraz polem JSON `settings`.
 | model | string | Nie | `"small"` | Rozmiar modelu Whisper: `tiny`, `base`, `small`, `medium`. W pakiecie transkrypcji jest tylko `small`; pozostałe rozmiary wymagają katalogu w `<MODELS_PATH>/faster-whisper-<size>` lub `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` i są wolniejsze na CPU |
 | outputFormat | string | Nie | `"txt"` | Format wyjściowy: `txt`, `srt`, `vtt` |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
   -F 'settings={"language": "en", "outputFormat": "srt"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 To jest narzędzie asynchroniczne. API natychmiast zwraca `202 Accepted`:
 
@@ -46,7 +46,7 @@ To jest narzędzie asynchroniczne. API natychmiast zwraca `202 Accepted`:
 
 Śledź postęp przez SSE pod `GET /api/v1/jobs/{jobId}/progress`. Po zakończeniu zadania strumień SSE dostarcza końcowy wynik z `downloadUrl`.
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Wymaga zainstalowania pakietu funkcji **transcription**. Zwraca `409` z kodem `FEATURE_NOT_INSTALLED`, brakującym `feature`, `featureName` oraz `estimatedSize`, jeśli pakiet nie jest dostępny.
 - Do transkrypcji używa faster-whisper. Język `auto` automatycznie wykrywa mówiony język.

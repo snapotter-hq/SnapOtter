@@ -2,7 +2,7 @@
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
 i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: 361c24dd9215
+i18n_output_hash: 2482eabd0149
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Le chiavi hanno il prefisso `si_` e sono memorizzate come hash scrypt: la chiave
 
 Quando l'MFA è abilitato per un utente, `POST /api/auth/login` restituisce `{"requiresMfa":true,"mfaToken":"..."}` invece di un token di sessione. Invia quel `mfaToken` più un codice TOTP o di recupero a `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
+`GET /api/v1/config/auth` restituisce `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` e `ssoEnforced` su ogni istanza. `authMode` vale `required`, `optional`, `disabled` o `sso`, e `breakGlassActive` indica se un'istanza solo SSO ha aperta la finestra di ripristino locale a tempo limitato. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` e `toolPresetsEnabled` sono false su un'istanza senza login il cui ruolo anonimo limitato nega la libreria di file condivisa, le pipeline salvate, le chiavi API, la cronologia e l'annullamento dei processi o i preset degli strumenti. `authOptional` è true quando l'app resta aperta senza login ma mostra comunque una voce per accedere. OIDC aggiunge `oidcEnabled`, `oidcProviderName` (null se non impostato) e `oidcLoginUrl` solo quando OIDC è abilitato. SAML aggiunge `samlEnabled`, `samlProviderName` e `samlLoginUrl` solo quando SAML è abilitato e con licenza. `defaultCredentialsActive` è presente solo quando l'autenticazione è abilitata. Quando l'autenticazione è disabilitata, oppure è facoltativa e nessuno ha effettuato l'accesso, `anonymousRole` e `anonymousPermissions` descrivono l'utente sintetico. `ssoEnforced` resta false a meno che l'istanza non abbia la licenza per l'imposizione dell'SSO.
 
 ### Permessi {#permissions}
 
@@ -572,7 +572,7 @@ Puoi richiedere l'annullamento di un job in coda o in esecuzione con `POST /api/
 
 `GET /api/v1/jobs/:jobId` restituisce lo stato salvato di un job senza tenere aperta una connessione. Interrogalo dopo una risposta `202`, oppure usalo come ripiego quando lo stream si interrompe. Segue le stesse regole di accesso dello stream di avanzamento.
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+Su un'istanza limitata senza login, la cronologia dei processi (`GET /api/v1/jobs`), lo stato, l'annullamento, il ripristino, il download degli input e lo stream di avanzamento (`GET /api/v1/jobs/:jobId/progress`) restituiscono `403` con il codice `JOB_CONTROL_DISABLED`. Una risposta `202` contiene un token per processo nel suo `progressUrl`; seguendo quell'URL il visitatore continua a ricevere lo stream della propria esecuzione senza esporre il processo di un altro. Il download dell'output (`GET /api/v1/download/:jobId/:filename`) resta aperto grazie all'ID del processo impossibile da indovinare.
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
@@ -741,7 +741,7 @@ Parametri della query:
 | `from` | Filtra le voci dopo questa data ISO 8601 |
 | `to` | Filtra le voci prima di questa data ISO 8601 |
 
-## Analytics {#analytics}
+## Analisi {#analytics}
 
 | Metodo | Percorso | Accesso | Descrizione |
 |--------|------|--------|-------------|

@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: e12f5786b02b
 ---
 
-# Resize Video {#resize-video}
+# Video Boyutlandır {#resize-video}
 
 Bir videoyu özel piksel boyutları veya standart bir ön ayar kullanarak yeni bir çözünürlüğe ölçekleyin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | Piksel cinsinden hedef genişlik (16-7680) |
-| height | integer | No | - | Piksel cinsinden hedef yükseklik (16-4320) |
-| preset | string | No | `"custom"` | Çözünürlük ön ayarı: `custom`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` |
+| width | integer | Hayır | - | Piksel cinsinden hedef genişlik (16-7680) |
+| height | integer | Hayır | - | Piksel cinsinden hedef yükseklik (16-4320) |
+| preset | string | Hayır | `"custom"` | Çözünürlük ön ayarı: `custom`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` |
 
 `preset` değeri `"custom"` olduğunda, `width` veya `height` değerlerinden en az biri sağlanmalıdır. Diğer boyut orantılı olarak ölçeklenir.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Ön ayar değerleri standart yüksekliklere eşlenir (örneğin `720p` = 1280x720, `1080p` = 1920x1080). Genişlik, kaynak en boy oranından orantılı olarak ölçeklenir.
 - Boyutlar, çoğu video codec'inin gerektirdiği gibi çift sayılara yuvarlanır.

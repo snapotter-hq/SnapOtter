@@ -2,30 +2,30 @@
 description: "根据 CSV 或 JSON 数据创建柱状图、折线图或饼图。"
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: 0ec127054e4a
+i18n_output_hash: 0d1f18bf5465
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# 图表制作器 {#chart-maker}
 
 根据 CSV 或 JSON 数据创建柱状图、折线图或饼图。返回渲染图表的 PNG 图片。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 接受包含 CSV 或 JSON 文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| kind | string | No | `"bar"` | 图表类型：`bar`、`line`、`pie` |
-| title | string | No | - | 图表标题（最多 120 个字符） |
-| width | integer | No | `960` | 图表宽度（单位像素，320-2048） |
-| height | integer | No | `540` | 图表高度（单位像素，240-1536） |
+| kind | string | 否 | `"bar"` | 图表类型：`bar`、`line`、`pie` |
+| title | string | 否 | - | 图表标题（最多 120 个字符） |
+| width | integer | 否 | `960` | 图表宽度（单位像素，320-2048） |
+| height | integer | 否 | `540` | 图表高度（单位像素，240-1536） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 上传 `.csv` 或 `.json` 文件。数据格式从文件内容读取，因此名为 `.json` 的 CSV 文件仍会被解析。
 - 数值列是行中超过一半含有数字的最右侧列。最右侧的列若含负值会被跳过，因为图表值不能为负。

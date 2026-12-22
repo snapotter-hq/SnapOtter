@@ -2,7 +2,7 @@
 description: "การตั้งค่าสภาพแวดล้อมการพัฒนาในเครื่อง คำสั่ง แนวทางการเขียนโค้ด และวิธีเพิ่มเครื่องมือใหม่ใน SnapOtter"
 i18n_source_hash: 51bc3897c52f
 i18n_provenance: machine
-i18n_output_hash: 62289bd1a878
+i18n_output_hash: 6c9212a2bd15
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ npx drizzle-kit generate   # generate a migration from schema changes
 
 ทุกเครื่องมือทำตามรูปแบบเดียวกัน นี่คือตัวอย่างขั้นต่ำ
 
-### 1. Backend route {#_1-backend-route}
+### 1. เส้นทางฝั่งแบ็กเอนด์ {#_1-backend-route}
 
 สร้าง `apps/api/src/routes/tools/my-tool.ts`:
 

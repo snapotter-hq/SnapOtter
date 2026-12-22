@@ -2,15 +2,15 @@
 description: "Vervang een specifieke kleur in een afbeelding door een andere kleur of maak deze transparant."
 i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: b41a956b24c0
+i18n_output_hash: 42c928164f8a
 i18n_hash_version: 2
 ---
 
-# Replace & Invert Color {#replace-invert-color}
+# Kleur vervangen & inverteren {#replace-invert-color}
 
 Vervang pixels die overeenkomen met een bronkleur door een doelkleur, of maak ze transparant. Gebruikt de euclidische afstand in de RGB-ruimte met een instelbare tolerantie voor vloeiende overgangen bij kleurgrenzen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/replace-color`
 
@@ -25,7 +25,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON `settings`
 | makeTransparent | boolean | Nee | `false` | Overeenkomende pixels transparant maken in plaats van te vervangen door de doelkleur |
 | tolerance | number | Nee | `30` | Tolerantie voor kleurovereenkomst (0 tot 255). Hogere waarden komen overeen met een breder bereik van vergelijkbare kleuren |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
   -F 'settings={"sourceColor": "#00FF00", "makeTransparent": true, "tolerance": 50}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Kleurovereenkomst gebruikt de euclidische afstand in de RGB-ruimte, geschaald door `tolerance * sqrt(3)`.
 - Het mengen bij vervanging is evenredig met de kleurafstand: pixels die dichter bij de bronkleur liggen, krijgen meer van de doelkleur, wat vloeiende overgangen creëert.

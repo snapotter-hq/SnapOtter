@@ -2,7 +2,7 @@
 description: "Mehrere PDF-Seiten pro Blatt anordnen (2-fach, 4-fach usw.)."
 i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: fb45b164d03a
+i18n_output_hash: 328c3502bbf0
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Ordnen Sie mehrere Seiten pro Blatt an, um beim Drucken Papier zu sparen, etwa in 2-fach- oder 4-fach-Layouts.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/nup-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `sett
 | border | boolean | Nein | `true` | Zeichnet einen Rahmen um jede Seite. Auf `false` setzen, um ohne Linien zwischen den Seiten zu drucken |
 | margin | number | Nein | `0` | Abstand um jede angeordnete Seite in Punkt (0-72). `0` behält das Standardlayout bei |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
   -F 'settings={"perSheet": 4}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Seiten werden in Leserichtung angeordnet (von links nach rechts, von oben nach unten).
 - Die Ausgabeseitengröße entspricht dem Original; einzelne Seiten werden verkleinert, um in das Raster zu passen.

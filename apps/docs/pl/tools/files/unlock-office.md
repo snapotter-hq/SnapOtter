@@ -2,7 +2,7 @@
 description: "Usuń ochronę arkusza i skoroszytu z plików Office lub odszyfruj plik znanym hasłem."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 0eb9b775234e
+i18n_output_hash: dafbeb1d7943
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Usuń ochronę arkusza i skoroszytu z pliku Excel albo odszyfruj plik .xlsx, .docx lub .pptx, gdy znasz jego hasło.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Przyjmuje dane formularza multipart z plikiem Office i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | Hasło do odszyfrowania zaszyfrowanego pliku (1-256 znaków) |
+| password | string | Nie | - | Hasło do odszyfrowania zaszyfrowanego pliku (1-256 znaków) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Ochrona arkusza i skoroszytu nie jest szyfrowaniem. Pozostaw hasło puste, aby usunąć ją bez hasła.
 - W przypadku pliku zaszyfrowanego hasłem otwarcia podaj to hasło w polu ustawień.

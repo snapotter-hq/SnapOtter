@@ -2,7 +2,7 @@
 description: "Fyll i en PDFs formulärfält och platta till resultatet."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: f36acf8ad86b
+i18n_output_hash: d012bf1abc8f
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Skriv in värden i en PDFs AcroForm-fält och baka som standard in dem i sidan så att nedladdningen inte längre är ett redigerbart formulär.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Krävs | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ Namnen kommer från PDF:en själv. Ett namn som delas av flera widgetar hanterar
 
 Webbappen läser samma namn när du laddar upp en PDF: den visar varje fält, lämnar skrivskyddade fält inaktiverade, hoppar över signaturer och skickar de redigerbara värdena som `fields`.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkänt indataformat: `.pdf`.
 - Det här är ett snabbt (synkront) verktyg som returnerar resultatet direkt.

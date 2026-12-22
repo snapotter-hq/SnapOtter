@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: fcb1ee65050b
 ---
 
-# Image Compare {#image-compare}
+# Порівняння зображень {#image-compare}
 
 Завантажте два зображення, щоб обчислити мапу попіксельної різниці та числовий відсоток подібності. Результатом є зображення різниці, що виділяє змінені області червоним кольором.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/compare`
 
 Приймає дані форми multipart із **двома** файлами зображень. Поле налаштувань не потрібне.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має налаштовуваних параметрів. Завантажте рівно два файли зображень.
 
-| Field | Type | Required | Description |
+| Поле | Тип | Обов'язковий | Опис |
 |-------|------|----------|-------------|
-| file (first) | file | Yes | Перше зображення |
-| file (second) | file | Yes | Друге зображення |
+| file (first) | file | Так | Перше зображення |
+| file (second) | file | Так | Друге зображення |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/compare \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
   -F "file=@modified.jpg"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -46,9 +46,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 }
 ```
 
-## Response Fields {#response-fields}
+## Поля відповіді {#response-fields}
 
-| Field | Type | Description |
+| Поле | Тип | Опис |
 |-------|------|-------------|
 | jobId | string | Ідентифікатор завдання для завантаження зображення різниці |
 | similarity | number | Відсоток подібності між двома зображеннями (від 0 до 100) |
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 | originalSize | number | Сумарний розмір обох вхідних зображень у байтах |
 | processedSize | number | Розмір вихідного зображення різниці в байтах |
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Обидва зображення масштабуються до однакових розмірів (максимум по кожній осі) перед порівнянням.
 - Зображення різниці виділяє відмінності червоним кольором із непрозорістю, пропорційною величині зміни. Ідентичні або майже ідентичні пікселі (різниця < 10) показуються як напівпрозорі версії оригіналу.

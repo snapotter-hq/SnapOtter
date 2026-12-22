@@ -9,19 +9,19 @@ i18n_output_hash: 920d2f470fbd
 
 Estrai pagine selezionate da un PDF in un documento nuovo e più piccolo.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/extract-pages`
 
 Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| range | string | Yes | - | Intervallo di pagine nella sintassi qpdf, es. `"1-5,8,10-z"` |
+| range | string | Sì | - | Intervallo di pagine nella sintassi qpdf, es. `"1-5,8,10-z"` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
   -F 'settings={"range": "1-5,8,10-z"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Gli intervalli di pagine usano la sintassi qpdf: `1-5` per le pagine da 1 a 5, `z` per l'ultima pagina, e le virgole per combinare gli intervalli (es. `1-3,7,10-z`).
 - Le pagine estratte mantengono la formattazione, le annotazioni e i collegamenti originali.

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: f853f6db8cda
 ---
 
-# Create ZIP {#create-zip}
+# ZIP maken {#create-zip}
 
 Bundel meerdere bestanden van elk type tot één ZIP-archief. Dubbele bestandsnamen worden automatisch ontdubbeld.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formulierdata met twee of meer bestanden. Er is geen instel
 
 Deze tool heeft geen instelbare parameters. Upload 2-50 bestanden van elk type om te bundelen.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Vereist tussen 2 en 50 invoerbestanden.
 - Elk bestandstype wordt geaccepteerd; er zijn geen beperkingen op het invoerformaat.

@@ -2,23 +2,23 @@
 description: "Schneidet einen Abschnitt aus einer Audiodatei heraus, indem Start- und Endzeit angegeben werden."
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: 5542723741c0
+i18n_output_hash: e690935296a3
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# Audio schneiden {#trim-audio}
 
 Schneidet einen Abschnitt aus einer Audiodatei heraus. Behalte entweder den Teil zwischen einer Start- und einer Endzeit oder schneide einen festen Betrag vom Anfang und vom Ende ab.
 
 In der App akzeptieren Zeitfelder reine Sekunden (`90`), `MM:SS` (`1:30`) oder `HH:MM:SS` (`1:02:03.5`). Die API erwartet Sekunden.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -28,7 +28,7 @@ Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem JSON-Feld `set
 | cutStartS | number | Nein | `0` | Ends-Modus: Sekunden, die vom Anfang entfernt werden |
 | cutEndS | number | Nein | `0` | Ends-Modus: Sekunden, die vom Ende entfernt werden |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Zeiten werden in Sekunden angegeben und können Dezimalstellen enthalten (z. B. `10.5`).
 - Im Bereichsmodus muss `endS` größer sein als `startS`. Wenn `endS` die Audiodauer überschreitet, wird die Datei bis zum Ende zugeschnitten.

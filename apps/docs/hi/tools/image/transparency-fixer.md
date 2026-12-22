@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 20c39a491e3d
 ---
 
-# PNG Transparency Fixer {#png-transparency-fixer}
+# PNG ट्रांसपेरेंसी फिक्सर {#png-transparency-fixer}
 
 एक क्लिक में नकली पारदर्शी PNG को ठीक करें। वास्तविक अल्फ़ा पारदर्शिता उत्पन्न करने के लिए AI मैटिंग (BiRefNet HR Matting मॉडल) का उपयोग करता है, किनारों को साफ़ करने के लिए डिफ्रिंज पोस्ट-प्रोसेसिंग के साथ।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/transparency-fixer`
 
@@ -17,16 +17,16 @@ i18n_output_hash: 20c39a491e3d
 
 **Model bundle:** `background-removal` (4-5 GB)
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Image फ़ाइल (multipart) |
-| defringe | number | No | `30` | डिफ्रिंज तीव्रता (0-100)। किनारों के चारों ओर अर्ध-पारदर्शी फ्रिंज पिक्सेल हटाता है |
-| outputFormat | string | No | `"png"` | आउटपुट फ़ॉर्मेट: `png` या `webp` |
-| removeWatermark | boolean | No | `false` | वॉटरमार्क हटाने की प्री-प्रोसेसिंग लागू करें (median filter) |
+| file | file | हाँ | - | Image फ़ाइल (multipart) |
+| defringe | number | नहीं | `30` | डिफ्रिंज तीव्रता (0-100)। किनारों के चारों ओर अर्ध-पारदर्शी फ्रिंज पिक्सेल हटाता है |
+| outputFormat | string | नहीं | `"png"` | आउटपुट फ़ॉर्मेट: `png` या `webp` |
+| removeWatermark | boolean | नहीं | `false` | वॉटरमार्क हटाने की प्री-प्रोसेसिंग लागू करें (median filter) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
   -F 'settings={"defringe":40,"outputFormat":"png"}'
 ```
 
-## Response {#response}
+## प्रतिक्रिया {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### प्रारंभिक प्रतिक्रिया (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### प्रगति (`/api/v1/jobs/{jobId}/progress` पर SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### अंतिम परिणाम (SSE के माध्यम से) {#final-result-via-sse}
 
 ```json
 {
@@ -68,7 +68,7 @@ data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `background-removal` मॉडल बंडल (4-5 GB) इंस्टॉल होना आवश्यक है।
 - उच्च-गुणवत्ता वाली अल्फ़ा मैटिंग के लिए प्राथमिक मॉडल के रूप में `birefnet-hr-matting` का उपयोग करता है। यदि HR मॉडल की मेमोरी समाप्त हो जाती है तो `birefnet-general` पर वापस चला जाता है।

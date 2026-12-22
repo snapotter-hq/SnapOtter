@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 3e03cf496906
 ---
 
-# Compress PDF {#compress-pdf}
+# Kompres PDF {#compress-pdf}
 
 Kurangi ukuran file PDF dengan menurunkan resolusi gambar yang tertanam. Pilih antara penggeser kualitas atau ukuran file target.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
 Menerima data form multipart berisi file PDF dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | Mode kompresi: `quality` atau `targetSize` |
-| quality | integer | No | `75` | Kualitas kompresi, 1-100 (lebih tinggi = kompresi lebih sedikit). Digunakan dalam mode `quality` |
-| targetSizeKb | number | No | - | Ukuran file target dalam kilobyte. Digunakan dalam mode `targetSize` |
+| mode | string | Tidak | `"quality"` | Mode kompresi: `quality` atau `targetSize` |
+| quality | integer | Tidak | `75` | Kualitas kompresi, 1-100 (lebih tinggi = kompresi lebih sedikit). Digunakan dalam mode `quality` |
+| targetSizeKb | number | Tidak | - | Ukuran file target dalam kilobyte. Digunakan dalam mode `targetSize` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Kompresi berdasarkan kualitas:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Dalam mode `quality`, nilai yang lebih rendah menghasilkan file yang lebih kecil dengan degradasi gambar yang lebih besar.
 - Dalam mode `targetSize`, pencarian biner menemukan DPI tertinggi yang sesuai dengan ukuran yang diminta.

@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 0d4bcd6775bc
 ---
 
-# Compress PDF {#compress-pdf}
+# PDF 압축 {#compress-pdf}
 
 내장된 이미지를 다운샘플링하여 PDF 파일 크기를 줄입니다. 품질 슬라이더와 목표 파일 크기 중에서 선택할 수 있습니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
 PDF 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | 압축 모드: `quality` 또는 `targetSize` |
-| quality | integer | No | `75` | 압축 품질, 1-100 (높을수록 압축이 적음). `quality` 모드에서 사용됨 |
-| targetSizeKb | number | No | - | 목표 파일 크기(킬로바이트). `targetSize` 모드에서 사용됨 |
+| mode | string | 아니요 | `"quality"` | 압축 모드: `quality` 또는 `targetSize` |
+| quality | integer | 아니요 | `75` | 압축 품질, 1-100 (높을수록 압축이 적음). `quality` 모드에서 사용됨 |
+| targetSizeKb | number | 아니요 | - | 목표 파일 크기(킬로바이트). `targetSize` 모드에서 사용됨 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 품질로 압축:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `quality` 모드에서는 값이 낮을수록 파일이 작아지지만 이미지 열화가 심해집니다.
 - `targetSize` 모드에서는 이진 탐색으로 요청한 크기에 맞는 가장 높은 DPI를 찾습니다.

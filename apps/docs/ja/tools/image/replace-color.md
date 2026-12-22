@@ -2,7 +2,7 @@
 description: "画像内の特定の色を別の色に置き換える、または透明にします。"
 i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 0afbaa018588
+i18n_output_hash: ea9a0e3932f0
 i18n_hash_version: 2
 ---
 
@@ -20,10 +20,10 @@ i18n_hash_version: 2
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| sourceColor | string | No | `"#FF0000"` | 検出する 16 進カラー（形式: `#RRGGBB`） |
-| targetColor | string | No | `"#00FF00"` | 置き換える 16 進カラー（形式: `#RRGGBB`） |
-| makeTransparent | boolean | No | `false` | 一致するピクセルをターゲット色に置き換える代わりに透明にする |
-| tolerance | number | No | `30` | 色一致の許容値（0～255）。値が高いほど、より広い範囲の類似色に一致する |
+| sourceColor | string | いいえ | `"#FF0000"` | 検出する 16 進カラー（形式: `#RRGGBB`） |
+| targetColor | string | いいえ | `"#00FF00"` | 置き換える 16 進カラー（形式: `#RRGGBB`） |
+| makeTransparent | boolean | いいえ | `false` | 一致するピクセルをターゲット色に置き換える代わりに透明にする |
+| tolerance | number | いいえ | `30` | 色一致の許容値（0～255）。値が高いほど、より広い範囲の類似色に一致する |
 
 ## リクエスト例 {#example-request}
 

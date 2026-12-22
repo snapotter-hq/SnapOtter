@@ -40,7 +40,7 @@ i18n_hash_version: 2
 - Функции, которые не были предварительно обсуждены и одобрены
 - Изменения в `packages/ai/` без предварительного обсуждения
 
-## Contributor License Agreement {#contributor-license-agreement}
+## Лицензионное соглашение участника {#contributor-license-agreement}
 
 Прежде чем мы сможем принять ваш первый PR, вы должны подписать наше [индивидуальное CLA](https://github.com/snapotter-hq/snapotter/blob/main/CLA.md). Это одноразовое требование.
 

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: f6586eb6107b
 ---
 
-# Reverse Video {#reverse-video}
+# กลับวิดีโอ {#reverse-video}
 
 เล่นคลิปวิดีโอย้อนกลับ แทร็กเสียงก็จะถูกย้อนกลับด้วย
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอ เครื่องมือนี้ไม่มีการตั้งค่าที่กำหนดค่าได้
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ โดยจะย้อนกลับทั้งวิดีโอ
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - จำกัดที่คลิปยาวไม่เกิน 5 นาที วิดีโอที่ยาวกว่านั้นจะถูกปฏิเสธด้วยข้อผิดพลาด 400
 - ทั้งแทร็กวิดีโอและเสียงจะถูกย้อนกลับ หากต้องการย้อนวิดีโอโดยไม่มีเสียง ให้ปิดเสียงก่อน

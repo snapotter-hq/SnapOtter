@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 113d1fe50e65
 ---
 
-# XML to CSV {#xml-to-csv}
+# XML से CSV {#xml-to-csv}
 
 किसी XML फ़ाइल से दोहराए जाने वाले तत्वों को निकालकर एक फ़्लैट CSV तालिका में लाएँ। यह टूल स्वचालित रूप से XML ट्री में ऑब्जेक्ट्स की पहली सरणी खोजता है और प्रत्येक तत्व को एक पंक्ति में मैप करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/xml-to-csv`
 
 एक XML फ़ाइल के साथ multipart form data स्वीकार करता है। किसी settings फ़ील्ड की आवश्यकता नहीं है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। दोहराया जाने वाला तत्व XML संरचना से स्वतः पता लगाया जाता है।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
   -F "file=@catalog.xml"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - इनपुट के रूप में केवल `.xml` फ़ाइलें स्वीकार की जाती हैं।
 - यह टूल XML ट्री में सहोदर तत्वों के पहले दोहराए जाने वाले सेट को स्कैन करता है और उन्हें पंक्तियों के रूप में उपयोग करता है।

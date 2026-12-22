@@ -2,31 +2,31 @@
 description: "PDF の全ページを、全辺に同じマージン、辺ごとのマージン、または指定した領域で切り抜きます。"
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: f8ce4c22e004
+i18n_output_hash: 50d456607a82
 i18n_hash_version: 2
 ---
 
-# Crop PDF {#crop-pdf}
+# PDF クロップ {#crop-pdf}
 
 PDF の全ページを、すべての辺に同じマージンを適用する、辺ごとに別々のマージンを指定する、またはシート上の一角に印刷された配送ラベルのような領域まで切り抜きます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
 PDF ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `uniform` | `uniform`、`sides`、または `region` |
-| margin | number | No | `20` | `uniform` モード: すべての辺の切り抜きマージン（ポイント単位、0〜2000） |
-| top, right, bottom, left | number | No | `0` | `sides` モード: 各辺の切り抜きマージン（ポイント単位、0〜2000） |
-| x, y | number | No | `0` | `region` モード: ページの左端と上端からの領域のオフセット（ポイント単位） |
-| width, height | number | No | `288`, `432` | `region` モード: 領域のサイズ（ポイント単位、4x6 in のラベルなど） |
+| mode | string | いいえ | `uniform` | `uniform`、`sides`、または `region` |
+| margin | number | いいえ | `20` | `uniform` モード: すべての辺の切り抜きマージン（ポイント単位、0〜2000） |
+| top, right, bottom, left | number | いいえ | `0` | `sides` モード: 各辺の切り抜きマージン（ポイント単位、0〜2000） |
+| x, y | number | いいえ | `0` | `region` モード: ページの左端と上端からの領域のオフセット（ポイント単位） |
+| width, height | number | いいえ | `288`, `432` | `region` モード: 領域のサイズ（ポイント単位、4x6 in のラベルなど） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - すべての値は PDF ポイント単位です（1 ポイント = 1/72 インチ）。US Letter のページは 612 x 792 ポイントです。
 - 各モードは自身のフィールドだけを読み取るため、`margin` だけを送るリクエストも引き続き動作します。

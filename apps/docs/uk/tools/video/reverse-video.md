@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: fb06e79e27dd
 ---
 
-# Reverse Video {#reverse-video}
+# Реверс відео {#reverse-video}
 
 Відтворює відеокліп у зворотному напрямку. Аудіодоріжка також реверсується.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 Приймає дані форми multipart із відеофайлом. Цей інструмент не має налаштувань.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має параметрів. Він реверсує все відео.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Обмежено кліпами тривалістю до 5 хвилин. Довші відео відхиляються з помилкою 400.
 - Реверсуються і відео-, і аудіодоріжки. Щоб реверсувати відео без аудіо, спершу заглушіть його.

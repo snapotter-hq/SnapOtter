@@ -2,7 +2,7 @@
 description: "Koduje tekst do Base64 lub dekoduje Base64 z powrotem do tekstu."
 i18n_source_hash: 0e26f17348d3
 i18n_provenance: machine
-i18n_output_hash: 57427f2d837e
+i18n_output_hash: b0e52c451e9b
 i18n_hash_version: 2
 ---
 
@@ -12,13 +12,13 @@ Wklej tekst, aby otrzymać Base64, albo wklej Base64, aby odzyskać tekst, a nas
 
 Aby zamienić obraz na Base64, użyj zamiast tego narzędzia [Obraz na Base64](/pl/tools/image/image-to-base64).
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/files/base64`
 
 Przyjmuje treść JSON, a nie dane formularza multipart, i odpowiada skonwertowanym tekstem zamiast plikiem do pobrania.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Nazwa | Typ | Domyślny | Opis |
 |------|------|---------|-------------|
@@ -26,7 +26,7 @@ Przyjmuje treść JSON, a nie dane formularza multipart, i odpowiada skonwertowa
 | `mode` | string | (wymagany) | `encode` lub `decode`. |
 | `urlSafe` | boolean | `false` | Przy kodowaniu używa alfabetu bezpiecznego dla adresów URL (`-` i `_`) i pomija dopełnienie `=`. Ignorowane przy dekodowaniu. |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 Kodowanie:
 
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
   -d '{"text": "SGVsbG8sIFdvcmxkIQ==", "mode": "decode"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Tekst jest kodowany jako UTF-8, więc litery z akcentami, znaki CJK i emoji przechodzą w obie strony bez zmian.
 - Dekodowanie ignoruje spacje i podziały wierszy, więc Base64 zawinięte w 76 kolumnach (e-mail, treść PEM) jest dekodowane tak, jak zostało wklejone.

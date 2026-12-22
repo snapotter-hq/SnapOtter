@@ -2,29 +2,29 @@
 description: "Susun ulang, putar, hapus, dan tarik halaman dari PDF lain dalam satu editor atau melalui API."
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 31993e0e775d
+i18n_output_hash: 5432db8d5392
 i18n_hash_version: 2
 ---
 
-# PDF Multi-Tool {#multi-tool-pdf}
+# Alat Serbaguna PDF {#multi-tool-pdf}
 
 Susun PDF dari rencana halaman yang eksplisit: susun ulang, duplikat, putar, atau hapus halaman, dan tarik halaman dari PDF tambahan, semuanya dalam satu permintaan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/multi-tool-pdf`
 
 Menerima data formulir multipart dengan satu atau lebih file PDF dan field JSON `settings`.
 Hingga 20 dokumen input dan 1.200 halaman output didukung per permintaan.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Description |
+| Parameter | Tipe | Wajib | Deskripsi |
 |-----------|------|----------|-------------|
-| items | array | Yes | Rencana halaman output, dalam urutan output. Setiap item adalah `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`. `doc` mengindeks file yang diunggah dalam urutan unggah (berbasis 0); `page` adalah nomor halaman berbasis 1 dalam dokumen tersebut. |
-| pageCounts | array | Yes | Jumlah halaman sebenarnya dari setiap dokumen yang diunggah, dalam urutan yang sama. Halaman rencana yang melebihi jumlah halaman dokumennya ditolak dengan 400. |
+| items | array | Ya | Rencana halaman output, dalam urutan output. Setiap item adalah `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`. `doc` mengindeks file yang diunggah dalam urutan unggah (berbasis 0); `page` adalah nomor halaman berbasis 1 dalam dokumen tersebut. |
+| pageCounts | array | Ya | Jumlah halaman sebenarnya dari setiap dokumen yang diunggah, dalam urutan yang sama. Halaman rencana yang melebihi jumlah halaman dokumennya ditolak dengan 400. |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Ambil halaman 3 dan 1 dari dokumen pertama, lalu halaman 1 dan 2 dari dokumen kedua, putar halaman output pertama sebesar 90° searah jarum jam:
 
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
   -F 'settings={"items":[{"doc":0,"page":3,"rot":90},{"doc":0,"page":1},{"doc":1,"page":1},{"doc":1,"page":2}],"pageCounts":[3,2]}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Halaman yang sama dapat muncul beberapa kali di `items` untuk menduplikasinya.
 - Halaman yang tidak ada di `items` dihilangkan dari output.

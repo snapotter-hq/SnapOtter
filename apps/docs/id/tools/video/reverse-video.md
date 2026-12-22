@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 9288194d9456
 ---
 
-# Reverse Video {#reverse-video}
+# Balik Video {#reverse-video}
 
 Memutar klip video secara terbalik. Trek audio juga dibalik.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 Menerima multipart form data dengan file video. Alat ini tidak memiliki pengaturan yang dapat dikonfigurasi.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter. Ia membalik seluruh video.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Dibatasi hingga klip dengan durasi maksimum 5 menit. Video yang lebih panjang ditolak dengan galat 400.
 - Baik trek video maupun audio dibalik. Untuk membalik video tanpa audio, matikan audionya terlebih dahulu.

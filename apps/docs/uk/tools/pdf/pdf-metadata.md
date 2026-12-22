@@ -2,34 +2,34 @@
 description: "Читання та запис метаданих документа PDF."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: 829dad7f5a3b
+i18n_output_hash: 743bdda83375
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# Метадані PDF {#pdf-metadata}
 
 Читайте та оновлюйте поля метаданих документа PDF, такі як заголовок, автор, тема та ключові слова, або повністю видаляйте метадані документа. Коли налаштування не надано, наявні метадані повертаються без змін.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF та необов'язковим полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| title | string | No | - | Заголовок документа (макс. 500 символів) |
-| author | string | No | - | Автор документа (макс. 500 символів) |
-| subject | string | No | - | Тема документа (макс. 500 символів) |
-| keywords | string | No | - | Ключові слова документа (макс. 500 символів) |
-| stripAll | boolean | No | false | Видалити весь словник Info (дати, Creator, Producer, власні ключі), кожен потік XMP (документа, сторінок, зображень) і всі дані застосунків PieceInfo, а потім записати поля, вказані вище |
-| removeAttachments | boolean | No | false | Також видалити вбудовані файли: список вкладень документа, анотації файлових вкладень і пов'язані файли (`/AF`). Потребує `stripAll` |
+| title | string | Ні | - | Заголовок документа (макс. 500 символів) |
+| author | string | Ні | - | Автор документа (макс. 500 символів) |
+| subject | string | Ні | - | Тема документа (макс. 500 символів) |
+| keywords | string | Ні | - | Ключові слова документа (макс. 500 символів) |
+| stripAll | boolean | Ні | false | Видалити весь словник Info (дати, Creator, Producer, власні ключі), кожен потік XMP (документа, сторінок, зображень) і всі дані застосунків PieceInfo, а потім записати поля, вказані вище |
+| removeAttachments | boolean | Ні | false | Також видалити вбудовані файли: список вкладень документа, анотації файлових вкладень і пов'язані файли (`/AF`). Потребує `stripAll` |
 
 Усі параметри необов'язкові. Пропущені поля залишаються без змін, якщо не задано `stripAll`.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятний формат вхідних даних: `.pdf`.
 - Це швидкий (синхронний) інструмент, який повертає результат напряму.

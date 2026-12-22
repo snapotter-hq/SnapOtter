@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: a3105b82726a
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown'dan Word'e {#markdown-to-word}
 
 Bir Markdown dosyasını bir Word belgesine (DOCX) dönüştürün; başlıkları, listeleri, kod bloklarını ve diğer biçimlendirmeyi koruyun.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 
 Bir Markdown dosyası içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın yapılandırılabilir parametresi yoktur. Bir Markdown dosyası yükleyin ve DOCX'e dönüştürülecektir.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
   -F "file=@README.md"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Kabul edilen giriş formatları: `.md`, `.markdown`.
 - Bu, sonucu doğrudan döndüren hızlı (senkron) bir araçtır.

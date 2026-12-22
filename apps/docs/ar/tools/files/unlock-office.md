@@ -2,7 +2,7 @@
 description: "إزالة حماية ورقة العمل والمصنف من ملفات Office، أو فك تشفير ملف بكلمة مرور معروفة."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 819f197fb194
+i18n_output_hash: 1852eb5013c4
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 أزل حماية ورقة العمل والمصنف من ملف Excel، أو فك تشفير ملف .xlsx أو .docx أو .pptx عندما تعرف كلمة المرور.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 يقبل بيانات نموذج multipart مع ملف Office وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 | المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | كلمة مرور لفك تشفير ملف مشفر (من 1 إلى 256 حرفًا) |
+| password | string | لا | - | كلمة مرور لفك تشفير ملف مشفر (من 1 إلى 256 حرفًا) |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - حماية ورقة العمل والمصنف ليست تشفيرًا. اترك كلمة المرور فارغة لإزالتها دون كلمة مرور.
 - بالنسبة لملف مشفر بكلمة مرور فتح، أدخل كلمة المرور هذه في حقل الإعدادات.

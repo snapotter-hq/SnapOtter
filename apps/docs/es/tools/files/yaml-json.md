@@ -9,17 +9,17 @@ i18n_output_hash: 052c4635f8ba
 
 Convierte entre los formatos YAML y JSON en ambos sentidos. Sube un archivo YAML para obtener JSON, o sube un archivo JSON para obtener YAML.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/yaml-json`
 
 Acepta datos de formulario multipart con un archivo YAML o JSON. No se requiere ningún campo de configuración.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 Esta herramienta no tiene parámetros configurables. El sentido de la conversión se determina por la extensión del archivo de entrada.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 YAML a JSON:
 
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/yaml-json \
   -F "file=@config.json"
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/yaml-json \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - El sentido de la conversión se detecta automáticamente a partir de la extensión del archivo de entrada: `.yaml` o `.yml` produce `.json`, y `.json` produce `.yaml`.
 - Se aceptan tanto las extensiones `.yaml` como `.yml`.

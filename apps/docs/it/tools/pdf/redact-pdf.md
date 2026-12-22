@@ -2,7 +2,7 @@
 description: "Rimuovi in modo permanente il testo, o qualsiasi area che disegni, da un PDF (redazione reale verificata)."
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: 03caa3a02453
+i18n_output_hash: f11b8c80067c
 i18n_hash_version: 2
 ---
 
@@ -12,22 +12,22 @@ Rimuovi in modo permanente il testo specificato, o qualsiasi regione di una pagi
 
 Nell'app, fai clic su **Draw areas** per aprire le pagine e trascina dei riquadri su tutto ciò che deve sparire: testo, immagini, contenuti scansionati, firme. Trascina un riquadro per spostarlo, o il suo angolo per ridimensionarlo. Le aree segnate si applicano a un file alla volta.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | terms | string[] | Uno tra `terms` o `areas` | `[]` | Stringhe di testo da redigere (fino a 50 termini, ciascuno fino a 200 caratteri) |
 | areas | object[] | Uno tra `terms` o `areas` | `[]` | Regioni da redigere, fino a 200. Ognuna è `{page, x, y, w, h}`: `page` parte da 0, e `x`, `y`, `w`, `h` sono frazioni della pagina così come visualizzata (origine in alto a sinistra, rotazione della pagina e area di ritaglio applicate) |
 | fill | string | No | `"black"` | Colore del riquadro lasciato: `black` o `white` |
 | caseSensitive | boolean | No | `false` | Se la corrispondenza distingue tra maiuscole e minuscole |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formato di input accettato: `.pdf`.
 - Questo è uno strumento veloce (sincrono) che restituisce direttamente il risultato.

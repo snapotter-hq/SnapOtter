@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 0a8884b28a29
 ---
 
-# Watermark Video {#watermark-video}
+# Filigrane vidéo {#watermark-video}
 
 Incruste un filigrane texte sur chaque image d'une vidéo avec une position, une taille, une opacité et une couleur configurables.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 Accepte des données de formulaire multipart avec un fichier vidéo et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Texte du filigrane (1-200 caractères) |
-| position | string | No | `"br"` | Position sur l'image : `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `36` | Taille de police en pixels (8-120) |
-| opacity | number | No | `0.5` | Opacité du filigrane (0.05-1) |
-| color | string | No | `"#ffffff"` | Couleur hexadécimale du texte (par exemple `"#ffffff"`) |
+| text | string | Oui | - | Texte du filigrane (1-200 caractères) |
+| position | string | Non | `"br"` | Position sur l'image : `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | Non | `36` | Taille de police en pixels (8-120) |
+| opacity | number | Non | `0.5` | Opacité du filigrane (0.05-1) |
+| color | string | Non | `"#ffffff"` | Couleur hexadécimale du texte (par exemple `"#ffffff"`) |
 
-### Position Values {#position-values}
+### Valeurs de position {#position-values}
 
 - **tl** - En haut à gauche, **tc** - En haut au centre, **tr** - En haut à droite
 - **l** - Au milieu à gauche, **c** - Au centre, **r** - Au milieu à droite
 - **bl** - En bas à gauche, **bc** - En bas au centre, **br** - En bas à droite
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Le filigrane est incrusté définitivement dans les images de la vidéo et ne peut pas être retiré après le traitement.
 - Le filigrane utilise une police sans empattement intégrée à FFmpeg.

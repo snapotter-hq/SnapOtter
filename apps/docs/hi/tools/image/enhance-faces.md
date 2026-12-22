@@ -2,15 +2,15 @@
 description: "GFPGAN और CodeFormer AI मॉडल के साथ छवियों में धुंधले या निम्न-गुणवत्ता वाले चेहरों को पुनर्स्थापित और तीक्ष्ण करें।"
 i18n_source_hash: f31067aa7ad7
 i18n_provenance: machine
-i18n_output_hash: 9b93b958014b
+i18n_output_hash: 45e15d2db46b
 i18n_hash_version: 2
 ---
 
-# Face Enhancement {#face-enhancement}
+# चेहरा एन्हांसमेंट {#face-enhancement}
 
 AI मॉडल (GFPGAN/CodeFormer) का उपयोग करके छवियों में चेहरों को पुनर्स्थापित और उन्नत करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/enhance-faces`
 
@@ -18,17 +18,17 @@ AI मॉडल (GFPGAN/CodeFormer) का उपयोग करके छव�
 
 **Model bundles:** `upscale-enhance` (5-6 GB) और `face-detection` (30-60 MB)
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | छवि फ़ाइल (मल्टीपार्ट) |
-| model | string | No | `"auto"` | उपयोग करने के लिए मॉडल: `auto`, `gfpgan`, `codeformer` |
-| strength | number | No | `0.8` | उन्नयन शक्ति (0-1)। उच्च मान अधिक प्रबल उन्नयन उत्पन्न करते हैं |
-| onlyCenterFace | boolean | No | `false` | केवल सबसे केंद्रीय/प्रमुख चेहरे को उन्नत करें |
-| sensitivity | number | No | `0.5` | चेहरा पहचान संवेदनशीलता (0-1) |
+| file | file | हाँ | - | छवि फ़ाइल (मल्टीपार्ट) |
+| model | string | नहीं | `"auto"` | उपयोग करने के लिए मॉडल: `auto`, `gfpgan`, `codeformer` |
+| strength | number | नहीं | `0.8` | उन्नयन शक्ति (0-1)। उच्च मान अधिक प्रबल उन्नयन उत्पन्न करते हैं |
+| onlyCenterFace | boolean | नहीं | `false` | केवल सबसे केंद्रीय/प्रमुख चेहरे को उन्नत करें |
+| sensitivity | number | नहीं | `0.5` | चेहरा पहचान संवेदनशीलता (0-1) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
   -F 'settings={"model":"codeformer","strength":0.7,"onlyCenterFace":false}'
 ```
 
-## Response {#response}
+## प्रतिक्रिया {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### प्रारंभिक प्रतिक्रिया (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### प्रगति (`/api/v1/jobs/{jobId}/progress` पर SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### अंतिम परिणाम (SSE के माध्यम से) {#final-result-via-sse}
 
 ```json
 {
@@ -76,7 +76,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `upscale-enhance` मॉडल बंडल (5-6 GB) और `face-detection` मॉडल बंडल (30-60 MB) दोनों आवश्यक हैं।
 - GFPGAN अधिक आक्रामक उन्नयन उत्पन्न करता है; CodeFormer पहचान को बेहतर संरक्षित करता है। `auto` इनपुट के लिए सर्वोत्तम मॉडल का चयन करता है।

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 46e1ef85b530
 ---
 
-# AI Canvas Expand {#ai-canvas-expand}
+# ขยายแคนวาส AI {#ai-canvas-expand}
 
 ขยายผืนผ้าใบของรูปภาพด้วยการเติมที่ขับเคลื่อนด้วย AI (outpainting) ขยายรูปภาพไปในทิศทางใดก็ได้และเติมพื้นที่ใหม่ด้วยเนื้อหาที่ AI สร้างขึ้นให้เข้ากับรูปภาพเดิม
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/ai-canvas-expand`
 
@@ -17,22 +17,22 @@ i18n_output_hash: 46e1ef85b530
 
 **ชุดโมเดล:** `object-eraser-colorize` (1-2 GB)
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์รูปภาพ (multipart) |
-| extendTop | integer | No | `0` | พิกเซลที่จะขยายด้านบน |
-| extendRight | integer | No | `0` | พิกเซลที่จะขยายด้านขวา |
-| extendBottom | integer | No | `0` | พิกเซลที่จะขยายด้านล่าง |
-| extendLeft | integer | No | `0` | พิกเซลที่จะขยายด้านซ้าย |
-| tier | string | No | `"balanced"` | ระดับคุณภาพ: `fast`, `balanced`, `high` |
-| format | string | No | `"auto"` | รูปแบบเอาต์พุต: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | integer | No | `95` | คุณภาพเอาต์พุต (1-100) |
+| file | file | ใช่ | - | ไฟล์รูปภาพ (multipart) |
+| extendTop | integer | ไม่ | `0` | พิกเซลที่จะขยายด้านบน |
+| extendRight | integer | ไม่ | `0` | พิกเซลที่จะขยายด้านขวา |
+| extendBottom | integer | ไม่ | `0` | พิกเซลที่จะขยายด้านล่าง |
+| extendLeft | integer | ไม่ | `0` | พิกเซลที่จะขยายด้านซ้าย |
+| tier | string | ไม่ | `"balanced"` | ระดับคุณภาพ: `fast`, `balanced`, `high` |
+| format | string | ไม่ | `"auto"` | รูปแบบเอาต์พุต: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | integer | ไม่ | `95` | คุณภาพเอาต์พุต (1-100) |
 
 อย่างน้อยหนึ่งทิศทางการขยายต้องมากกว่า 0
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
@@ -40,9 +40,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
   -F 'settings={"extendTop":200,"extendBottom":200,"extendLeft":100,"extendRight":100,"tier":"balanced"}'
 ```
 
-## Response {#response}
+## การตอบกลับ {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### การตอบกลับเริ่มต้น (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -51,14 +51,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### ความคืบหน้า (SSE ที่ `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### ผลลัพธ์สุดท้าย (ผ่าน SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -74,7 +74,7 @@ data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต้องติดตั้งชุดโมเดล `object-eraser-colorize` (1-2 GB)
 - ใช้ outpainting บนพื้นฐาน LaMa เพื่อสร้างเนื้อหาสำหรับบริเวณที่ขยาย

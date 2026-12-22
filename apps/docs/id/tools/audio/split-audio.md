@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 58b5ae91712d
 ---
 
-# Split Audio {#split-audio}
+# Pisah Audio {#split-audio}
 
 Bagi file audio menjadi segmen berdasarkan interval waktu tetap, bagian yang sama besar, atau deteksi hening otomatis. Mengembalikan arsip ZIP berisi segmen-segmen tersebut.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 Menerima multipart form data berisi file audio dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"time"` | Strategi pembagian: `time`, `parts`, `silence` |
-| segmentS | number | No | `60` | Panjang segmen dalam detik, 1 hingga 3600 (digunakan saat mode adalah `time`) |
-| parts | integer | No | `2` | Jumlah bagian yang sama besar, 2 hingga 20 (digunakan saat mode adalah `parts`) |
-| thresholdDb | number | No | `-40` | Ambang batas hening dalam dB, -80 hingga -20 (digunakan saat mode adalah `silence`) |
-| minSilenceS | number | No | `0.3` | Jeda hening minimum dalam detik, 0.1 hingga 10 (digunakan saat mode adalah `silence`) |
+| mode | string | Tidak | `"time"` | Strategi pembagian: `time`, `parts`, `silence` |
+| segmentS | number | Tidak | `60` | Panjang segmen dalam detik, 1 hingga 3600 (digunakan saat mode adalah `time`) |
+| parts | integer | Tidak | `2` | Jumlah bagian yang sama besar, 2 hingga 20 (digunakan saat mode adalah `parts`) |
+| thresholdDb | number | Tidak | `-40` | Ambang batas hening dalam dB, -80 hingga -20 (digunakan saat mode adalah `silence`) |
+| minSilenceS | number | Tidak | `0.3` | Jeda hening minimum dalam detik, 0.1 hingga 10 (digunakan saat mode adalah `silence`) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Bagi menjadi segmen 30 detik:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - `downloadUrl` menunjuk ke arsip ZIP yang berisi semua segmen.
 - Hanya parameter yang relevan dengan `mode` yang dipilih yang digunakan; parameter lainnya diabaikan.

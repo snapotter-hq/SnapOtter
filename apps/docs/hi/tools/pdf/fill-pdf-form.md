@@ -2,7 +2,7 @@
 description: "PDF के फ़ॉर्म फ़ील्ड भरें और परिणाम को समतल करें।"
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: f7759fcb5482
+i18n_output_hash: c51efefb3488
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 PDF के AcroForm फ़ील्ड में मान लिखें और डिफ़ॉल्ट रूप से उन्हें पृष्ठ में बेक करें, ताकि डाउनलोड अब संपादन योग्य फ़ॉर्म न रहे।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 PDF फ़ाइल और JSON `settings` फ़ील्ड के साथ multipart फ़ॉर्म डेटा स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 | पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ PDF फ़ाइल और JSON `settings` फ़ील्ड के साथ m
 
 जब आप PDF अपलोड करते हैं तो वेब ऐप वही नाम पढ़ता है: यह हर फ़ील्ड दिखाता है, केवल-पढ़ने योग्य फ़ील्ड अक्षम रखता है, हस्ताक्षर छोड़ देता है और संपादन योग्य मान `fields` के रूप में भेजता है।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट प्रारूप: `.pdf`।
 - यह एक तेज़ (सिंक्रोनस) टूल है जो परिणाम सीधे लौटाता है।

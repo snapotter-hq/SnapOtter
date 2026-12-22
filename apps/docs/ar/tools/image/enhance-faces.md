@@ -2,15 +2,15 @@
 description: "استعادة وتحسين حدّة الوجوه المشوّشة أو منخفضة الجودة في الصور باستخدام نموذجَي الذكاء الاصطناعي GFPGAN وCodeFormer."
 i18n_source_hash: f31067aa7ad7
 i18n_provenance: machine
-i18n_output_hash: 33941c1a4a64
+i18n_output_hash: 953670a1fea1
 i18n_hash_version: 2
 ---
 
-# Face Enhancement {#face-enhancement}
+# تحسين الوجوه {#face-enhancement}
 
 استعِد وحسّن الوجوه في الصور باستخدام نماذج الذكاء الاصطناعي (GFPGAN/CodeFormer).
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/enhance-faces`
 
@@ -18,17 +18,17 @@ i18n_hash_version: 2
 
 **حزم النماذج:** `upscale-enhance` (5-6 غيغابايت) و`face-detection` (30-60 ميغابايت)
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ملف الصورة (multipart) |
-| model | string | No | `"auto"` | النموذج المستخدم: `auto`، `gfpgan`، `codeformer` |
-| strength | number | No | `0.8` | قوة التحسين (0-1). القيم الأعلى تنتج تحسينًا أقوى |
-| onlyCenterFace | boolean | No | `false` | تحسين الوجه الأكثر مركزية/بروزًا فقط |
-| sensitivity | number | No | `0.5` | حساسية اكتشاف الوجه (0-1) |
+| file | file | نعم | - | ملف الصورة (multipart) |
+| model | string | لا | `"auto"` | النموذج المستخدم: `auto`، `gfpgan`، `codeformer` |
+| strength | number | لا | `0.8` | قوة التحسين (0-1). القيم الأعلى تنتج تحسينًا أقوى |
+| onlyCenterFace | boolean | لا | `false` | تحسين الوجه الأكثر مركزية/بروزًا فقط |
+| sensitivity | number | لا | `0.5` | حساسية اكتشاف الوجه (0-1) |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
   -F 'settings={"model":"codeformer","strength":0.7,"onlyCenterFace":false}'
 ```
 
-## Response {#response}
+## الاستجابة {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### الاستجابة الأولية (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### التقدّم (SSE على `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### النتيجة النهائية (عبر SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -76,7 +76,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يتطلب كلًّا من حزمة النموذج `upscale-enhance` (5-6 غيغابايت) وحزمة النموذج `face-detection` (30-60 ميغابايت).
 - ينتج GFPGAN تحسينًا أكثر حدّة؛ ويحافظ CodeFormer على الهوية بشكل أفضل. يختار `auto` أفضل نموذج للمدخل.

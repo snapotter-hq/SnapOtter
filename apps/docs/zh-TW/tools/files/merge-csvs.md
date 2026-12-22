@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: f5e59e94d33e
 ---
 
-# Merge CSVs {#merge-csvs}
+# 合併 CSV {#merge-csvs}
 
 將多個欄位相符的 CSV 或 TSV 檔案合併為單一檔案。所有輸入檔案必須具有相同的欄位標頭。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-csvs`
 
 接受包含兩個以上 CSV 檔案的 multipart form data。不需要 settings 欄位。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有可設定的參數。上傳 2 至 20 個欄位標頭相符的 CSV 或 TSV 檔案。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
   -F "file=@march.csv"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 需要 2 至 20 個輸入檔案。
 - 所有檔案必須共用相同的欄位標頭。若欄位不符，合併將會失敗。

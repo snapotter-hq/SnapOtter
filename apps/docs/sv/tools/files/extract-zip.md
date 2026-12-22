@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: cc8adb7b9743
 ---
 
-# Extract ZIP {#extract-zip}
+# Extrahera ZIP {#extract-zip}
 
 Extrahera filer säkert ur ett ZIP-arkiv. Arkiv med en enda fil returnerar den innehållna filen direkt; arkiv med flera filer returnerar en platt ZIP med det extraherade innehållet.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/extract-zip`
 
 Tar emot multipart-formulärdata med en ZIP-fil. Inget inställningsfält krävs.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga konfigurerbara parametrar. Ladda upp en `.zip`-fil att extrahera.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
   -F "file=@archive.zip"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Endast `.zip`-filer godtas som indata.
 - Om arkivet innehåller en enda fil returneras den filen direkt (inte inpackad i en ZIP).

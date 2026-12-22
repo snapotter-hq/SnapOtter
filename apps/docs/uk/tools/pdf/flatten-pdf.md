@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 001fa97bae11
 ---
 
-# Flatten PDF {#flatten-pdf}
+# Зведення PDF {#flatten-pdf}
 
 Запікайте інтерактивні поля форм та анотації у вміст сторінки, отримуючи статичний PDF, який виглядає однаково всюди.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/flatten-pdf`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має налаштовуваних параметрів. Завантажте PDF, і всі форми та анотації буде запечено.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
   -F "file=@form.pdf"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятний формат вхідних даних: `.pdf`.
 - Це швидкий (синхронний) інструмент, який повертає результат напряму.

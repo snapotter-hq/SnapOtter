@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 0219539edb04
 ---
 
-# Crop Video {#crop-video}
+# Recortar vídeo {#crop-video}
 
 Recorta una región rectangular de un vídeo especificando el tamaño y la posición de la región.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
-| width | integer | Yes | - | Ancho de la región de recorte en píxeles (mínimo 16) |
-| height | integer | Yes | - | Alto de la región de recorte en píxeles (mínimo 16) |
+| width | integer | Sí | - | Ancho de la región de recorte en píxeles (mínimo 16) |
+| height | integer | Sí | - | Alto de la región de recorte en píxeles (mínimo 16) |
 | x | integer | No | `0` | Desplazamiento horizontal desde la esquina superior izquierda |
 | y | integer | No | `0` | Desplazamiento vertical desde la esquina superior izquierda |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - La región de recorte debe caber dentro de las dimensiones del vídeo. Si `x + width` o `y + height` supera el tamaño de origen, la petición devuelve un error 400.
 - El tamaño mínimo de recorte es de 16x16 píxeles.

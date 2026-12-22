@@ -2,7 +2,7 @@
 description: "Gabungkan beberapa file teks, Markdown, atau email menjadi satu, dengan urutan pilihan Anda."
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: 3e34559ede80
+i18n_output_hash: 9c3a2d1137dd
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Gabungkan beberapa file teks, Markdown, atau email menjadi satu file. File digabungkan sesuai urutan unggahan, jadi ubah urutannya di daftar file sebelum menjalankan jika urutan penting.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-text`
 

@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 7e83651a667d
 ---
 
-# Video Color {#video-color}
+# वीडियो रंग {#video-color}
 
 किसी वीडियो पर चमक, कंट्रास्ट, संतृप्ति, और गामा सुधार समायोजित करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 एक वीडियो फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | चमक समायोजन (-1 से 1) |
-| contrast | number | No | `1` | कंट्रास्ट गुणक (0-4) |
-| saturation | number | No | `1` | संतृप्ति गुणक (0-3)। ग्रेस्केल के लिए 0 सेट करें |
-| gamma | number | No | `1` | गामा सुधार (0.1-10) |
+| brightness | number | नहीं | `0` | चमक समायोजन (-1 से 1) |
+| contrast | number | नहीं | `1` | कंट्रास्ट गुणक (0-4) |
+| saturation | number | नहीं | `1` | संतृप्ति गुणक (0-3)। ग्रेस्केल के लिए 0 सेट करें |
+| gamma | number | नहीं | `1` | गामा सुधार (0.1-10) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - सभी मान अपने डिफ़ॉल्ट पर (brightness 0, contrast 1, saturation 1, gamma 1) कोई परिवर्तन नहीं करते।
 - संतृप्ति को `0` सेट करने से वीडियो ग्रेस्केल में बदल जाता है।

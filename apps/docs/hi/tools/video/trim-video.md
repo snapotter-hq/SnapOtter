@@ -2,34 +2,34 @@
 description: "आरंभ और समाप्ति समय निर्दिष्ट करके किसी वीडियो में से एक क्लिप काटें।"
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: 3d0e1a9a211b
+i18n_output_hash: 6b613137fad1
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# वीडियो ट्रिम {#trim-video}
 
 किसी वीडियो में से एक क्लिप काटें। आरंभ और समाप्ति समय के बीच का हिस्सा रखें, या शुरुआत और अंत से एक निश्चित अवधि हटाएँ। फ्रेम-सटीक कट के लिए एक विकल्प भी उपलब्ध है।
 
 ऐप में समय वाले फ़ील्ड सादे सेकंड (`90`), `MM:SS` (`1:30`) या `HH:MM:SS` (`1:02:03.5`) स्वीकार करते हैं। API सेकंड स्वीकार करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 एक वीडियो फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` `startS` से `endS` तक का हिस्सा रखता है। `ends` शुरुआत से `cutStartS` और अंत से `cutEndS` हटाता है |
-| startS | number | No | `0` | Range mode: सेकंड में आरंभ समय (>= 0 होना चाहिए) |
+| mode | string | नहीं | `range` | `range` `startS` से `endS` तक का हिस्सा रखता है। `ends` शुरुआत से `cutStartS` और अंत से `cutEndS` हटाता है |
+| startS | number | नहीं | `0` | Range mode: सेकंड में आरंभ समय (>= 0 होना चाहिए) |
 | endS | number | Range mode | - | Range mode: सेकंड में समाप्ति समय (startS के बाद होना चाहिए) |
-| cutStartS | number | No | `0` | Ends mode: शुरुआत से हटाए जाने वाले सेकंड |
-| cutEndS | number | No | `0` | Ends mode: अंत से हटाए जाने वाले सेकंड |
-| precise | boolean | No | `false` | अगले keyframe से कॉपी करने के बजाय पूरी रेंज को फिर से एन्कोड करें, ताकि आरंभ और समाप्ति दोनों फ्रेम सटीक हों |
+| cutStartS | number | नहीं | `0` | Ends mode: शुरुआत से हटाए जाने वाले सेकंड |
+| cutEndS | number | नहीं | `0` | Ends mode: अंत से हटाए जाने वाले सेकंड |
+| precise | boolean | नहीं | `false` | अगले keyframe से कॉपी करने के बजाय पूरी रेंज को फिर से एन्कोड करें, ताकि आरंभ और समाप्ति दोनों फ्रेम सटीक हों |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
   -F 'settings={"mode": "ends", "cutStartS": 5, "cutEndS": 10}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - जब `precise` का मान `false` (डिफ़ॉल्ट) हो, तो क्लिप ठीक उसी फ्रेम से शुरू होती है जो आपने माँगा था। केवल उस आरंभ और अगले keyframe के बीच के फ्रेम फिर से एन्कोड किए जाते हैं और बाकी कॉपी किए जाते हैं, इसलिए यह तेज़ रहता है। अंत एक फ्रेम या उससे थोड़ा लंबा हो सकता है, क्योंकि कॉपी की गई स्ट्रीम उन फ्रेम को रखती है जिन पर पिछले फ्रेम निर्भर करते हैं। जिन स्रोतों को इस तरह सुरक्षित रूप से जोड़ा नहीं जा सकता (10-bit या interlaced H.264, ऐसे अन्य codec जिन्हें फिर से एन्कोड की गई शुरुआत चाहिए, या AVI, FLV, MPEG और TS फ़ाइलें) उन्हें इसके बजाय पूरी तरह फिर से एन्कोड किया जाता है।
 - `precise` को `true` सेट करने पर हमेशा पूरी रेंज फिर से एन्कोड होती है, इसलिए दोनों सिरे सटीक होते हैं, लेकिन इसमें अधिक समय लगता है।

@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 316ac7005247
 ---
 
-# GIF to Video {#gif-to-video}
+# GIF إلى فيديو {#gif-to-video}
 
 تحويل صورة GIF متحركة إلى ملف فيديو MP4 أو WebM أو MOV مضغوط.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/gif-to-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف GIF وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp4"` | صيغة الإخراج: `mp4` أو `webm` أو `mov` |
+| format | string | لا | `"mp4"` | صيغة الإخراج: `mp4` أو `webm` أو `mov` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
   -F 'settings={"format": "mp4"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - عادةً ما يقلل تحويل GIF إلى فيديو حجم الملف بنسبة 80-90% مع الحفاظ على نفس جودة الصورة.
 - تُقبَل ملفات GIF المتحركة فقط. يجب أن تستخدم الصور الثابتة أداة Convert للصور.

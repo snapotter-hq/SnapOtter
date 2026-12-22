@@ -2,7 +2,7 @@
 description: "Зменшуйте розмір файлу зображення за рівнем якості або до цільового розміру файлу."
 i18n_source_hash: 78419f49d52c
 i18n_provenance: human
-i18n_output_hash: 6d1b9a596c34
+i18n_output_hash: 5bdba6a4981e
 i18n_hash_version: 2
 ---
 
@@ -14,22 +14,22 @@ i18n_hash_version: 2
 
 Режим мінімального розміру працює навпаки. Деякі форми завантаження відхиляють надто малий файл. Установіть `mode` у `minSize`, а `minSizeKb` у нижню межу: інструмент лишає файл, який уже її перевищує, потім підвищує якість, далі збільшує зображення в межах обмежень на розміри й нарешті доповнює JPEG сегментом коментаря. Відповідь містить `minSizeAlreadyAbove`, якщо вхідний файл уже був достатньо великий, `minSizeUpscaledTo`, якщо зображення збільшили, і `minSizePadded`, якщо файл доповнили.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`
 
 Приймає дані форми multipart із файлом зображення та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | Режим стиснення: `quality`, `targetSize` або `minSize` |
-| quality | number | No | `80` | Рівень якості (1-100). Використовується, коли режим `quality`. |
-| targetSizeKb | number | No | - | Цільовий розмір файлу в кілобайтах. Використовується, коли режим `targetSize`. |
+| mode | string | Ні | `"quality"` | Режим стиснення: `quality`, `targetSize` або `minSize` |
+| quality | number | Ні | `80` | Рівень якості (1-100). Використовується, коли режим `quality`. |
+| targetSizeKb | number | Ні | - | Цільовий розмір файлу в кілобайтах. Використовується, коли режим `targetSize`. |
 | minSizeKb | number | Ні | - | Мінімальний розмір файлу в KB (1 KB = 1000 байтів). Обов'язковий, коли режим `minSize`. |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 Стиснути до якості 60:
 
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 200}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - У режимі `quality` нижчі значення дають менші файли з більшою кількістю артефактів стиснення. Значення 80 є хорошим за замовчуванням для веб-використання.
 - У режимі `targetSize` рушій виконує ітеративне стиснення, щоб максимально наблизитися до цільового розміру, не перевищуючи його. Для анімованого PNG (APNG), що не має налаштування якості, він спершу зменшує кількість кадрів без зміни загальної тривалості (переносячи затримки відкинутих кадрів у збережені) і лише потім масштабує кадри; `resizedTo` повертається лише тоді, коли розміри було зменшено.

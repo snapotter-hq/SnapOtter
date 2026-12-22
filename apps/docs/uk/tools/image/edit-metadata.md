@@ -9,48 +9,48 @@ i18n_output_hash: 341ca2183b14
 
 Редагуйте поля метаданих зображення, включно з EXIF, IPTC, координатами GPS, датами та ключовими словами. Використовує ExifTool під капотом, тож метадані записуються на місці без перекодування пікселів, зберігаючи повну якість зображення.
 
-## API Endpoints {#api-endpoints}
+## Кінцеві точки API {#api-endpoints}
 
-### Edit Metadata {#edit-metadata-1}
+### Редагування метаданих {#edit-metadata-1}
 
 `POST /api/v1/tools/image/edit-metadata`
 
 Записує поля метаданих у зображення та повертає змінений файл.
 
-### Inspect Metadata {#inspect-metadata}
+### Оглянути метадані {#inspect-metadata}
 
 `POST /api/v1/tools/image/edit-metadata/inspect`
 
 Повертає повні метадані із зображення через ExifTool у форматі JSON. Не змінює зображення.
 
-## Parameters (Edit) {#parameters-edit}
+## Параметри (редагування) {#parameters-edit}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| title | string | No | - | Заголовок зображення (XMP/EXIF) |
-| author | string | No | - | Ім'я автора |
-| artist | string | No | - | Ім'я митця (тег EXIF Artist) |
-| copyright | string | No | - | Повідомлення про авторські права |
-| imageDescription | string | No | - | Опис зображення (EXIF) |
-| software | string | No | - | Тег програмного забезпечення |
-| dateTime | string | No | - | Значення EXIF DateTime |
-| dateTimeOriginal | string | No | - | Значення EXIF DateTimeOriginal |
-| setAllDates | string | No | - | Встановити всі поля дат одразу |
-| dateShift | string | No | - | Зсунути всі дати на зсув (формат: `+HH:MM` або `-HH:MM`) |
-| clearGps | boolean | No | `false` | Видалити всі дані GPS |
-| gpsLatitude | number | No | - | Встановити широту GPS (від -90 до 90) |
-| gpsLongitude | number | No | - | Встановити довготу GPS (від -180 до 180) |
-| gpsAltitude | number | No | - | Встановити висоту GPS у метрах |
-| keywords | string[] | No | - | Ключові слова/теги для додавання або встановлення |
-| keywordsMode | string | No | `"add"` | Як обробляти ключові слова: `add` (додати) або `set` (замінити) |
-| fieldsToRemove | string[] | No | `[]` | Список конкретних назв полів метаданих для видалення |
-| iptcTitle | string | No | - | IPTC Object Name |
-| iptcHeadline | string | No | - | IPTC Headline |
-| iptcCity | string | No | - | IPTC City |
-| iptcState | string | No | - | IPTC Province/State |
-| iptcCountry | string | No | - | IPTC Country |
+| title | string | Ні | - | Заголовок зображення (XMP/EXIF) |
+| author | string | Ні | - | Ім'я автора |
+| artist | string | Ні | - | Ім'я митця (тег EXIF Artist) |
+| copyright | string | Ні | - | Повідомлення про авторські права |
+| imageDescription | string | Ні | - | Опис зображення (EXIF) |
+| software | string | Ні | - | Тег програмного забезпечення |
+| dateTime | string | Ні | - | Значення EXIF DateTime |
+| dateTimeOriginal | string | Ні | - | Значення EXIF DateTimeOriginal |
+| setAllDates | string | Ні | - | Встановити всі поля дат одразу |
+| dateShift | string | Ні | - | Зсунути всі дати на зсув (формат: `+HH:MM` або `-HH:MM`) |
+| clearGps | boolean | Ні | `false` | Видалити всі дані GPS |
+| gpsLatitude | number | Ні | - | Встановити широту GPS (від -90 до 90) |
+| gpsLongitude | number | Ні | - | Встановити довготу GPS (від -180 до 180) |
+| gpsAltitude | number | Ні | - | Встановити висоту GPS у метрах |
+| keywords | string[] | Ні | - | Ключові слова/теги для додавання або встановлення |
+| keywordsMode | string | Ні | `"add"` | Як обробляти ключові слова: `add` (додати) або `set` (замінити) |
+| fieldsToRemove | string[] | Ні | `[]` | Список конкретних назв полів метаданих для видалення |
+| iptcTitle | string | Ні | - | IPTC Object Name |
+| iptcHeadline | string | Ні | - | IPTC Headline |
+| iptcCity | string | Ні | - | IPTC City |
+| iptcState | string | Ні | - | IPTC Province/State |
+| iptcCountry | string | Ні | - | IPTC Country |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 Встановити автора та авторські права:
 
@@ -87,7 +87,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/edit-metadata/inspect \
   -F "file=@photo.jpg"
 ```
 
-## Example Response (Edit) {#example-response-edit}
+## Приклад відповіді (редагування) {#example-response-edit}
 
 ```json
 {
@@ -98,7 +98,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/edit-metadata/inspect \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Цей інструмент потребує встановлення ExifTool на сервері. Він включений у Docker-образ.
 - Метадані записуються на місці, тож перекодування пікселів не відбувається. Зміна розміру файлу мінімальна (лише байти метаданих).

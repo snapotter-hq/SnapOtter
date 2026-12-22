@@ -79,6 +79,7 @@ const EN = {
   "sidebar.sec.apiReference": "API reference",
   "sidebar.sec.errorCodes": "Error codes",
   "sidebar.sec.project": "Project",
+  "sidebar.page.conversionPresets": "Conversion Presets",
   "sidebar.page.cli": "CLI",
   "sidebar.page.imageEngine": "Image engine",
   "sidebar.page.aiEngine": "AI engine",

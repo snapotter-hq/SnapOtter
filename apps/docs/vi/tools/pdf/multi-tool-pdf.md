@@ -2,29 +2,29 @@
 description: "Sắp xếp lại, xoay, xóa và kéo các trang từ PDF khác trong một trình chỉnh sửa hoặc qua API."
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 06cea6889174
+i18n_output_hash: 439b8c2f68f1
 i18n_hash_version: 2
 ---
 
-# PDF Multi-Tool {#multi-tool-pdf}
+# PDF Đa công cụ {#multi-tool-pdf}
 
 Tạo một PDF từ kế hoạch trang rõ ràng: sắp xếp lại, nhân bản, xoay hoặc xóa các trang và kéo các trang từ PDF bổ sung, tất cả trong một yêu cầu.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/multi-tool-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một hoặc nhiều tệp PDF và trường JSON `settings`.
 Hỗ trợ tối đa 20 tài liệu đầu vào và 1.200 trang đầu ra mỗi yêu cầu.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Description |
+| Tham số | Kiểu | Bắt buộc | Mô tả |
 |-----------|------|----------|-------------|
-| items | array | Yes | Kế hoạch trang đầu ra, theo thứ tự đầu ra. Mỗi mục là `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`. `doc` đánh chỉ mục các tệp đã tải lên theo thứ tự tải lên (bắt đầu từ 0); `page` là số trang bắt đầu từ 1 trong tài liệu đó. |
-| pageCounts | array | Yes | Số trang thực tế của từng tài liệu đã tải lên, theo cùng thứ tự. Một trang trong kế hoạch vượt quá số trang của tài liệu đó sẽ bị từ chối với mã 400. |
+| items | array | Có | Kế hoạch trang đầu ra, theo thứ tự đầu ra. Mỗi mục là `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`. `doc` đánh chỉ mục các tệp đã tải lên theo thứ tự tải lên (bắt đầu từ 0); `page` là số trang bắt đầu từ 1 trong tài liệu đó. |
+| pageCounts | array | Có | Số trang thực tế của từng tài liệu đã tải lên, theo cùng thứ tự. Một trang trong kế hoạch vượt quá số trang của tài liệu đó sẽ bị từ chối với mã 400. |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 Lấy trang 3 và 1 của tài liệu đầu tiên, sau đó trang 1 và 2 của tài liệu thứ hai, xoay trang đầu ra đầu tiên 90° theo chiều kim đồng hồ:
 
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
   -F 'settings={"items":[{"doc":0,"page":3,"rot":90},{"doc":0,"page":1},{"doc":1,"page":1},{"doc":1,"page":2}],"pageCounts":[3,2]}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Cùng một trang có thể xuất hiện nhiều lần trong `items` để nhân bản.
 - Các trang không có trong `items` bị bỏ khỏi đầu ra.

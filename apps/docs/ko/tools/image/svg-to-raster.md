@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: ee6d4199ea8c
 ---
 
-# SVG to Raster {#svg-to-raster}
+# SVG를 래스터로 {#svg-to-raster}
 
 사용자 지정 해상도와 DPI로 SVG 파일을 래스터 이미지 형식(PNG, JPEG, WebP, AVIF, TIFF, GIF, HEIF 또는 JXL)으로 변환합니다. 여러 SVG의 배치 변환도 지원합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster`
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | 목표 너비(픽셀, 1 ~ 65536). 한 치수만 설정하면 종횡비를 유지합니다. |
-| height | integer | No | - | 목표 높이(픽셀, 1 ~ 65536). 한 치수만 설정하면 종횡비를 유지합니다. |
-| dpi | integer | No | 300 | 렌더링 DPI, 기본 래스터화 밀도를 제어 (36 ~ 2400) |
-| quality | number | No | 90 | 손실 형식의 출력 품질 (1 ~ 100) |
-| backgroundColor | string | No | `"#00000000"` | 배경 색상(hex, 6자 또는 8자, 8자는 알파 포함) |
-| outputFormat | string | No | `"png"` | 출력 형식: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heif`, `jxl` |
+| width | integer | 아니요 | - | 목표 너비(픽셀, 1 ~ 65536). 한 치수만 설정하면 종횡비를 유지합니다. |
+| height | integer | 아니요 | - | 목표 높이(픽셀, 1 ~ 65536). 한 치수만 설정하면 종횡비를 유지합니다. |
+| dpi | integer | 아니요 | 300 | 렌더링 DPI, 기본 래스터화 밀도를 제어 (36 ~ 2400) |
+| quality | number | 아니요 | 90 | 손실 형식의 출력 품질 (1 ~ 100) |
+| backgroundColor | string | 아니요 | `"#00000000"` | 배경 색상(hex, 6자 또는 8자, 8자는 알파 포함) |
+| outputFormat | string | 아니요 | `"png"` | 출력 형식: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heif`, `jxl` |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
   -F 'settings={"width":1024,"dpi":300,"outputFormat":"png","backgroundColor":"#FFFFFF"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -44,19 +44,19 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
 }
 ```
 
-## Batch Endpoint {#batch-endpoint}
+## 배치 엔드포인트 {#batch-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster/batch`
 
 한 번의 요청으로 여러 SVG 파일을 변환합니다. ZIP 아카이브를 반환합니다.
 
-### Additional Batch Parameters {#additional-batch-parameters}
+### 추가 배치 매개변수 {#additional-batch-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| clientJobId | string | No | - | 진행 상황 추적을 위한 선택적 클라이언트 제공 작업 ID(최대 128자) |
+| clientJobId | string | 아니요 | - | 진행 상황 추적을 위한 선택적 클라이언트 제공 작업 ID(최대 128자) |
 
-### Batch Example Request {#batch-example-request}
+### 배치 요청 예시 {#batch-example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster/batch \
@@ -66,14 +66,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster/batch \
   -F 'settings={"width":512,"outputFormat":"png","dpi":150}'
 ```
 
-### Batch Response {#batch-response}
+### 배치 응답 {#batch-response}
 
 배치 엔드포인트는 다음 헤더와 함께 ZIP 파일을 직접 스트리밍합니다:
 - `Content-Type: application/zip`
 - `X-Job-Id: <jobId>`
 - `X-File-Results: <url-encoded JSON mapping of index to filename>`
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - SVG와 SVGZ 파일만 받습니다(확장자뿐 아니라 내용도 검증). SVGZ는 자동으로 압축 해제됩니다.
 - SVG 내용은 XSS와 외부 리소스 로딩을 방지하기 위해 렌더링 전에 정화됩니다.

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 6b1cf3067b15
 ---
 
-# HTML to PDF {#html-to-pdf}
+# HTML을 PDF로 {#html-to-pdf}
 
 HTML 파일을 스타일이 적용된 PDF 문서로 변환합니다. 원격 리소스(외부 이미지, 스타일시트, 스크립트)는 개인정보 보호를 위해 비활성화됩니다.
 

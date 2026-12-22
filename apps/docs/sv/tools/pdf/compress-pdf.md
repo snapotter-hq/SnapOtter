@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 59ac5b7a87b8
 ---
 
-# Compress PDF {#compress-pdf}
+# Komprimera PDF {#compress-pdf}
 
 Minska PDF-filstorleken genom att nedsampla inbäddade bilder. Välj mellan ett kvalitetsreglage eller en målfilstorlek.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 | quality | integer | Nej | `75` | Komprimeringskvalitet, 1-100 (högre = mindre komprimering). Används i läget `quality` |
 | targetSizeKb | number | Nej | - | Målfilstorlek i kilobyte. Används i läget `targetSize` |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 Komprimera efter kvalitet:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - I läget `quality` ger lägre värden mindre filer med mer bildförsämring.
 - I läget `targetSize` hittar en binärsökning den högsta DPI som får plats inom den begärda storleken.

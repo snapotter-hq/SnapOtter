@@ -9,7 +9,7 @@ i18n_output_hash: 7346a3e9898b
 
 Convierte documentos entre los formatos Word (DOCX), OpenDocument (ODT), RTF y texto plano usando LibreOffice.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-document`
 

@@ -2,11 +2,11 @@
 description: "기기 에뮬레이션으로 웹페이지 또는 HTML 스니펫을 고품질 이미지로 캡처합니다."
 i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 89d88a075a30
+i18n_output_hash: ea3f383fb91f
 i18n_hash_version: 2
 ---
 
-# HTML to Image {#html-to-image}
+# HTML을 이미지로 {#html-to-image}
 
 웹페이지 URL 또는 원시 HTML 콘텐츠를 스크린샷 이미지로 캡처합니다. 기기 에뮬레이션(데스크톱, 태블릿, 모바일), 전체 페이지 캡처, 여러 출력 형식을 지원합니다.
 

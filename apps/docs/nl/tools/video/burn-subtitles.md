@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 1333c762ddc9
 ---
 
-# Burn Subtitles {#burn-subtitles}
+# Ondertitels inbranden {#burn-subtitles}
 
 Render (hardcode) ondertitels uit een SRT-, VTT- of ASS-bestand permanent in elk frame van een video.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/burn-subtitles`
 
@@ -21,7 +21,7 @@ Accepteert multipart form data met een videobestand en een ondertitelbestand. Di
 |-----------|------|----------|---------|-------------|
 | fontSize | integer | Nee | `24` | Lettergrootte van de ondertitels in pixels (8-72) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/burn-subtitles \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/burn-subtitles \
   -F 'settings={"fontSize": 28}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/burn-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Upload twee bestanden: het eerste moet een video zijn, het tweede moet een ondertitelbestand zijn (.srt, .vtt of .ass).
 - Ingebrande ondertitels zijn permanent onderdeel van de video en kunnen door de kijker niet worden uitgezet. Gebruik voor in- en uitschakelbare ondertitels in plaats daarvan de tool Embed Subtitles.

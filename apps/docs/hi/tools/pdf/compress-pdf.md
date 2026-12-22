@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 7fa152a28c15
 ---
 
-# Compress PDF {#compress-pdf}
+# PDF कंप्रेस {#compress-pdf}
 
 एम्बेडेड इमेज को डाउनसैंपल करके PDF फ़ाइल का आकार कम करें। क्वालिटी स्लाइडर या लक्षित फ़ाइल आकार में से किसी एक को चुनें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | कंप्रेशन मोड: `quality` या `targetSize` |
-| quality | integer | No | `75` | कंप्रेशन क्वालिटी, 1-100 (अधिक = कम कंप्रेशन)। `quality` मोड में उपयोग किया जाता है |
-| targetSizeKb | number | No | - | किलोबाइट में लक्षित फ़ाइल आकार। `targetSize` मोड में उपयोग किया जाता है |
+| mode | string | नहीं | `"quality"` | कंप्रेशन मोड: `quality` या `targetSize` |
+| quality | integer | नहीं | `75` | कंप्रेशन क्वालिटी, 1-100 (अधिक = कम कंप्रेशन)। `quality` मोड में उपयोग किया जाता है |
+| targetSizeKb | number | नहीं | - | किलोबाइट में लक्षित फ़ाइल आकार। `targetSize` मोड में उपयोग किया जाता है |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 क्वालिटी के अनुसार कंप्रेस करें:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `quality` मोड में, कम मान अधिक इमेज गिरावट के साथ छोटी फ़ाइलें बनाते हैं।
 - `targetSize` मोड में, एक बाइनरी सर्च वह उच्चतम DPI ढूँढता है जो अनुरोधित आकार में फिट होता है।

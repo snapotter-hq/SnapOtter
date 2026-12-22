@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 0c65313c55d3
 ---
 
-# Stabilize Video {#stabilize-video}
+# 동영상 손떨림 보정 {#stabilize-video}
 
 FFmpeg의 2패스 vidstab 안정화를 사용하여 핸드헬드 영상의 카메라 흔들림을 줄입니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
 비디오 파일과 JSON `settings` 필드가 담긴 multipart form data를 받습니다. 이 엔드포인트는 비동기입니다. 즉시 `202 Accepted`를 반환하고 진행 상황은 `GET /api/v1/jobs/{jobId}/progress`에서 SSE를 통해 스트리밍됩니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| smoothing | integer | No | `15` | 스무딩 윈도우 크기(프레임, 5-60). 값이 높을수록 더 부드러운 모션을 생성합니다 |
+| smoothing | integer | 아니요 | `15` | 스무딩 윈도우 크기(프레임, 5-60). 값이 높을수록 더 부드러운 모션을 생성합니다 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 안정화는 2패스 프로세스입니다. 첫 번째 패스는 카메라 모션을 분석하고 두 번째 패스는 보정을 적용합니다. 이는 단일 패스 도구보다 대략 두 배 오래 걸립니다.
 - 스무딩 값이 높을수록 흔들림이 더 많이 제거되지만 가장자리에 약간의 줌 크롭이 생길 수 있습니다.

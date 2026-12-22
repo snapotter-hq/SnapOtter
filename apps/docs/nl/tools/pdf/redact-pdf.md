@@ -2,17 +2,17 @@
 description: "Verwijder tekst, of een willekeurig getekend gebied, permanent uit een PDF (geverifieerde echte redactie)."
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: d5506baf0bb3
+i18n_output_hash: c1e09a425976
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# PDF zwartlakken {#redact-pdf}
 
 Verwijder opgegeven tekst, of elk gebied van een pagina dat je markeert, permanent uit een PDF met geverifieerde echte redactie. De geredigeerde inhoud wordt volledig uit het bestand verwijderd, niet alleen afgedekt met een zwart vlak.
 
 Klik in de app op **Draw areas** om de pagina's te openen en sleep vakken over alles wat weg moet: tekst, afbeeldingen, gescande inhoud, handtekeningen. Sleep een vak om het te verplaatsen, of sleep aan de hoek om het formaat te wijzigen. Gemarkeerde gebieden gelden voor één bestand tegelijk.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
@@ -27,7 +27,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 | fill | string | Nee | `"black"` | Kleur van het achterblijvende vlak: `black` of `white` |
 | caseSensitive | boolean | Nee | `false` | Of matching hoofdlettergevoelig is |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd invoerformaat: `.pdf`.
 - Dit is een snel (synchroon) hulpmiddel dat het resultaat direct teruggeeft.

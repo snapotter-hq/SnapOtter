@@ -2,7 +2,7 @@
 description: "Splits een nummer met Demucs in stems voor zang, drums, bas en overig, als losse bestanden in een ZIP."
 i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: e685a555a917
+i18n_output_hash: d15e8a41ab16
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Splits een nummer in stems die je kunt remixen, samplen of waaroverheen je kunt zingen. In de modus met twee stems krijg je de zang en al het andere (een acapella en een instrumentale versie). In de modus met vier stems krijg je drums, bas, other en zang. De scheiding draait met Demucs op je eigen server, dus de track verlaat je netwerk nooit.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/audio/stem-separation`
 
@@ -24,7 +24,7 @@ Accepteert multipart-formulierdata met één audiobestand en een optionele JSON-
 | model | string | Nee | `"htdemucs"` | `htdemucs` is het standaardmodel. `htdemucs_ft` draait vier fijn afgestemde modellen, duurt ongeveer vier keer zo lang en scheidt iets zuiverder. |
 | outputFormat | string | Nee | `"mp3"` | Formaat van elke stem: `mp3` (320 kbps), `wav` (16-bit) of `flac` (16-bit). |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/stem-separation \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/stem-separation \
   -F 'settings={"mode": "four-stem", "outputFormat": "wav"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 Dit is een asynchrone tool. De API retourneert direct `202 Accepted`:
 
@@ -46,7 +46,7 @@ Dit is een asynchrone tool. De API retourneert direct `202 Accepted`:
 
 Volg de voortgang via SSE op `GET /api/v1/jobs/{jobId}/progress`. Zodra de job klaar is, levert de SSE-stream het eindresultaat met een `downloadUrl`. De download is een ZIP met de naam `<file>_stems.zip` met één bestand per stem, zoals `song_vocals.wav` en `song_drums.wav`. Het jobresultaat vermeldt de namen van de stems in `resultPayload.stems`.
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Vereist dat de functiebundel **stem-separation** is geïnstalleerd. Als de bundel niet beschikbaar is, retourneert de API `409` met code `FEATURE_NOT_INSTALLED`, de ontbrekende `feature`, `featureName` en `estimatedSize`. De bundel is ongeveer 2-3 GB groot en bevat de gewichten van beide modellen, dus er wordt niets gedownload op het moment van het verzoek.
 - Scheiden is langzaam op een CPU: reken op meerdere keren de lengte van het nummer, en ongeveer vier keer dat met `htdemucs_ft`. Een NVIDIA GPU maakt het een stuk sneller.

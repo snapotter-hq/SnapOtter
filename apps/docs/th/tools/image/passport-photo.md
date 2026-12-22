@@ -2,15 +2,15 @@
 description: "ตัวสร้างรูปถ่ายพาสปอร์ตและบัตรประชาชนด้วย AI พร้อมการตรวจจับใบหน้า การลบพื้นหลัง และการเรียงต่อสำหรับพิมพ์"
 i18n_source_hash: 95ef3e208b62
 i18n_provenance: machine
-i18n_output_hash: 7281d68a2f99
+i18n_output_hash: bec686a805a7
 i18n_hash_version: 2
 ---
 
-# Passport Photo {#passport-photo}
+# ภาพหนังสือเดินทาง {#passport-photo}
 
 ตัวสร้างรูปถ่ายพาสปอร์ตและบัตรประชาชนด้วย AI ขั้นตอนการทำงานแบบสองเฟส: วิเคราะห์ (ตรวจจับใบหน้า + ลบพื้นหลัง) แล้วสร้าง (ครอป ปรับขนาด และเรียงต่อสำหรับพิมพ์)
 
-## API Endpoints {#api-endpoints}
+## เอนด์พอยต์ API {#api-endpoints}
 
 เครื่องมือนี้ใช้ flow แบบสองเฟส โดยมี endpoint แยกกันสำหรับการวิเคราะห์และการสร้าง
 
@@ -18,27 +18,27 @@ i18n_hash_version: 2
 
 ---
 
-### Phase 1: Analyze {#phase-1-analyze}
+### เฟส 1: วิเคราะห์ {#phase-1-analyze}
 
 `POST /api/v1/tools/image/passport-photo/analyze`
 
 ตรวจจับจุดสังเกตใบหน้า (face landmarks) และลบพื้นหลัง คืนค่าข้อมูลจุดสังเกตและพรีวิวเพื่อให้ฟรอนต์เอนด์แสดงตัวอย่างการครอป
 
-#### Parameters {#parameters}
+#### พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์รูปภาพ (multipart) |
-| clientJobId | string | No | - | ID งานเสริมสำหรับติดตามความคืบหน้าผ่าน SSE |
+| file | file | ใช่ | - | ไฟล์รูปภาพ (multipart) |
+| clientJobId | string | ไม่ | - | ID งานเสริมสำหรับติดตามความคืบหน้าผ่าน SSE |
 
-#### Example Request {#example-request}
+#### ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
   -F "file=@headshot.jpg"
 ```
 
-#### Response (200 OK) {#response-200-ok}
+#### การตอบกลับ (200 OK) {#response-200-ok}
 
 ```json
 {
@@ -62,11 +62,11 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 }
 ```
 
-#### Progress (SSE, optional) {#progress-sse-optional}
+#### ความคืบหน้า (SSE, ไม่บังคับ) {#progress-sse-optional}
 
 หากระบุ `clientJobId` ความคืบหน้าจะถูกสตรีม (0-30% สำหรับการตรวจจับใบหน้า, 30-95% สำหรับการลบพื้นหลัง)
 
-#### Error: No Face Detected (422) {#error-no-face-detected-422}
+#### ข้อผิดพลาด: ไม่พบใบหน้า (422) {#error-no-face-detected-422}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 
 ---
 
-### Phase 2: Generate {#phase-2-generate}
+### เฟส 2: สร้าง {#phase-2-generate}
 
 `POST /api/v1/tools/image/passport-photo/generate`
 
@@ -85,29 +85,29 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 
 การครอปทำงานเป็นงานในคิว หากเสร็จภายในช่วงรอแบบซิงโครนัส คุณจะได้ผลลัพธ์ด้านล่างพร้อม `200` ส่วนงานที่ช้ากว่านั้นจะตอบ `202` พร้อม `{"jobId":"...","async":true}` และผลลัพธ์จะมาทางสตรีมความคืบหน้าของงาน ให้ติดตามตามที่อธิบายไว้ใน [Progress Tracking](/th/api/rest#progress-tracking) งานสามารถยกเลิกได้ด้วย `POST /api/v1/jobs/{jobId}/cancel` ก่อนหน้าและรวมถึง 2.3.0 endpoint นี้จะรอและตอบ `200` เสมอ ดังนั้นสคริปต์ที่จัดการเฉพาะ `200` ควรจัดการ `202` ด้วย
 
-#### Parameters (JSON body) {#parameters-json-body}
+#### พารามิเตอร์ (เนื้อหา JSON) {#parameters-json-body}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| jobId | string | Yes | - | ID งานจาก Phase 1 |
-| filename | string | Yes | - | ชื่อไฟล์ต้นฉบับจาก Phase 1 |
-| countryCode | string | Yes | - | รหัสประเทศสำหรับข้อกำหนดพาสปอร์ต (เช่น `US`, `GB`, `IN`) |
-| documentType | string | No | `"passport"` | ประเภทเอกสาร (จากข้อกำหนดของประเทศ) |
-| bgColor | string | No | `"#FFFFFF"` | สีพื้นหลังแบบ hex |
-| printLayout | string | No | `"none"` | เลย์เอาต์กระดาษพิมพ์: `none`, `4x6`, `a4` |
-| maxFileSizeKb | number | No | `0` | ขนาดไฟล์สูงสุดเป็น KB โดย 1 KB = 1000 ไบต์ (0 = ไม่จำกัด) |
-| dpi | number | No | `300` | DPI เอาต์พุต (72-1200) |
-| customWidthMm | number | No | - | ความกว้างรูปถ่ายที่กำหนดเองเป็นมม. (แทนที่ข้อกำหนดของประเทศ) |
-| customHeightMm | number | No | - | ความสูงรูปถ่ายที่กำหนดเองเป็นมม. (แทนที่ข้อกำหนดของประเทศ) |
-| zoom | number | No | `1` | ตัวคูณการซูม (0.5-3) ค่า > 1 จะครอปแน่นขึ้น |
-| adjustX | number | No | `0` | การปรับตำแหน่งแนวนอน |
-| adjustY | number | No | `0` | การปรับตำแหน่งแนวตั้ง |
-| landmarks | object | Yes | - | ออบเจกต์จุดสังเกตจากการตอบกลับของ Phase 1 |
-| imageWidth | number | Yes | - | ความกว้างรูปภาพจากการตอบกลับของ Phase 1 |
-| imageHeight | number | Yes | - | ความสูงรูปภาพจากการตอบกลับของ Phase 1 |
-| clientJobId | string | No | (generated) | ID งานของคุณเอง เพื่อให้เปิดสตรีมความคืบหน้าได้ก่อนที่คำตอบจะมาถึง |
+| jobId | string | ใช่ | - | ID งานจาก Phase 1 |
+| filename | string | ใช่ | - | ชื่อไฟล์ต้นฉบับจาก Phase 1 |
+| countryCode | string | ใช่ | - | รหัสประเทศสำหรับข้อกำหนดพาสปอร์ต (เช่น `US`, `GB`, `IN`) |
+| documentType | string | ไม่ | `"passport"` | ประเภทเอกสาร (จากข้อกำหนดของประเทศ) |
+| bgColor | string | ไม่ | `"#FFFFFF"` | สีพื้นหลังแบบ hex |
+| printLayout | string | ไม่ | `"none"` | เลย์เอาต์กระดาษพิมพ์: `none`, `4x6`, `a4` |
+| maxFileSizeKb | number | ไม่ | `0` | ขนาดไฟล์สูงสุดเป็น KB โดย 1 KB = 1000 ไบต์ (0 = ไม่จำกัด) |
+| dpi | number | ไม่ | `300` | DPI เอาต์พุต (72-1200) |
+| customWidthMm | number | ไม่ | - | ความกว้างรูปถ่ายที่กำหนดเองเป็นมม. (แทนที่ข้อกำหนดของประเทศ) |
+| customHeightMm | number | ไม่ | - | ความสูงรูปถ่ายที่กำหนดเองเป็นมม. (แทนที่ข้อกำหนดของประเทศ) |
+| zoom | number | ไม่ | `1` | ตัวคูณการซูม (0.5-3) ค่า > 1 จะครอปแน่นขึ้น |
+| adjustX | number | ไม่ | `0` | การปรับตำแหน่งแนวนอน |
+| adjustY | number | ไม่ | `0` | การปรับตำแหน่งแนวตั้ง |
+| landmarks | object | ใช่ | - | ออบเจกต์จุดสังเกตจากการตอบกลับของ Phase 1 |
+| imageWidth | number | ใช่ | - | ความกว้างรูปภาพจากการตอบกลับของ Phase 1 |
+| imageHeight | number | ใช่ | - | ความสูงรูปภาพจากการตอบกลับของ Phase 1 |
+| clientJobId | string | ไม่ | (generated) | ID งานของคุณเอง เพื่อให้เปิดสตรีมความคืบหน้าได้ก่อนที่คำตอบจะมาถึง |
 
-#### Example Request {#example-request-1}
+#### ตัวอย่างคำขอ {#example-request-1}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
@@ -129,7 +129,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
   }'
 ```
 
-#### Response (200 OK) {#response-200-ok-1}
+#### การตอบกลับ (200 OK) {#response-200-ok-1}
 
 ```json
 {
@@ -154,7 +154,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
 }
 ```
 
-#### Error: Analysis Expired (410) {#error-analysis-expired-410}
+#### ข้อผิดพลาด: การวิเคราะห์หมดอายุ (410) {#error-analysis-expired-410}
 
 Generate ทำงานจากภาพที่ลบพื้นหลังแล้วซึ่ง analyze จัดเก็บไว้สำหรับ `jobId` เอาต์พุตที่จัดเก็บไว้จะถูกล้างออกไปตามเวลา หากเวลาผ่านไปนานเกินไประหว่างการเรียกสองครั้ง ภาพนั้นจะหายไป ให้เรียก analyze อีกครั้งด้วยรูปถ่ายเดิมและใช้ `jobId` ที่ได้กลับมา
 
@@ -169,7 +169,7 @@ Generate ทำงานจากภาพที่ลบพื้นหลั�
 
 ---
 
-### Base Route {#base-route}
+### เส้นทางหลัก {#base-route}
 
 `POST /api/v1/tools/image/passport-photo`
 
@@ -181,7 +181,7 @@ Generate ทำงานจากภาพที่ลบพื้นหลั�
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต้องติดตั้ง model bundle `background-removal` และ `face-detection`
 - Phase 1 รัน AI (จุดสังเกตใบหน้า + ลบพื้นหลัง) และแคชผลลัพธ์ไว้ Phase 2 เป็นการจัดการรูปภาพด้วย Sharp ล้วน ๆ (เร็ว ไม่ต้องใช้ AI)

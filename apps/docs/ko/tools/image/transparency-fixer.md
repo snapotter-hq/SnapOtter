@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 777716f25d2d
 ---
 
-# PNG Transparency Fixer {#png-transparency-fixer}
+# PNG 투명도 수정 {#png-transparency-fixer}
 
 가짜 투명 PNG를 한 번의 클릭으로 수정합니다. AI 매팅(BiRefNet HR Matting 모델)을 사용해 진짜 알파 투명도를 생성하며, 가장자리를 정리하는 디프린지 후처리를 제공합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/transparency-fixer`
 
@@ -17,16 +17,16 @@ i18n_output_hash: 777716f25d2d
 
 **Model bundle:** `background-removal` (4-5 GB)
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 이미지 파일 (multipart) |
-| defringe | number | No | `30` | 디프린지 강도 (0-100). 가장자리 주위의 반투명 프린지 픽셀을 제거 |
-| outputFormat | string | No | `"png"` | 출력 형식: `png` 또는 `webp` |
-| removeWatermark | boolean | No | `false` | 워터마크 제거 전처리 적용(중앙값 필터) |
+| file | file | 예 | - | 이미지 파일 (multipart) |
+| defringe | number | 아니요 | `30` | 디프린지 강도 (0-100). 가장자리 주위의 반투명 프린지 픽셀을 제거 |
+| outputFormat | string | 아니요 | `"png"` | 출력 형식: `png` 또는 `webp` |
+| removeWatermark | boolean | 아니요 | `false` | 워터마크 제거 전처리 적용(중앙값 필터) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
   -F 'settings={"defringe":40,"outputFormat":"png"}'
 ```
 
-## Response {#response}
+## 응답 {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 초기 응답 (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 진행 상황 (`/api/v1/jobs/{jobId}/progress`의 SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 최종 결과 (SSE를 통해) {#final-result-via-sse}
 
 ```json
 {
@@ -68,7 +68,7 @@ data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `background-removal` 모델 번들(4-5 GB)이 설치되어 있어야 합니다.
 - 고품질 알파 매팅의 기본 모델로 `birefnet-hr-matting`을 사용합니다. HR 모델이 메모리 부족을 겪으면 `birefnet-general`으로 폴백합니다.

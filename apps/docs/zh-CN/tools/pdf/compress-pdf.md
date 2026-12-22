@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: c96018e728d8
 ---
 
-# Compress PDF {#compress-pdf}
+# 压缩 PDF {#compress-pdf}
 
 通过对嵌入的图像进行降采样来缩减 PDF 文件大小。可在质量滑块和目标文件大小之间选择。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
 接受包含一个 PDF 文件和一个 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | 压缩模式：`quality` 或 `targetSize` |
-| quality | integer | No | `75` | 压缩质量，1-100（值越高压缩越少）。在 `quality` 模式下使用 |
-| targetSizeKb | number | No | - | 以千字节为单位的目标文件大小。在 `targetSize` 模式下使用 |
+| mode | string | 否 | `"quality"` | 压缩模式：`quality` 或 `targetSize` |
+| quality | integer | 否 | `75` | 压缩质量，1-100（值越高压缩越少）。在 `quality` 模式下使用 |
+| targetSizeKb | number | 否 | - | 以千字节为单位的目标文件大小。在 `targetSize` 模式下使用 |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 按质量压缩：
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 在 `quality` 模式下，值越低生成的文件越小，但图像退化越严重。
 - 在 `targetSize` 模式下，二分查找会找到能够容纳所请求大小的最高 DPI。

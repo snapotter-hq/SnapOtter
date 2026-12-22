@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 832795c6b5d1
 ---
 
-# Video Speed {#video-speed}
+# Videogeschwindigkeit {#video-speed}
 
 Ein Video mit einer Option zur Beibehaltung der Audio-Tonhöhe beschleunigen oder verlangsamen.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/video-speed`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` entgegen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `2` | Geschwindigkeitsmultiplikator (0.25-4). Werte über 1 beschleunigen, unter 1 verlangsamen |
-| keepPitch | boolean | No | `true` | Audio-Tonhöhe bei Geschwindigkeitsänderung beibehalten |
+| factor | number | Nein | `2` | Geschwindigkeitsmultiplikator (0.25-4). Werte über 1 beschleunigen, unter 1 verlangsamen |
+| keepPitch | boolean | Nein | `true` | Audio-Tonhöhe bei Geschwindigkeitsänderung beibehalten |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
   -F 'settings={"factor": 0.5, "keepPitch": true}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Ein Faktor von `2` verdoppelt die Wiedergabegeschwindigkeit (halbiert die Dauer). Ein Faktor von `0.5` halbiert die Wiedergabegeschwindigkeit (verdoppelt die Dauer).
 - Wenn `keepPitch` `true` ist, wird das Audio zeitgestreckt, sodass Stimmen natürlich klingen. Bei `false` verschiebt sich die Tonhöhe proportional zur Geschwindigkeit.

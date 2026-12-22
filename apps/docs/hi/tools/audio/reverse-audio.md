@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 48abc0302214
 ---
 
-# Reverse Audio {#reverse-audio}
+# ऑडियो रिवर्स {#reverse-audio}
 
 किसी audio फ़ाइल को उलट दें ताकि वह पीछे की ओर चले।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/reverse-audio`
 
 एक audio फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। पूरी audio फ़ाइल उलट दी जाती है।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/reverse-audio \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/reverse-audio \
   -F "file=@audio.mp3"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/reverse-audio \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - पूरा audio ट्रैक अंत से आरंभ तक उलट दिया जाता है।
 - आउटपुट आमतौर पर इनपुट container रखता है। AAC इनपुट M4A के रूप में लिखा जाता है, और असमर्थित डिकोड-ओनली इनपुट MP3 पर वापस चले जाते हैं।

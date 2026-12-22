@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 2f719f0d2613
 ---
 
-# CSV to Excel {#csv-to-excel}
+# CSV 转 Excel {#csv-to-excel}
 
 在 CSV 与 Excel（XLSX）格式之间双向转换。上传 CSV 或 TSV 文件可得到 XLSX，或上传 XLSX 文件可得到 CSV。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-excel`
 
 接受包含 CSV、TSV 或 XLSX 文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| sheet | integer | No | `1` | 从 XLSX 转换时要导出的工作表编号（最小为 1） |
+| sheet | integer | 否 | `1` | 从 XLSX 转换时要导出的工作表编号（最小为 1） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 CSV 转 Excel：
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
   -F 'settings={"sheet": 2}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 转换方向根据输入文件扩展名自动检测：`.csv` 或 `.tsv` 生成 `.xlsx`，而 `.xlsx` 生成 `.csv`。
 - `sheet` 参数仅在从 XLSX 转换时适用。它用于选择要导出的工作表。

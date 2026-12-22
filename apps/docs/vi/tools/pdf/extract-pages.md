@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: ae2532147c89
 ---
 
-# Extract Pages {#extract-pages}
+# Trích xuất trang {#extract-pages}
 
 Trích xuất các trang đã chọn từ một PDF thành một tài liệu mới, nhỏ hơn.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/extract-pages`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
 | range | string | Có | - | Phạm vi trang theo cú pháp qpdf, ví dụ `"1-5,8,10-z"` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
   -F 'settings={"range": "1-5,8,10-z"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Phạm vi trang dùng cú pháp qpdf: `1-5` cho các trang 1 đến 5, `z` cho trang cuối cùng, và dấu phẩy để kết hợp các phạm vi (ví dụ `1-3,7,10-z`).
 - Các trang được trích xuất giữ nguyên định dạng, chú thích và liên kết gốc của chúng.

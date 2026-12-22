@@ -9,7 +9,7 @@ i18n_output_hash: 64dcfffc6349
 
 Gere imagens de código de barras a partir de texto. Suporta os formatos Code 128, EAN-13, UPC-A, Code 39, ITF-14 e Data Matrix.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-generate`
 

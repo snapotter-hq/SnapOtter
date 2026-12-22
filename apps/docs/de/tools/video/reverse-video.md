@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: b787a0c53f93
 ---
 
-# Reverse Video {#reverse-video}
+# Video rückwärts {#reverse-video}
 
 Einen Videoclip rückwärts abspielen. Die Audiospur wird ebenfalls umgekehrt.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/reverse-video`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei entgegen. Dieses Tool hat keine konfigurierbaren Einstellungen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine Parameter. Es kehrt das gesamte Video um.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/reverse-video \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Begrenzt auf Clips mit einer Länge von bis zu 5 Minuten. Längere Videos werden mit einem 400-Fehler abgelehnt.
 - Sowohl die Video- als auch die Audiospur werden umgekehrt. Um das Video ohne Ton umzukehren, stellen Sie es zuerst stumm.

@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 8cc839d9b3ee
 ---
 
-# Protect PDF {#protect-pdf}
+# PDF 보호 {#protect-pdf}
 
 AES-256 암호화를 사용하여 PDF에 비밀번호 보호를 추가합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 PDF 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| userPassword | string | Yes | - | PDF를 열 때 필요한 비밀번호 (1-256자) |
-| ownerPassword | string | No | `userPassword`과(와) 동일 | 권한을 위한 소유자 비밀번호 (1-256자) |
+| userPassword | string | 예 | - | PDF를 열 때 필요한 비밀번호 (1-256자) |
+| ownerPassword | string | 아니요 | `userPassword`과(와) 동일 | 권한을 위한 소유자 비밀번호 (1-256자) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 암호화는 AES-256을 사용합니다.
 - `ownerPassword`을(를) 생략하면 `userPassword`과(와) 동일한 값으로 기본 설정됩니다.

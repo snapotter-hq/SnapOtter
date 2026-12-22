@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 5718b01eb261
 ---
 
-# Word to PDF {#word-to-pdf}
+# Word से PDF {#word-to-pdf}
 
 Word दस्तावेज़, OpenDocument टेक्स्ट, RTF, या सादा टेक्स्ट फ़ाइलों को PDF में बदलें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/word-to-pdf`
 
 एक Word/ODT/RTF/TXT फ़ाइल के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। एक दस्तावेज़ अपलोड करें और इसे PDF में बदल दिया जाएगा।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 `202 Accepted` लौटाता है। `/api/v1/jobs/{jobId}/progress` पर SSE के ज़रिए प्रगति ट्रैक करें।
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट प्रारूप: `.docx`, `.doc`, `.odt`, `.rtf`, `.txt`।
 - रूपांतरण सर्वर पर headless चल रहे LibreOffice द्वारा संभाला जाता है।

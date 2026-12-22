@@ -2,11 +2,11 @@
 description: "MP3, WAV, OGG, FLAC, M4A 형식 간 또는 목표 파일 크기로 오디오를 변환합니다."
 i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 18452c951a80
+i18n_output_hash: 367c7345b570
 i18n_hash_version: 2
 ---
 
-# Convert Audio {#convert-audio}
+# 오디오 변환 {#convert-audio}
 
 출력 비트레이트와 샘플 레이트를 설정해 MP3, WAV, OGG, FLAC, M4A 등 일반적인 형식 간에 오디오 파일을 변환하거나, 업로드 한도에 맞도록 목표 파일 크기로 압축합니다.
 
@@ -18,13 +18,13 @@ i18n_hash_version: 2
 
 ## 파라미터 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | 출력 형식: `mp3`, `wav`, `ogg`, `flac`, `m4a` |
-| mode | string | No | `"bitrate"` | 변환 모드: `bitrate` 또는 `targetSize` |
-| bitrateKbps | integer | No | `192` | 출력 비트레이트(kbps, 32~320). 모드가 `bitrate`일 때 사용 |
-| targetSizeKb | number | No | - | 목표 파일 크기(KB, 1 KB = 1000바이트). 모드가 `targetSize`일 때 필수. `mp3`와 `m4a`만 이를 충족할 수 있습니다 |
-| sampleRate | integer | No | 원본 레이트 | 출력 샘플 레이트(Hz 단위): `8000`, `16000`, `22050`, `32000`, `44100`, `48000` 또는 `96000`. 96000은 mp3 이외의 형식에서 사용할 수 있으며, mp3는 최대 48000입니다. 생략하면 원본 레이트 유지 |
+| format | string | 아니요 | `"mp3"` | 출력 형식: `mp3`, `wav`, `ogg`, `flac`, `m4a` |
+| mode | string | 아니요 | `"bitrate"` | 변환 모드: `bitrate` 또는 `targetSize` |
+| bitrateKbps | integer | 아니요 | `192` | 출력 비트레이트(kbps, 32~320). 모드가 `bitrate`일 때 사용 |
+| targetSizeKb | number | 아니요 | - | 목표 파일 크기(KB, 1 KB = 1000바이트). 모드가 `targetSize`일 때 필수. `mp3`와 `m4a`만 이를 충족할 수 있습니다 |
+| sampleRate | integer | 아니요 | 원본 레이트 | 출력 샘플 레이트(Hz 단위): `8000`, `16000`, `22050`, `32000`, `44100`, `48000` 또는 `96000`. 96000은 mp3 이외의 형식에서 사용할 수 있으며, mp3는 최대 48000입니다. 생략하면 원본 레이트 유지 |
 
 ## 요청 예시 {#example-request}
 

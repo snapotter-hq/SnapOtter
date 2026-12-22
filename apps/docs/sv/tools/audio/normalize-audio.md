@@ -2,10 +2,10 @@
 description: "Jämna ut ljudstyrkan till -16 LUFS för streaming och poddar (ljudstyrkemätning enligt EBU R128)."
 i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: 8c1ff0e10224
+i18n_output_hash: d82bd91c99fc
 ---
 
-# Normalize Audio {#normalize-audio}
+# Normalisera ljud {#normalize-audio}
 
 Jämna ut ljudstyrkan till -16 LUFS med EBU R128-normalisering, ett mål för streaming och poddar.
 

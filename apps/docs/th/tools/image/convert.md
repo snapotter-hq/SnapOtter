@@ -2,7 +2,7 @@
 description: "แปลงภาพระหว่างรูปแบบต่าง ๆ รวมถึงรูปแบบสมัยใหม่อย่าง AVIF, JXL และ HEIC"
 i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: 03169de239e3
+i18n_output_hash: f74090d82967
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 แปลงภาพระหว่างรูปแบบต่าง ๆ รองรับรูปแบบเว็บทั่วไปรวมถึงรูปแบบเฉพาะทางอย่าง HEIC, JXL, BMP, ICO, JP2, QOI และ PSD
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/convert`
 
 รับข้อมูลฟอร์ม multipart พร้อมไฟล์ภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | รูปแบบเป้าหมาย: `jpg`, `png`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl`, `bmp`, `ico`, `jp2`, `qoi`, `psd`, `ppm`, `eps`, `tga` |
-| quality | number | No | - | คุณภาพเอาต์พุต (1-100) ใช้กับรูปแบบที่มีการสูญเสียข้อมูลอย่าง jpg, webp, avif, heic |
+| format | string | ใช่ | - | รูปแบบเป้าหมาย: `jpg`, `png`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl`, `bmp`, `ico`, `jp2`, `qoi`, `psd`, `ppm`, `eps`, `tga` |
+| quality | number | ไม่ | - | คุณภาพเอาต์พุต (1-100) ใช้กับรูปแบบที่มีการสูญเสียข้อมูลอย่าง jpg, webp, avif, heic |
 
-## Supported Output Formats {#supported-output-formats}
+## รูปแบบเอาต์พุตที่รองรับ {#supported-output-formats}
 
-| Format | Type | Notes |
+| Format | ชนิด | หมายเหตุ |
 |--------|------|-------|
 | jpg | Lossy | JPEG, ความเข้ากันได้ดีที่สุด |
 | png | Lossless | รองรับความโปร่งใส |
@@ -44,7 +44,7 @@ i18n_hash_version: 2
 | eps | Vector | Encapsulated PostScript |
 | tga | Lossless | รูปแบบภาพ Targa |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 แปลงเป็น WebP:
 
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
   -F 'settings={"format": "png"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -75,7 +75,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - นามสกุลชื่อไฟล์เอาต์พุตจะถูกอัปเดตอัตโนมัติให้ตรงกับรูปแบบเป้าหมาย
 - GIF หรือ WebP แบบเคลื่อนไหวจะคงทุกเฟรมเมื่อเป้าหมายเป็น GIF, WebP หรือ AVIF โดย AVIF แบบเคลื่อนไหวเข้ารหัสด้วย FFmpeg เป้าหมายอื่นจะได้เฟรมแรก

@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 841d869c14d4
 ---
 
-# Split Audio {#split-audio}
+# 音声分割 {#split-audio}
 
 音声ファイルを固定の時間間隔、等分、または自動の無音検出でセグメントに分割します。セグメントの ZIP アーカイブを返します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 音声ファイルと JSON `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"time"` | 分割方法: `time`、`parts`、`silence` |
-| segmentS | number | No | `60` | セグメントの長さ（秒、1 から 3600。mode が `time` のときに使用） |
-| parts | integer | No | `2` | 等分する数（2 から 20。mode が `parts` のときに使用） |
-| thresholdDb | number | No | `-40` | 無音のしきい値（dB、-80 から -20。mode が `silence` のときに使用） |
-| minSilenceS | number | No | `0.3` | 無音の最小間隔（秒、0.1 から 10。mode が `silence` のときに使用） |
+| mode | string | いいえ | `"time"` | 分割方法: `time`、`parts`、`silence` |
+| segmentS | number | いいえ | `60` | セグメントの長さ（秒、1 から 3600。mode が `time` のときに使用） |
+| parts | integer | いいえ | `2` | 等分する数（2 から 20。mode が `parts` のときに使用） |
+| thresholdDb | number | いいえ | `-40` | 無音のしきい値（dB、-80 から -20。mode が `silence` のときに使用） |
+| minSilenceS | number | いいえ | `0.3` | 無音の最小間隔（秒、0.1 から 10。mode が `silence` のときに使用） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 30 秒のセグメントに分割:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `downloadUrl` は、すべてのセグメントを含む ZIP アーカイブを指します。
 - 選択した `mode` に関連するパラメータのみが使用され、それ以外は無視されます。

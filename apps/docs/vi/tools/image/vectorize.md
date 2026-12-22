@@ -2,7 +2,7 @@
 description: "Chuyển ảnh raster sang SVG với vector hóa đen trắng (potrace) và nhiều lớp toàn màu."
 i18n_source_hash: 223bec15e889
 i18n_provenance: machine
-i18n_output_hash: 61cc238422e2
+i18n_output_hash: cac0018de100
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Vector hóa ảnh raster thành SVG bằng các thuật toán tracing. Hỗ trợ tracing đen trắng (potrace) và vector hóa nhiều lớp toàn màu.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/vectorize`
 

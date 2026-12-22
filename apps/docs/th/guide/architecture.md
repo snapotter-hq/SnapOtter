@@ -2,15 +2,15 @@
 description: "โครงสร้าง monorepo, สถาปัตยกรรมของแอปและแพ็กเกจ, วงจรชีวิตของคำขอ และรอยเท้าทรัพยากรของ SnapOtter"
 i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 192de387825a
+i18n_output_hash: 51f0117c9542
 i18n_hash_version: 2
 ---
 
-# Architecture {#architecture}
+# สถาปัตยกรรม {#architecture}
 
 SnapOtter เป็น monorepo ที่จัดการด้วย pnpm workspaces และ Turborepo ปรับใช้เป็นสแตก Docker Compose 3 คอนเทนเนอร์: อิมเมจแอป SnapOtter, PostgreSQL 17 และ Redis 8
 
-## Project structure {#project-structure}
+## โครงสร้างโปรเจกต์ {#project-structure}
 
 ```
 snapotter/
@@ -27,7 +27,7 @@ snapotter/
 └── docker/           # Dockerfile and Compose config
 ```
 
-## Packages {#packages}
+## แพ็กเกจ {#packages}
 
 ### `@snapotter/image-engine` {#snapotter-image-engine}
 
@@ -49,7 +49,7 @@ snapotter/
 
 ประเภท TypeScript ที่ใช้ร่วมกัน, ค่าคงที่ (เช่น `APP_VERSION` และการกำหนดเครื่องมือ) และสตริงการแปล i18n ที่ใช้ทั้งส่วนหน้าและส่วนหลัง
 
-## Applications {#applications}
+## แอปพลิเคชัน {#applications}
 
 ### API (`apps/api`) {#api-apps-api}
 
@@ -82,7 +82,7 @@ Dependency หลัก: Fastify, Drizzle ORM (pg-core, node-postgres), Sharp, B
 
 ไซต์ VitePress นี้ ปรับใช้ไปยัง Cloudflare Pages โดยอัตโนมัติเมื่อ push ไปยัง `main`
 
-## How a request flows {#how-a-request-flows}
+## เส้นทางของคำขอหนึ่งรายการ {#how-a-request-flows}
 
 1. ผู้ใช้เลือกเครื่องมือใน UI เว็บและอัปโหลดไฟล์
 2. ส่วนหน้าส่ง multipart POST ไปยัง `/api/v1/tools/:section/:toolId` พร้อมไฟล์และการตั้งค่า
@@ -96,15 +96,15 @@ Dependency หลัก: Fastify, Drizzle ORM (pg-core, node-postgres), Sharp, B
 
 สำหรับการประมวลผลเป็นชุด API ใช้ BullMQ flow พร้อม child job ต่อขั้นตอน และส่งคืนไฟล์ ZIP พร้อมไฟล์ที่ประมวลผลแล้วทั้งหมด
 
-## Resource footprint {#resource-footprint}
+## การใช้ทรัพยากร {#resource-footprint}
 
 SnapOtter ออกแบบมาเพื่อการใช้หน่วยความจำขณะว่างต่ำ ไม่มีสิ่งใดถูกโหลดล่วงหน้าหรืออุ่นไว้ตอนเริ่มต้น
 
-### At idle {#at-idle}
+### ขณะไม่มีงาน {#at-idle}
 
 กระบวนการ Node.js/Fastify, PostgreSQL และ Redis กำลังทำงาน RAM ขณะว่างโดยทั่วไปอยู่ที่ **~200-300 MB** รวมทั้งสามคอนเทนเนอร์ (กระบวนการ Node.js, Postgres และ Redis) ไม่มีกระบวนการ Python ไม่มีน้ำหนักโมเดลในหน่วยความจำ
 
-### What starts, and when {#what-starts-and-when}
+### อะไรเริ่มทำงาน และเมื่อใด {#what-starts-and-when}
 
 | Component | Starts when | Memory while active |
 |-----------|-------------|---------------------|
@@ -114,12 +114,12 @@ SnapOtter ออกแบบมาเพื่อการใช้หน่ว�
 | รันไทม์ OCR แบบแม่นยำ | คำขอ OCR แบบ `balanced` หรือ `best` ครั้งแรก | ประมาณ 0.7 GB เมื่ออุ่นเครื่องแล้ว ออกจากการทำงานเมื่อว่างเช่นเดียวกัน |
 | น้ำหนักโมเดล AI | ระหว่างคำขอของเครื่องมือนั้น ๆ | โหลดจากดิสก์ บนโฮสต์ที่มี GPU อาจคงอยู่ในแคชระหว่างคำขอ (ดูด้านล่าง) |
 
-### Model loading {#model-loading}
+### การโหลดโมเดล {#model-loading}
 
 ไฟล์น้ำหนักโมเดลอยู่บนดิสก์ใต้ `/data/ai/models` (`MODELS_PATH`) สคริปต์เครื่องมือ AI แต่ละตัวโหลดเฉพาะโมเดลของตัวเองเข้าหน่วยความจำ
 
 บนโฮสต์ที่มี GPU โมเดลที่โหลดแล้วจะคงอยู่ในแคชเซสชัน ทำให้การรันเครื่องมือเดิมติดต่อกันข้ามการโหลดซ้ำได้ ตามค่าเริ่มต้นแคชเก็บได้สูงสุด 40% ของหน่วยความจำ GPU ([`AI_SESSION_CACHE_BYTES`](/th/guide/configuration#env-ai-session-cache-bytes)) และจะปล่อยโมเดลที่ไม่ได้ใช้งานหลัง [`AI_SESSION_IDLE_TIMEOUT`](/th/guide/configuration#env-ai-session-idle-timeout) (600 วินาที) บนโฮสต์ที่ใช้เพียง CPU ตามค่าเริ่มต้นจะไม่มีแคช คำขอ AI แต่ละครั้งจึงโหลดโมเดลของตนแล้วปล่อยหลังใช้งาน เมื่อ dispatcher ออกจากการทำงานเพราะว่าง โมเดลที่แคชไว้ทั้งหมดจะหายไปพร้อมกัน
 
-### First AI request cold start {#first-ai-request-cold-start}
+### การเริ่มต้นแบบ cold start ของคำขอ AI ครั้งแรก {#first-ai-request-cold-start}
 
 Python dispatcher ไม่ทำงานเมื่อคอนเทนเนอร์เริ่มต้น คำขอ AI ครั้งแรกจะเริ่มมันและรอจนพร้อม ซึ่งใช้เวลาไม่กี่วินาทีสำหรับการนำเข้าไลบรารี คำขอถัดไปจะใช้ dispatcher ที่ทำงานอยู่ซ้ำจนกว่ามันจะว่างครบ `AI_SIDECAR_IDLE_TIMEOUT` ตั้งเป็น `0` เพื่อให้ทำงานต่อเนื่อง โพรเซส Python ของเครื่องมือเอกสารมีวงจรชีวิตเดียวกัน

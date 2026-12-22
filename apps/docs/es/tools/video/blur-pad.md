@@ -2,7 +2,7 @@
 description: "Rellena las barras con una copia difuminada del vídeo."
 i18n_source_hash: e63392321f5e
 i18n_provenance: machine
-i18n_output_hash: f621a5eb7fde
+i18n_output_hash: e1749f5e0a76
 i18n_hash_version: 2
 ---
 
@@ -10,20 +10,20 @@ i18n_hash_version: 2
 
 Ajusta un vídeo a una relación de aspecto objetivo rellenando el área de relleno con una copia difuminada y escalada del vídeo en lugar de barras de color sólido.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/blur-pad`
 
 Acepta datos de formulario multipart con un archivo de vídeo y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | target | string | No | `"16:9"` | Relación de aspecto objetivo: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
 | blur | number | No | `20` | Sigma del desenfoque gaussiano para el fondo (2-50) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
   -F 'settings={"target": "16:9", "blur": 30}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Los valores de desenfoque más altos producen un fondo más suave y abstracto. Los valores más bajos mantienen más detalle visible.
 - Si el origen ya coincide con la relación objetivo, no hay barras que rellenar y la salida conserva las dimensiones del origen.

@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 0b4eec43daee
 ---
 
-# Extract Audio {#extract-audio}
+# Ekstrak Audio {#extract-audio}
 
 Mengekstrak trek audio dari file video dan menyimpannya sebagai MP3, WAV, M4A, atau OGG.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-audio`
 
 Menerima multipart form data dengan file video dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | Format audio keluaran: `mp3`, `wav`, `m4a`, `ogg` |
+| format | string | Tidak | `"mp3"` | Format audio keluaran: `mp3`, `wav`, `m4a`, `ogg` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
   -F 'settings={"format": "mp3"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Jika video tidak memiliki trek audio, permintaan akan mengembalikan galat 400.
 - MP3 bersifat lossy tetapi kompatibel secara luas. WAV bersifat lossless tetapi berukuran besar. M4A (AAC) menawarkan keseimbangan yang baik antara kualitas dan ukuran. OGG tersedia untuk alur kerja codec terbuka.

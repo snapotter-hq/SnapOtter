@@ -9,13 +9,13 @@ i18n_output_hash: d08f122592a0
 
 Estampa una o varias imágenes PNG de firma subidas en cualquier página de un PDF. Esta ruta usa un contrato multipart personalizado porque necesita el PDF, una o varias imágenes de firma y las coordenadas de ubicación.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 Acepta datos de formulario multipart. El PDF se envía como `file`; las firmas se envían como `sig0`, `sig1`, y así sucesivamente; las ubicaciones se envían en un campo JSON `placements`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
@@ -38,7 +38,7 @@ Acepta datos de formulario multipart. El PDF se envía como `file`; las firmas s
 
 Las coordenadas usan un origen en la esquina superior izquierda. Los valores pueden sobresalir ligeramente del borde de la página; el renderizador de PDF recorta el sello final a la página.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ Si la solicitud no puede completarse dentro de la ventana de espera síncrona, l
 
 Conéctate a `/api/v1/jobs/<jobId>/progress` y descarga el resultado cuando el trabajo se complete.
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada PDF aceptado: `.pdf`.
 - Las imágenes de firma deben ser archivos de imagen válidos, normalmente PNG con transparencia.

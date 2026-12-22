@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: e858c06e8dcb
 ---
 
-# Video to WebP {#video-to-webp}
+# Videodan WebP {#video-to-webp}
 
 Bir video klibini yapılandırılabilir kare hızı, genişlik ve kaliteyle animasyonlu bir WebP görüntüsüne dönüştürün.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | Çıktı kare hızı (1-30) |
-| width | integer | No | `480` | Piksel cinsinden çıktı genişliği (16-1920). Yükseklik orantılı olarak ölçeklenir |
-| quality | integer | No | `75` | WebP sıkıştırma kalitesi (1-100) |
-| loop | boolean | No | `true` | Animasyonu döngüye al |
+| fps | integer | Hayır | `12` | Çıktı kare hızı (1-30) |
+| width | integer | Hayır | `480` | Piksel cinsinden çıktı genişliği (16-1920). Yükseklik orantılı olarak ölçeklenir |
+| quality | integer | Hayır | `75` | WebP sıkıştırma kalitesi (1-100) |
+| loop | boolean | Hayır | `true` | Animasyonu döngüye al |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Animasyonlu WebP, GIF'ten daha küçük dosyalar üretir ve daha iyi renk desteği sunar (24 bit'e karşı 8 bit palet).
 - Daha düşük `quality` değerleri görsel doğruluk pahasına daha küçük dosyalar üretir.

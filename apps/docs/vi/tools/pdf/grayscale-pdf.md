@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 83f4ecd38fca
 ---
 
-# Grayscale PDF {#grayscale-pdf}
+# PDF thang xám {#grayscale-pdf}
 
 Chuyển đổi tất cả màu sắc trong một PDF sang thang xám, tạo ra một phiên bản đen trắng của tài liệu.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/grayscale-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF. Không cần trường `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số cài đặt. Tải trực tiếp tệp PDF lên.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/grayscale-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Tất cả các không gian màu (RGB, CMYK) được chuyển đổi sang thang xám, bao gồm hình ảnh nhúng, đồ họa vector và văn bản.
 - Tệp đầu ra thường nhỏ hơn tệp gốc vì dữ liệu thang xám cần ít byte hơn cho mỗi pixel.

@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 3ea6bd1a9a3a
 ---
 
-# Protect PDF {#protect-pdf}
+# PDF सुरक्षित करें {#protect-pdf}
 
 AES-256 एन्क्रिप्शन का उपयोग करके एक PDF में पासवर्ड सुरक्षा जोड़ें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| userPassword | string | Yes | - | PDF खोलने के लिए आवश्यक पासवर्ड (1-256 अक्षर) |
-| ownerPassword | string | No | `userPassword` के समान | अनुमतियों के लिए ओनर पासवर्ड (1-256 अक्षर) |
+| userPassword | string | हाँ | - | PDF खोलने के लिए आवश्यक पासवर्ड (1-256 अक्षर) |
+| ownerPassword | string | नहीं | `userPassword` के समान | अनुमतियों के लिए ओनर पासवर्ड (1-256 अक्षर) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - एन्क्रिप्शन AES-256 का उपयोग करता है।
 - यदि `ownerPassword` छोड़ दिया जाता है, तो यह डिफ़ॉल्ट रूप से `userPassword` के समान मान लेता है।

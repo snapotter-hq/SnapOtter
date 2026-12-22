@@ -9,7 +9,7 @@ i18n_output_hash: 691746073839
 
 Ta bort EXIF, GPS, ICC-färgprofiler och XMP-metadata från bilder. Användbart för integritet (ta bort GPS-koordinater, kamerainformation) och för att minska filstorleken.
 
-## API Endpoints {#api-endpoints}
+## API-slutpunkter {#api-endpoints}
 
 ### Ta bort metadata {#strip-metadata}
 
@@ -23,19 +23,19 @@ Bearbetar bilden och returnerar en rensad version med vald metadata borttagen.
 
 Returnerar den tolkade metadatan som JSON utan att modifiera bilden. Användbart för att förhandsgranska vilken metadata som finns innan borttagning.
 
-## Parameters (Strip) {#parameters-strip}
+## Parametrar (ta bort) {#parameters-strip}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| stripExif | boolean | No | `false` | Ta bort EXIF-data (kcamerainställningar, datum osv.) |
-| stripGps | boolean | No | `false` | Ta endast bort GPS-/platsdata |
-| stripIcc | boolean | No | `false` | Ta bort ICC-färgprofil |
-| stripXmp | boolean | No | `false` | Ta bort XMP-metadata (Adobe, IPTC) |
-| stripAll | boolean | No | `true` | Ta bort all metadata på en gång |
+| stripExif | boolean | Nej | `false` | Ta bort EXIF-data (kcamerainställningar, datum osv.) |
+| stripGps | boolean | Nej | `false` | Ta endast bort GPS-/platsdata |
+| stripIcc | boolean | Nej | `false` | Ta bort ICC-färgprofil |
+| stripXmp | boolean | Nej | `false` | Ta bort XMP-metadata (Adobe, IPTC) |
+| stripAll | boolean | Nej | `true` | Ta bort all metadata på en gång |
 
 När `stripAll` är `true` åsidosätter det de enskilda flaggorna och tar bort allt.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 Ta bort all metadata:
 
@@ -63,7 +63,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
   -F "file=@photo.jpg"
 ```
 
-## Example Response (Strip) {#example-response-strip}
+## Exempelsvar (ta bort) {#example-response-strip}
 
 ```json
 {
@@ -74,7 +74,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
 }
 ```
 
-## Example Response (Inspect) {#example-response-inspect}
+## Exempelsvar (granska) {#example-response-inspect}
 
 ```json
 {
@@ -105,7 +105,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Bilden omkodas i sitt originalformat efter borttagning. JPEG använder mozjpeg med kvalitet 90, PNG använder komprimeringsnivå 9, WebP använder kvalitet 85.
 - Att ta bort ICC-profiler kan orsaka subtila färgförskjutningar om bilden var taggad med en icke-sRGB-profil. Använd `stripIcc: false` om färgnoggrannhet är viktig.

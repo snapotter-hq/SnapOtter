@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: c7f633488dad
 ---
 
-# Split PDF {#split-pdf}
+# Разделение PDF {#split-pdf}
 
 Извлеките диапазон страниц в новый PDF или разделите документ на части по N страниц.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 Принимает данные multipart form с PDF-файлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ i18n_output_hash: c7f633488dad
 | range | string | Когда режим `range` | - | Диапазон страниц в синтаксисе qpdf, например `"1-5,8,10-z"` |
 | everyN | integer | Когда режим `every` | - | Разделить на части по N страниц (1-500) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 Извлечение определённых страниц:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - В режиме `range` возвращается один PDF, содержащий выбранные страницы.
 - В режиме `every` результатом является ZIP-архив, содержащий отдельные части.

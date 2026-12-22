@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: d6f9a1f4f654
 ---
 
-# Barcode Reader {#barcode-reader}
+# 바코드 리더 {#barcode-reader}
 
 업로드된 이미지에서 모든 유형의 바코드와 QR 코드를 스캔합니다. 감지된 각 코드에 대해 디코딩된 텍스트, 바코드 유형, 위치 데이터를 반환합니다. 또한 감지된 코드 주위에 색상이 지정된 경계 상자가 있는 주석 이미지를 생성합니다.
 

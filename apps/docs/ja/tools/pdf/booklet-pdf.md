@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 462700920ef6
 ---
 
-# Booklet PDF {#booklet-pdf}
+# PDF 小冊子 {#booklet-pdf}
 
 両面印刷用にページを面付けし、印刷したシートを折って冊子にできるようにします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/booklet-pdf`
 
 PDFファイルとJSON形式の`settings`フィールドを含むmultipartフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| perSheet | integer | No | `2` | 1シートあたりのページ数: `2`, `4`, `6`, または`8` |
+| perSheet | integer | いいえ | `2` | 1シートあたりのページ数: `2`, `4`, `6`, または`8` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/booklet-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/booklet-pdf \
   -F 'settings={"perSheet": 2}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/booklet-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - デフォルトの`perSheet: 2`は各シートに2ページを横並びで配置します。これは両面印刷における標準的な冊子レイアウトです。
 - 総ページ数がシートサイズの倍数でない場合、空白ページが自動的に追加されます。

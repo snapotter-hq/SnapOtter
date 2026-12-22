@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: a094923210a6
 ---
 
-# Vignette {#vignette}
+# ビネット {#vignette}
 
 画像の縁を暗くしたり色付けしたりするビネット効果を追加します。強度、色、半径、柔らかさ、丸み、中心位置を調整できます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/vignette`
 
 画像ファイルとJSON形式の`settings`フィールドを含むmultipartフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| strength | number | No | `0.5` | ビネットの不透明度（0.1〜1） |
-| color | string | No | `"#000000"` | ビネットの16進カラー |
-| radius | integer | No | `70` | 半対角線に対する外側半径の割合（0〜100） |
-| softness | integer | No | `50` | フェザーの柔らかさ（0〜100）。値が高いほどより緩やかにフェードします |
-| roundness | integer | No | `100` | 形状: 100 = 円、0 = 画像のアスペクト比に合わせた楕円 |
-| centerX | integer | No | `50` | 水平方向の中心位置の割合（0〜100） |
-| centerY | integer | No | `50` | 垂直方向の中心位置の割合（0〜100） |
+| strength | number | いいえ | `0.5` | ビネットの不透明度（0.1〜1） |
+| color | string | いいえ | `"#000000"` | ビネットの16進カラー |
+| radius | integer | いいえ | `70` | 半対角線に対する外側半径の割合（0〜100） |
+| softness | integer | いいえ | `50` | フェザーの柔らかさ（0〜100）。値が高いほどより緩やかにフェードします |
+| roundness | integer | いいえ | `100` | 形状: 100 = 円、0 = 画像のアスペクト比に合わせた楕円 |
+| centerX | integer | いいえ | `50` | 水平方向の中心位置の割合（0〜100） |
+| centerY | integer | いいえ | `50` | 垂直方向の中心位置の割合（0〜100） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
   -F 'settings={"strength": 0.7, "radius": 60, "softness": 70}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vignette \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `radius`を小さくすると画像のより広い範囲が暗くなり、大きくするとビネットが最も外側の縁に限定されます。
 - 創造的なビネット効果には、黒以外の`color`（例: 白やセピア調）を使用してください。

@@ -2,7 +2,7 @@
 description: "Zwiększa liczbę klatek na sekundę wideo, generując nowe klatki pośrednie."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 693a02fccda5
+i18n_output_hash: 6e26e1df522e
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Zwiększa liczbę klatek na sekundę, generując klatki pośrednie z estymacją ruchu. Klip 30 fps staje się prawdziwym 60 fps zamiast duplikowania każdej klatki. To obciąża CPU i działa znacznie wolniej niż [Zmień FPS](/pl/tools/video/change-fps).
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 Przyjmuje dane multipart z plikiem wideo i polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` ustawia bezwzględną docelową liczbę klatek. `multiplier` mnoży wartość źródłową |
-| fps | number | No | `60` | Docelowa liczba klatek (1-240), używana gdy `mode` to `fps` |
-| multiplier | number | No | `2` | Mnożnik liczby klatek źródła, `2` lub `4`, używany gdy `mode` to `multiplier` |
-| quality | string | No | `standard` | `standard` lub `high`. `high` poszerza wyszukiwanie ruchu i kosztuje znacznie więcej CPU |
+| mode | string | Nie | `fps` | `fps` ustawia bezwzględną docelową liczbę klatek. `multiplier` mnoży wartość źródłową |
+| fps | number | Nie | `60` | Docelowa liczba klatek (1-240), używana gdy `mode` to `fps` |
+| multiplier | number | Nie | `2` | Mnożnik liczby klatek źródła, `2` lub `4`, używany gdy `mode` to `multiplier` |
+| quality | string | Nie | `standard` | `standard` lub `high`. `high` poszerza wyszukiwanie ruchu i kosztuje znacznie więcej CPU |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Wynik zachowuje kontener i dźwięk źródła. Ścieżka audio jest kopiowana, więc jej czas trwania i synchronizacja się nie zmieniają.
 - Estymacja ruchu ma problem z zasłonięciami i ostrymi cięciami, co może rozmazywać krawędzie. Jakość `high` szuka szerzej, ale tego nie usuwa.

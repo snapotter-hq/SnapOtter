@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 01b3ff8dc3b0
 ---
 
-# Find Duplicates {#find-duplicates}
+# डुप्लीकेट खोजें {#find-duplicates}
 
 perceptual hashing (dHash) का उपयोग करके डुप्लिकेट और लगभग-डुप्लिकेट का पता लगाने के लिए कई छवियाँ अपलोड करें। समान छवियों को एक साथ समूहित करता है, प्रत्येक समूह में सर्वोत्तम गुणवत्ता वाले संस्करण की पहचान करता है, और संभावित स्थान बचत की गणना करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/find-duplicates`
 
 एकाधिक image फ़ाइलों और एक वैकल्पिक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | threshold | number | नहीं | `8` | छवियों को डुप्लिकेट मानने के लिए अधिकतम Hamming दूरी (0 से 20)। कम = सख़्त मिलान |
 
-### File Fields {#file-fields}
+### फ़ाइल फ़ील्ड {#file-fields}
 
 multipart अनुरोध में कम से कम 2 image फ़ाइलें अपलोड करें (सभी `file` फ़ील्ड नाम का उपयोग करते हुए या फ़ाइल भागों के लिए कोई भी फ़ील्ड नाम)।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
   -F 'settings={"threshold": 8}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -75,9 +75,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
 }
 ```
 
-## Response Fields {#response-fields}
+## प्रतिक्रिया फ़ील्ड {#response-fields}
 
-| Field | Type | Description |
+| फ़ील्ड | प्रकार | विवरण |
 |-------|------|-------------|
 | totalImages | number | सफलतापूर्वक विश्लेषित छवियों की संख्या |
 | duplicateGroups | array | डुप्लिकेट छवियों के समूह |
@@ -85,16 +85,16 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
 | spaceSaveable | number | गैर-सर्वोत्तम डुप्लिकेट हटाकर बचाए जा सकने वाले कुल बाइट |
 | skippedFiles | array | ऐसी फ़ाइलें जिन्हें संसाधित नहीं किया जा सका (फ़ाइलनाम और कारण के साथ) |
 
-### Duplicate Group Object {#duplicate-group-object}
+### डुप्लिकेट समूह ऑब्जेक्ट {#duplicate-group-object}
 
-| Field | Type | Description |
+| फ़ील्ड | प्रकार | विवरण |
 |-------|------|-------------|
 | groupId | number | समूह पहचानकर्ता |
 | files | array | इस डुप्लिकेट समूह की छवियाँ |
 
-### File Object (within a group) {#file-object-within-a-group}
+### फ़ाइल ऑब्जेक्ट (समूह के भीतर) {#file-object-within-a-group}
 
-| Field | Type | Description |
+| फ़ील्ड | प्रकार | विवरण |
 |-------|------|-------------|
 | filename | string | मूल फ़ाइलनाम |
 | similarity | number | संदर्भ छवि (समूह में पहली) के साथ समानता प्रतिशत |
@@ -105,7 +105,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/find-duplicates \
 | isBest | boolean | क्या यह उच्चतम गुणवत्ता वाला संस्करण है (सबसे अधिक पिक्सेल, सबसे बड़ी फ़ाइल) |
 | thumbnail | string या null | पूर्वावलोकन के लिए Base64 JPEG थंबनेल (200px चौड़ा) |
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - perceptual समानता का पता लगाने के लिए 128-bit dHash (64-bit पंक्ति + 64-bit स्तंभ) का उपयोग करता है। यह आकार बदलने, पुनः-संपीड़न और छोटे संपादनों के बावजूद भी डुप्लिकेट पकड़ता है।
 - threshold, hashes के बीच अधिकतम Hamming दूरी को दर्शाता है। 8 का डिफ़ॉल्ट झूठी सकारात्मकता से बचते हुए लगभग-डुप्लिकेट पकड़ता है। केवल पिक्सेल-समरूप के लिए 0 का उपयोग करें, या बहुत ढीले मिलान के लिए 15-20 का।

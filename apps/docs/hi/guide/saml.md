@@ -21,7 +21,7 @@ SAML SSO के लिए `saml_sso` feature के साथ एक **team** �
 - `saml_sso` feature के साथ एक team या enterprise license key
 - आपके SAML identity provider तक Admin पहुँच
 
-## Quick start {#quick-start}
+## झटपट शुरुआत {#quick-start}
 
 अपने `docker-compose.yml` में ये environment variables जोड़ें:
 
@@ -42,9 +42,9 @@ services:
 
 container को पुनः आरंभ करें। login page पर एक "Sign in with SAML" बटन (या `SAML_PROVIDER_NAME` द्वारा सेट किया गया label) दिखाई देता है।
 
-## Configuration reference {#configuration-reference}
+## कॉन्फ़िगरेशन संदर्भ {#configuration-reference}
 
-| Variable | Default | Description |
+| वेरिएबल | डिफ़ॉल्ट | विवरण |
 |---|---|---|
 | `SAML_ENABLED` | `false` | SAML login सक्षम करें। |
 | `SAML_IDP_SSO_URL` | | IdP का SSO endpoint URL। SAML सक्षम होने पर **आवश्यक**। |
@@ -71,7 +71,7 @@ container को पुनः आरंभ करें। login page पर ए
 
 आपके IdP को SnapOtter से तीन मानों की आवश्यकता होती है:
 
-| Field | Value |
+| फ़ील्ड | मान |
 |---|---|
 | **ACS URL** (Assertion Consumer Service) | `${EXTERNAL_URL}/api/auth/saml/callback` |
 | **Entity ID** / **Audience URI** | `${EXTERNAL_URL}/api/auth/saml/metadata` |
@@ -85,7 +85,7 @@ container को पुनः आरंभ करें। login page पर ए
 
 कुछ IdPs SP metadata URL को सीधे import कर सकते हैं, जो ACS URL और Entity ID को स्वतः भर देता है।
 
-## Provider setup {#provider-setup}
+## प्रदाता सेटअप {#provider-setup}
 
 ### Okta {#okta}
 
@@ -133,7 +133,7 @@ Entra ID के साथ SAML के लिए एक enterprise license आव
 6. अपने organizational units के लिए app को **ON** करें।
 7. `SAML_IDP_SSO_URL` को step 3 के SSO URL पर और `SAML_IDP_CERTIFICATE` को डाउनलोड किए गए certificate की सामग्री पर सेट करें।
 
-### Generic SAML 2.0 IdP {#generic-saml-2-0-idp}
+### सामान्य SAML 2.0 IdP {#generic-saml-2-0-idp}
 
 किसी भी SAML 2.0 अनुरूप identity provider के लिए:
 
@@ -143,9 +143,9 @@ Entra ID के साथ SAML के लिए एक enterprise license आव
 4. IdP को `email` नामक attribute में user का email भेजने के लिए configure करें (या अपने IdP के attribute नाम से मेल खाने के लिए `SAML_EMAIL_ATTRIBUTE` सेट करें)।
 5. **IdP SSO URL** और **signing certificate** को `SAML_IDP_SSO_URL` और `SAML_IDP_CERTIFICATE` में कॉपी करें।
 
-## User provisioning {#user-provisioning}
+## उपयोगकर्ता प्रोविज़निंग {#user-provisioning}
 
-### Auto-create {#auto-create}
+### अपने-आप बनाना {#auto-create}
 
 जब `SAML_AUTO_CREATE_USERS` `true` हो (डिफ़ॉल्ट), तो जब कोई पहली बार SAML के माध्यम से login करता है तब एक स्थानीय user account बनाया जाता है। role `SAML_DEFAULT_ROLE` पर सेट होती है।
 
@@ -157,7 +157,7 @@ username इस क्रम में लिया जाता है:
 
 यदि username टकराव होता है, तो एक संख्यात्मक suffix जोड़ा जाता है (उदा. `jane` `jane_2` बन जाता है)।
 
-### Auto-link {#auto-link}
+### अपने-आप लिंक करना {#auto-link}
 
 जब `SAML_AUTO_LINK_USERS` `true` हो, तो यदि email पते मेल खाते हैं तो SnapOtter किसी SAML पहचान को मौजूदा स्थानीय account से जोड़ देता है। यह तब उपयोगी है जब आपके पास पहले से बनाए गए user accounts हैं और आप चाहते हैं कि वे अपना data खोए बिना SSO का उपयोग शुरू करें।
 
@@ -165,15 +165,15 @@ username इस क्रम में लिया जाता है:
 auto-link केवल तभी सक्षम करें जब आप अपने SAML IdP पर email पतों को सत्यापित करने के लिए भरोसा करते हों। किसी गलत configure किए गए IdP से आया एक असत्यापित email किसी को दूसरे user के account पर कब्ज़ा करने की अनुमति दे सकता है।
 :::
 
-### Attribute mapping {#attribute-mapping}
+### Attribute मैपिंग {#attribute-mapping}
 
-| SnapOtter field | Source | Configuration |
+| SnapOtter field | स्रोत | Configuration |
 |---|---|---|
 | Email | Assertion attribute | `SAML_EMAIL_ATTRIBUTE` (default: `email`) |
 | Username | Assertion attribute, email, या NameID | `SAML_USERNAME_ATTRIBUTE` (ऊपर दिया derivation क्रम देखें) |
 | External ID | NameID | हमेशा SAML NameID, configurable नहीं |
 
-## SSO enforcement {#sso-enforcement}
+## SSO अनिवार्य करना {#sso-enforcement}
 
 यदि आप चाहते हैं कि सभी users SAML (या OIDC) के माध्यम से login करें और स्थानीय password login को रोकें, तो SSO enforcement सक्षम करें:
 
@@ -193,9 +193,9 @@ SAML और OIDC को एक साथ सक्षम किया जा स
 
 दोनों providers समान auto-create, auto-link, और SSO enforcement settings को स्वतंत्र रूप से साझा करते हैं: हर एक के अपने `*_AUTO_CREATE_USERS`, `*_AUTO_LINK_USERS`, और `*_DEFAULT_ROLE` variables होते हैं।
 
-## Troubleshooting {#troubleshooting}
+## समस्या निवारण {#troubleshooting}
 
-### Assertion validation failed {#assertion-validation-failed}
+### Assertion का सत्यापन विफल {#assertion-validation-failed}
 
 SAML response signature या assertion signature सत्यापित नहीं की जा सकी। जाँचें:
 
@@ -204,7 +204,7 @@ SAML response signature या assertion signature सत्यापित न�
 - certificate पूरा text है, कोई file path नहीं
 - आपके IdP में configure किए गए ACS URL और Entity ID SnapOtter के मानों से बिल्कुल मेल खाते हैं (scheme, host, port, path)
 
-### Missing attributes {#missing-attributes}
+### अनुपस्थित attribute {#missing-attributes}
 
 यदि login के बाद usernames या emails खाली हैं, तो हो सकता है आपका IdP अपेक्षित attributes न भेज रहा हो। जाँचें:
 
@@ -212,7 +212,7 @@ SAML response signature या assertion signature सत्यापित न�
 - यदि `SAML_USERNAME_ATTRIBUTE` का उपयोग कर रहे हैं, तो सत्यापित करें कि वह attribute assertion में शामिल है
 - कुछ IdPs को claims जारी करने से पहले स्पष्ट attribute mapping configuration की आवश्यकता होती है
 
-### Clock skew {#clock-skew}
+### घड़ी का अंतर {#clock-skew}
 
 SAML assertions में timestamp conditions (`NotBefore`, `NotOnOrAfter`) शामिल होती हैं। यदि आपके server की घड़ी और IdP की घड़ी असंगत हैं, तो assertion validation विफल हो जाती है। घड़ियों को संरेखित रखने के लिए दोनों मशीनों पर NTP चलाएँ।
 
@@ -220,7 +220,7 @@ SAML assertions में timestamp conditions (`NotBefore`, `NotOnOrAfter`) श
 
 यह चेतावनी server logs में तब दिखाई देती है जब `SAML_ENABLED=true` लेकिन license में `saml_sso` feature शामिल नहीं है। अपना license key और plan सत्यापित करें। `saml_sso` feature team और enterprise plans पर उपलब्ध है।
 
-### Login redirects back with error {#login-redirects-back-with-error}
+### लॉगिन त्रुटि के साथ वापस लौटता है {#login-redirects-back-with-error}
 
 यदि SAML login बटन पर क्लिक करने से एक त्रुटि के साथ login page पर वापस redirect होता है, तो विवरण के लिए server logs जाँचें। सामान्य कारण:
 

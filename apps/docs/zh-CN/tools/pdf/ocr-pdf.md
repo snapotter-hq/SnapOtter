@@ -2,35 +2,35 @@
 description: "使用内置 Tesseract 或可选的高精度 RapidOCR 运行时从本地扫描的 PDF 中提取文本。"
 i18n_source_hash: 9eaea1789626
 i18n_provenance: human
-i18n_output_hash: f2d034fd5fe1
+i18n_output_hash: e9cb71a4b0fd
 i18n_hash_version: 2
 ---
 
-# PDF OCR {#pdf-ocr}
+# PDF 文字识别 {#pdf-ocr}
 
 从扫描的 PDF 文档中逐页提取文本，无需将 PDF 发送到外部服务。内置 `fast` 层使用 Tesseract。可选的 `balanced` 和 `best` 层使用 RapidOCR 和固定的 PP-OCR ONNX 模型。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/ocr-pdf`
 
 接受包含一个 PDF 文件和一个可选的 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | file | file | 是的 | - | PDF 文件（多部分），最多 512 个 MiB 编码；较低的运营商上传限制仍然适用 |
 | quality | string | 不 | 动态的 | OCR 质量等级：`fast`、`balanced` 或 `best` |
-| language | string | No | `"auto"` | 文档语言：`auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`ar`. Fast 不支持 `ko` 和 `ar`。 |
-| pages | string | No | `"all"` | 页面选择，例如 `"all"`、`"1-3"`、`"1,3,5"` |
+| language | string | 否 | `"auto"` | 文档语言：`auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`ar`. Fast 不支持 `ko` 和 `ar`。 |
+| pages | string | 否 | `"all"` | 页面选择，例如 `"all"`、`"1-3"`、`"1,3,5"` |
 | enhance | boolean | 不 | 取决于层级 | 提高识别前的局部对比度。快速直接应用；仅当校准评分改善结果时，平衡和最佳才会保留变体。对于 `best` 默认为 `true`，对于 `fast`/`balanced` 默认为 `false` |
 | outputFormat | string | 否 | `"text"` | 输出格式：`text` 返回纯文本转录（`.txt`）。`pdf` 将所选页面作为带有不可见文本层的可搜索 PDF 返回（`.pdf`）。`pdf` 适用于所有档位；`balanced` 和 `best` 需要支持文本层的精确 OCR 包 |
 | engine | string | 不 | - | 已弃用的兼容性别名。请改用 `quality`。 `tesseract` 映射到 `fast`；旧版 `paddleocr` 值映射到 `balanced` 但不加载 PaddlePaddle |
 
 省略 `quality` 和 `engine` 时，SnapOtter 会按 `best`、`balanced`、`fast` 的顺序选择可用的最高质量层。韩语和阿拉伯语绝不会选择 `fast`；它们会使用 `best`，其次是 `balanced`，否则返回精确运行时的安装或兼容性错误。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 返回 `202 Accepted`。通过 SSE 在 `/api/v1/jobs/{jobId}/progress` 跟踪进度。
 
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.pdf`。
 - 内置`fast`，并在官方镜像中添加了约25个 MiB。 `balanced` 和 `best` 需要可选的精确 OCR 包（大约下载 208-234 MiB 并安装 409-488 MiB，具体取决于目标）。

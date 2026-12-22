@@ -9,7 +9,7 @@ i18n_output_hash: 75010fc5a155
 
 Converteer een PDF naar het PDF/A-2-archiefformaat, geschikt voor langdurige bewaring en naleving van regelgeving.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdfa-convert`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand. Er is geen veld `set
 
 Dit hulpmiddel heeft geen instellingsparameters. Upload het PDF-bestand direct.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De uitvoer voldoet aan de PDF/A-2-standaard.
 - PDF/A bedt alle lettertypen in en staat geen externe verwijzingen toe, dus het uitvoerbestand kan groter zijn dan het origineel.

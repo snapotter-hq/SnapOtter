@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 3c52247a7d87
 ---
 
-# Replace Audio {#replace-audio}
+# Ganti Audio {#replace-audio}
 
 Mengganti trek audio sebuah video dengan file audio. Unggah baik video maupun file audio.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 Menerima multipart form data dengan tepat dua file: file video diikuti oleh file audio.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter pengaturan. Unggah file video dan file audio sebagai dua bagian `file`.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Tepat dua file harus diunggah: yang pertama harus berupa video, yang kedua harus berupa file audio.
 - Jika file audio lebih panjang dari video, ia dipangkas agar sesuai dengan durasi video. Jika lebih pendek, sisa video diputar dalam keheningan.

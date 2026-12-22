@@ -2,15 +2,15 @@
 description: "ครอบตัดภาพถ่ายสินค้าในสตูดิโอรอบวัตถุและเพิ่มค่าแสงทีละภาพ โดยใช้การลบพื้นหลังด้วย AI สำหรับการครอบตัด"
 i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: f7acc1e2e25b
+i18n_output_hash: 9524d51514bf
 i18n_hash_version: 2
 ---
 
-# Product Photo Finish {#product-photo-finish}
+# ปรับแต่งภาพสินค้า {#product-photo-finish}
 
 ค้นหาวัตถุในภาพถ่ายสินค้าในสตูดิโอ ครอบตัดรอบวัตถุพร้อมระยะขอบ และเพิ่มค่าแสงให้แต่ละภาพ เหมาะกับทุกอย่างที่ถ่ายบนฉากสตูดิโอเรียบ การครอบตัดจะตามวัตถุแทนที่จะตามพื้นหลัง พื้นหลังไล่เฉด เงานุ่ม และอุปกรณ์ประกอบฉากที่แตะขอบภาพจึงไม่ทำให้ผิดพลาดแบบที่ Auto Trim ของ Smart Crop อาจเป็น
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/product-photo-finish`
 

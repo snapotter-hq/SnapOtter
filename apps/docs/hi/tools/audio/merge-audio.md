@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: be67ec06cb3c
 ---
 
-# Merge Audio {#merge-audio}
+# ऑडियो मर्ज {#merge-audio}
 
 दो या अधिक audio फ़ाइलों को एक ही क्रमिक ट्रैक में संयोजित करें, जिन्हें अपलोड के क्रम में जोड़ा जाता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/merge-audio`
 
 कई audio फ़ाइलों और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | आउटपुट फ़ॉर्मैट: `mp3`, `wav`, `flac`, `m4a` |
+| format | string | नहीं | `"mp3"` | आउटपुट फ़ॉर्मैट: `mp3`, `wav`, `flac`, `m4a` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/merge-audio \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/merge-audio \
   -F 'settings={"format": "mp3"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/merge-audio \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - प्रति अनुरोध 2 से 10 audio फ़ाइलें स्वीकार करता है।
 - फ़ाइलें अपलोड क्रम में जोड़ी जाती हैं।

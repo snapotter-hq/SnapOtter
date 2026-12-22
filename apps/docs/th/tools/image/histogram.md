@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: a43620cf15da
 ---
 
-# Histogram {#histogram}
+# ฮิสโตแกรม {#histogram}
 
 สร้างแผนภูมิ RGB histogram จากภาพ คืนค่าเป็นภาพ histogram แบบ PNG พร้อมกับสถิติต่อช่องสัญญาณและข้อมูล histogram ดิบแบบ 256 bin ในการตอบกลับ JSON
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/histogram`
 
 รับข้อมูลแบบ multipart form data ที่มีไฟล์ภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| scale | string | No | `"linear"` | สเกลแกน Y: `linear` หรือ `log` |
+| scale | string | ไม่ | `"linear"` | สเกลแกน Y: `linear` หรือ `log` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/histogram \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/histogram \
   -F 'settings={"scale": "linear"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/histogram \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - `downloadUrl` ชี้ไปยังแผนภูมิ PNG histogram ที่เรนเดอร์แล้ว แสดงการกระจายของ R, G, B และความสว่าง
 - `bins` มีอาร์เรย์ 256 ค่าดิบสำหรับแต่ละช่องสัญญาณ (แดง เขียว น้ำเงิน ความสว่าง) เหมาะสำหรับการเรนเดอร์การแสดงผลแบบกำหนดเอง

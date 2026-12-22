@@ -2,7 +2,7 @@
 description: "Combine vários arquivos de texto, Markdown ou e-mail em um só, na ordem que você escolher."
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: 048dc429464d
+i18n_output_hash: 855ae5b7b05f
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Combine vários arquivos de texto, Markdown ou e-mail em um único arquivo. Os arquivos são unidos na ordem em que são enviados, então reordene-os na lista antes de executar se a ordem importar.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-text`
 

@@ -2,7 +2,7 @@
 description: "Aggiungi caselle di testo, rettangoli e linee in qualsiasi punto di un PDF."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 1d08beac09cb
+i18n_output_hash: c1a868025600
 i18n_hash_version: 2
 ---
 
@@ -12,21 +12,21 @@ Aggiungi nuovo testo, rettangoli e linee alle pagine di un PDF. Nell'app, fai cl
 
 Questo strumento aggiunge solo nuovo contenuto. La modifica del testo già presente nel PDF non è supportata. Per rimuovere il testo esistente, usa [Redigi PDF](/it/tools/pdf/redact-pdf).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 Accetta dati multipart form con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| items | object[] | Yes | - | 1-200 elementi da disegnare. Ciascuno ha un `kind` pari a `text`, `rect` o `line`, più i campi di posizionamento qui sotto |
+| items | object[] | Sì | - | 1-200 elementi da disegnare. Ciascuno ha un `kind` pari a `text`, `rect` o `line`, più i campi di posizionamento qui sotto |
 
 Ogni elemento include un posizionamento, che usa le stesse frazioni di pagina di [Sign PDF](/it/tools/pdf/sign-pdf):
 
-| Field | Type | Description |
+| Campo | Tipo | Descrizione |
 |-------|------|-------------|
 | page | integer | Indice di pagina PDF a base zero |
 | x, y | number | Angolo in alto a sinistra come frazioni della pagina così come viene visualizzata (con rotazione della pagina e crop box applicati) |
@@ -34,7 +34,7 @@ Ogni elemento include un posizionamento, che usa le stesse frazioni di pagina di
 
 Elementi di testo (`kind: "text"`):
 
-| Field | Type | Default | Description |
+| Campo | Tipo | Predefinito | Descrizione |
 |-------|------|---------|-------------|
 | text | string | - | Fino a 2000 caratteri. Solo lettere latine, cifre e punteggiatura comune |
 | fontSize | number | `12` | Dimensione in punti, 4-144. Il testo che supererebbe il proprio riquadro si riduce finché non ci sta |
@@ -46,7 +46,7 @@ Elementi rettangolo (`kind: "rect"`): `color` (contorno, default `#000000`), `fi
 
 Elementi linea (`kind: "line"`): `color`, `strokeWidth` (punti, 0.25-24, default `2`) e `flip`. Una linea va dall'angolo in alto a sinistra del suo riquadro a quello in basso a destra; `flip: true` la fa andare da in basso a sinistra a in alto a destra.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formato di input accettato: `.pdf`.
 - Questo è uno strumento rapido (sincrono) che restituisce direttamente il risultato.

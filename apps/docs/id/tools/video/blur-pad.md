@@ -2,28 +2,28 @@
 description: "Isi bilah dengan salinan video yang diburamkan."
 i18n_source_hash: e63392321f5e
 i18n_provenance: machine
-i18n_output_hash: 2f14836eff8b
+i18n_output_hash: 5ee9edf83541
 i18n_hash_version: 2
 ---
 
-# Blur Pad {#blur-pad}
+# Padding Blur {#blur-pad}
 
 Sesuaikan video ke rasio aspek target dengan mengisi area padding menggunakan salinan video yang diburamkan dan diskalakan alih-alih bilah berwarna solid.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/blur-pad`
 
 Menerima data form multipart berisi file video dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"16:9"` | Rasio aspek target: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
-| blur | number | No | `20` | Sigma blur Gaussian untuk latar belakang (2-50) |
+| target | string | Tidak | `"16:9"` | Rasio aspek target: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
+| blur | number | Tidak | `20` | Sigma blur Gaussian untuk latar belakang (2-50) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
   -F 'settings={"target": "16:9", "blur": 30}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Nilai blur yang lebih tinggi menghasilkan latar belakang yang lebih lembut dan abstrak. Nilai yang lebih rendah mempertahankan lebih banyak detail yang terlihat.
 - Jika sumber sudah cocok dengan rasio target, tidak ada bilah yang perlu diisi dan output mempertahankan dimensi sumber.

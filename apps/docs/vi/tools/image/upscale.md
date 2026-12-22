@@ -2,7 +2,7 @@
 description: "Phóng to ảnh từ 2x đến 4x bằng siêu phân giải AI Real-ESRGAN trong khi vẫn giữ chi tiết mịn."
 i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: fbaff26bb75f
+i18n_output_hash: ff0c28ba59a7
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Tăng cường siêu phân giải bằng AI sử dụng Real-ESRGAN. Phóng to ảnh 2x-4x trong khi vẫn giữ chi tiết.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/upscale`
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
   -F 'settings={"scale":4,"model":"auto","faceEnhance":true,"format":"png"}'
 ```
 
-## Response {#response}
+## Phản hồi {#response}
 
 ### Response ban đầu (202 Accepted) {#initial-response-202-accepted}
 

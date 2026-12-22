@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 73be530aa7b5
 ---
 
-# Color Blindness Simulation {#color-blindness-simulation}
+# Симуляція дальтонізму {#color-blindness-simulation}
 
 Симулюйте порушення колірного зору (CVD), щоб побачити, як зображення виглядають для людей із різними типами дальтонізму. Корисно для тестування доступності дизайнів, діаграм та інтерфейсів.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/color-blindness`
 
 Приймає дані форми multipart із файлом зображення та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| simulationType | string | No | `"deuteranomaly"` | Тип порушення колірного зору для симуляції |
+| simulationType | string | Ні | `"deuteranomaly"` | Тип порушення колірного зору для симуляції |
 
-### Simulation Types {#simulation-types}
+### Типи симуляції {#simulation-types}
 
-| Value | Condition | Description |
+| Значення | Condition | Опис |
 |-------|-----------|-------------|
 | `protanopia` | Червоносліпота | Повна відсутність червоних колбочок |
 | `deuteranopia` | Зеленосліпота | Повна відсутність зелених колбочок |
@@ -34,7 +34,7 @@ i18n_output_hash: 73be530aa7b5
 | `achromatopsia` | Повний дальтонізм | Повна відсутність колірного зору |
 | `blueConeMonochromacy` | Лише синій конус | Функціонують лише сині колбочки |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
   -F 'settings={"simulationType": "deuteranopia"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-blindness \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Дейтераномалія (ослаблення зеленого) використовується за замовчуванням, оскільки це найпоширеніша форма порушення колірного зору, що вражає приблизно 6% чоловіків.
 - Симуляція використовує матриці колірного перетворення, які моделюють, як знижена або відсутня чутливість колбочок-фоторецепторів змінює сприйняття кольорів.

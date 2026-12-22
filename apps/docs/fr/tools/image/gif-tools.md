@@ -2,7 +2,7 @@
 description: "Redimensionnez, optimisez, changez la vitesse, inversez, faites pivoter et extrayez des images de GIF animés dans un seul outil."
 i18n_source_hash: 1b2831fe24f0
 i18n_provenance: human
-i18n_output_hash: be28bc416547
+i18n_output_hash: 9789bbd7d822
 ---
 
 # Outils GIF {#gif-tools}
@@ -134,7 +134,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools/info \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Utilise la factory `createToolRoute` standard pour le point de terminaison de traitement principal.
 - Le point de terminaison Info ne nécessite qu'un téléversement de fichier (aucun réglage requis).

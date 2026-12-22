@@ -2,7 +2,7 @@
 description: "Recorta todas las páginas de un PDF con márgenes o a una región."
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: f58c880a8cd5
+i18n_output_hash: 7a3d6b285954
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Recorta todas las páginas de un PDF con un margen en cada borde, un margen distinto por borde, o hasta una región, como una etiqueta de envío impresa en una esquina de la hoja.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
 Acepta datos de formulario multipart con un archivo PDF y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
@@ -26,7 +26,7 @@ Acepta datos de formulario multipart con un archivo PDF y un campo JSON `setting
 | x, y | number | No | `0` | Modo `region`: desplazamiento de la región desde los bordes izquierdo y superior de la página en puntos |
 | width, height | number | No | `288`, `432` | Modo `region`: tamaño de la región en puntos (una etiqueta de 4x6 in) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Todos los valores están en puntos PDF (1 punto = 1/72 de pulgada). Una página US Letter mide 612 x 792 puntos.
 - Cada modo lee solo sus propios campos, así que una solicitud que envía únicamente `margin` sigue funcionando.

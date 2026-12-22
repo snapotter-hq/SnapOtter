@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 02373ca0a6ef
 ---
 
-# Compress PDF {#compress-pdf}
+# Comprimir PDF {#compress-pdf}
 
 Reduza o tamanho do arquivo PDF fazendo o downsampling das imagens incorporadas. Escolha entre um controle deslizante de qualidade ou um tamanho de arquivo alvo.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
 Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settin
 | quality | integer | Não | `75` | Qualidade da compressão, 1-100 (maior = menos compressão). Usado no modo `quality` |
 | targetSizeKb | number | Não | - | Tamanho de arquivo alvo em kilobytes. Usado no modo `targetSize` |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 Comprimir por qualidade:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - No modo `quality`, valores mais baixos produzem arquivos menores com mais degradação da imagem.
 - No modo `targetSize`, uma busca binária encontra o maior DPI que cabe no tamanho solicitado.

@@ -2,7 +2,7 @@
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
 i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: a1fc8c1cee5b
+i18n_output_hash: c4aa86d530a7
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 当用户启用了 MFA 时，`POST /api/auth/login` 会返回 `{"requiresMfa":true,"mfaToken":"..."}` 而不是会话令牌。将该 `mfaToken` 连同 TOTP 或恢复码一起发送到 `/api/auth/mfa/complete`。
 
-`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
+`GET /api/v1/config/auth` 在每个实例上都会返回 `authEnabled`、`authMode`、`libraryEnabled`、`pipelinesEnabled`、`apiKeysEnabled`、`jobHistoryEnabled`、`toolPresetsEnabled` 和 `ssoEnforced`。`authMode` 的取值为 `required`、`optional`、`disabled` 或 `sso`，`breakGlassActive` 表示仅限 SSO 的实例是否打开了限时的本地恢复窗口。在免登录实例上，如果受限的匿名角色不提供共享文件库、已保存的流水线、API 密钥、作业历史与取消或工具预设，则 `libraryEnabled`、`pipelinesEnabled`、`apiKeysEnabled`、`jobHistoryEnabled` 和 `toolPresetsEnabled` 为 false。当应用无需登录即可使用但仍显示登录入口时，`authOptional` 为 true。仅当启用 OIDC 时，才会附加 `oidcEnabled`、`oidcProviderName`（未设置时为 null）和 `oidcLoginUrl`。仅当启用 SAML 且拥有许可证时，才会附加 `samlEnabled`、`samlProviderName` 和 `samlLoginUrl`。`defaultCredentialsActive` 仅在启用身份验证时存在。当身份验证被禁用，或身份验证为可选且无人登录时，`anonymousRole` 和 `anonymousPermissions` 描述该虚拟用户。除非实例拥有强制 SSO 的许可证，否则 `ssoEnforced` 始终为 false。
 
 ### 权限 {#permissions}
 
@@ -572,7 +572,7 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 `GET /api/v1/jobs/:jobId` 返回作业已保存的状态，无需保持连接打开。可在收到 `202` 响应后轮询它，或在流断开时用作后备。其访问规则与进度流相同。
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+在受限的免登录实例上，作业历史（`GET /api/v1/jobs`）、作业状态、取消、恢复、输入下载以及进度流（`GET /api/v1/jobs/:jobId/progress`）会返回 `403`，代码为 `JOB_CONTROL_DISABLED`。`202` 响应的 `progressUrl` 中带有每个作业专属的令牌；访客通过该 URL 可以继续接收自己作业的进度流，而不会暴露其他访客的作业。输出下载（`GET /api/v1/download/:jobId/:filename`）凭借无法猜测的作业 ID 保持开放。
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \

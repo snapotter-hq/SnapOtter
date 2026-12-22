@@ -2,29 +2,29 @@
 description: "Omvandla tal till text med AI-driven transkribering."
 i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 6a6c7c99e12b
+i18n_output_hash: b60745addbba
 i18n_hash_version: 2
 ---
 
-# Transcribe Audio {#transcribe-audio}
+# Transkribera ljud {#transcribe-audio}
 
 Omvandla tal till text med AI-driven transkribering (faster-whisper). Stöder utdataformaten oformaterad text, SRT och VTT med automatiskt eller manuellt språkval.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/transcribe-audio`
 
 Tar emot multipart-formulärdata med en ljudfil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| language | string | No | `"auto"` | Språk: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
-| model | string | No | `"small"` | Whisper-modellstorlek: `tiny`, `base`, `small`, `medium`. Endast `small` ingår i transkriptionspaketet; övriga storlekar kräver en katalog på `<MODELS_PATH>/faster-whisper-<size>` eller `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` och är långsammare på en CPU |
-| outputFormat | string | No | `"txt"` | Utdataformat: `txt`, `srt`, `vtt` |
+| language | string | Nej | `"auto"` | Språk: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | Nej | `"small"` | Whisper-modellstorlek: `tiny`, `base`, `small`, `medium`. Endast `small` ingår i transkriptionspaketet; övriga storlekar kräver en katalog på `<MODELS_PATH>/faster-whisper-<size>` eller `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` och är långsammare på en CPU |
+| outputFormat | string | Nej | `"txt"` | Utdataformat: `txt`, `srt`, `vtt` |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
   -F 'settings={"language": "en", "outputFormat": "srt"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 Detta är ett asynkront verktyg. API:et returnerar `202 Accepted` omedelbart:
 
@@ -46,7 +46,7 @@ Detta är ett asynkront verktyg. API:et returnerar `202 Accepted` omedelbart:
 
 Följ förloppet via SSE på `GET /api/v1/jobs/{jobId}/progress`. När jobbet är klart levererar SSE-strömmen det slutliga resultatet med en `downloadUrl`.
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Kräver att funktionspaketet **transcription** är installerat. Returnerar `409` med koden `FEATURE_NOT_INSTALLED`, det saknade `feature`, `featureName` och `estimatedSize` om paketet inte är tillgängligt.
 - Använder faster-whisper för transkribering. Språket `auto` identifierar det talade språket automatiskt.

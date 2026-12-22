@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 716a5fd688bb
 ---
 
-# Organize PDF {#organize-pdf}
+# 整理 PDF {#organize-pdf}
 
 通过指定所需的页面序列来重新排列 PDF 中的页面。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 接受包含一个 PDF 文件和一个 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| order | string | Yes | - | 采用 qpdf 语法的所需页面顺序，例如 `"3,1,2,5-z"` |
+| order | string | 是 | - | 采用 qpdf 语法的所需页面顺序，例如 `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 页面范围使用 qpdf 语法：`3,1,2` 重新排列前三页，`5-z` 追加第 5 页到最后一页。
 - 通过多次列出某个页面可以复制它（例如 `"1,1,2,3"` 复制第 1 页）。

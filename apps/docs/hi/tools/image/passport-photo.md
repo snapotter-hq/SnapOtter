@@ -2,15 +2,15 @@
 description: "फेस डिटेक्शन, बैकग्राउंड हटाने और प्रिंट शीट टाइलिंग के साथ AI-संचालित पासपोर्ट और ID फ़ोटो जनरेटर।"
 i18n_source_hash: 95ef3e208b62
 i18n_provenance: machine
-i18n_output_hash: 1905b4dcf5ca
+i18n_output_hash: 3bf8d8790bde
 i18n_hash_version: 2
 ---
 
-# Passport Photo {#passport-photo}
+# पासपोर्ट फोटो {#passport-photo}
 
 AI-संचालित पासपोर्ट और ID फ़ोटो जनरेटर। दो-चरण वर्कफ़्लो: विश्लेषण (फेस डिटेक्शन + बैकग्राउंड हटाना) फिर जनरेट (क्रॉप, आकार बदलना और प्रिंटिंग के लिए टाइलिंग)।
 
-## API Endpoints {#api-endpoints}
+## API एंडपॉइंट {#api-endpoints}
 
 यह टूल विश्लेषण और जनरेशन के लिए अलग-अलग एंडपॉइंट्स के साथ दो-चरण प्रवाह का उपयोग करता है।
 
@@ -18,27 +18,27 @@ AI-संचालित पासपोर्ट और ID फ़ोटो ज�
 
 ---
 
-### Phase 1: Analyze {#phase-1-analyze}
+### चरण 1: विश्लेषण {#phase-1-analyze}
 
 `POST /api/v1/tools/image/passport-photo/analyze`
 
 फेस लैंडमार्क का पता लगाता है और बैकग्राउंड हटाता है। फ्रंटएंड को क्रॉप प्रीव्यू प्रदर्शित करने के लिए लैंडमार्क डेटा और एक प्रीव्यू लौटाता है।
 
-#### Parameters {#parameters}
+#### पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | इमेज फ़ाइल (multipart) |
-| clientJobId | string | No | - | SSE के माध्यम से प्रगति ट्रैकिंग के लिए वैकल्पिक जॉब ID |
+| file | file | हाँ | - | इमेज फ़ाइल (multipart) |
+| clientJobId | string | नहीं | - | SSE के माध्यम से प्रगति ट्रैकिंग के लिए वैकल्पिक जॉब ID |
 
-#### Example Request {#example-request}
+#### उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
   -F "file=@headshot.jpg"
 ```
 
-#### Response (200 OK) {#response-200-ok}
+#### प्रतिक्रिया (200 OK) {#response-200-ok}
 
 ```json
 {
@@ -62,11 +62,11 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 }
 ```
 
-#### Progress (SSE, optional) {#progress-sse-optional}
+#### प्रगति (SSE, वैकल्पिक) {#progress-sse-optional}
 
 यदि `clientJobId` प्रदान किया गया हो, तो प्रगति स्ट्रीम की जाती है (फेस डिटेक्शन के लिए 0-30%, बैकग्राउंड हटाने के लिए 30-95%)।
 
-#### Error: No Face Detected (422) {#error-no-face-detected-422}
+#### त्रुटि: कोई चेहरा नहीं मिला (422) {#error-no-face-detected-422}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 
 ---
 
-### Phase 2: Generate {#phase-2-generate}
+### चरण 2: जनरेट {#phase-2-generate}
 
 `POST /api/v1/tools/image/passport-photo/generate`
 
@@ -85,29 +85,29 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 
 क्रॉप एक कतारबद्ध जॉब के रूप में चलता है। यदि यह सिंक्रोनस प्रतीक्षा अवधि के भीतर पूरा हो जाता है, तो आपको नीचे दिया परिणाम `200` के साथ मिलता है। धीमा जॉब `{"jobId":"...","async":true}` के साथ `202` लौटाता है, और परिणाम जॉब की प्रगति स्ट्रीम पर आता है; इसे [Progress Tracking](/hi/api/rest#progress-tracking) में बताए अनुसार फ़ॉलो करें। जॉब को `POST /api/v1/jobs/{jobId}/cancel` से रद्द किया जा सकता है। 2.3.0 तक यह endpoint हमेशा प्रतीक्षा करता था और `200` लौटाता था, इसलिए जो स्क्रिप्ट केवल `200` को संभालती हैं, उन्हें `202` भी संभालना चाहिए।
 
-#### Parameters (JSON body) {#parameters-json-body}
+#### पैरामीटर (JSON body) {#parameters-json-body}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| jobId | string | Yes | - | Phase 1 से जॉब ID |
-| filename | string | Yes | - | Phase 1 से मूल फ़ाइल नाम |
-| countryCode | string | Yes | - | पासपोर्ट स्पेक के लिए देश कोड (उदा., `US`, `GB`, `IN`) |
-| documentType | string | No | `"passport"` | दस्तावेज़ प्रकार (देश स्पेक से) |
-| bgColor | string | No | `"#FFFFFF"` | बैकग्राउंड रंग hex |
-| printLayout | string | No | `"none"` | प्रिंट पेपर लेआउट: `none`, `4x6`, `a4` |
-| maxFileSizeKb | number | No | `0` | KB में अधिकतम फ़ाइल आकार सीमा, जहाँ 1 KB = 1000 बाइट (0 = कोई सीमा नहीं) |
-| dpi | number | No | `300` | आउटपुट DPI (72-1200) |
-| customWidthMm | number | No | - | mm में कस्टम फ़ोटो चौड़ाई (देश स्पेक को ओवरराइड करता है) |
-| customHeightMm | number | No | - | mm में कस्टम फ़ोटो ऊँचाई (देश स्पेक को ओवरराइड करता है) |
-| zoom | number | No | `1` | ज़ूम फ़ैक्टर (0.5-3)। 1 से अधिक मान अधिक कसकर क्रॉप करते हैं |
-| adjustX | number | No | `0` | क्षैतिज स्थिति समायोजन |
-| adjustY | number | No | `0` | ऊर्ध्वाधर स्थिति समायोजन |
-| landmarks | object | Yes | - | Phase 1 प्रतिक्रिया से लैंडमार्क ऑब्जेक्ट |
-| imageWidth | number | Yes | - | Phase 1 प्रतिक्रिया से इमेज चौड़ाई |
-| imageHeight | number | Yes | - | Phase 1 प्रतिक्रिया से इमेज ऊँचाई |
-| clientJobId | string | No | (generated) | आपकी अपनी जॉब ID, ताकि उत्तर आने से पहले ही आप प्रगति स्ट्रीम खोल सकें |
+| jobId | string | हाँ | - | Phase 1 से जॉब ID |
+| filename | string | हाँ | - | Phase 1 से मूल फ़ाइल नाम |
+| countryCode | string | हाँ | - | पासपोर्ट स्पेक के लिए देश कोड (उदा., `US`, `GB`, `IN`) |
+| documentType | string | नहीं | `"passport"` | दस्तावेज़ प्रकार (देश स्पेक से) |
+| bgColor | string | नहीं | `"#FFFFFF"` | बैकग्राउंड रंग hex |
+| printLayout | string | नहीं | `"none"` | प्रिंट पेपर लेआउट: `none`, `4x6`, `a4` |
+| maxFileSizeKb | number | नहीं | `0` | KB में अधिकतम फ़ाइल आकार सीमा, जहाँ 1 KB = 1000 बाइट (0 = कोई सीमा नहीं) |
+| dpi | number | नहीं | `300` | आउटपुट DPI (72-1200) |
+| customWidthMm | number | नहीं | - | mm में कस्टम फ़ोटो चौड़ाई (देश स्पेक को ओवरराइड करता है) |
+| customHeightMm | number | नहीं | - | mm में कस्टम फ़ोटो ऊँचाई (देश स्पेक को ओवरराइड करता है) |
+| zoom | number | नहीं | `1` | ज़ूम फ़ैक्टर (0.5-3)। 1 से अधिक मान अधिक कसकर क्रॉप करते हैं |
+| adjustX | number | नहीं | `0` | क्षैतिज स्थिति समायोजन |
+| adjustY | number | नहीं | `0` | ऊर्ध्वाधर स्थिति समायोजन |
+| landmarks | object | हाँ | - | Phase 1 प्रतिक्रिया से लैंडमार्क ऑब्जेक्ट |
+| imageWidth | number | हाँ | - | Phase 1 प्रतिक्रिया से इमेज चौड़ाई |
+| imageHeight | number | हाँ | - | Phase 1 प्रतिक्रिया से इमेज ऊँचाई |
+| clientJobId | string | नहीं | (generated) | आपकी अपनी जॉब ID, ताकि उत्तर आने से पहले ही आप प्रगति स्ट्रीम खोल सकें |
 
-#### Example Request {#example-request-1}
+#### उदाहरण अनुरोध {#example-request-1}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
@@ -129,7 +129,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
   }'
 ```
 
-#### Response (200 OK) {#response-200-ok-1}
+#### प्रतिक्रिया (200 OK) {#response-200-ok-1}
 
 ```json
 {
@@ -154,7 +154,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
 }
 ```
 
-#### Error: Analysis Expired (410) {#error-analysis-expired-410}
+#### त्रुटि: विश्लेषण की अवधि समाप्त (410) {#error-analysis-expired-410}
 
 Generate उस बैकग्राउंड-हटाई गई इमेज से काम करता है जिसे analyze ने `jobId` के लिए संग्रहीत किया था। संग्रहीत आउटपुट कुछ समय बाद साफ़ कर दिए जाते हैं, इसलिए यदि दोनों कॉलों के बीच बहुत अधिक समय बीत जाए, तो वह इमेज चली जाती है। उसी फ़ोटो के साथ analyze को फिर से कॉल करें और उसके द्वारा लौटाए गए `jobId` का उपयोग करें।
 
@@ -169,7 +169,7 @@ Generate उस बैकग्राउंड-हटाई गई इमेज 
 
 ---
 
-### Base Route {#base-route}
+### मूल रूट {#base-route}
 
 `POST /api/v1/tools/image/passport-photo`
 
@@ -181,7 +181,7 @@ Generate उस बैकग्राउंड-हटाई गई इमेज 
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `background-removal` और `face-detection` मॉडल बंडल का इंस्टॉल होना आवश्यक है।
 - Phase 1 AI चलाता है (फेस लैंडमार्क + बैकग्राउंड हटाना) और परिणामों को कैश करता है। Phase 2 शुद्ध Sharp इमेज हेरफेर है (तेज़, कोई AI आवश्यक नहीं)।

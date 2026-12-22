@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 6143236a87da
 ---
 
-# Protect PDF {#protect-pdf}
+# PDF beveiligen {#protect-pdf}
 
 Voeg wachtwoordbeveiliging toe aan een PDF met AES-256-versleuteling.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
@@ -22,7 +22,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 | userPassword | string | Ja | - | Wachtwoord dat vereist is om de PDF te openen (1-256 tekens) |
 | ownerPassword | string | Nee | Hetzelfde als `userPassword` | Eigenaarswachtwoord voor rechten (1-256 tekens) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Versleuteling gebruikt AES-256.
 - Als `ownerPassword` wordt weggelaten, krijgt het standaard dezelfde waarde als `userPassword`.

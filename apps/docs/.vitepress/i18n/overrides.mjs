@@ -127,6 +127,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'AI 友好的文档位于 <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "错误码",
+    "sidebar.page.conversionPresets": "转换预设",
     "sidebar.page.cli": "CLI",
   },
   "zh-TW": {
@@ -247,6 +248,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'AI 友善的文件可至 <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a> 取得',
     "sidebar.sec.errorCodes": "錯誤碼",
+    "sidebar.page.conversionPresets": "轉換預設",
     "sidebar.page.cli": "CLI",
   },
   ja: {
@@ -370,6 +372,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'AI に優しいドキュメントは <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a> で参照できます',
     "sidebar.sec.errorCodes": "エラーコード",
+    "sidebar.page.conversionPresets": "変換プリセット",
     "sidebar.page.cli": "CLI",
   },
   ko: {
@@ -491,6 +494,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'AI 친화적 문서: <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "오류 코드",
+    "sidebar.page.conversionPresets": "변환 프리셋",
     "sidebar.page.cli": "CLI",
   },
   es: {
@@ -614,6 +618,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'Documentación para IA disponible en <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Códigos de error",
+    "sidebar.page.conversionPresets": "Preajustes de conversión",
     "sidebar.page.cli": "CLI",
   },
   fr: {
@@ -736,6 +741,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'Documentation adaptée à l\'IA disponible sur <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Codes d'erreur",
+    "sidebar.page.conversionPresets": "Préréglages de conversion",
     "sidebar.page.cli": "CLI",
   },
   it: {
@@ -859,6 +865,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'Documentazione ottimizzata per l\'AI disponibile su <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Codici di errore",
+    "sidebar.page.conversionPresets": "Preset di conversione",
     "sidebar.page.cli": "CLI",
   },
   "pt-BR": {
@@ -981,6 +988,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'Documentação amigável para IA disponível em <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Códigos de erro",
+    "sidebar.page.conversionPresets": "Predefinições de Conversão",
     "sidebar.page.cli": "CLI",
   },
   de: {
@@ -1104,6 +1112,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'AI-freundliche Dokumentation verfügbar unter <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Fehlercodes",
+    "sidebar.page.conversionPresets": "Konvertierungs-Presets",
     "sidebar.page.cli": "CLI",
   },
   nl: {
@@ -1227,6 +1236,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'AI-vriendelijke documentatie beschikbaar op <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Foutcodes",
+    "sidebar.page.conversionPresets": "Conversiepresets",
     "sidebar.page.cli": "CLI",
   },
   sv: {
@@ -1349,6 +1359,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'AI-vänlig dokumentation finns på <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Felkoder",
+    "sidebar.page.conversionPresets": "Konverteringsförinställningar",
     "sidebar.page.cli": "CLI",
   },
   ru: {
@@ -1471,6 +1482,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'Документация для AI доступна по адресам <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Коды ошибок",
+    "sidebar.page.conversionPresets": "Пресеты конвертации",
     "sidebar.page.cli": "CLI",
   },
   pl: {
@@ -1593,6 +1605,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'Dokumentacja przyjazna dla AI dostępna pod adresem <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Kody błędów",
+    "sidebar.page.conversionPresets": "Ustawienia wstępne konwersji",
     "sidebar.page.cli": "CLI",
   },
   uk: {
@@ -1715,6 +1728,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'Документація, зручна для AI, доступна за адресами <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Коди помилок",
+    "sidebar.page.conversionPresets": "Пресети конвертації",
     "sidebar.page.cli": "CLI",
   },
   ar: {
@@ -1835,6 +1849,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'توثيق ملائم لـ AI متاح على <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "رموز الأخطاء",
+    "sidebar.page.conversionPresets": "إعدادات التحويل المسبقة",
     "sidebar.page.cli": "CLI",
   },
   tr: {
@@ -1957,6 +1972,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'AI dostu belgeler: <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Hata kodları",
+    "sidebar.page.conversionPresets": "Dönüştürme Ön Ayarları",
     "sidebar.page.cli": "CLI",
   },
   hi: {
@@ -2078,6 +2094,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'AI-अनुकूल दस्तावेज़ यहाँ उपलब्ध हैं: <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "त्रुटि कोड",
+    "sidebar.page.conversionPresets": "कन्वर्ज़न प्रीसेट",
     "sidebar.page.cli": "CLI",
   },
   vi: {
@@ -2199,6 +2216,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'Tài liệu thân thiện với AI có tại <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Mã lỗi",
+    "sidebar.page.conversionPresets": "Cấu hình chuyển đổi sẵn",
     "sidebar.page.cli": "CLI",
   },
   id: {
@@ -2321,6 +2339,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'Dokumentasi ramah AI tersedia di <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "Kode error",
+    "sidebar.page.conversionPresets": "Preset Konversi",
     "sidebar.page.cli": "CLI",
   },
   th: {
@@ -2442,6 +2461,7 @@ export const OVERRIDES = {
     "theme.footerCopyright":
       'เอกสารที่เป็นมิตรกับ AI อยู่ที่ <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
     "sidebar.sec.errorCodes": "รหัสข้อผิดพลาด",
+    "sidebar.page.conversionPresets": "พรีเซ็ตการแปลง",
     "sidebar.page.cli": "CLI",
   },
 };

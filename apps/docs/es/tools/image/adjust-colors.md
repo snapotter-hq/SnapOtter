@@ -9,15 +9,15 @@ i18n_output_hash: 44819c8d0152
 
 Herramienta integral de ajuste de color que combina brillo, contraste, exposición, saturación, temperatura, matiz, rotación de tono, niveles por canal y efectos de un clic (escala de grises, sepia, invertir) en un único endpoint.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/adjust-colors`
 
 Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | brightness | number | No | `0` | Ajuste de brillo (-100 a 100) |
 | contrast | number | No | `0` | Ajuste de contraste (-100 a 100) |
@@ -32,7 +32,7 @@ Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `s
 | blue | number | No | `100` | Nivel del canal azul (0 a 200, 100 = sin cambios) |
 | effect | string | No | `"none"` | Efecto de color: `none`, `grayscale`, `sepia`, `invert` |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
   -F 'settings={"temperature": 40, "saturation": -15, "contrast": 10, "effect": "sepia"}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/adjust-colors \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Todos los parámetros toman por defecto valores neutros, de modo que puedes ajustar solo lo que necesites.
 - Los ajustes se aplican en este orden: brillo, contraste, exposición, saturación/tono, temperatura/matiz, enfoque, canales, efectos.

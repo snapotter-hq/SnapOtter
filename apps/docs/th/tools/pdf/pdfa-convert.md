@@ -9,17 +9,17 @@ i18n_output_hash: 937598e2fa49
 
 แปลง PDF เป็นรูปแบบเก็บถาวร PDF/A-2 ซึ่งเหมาะสำหรับการเก็บรักษาระยะยาวและการปฏิบัติตามข้อกำหนดด้านกฎระเบียบ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdfa-convert`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF ไม่จำเป็นต้องมีฟิลด์ `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์การตั้งค่า อัปโหลดไฟล์ PDF ได้โดยตรง
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ผลลัพธ์เป็นไปตามมาตรฐาน PDF/A-2
 - PDF/A ฝังฟอนต์ทั้งหมดและไม่อนุญาตการอ้างอิงภายนอก ดังนั้นไฟล์ผลลัพธ์อาจมีขนาดใหญ่กว่าต้นฉบับ

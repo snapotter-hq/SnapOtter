@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: f92fccc3c770
 ---
 
-# Noise Removal {#noise-removal}
+# नॉइज़ रिमूवल {#noise-removal}
 
 Python sidecar (SCUNet मॉडल) का उपयोग करते हुए, मल्टी-टियर गुणवत्ता विकल्पों के साथ AI-संचालित शोर और ग्रेन हटाना।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/noise-removal`
 
@@ -17,19 +17,19 @@ Python sidecar (SCUNet मॉडल) का उपयोग करते हु�
 
 **Model bundle:** `upscale-enhance` (5-6 GB)
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | इमेज फ़ाइल (multipart) |
-| tier | string | No | `"balanced"` | गुणवत्ता टियर: `quick`, `balanced`, `quality`, `maximum` |
-| strength | number | No | `50` | डिनॉइज़िंग की तीव्रता (0-100) |
-| detailPreservation | number | No | `50` | कितना विवरण संरक्षित करना है (0-100)। उच्च मान अधिक टेक्स्चर बनाए रखते हैं |
-| colorNoise | number | No | `30` | रंग शोर घटाने की तीव्रता (0-100) |
-| format | string | No | `"original"` | आउटपुट प्रारूप: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | `90` | आउटपुट एन्कोडिंग गुणवत्ता (1-100) |
+| file | file | हाँ | - | इमेज फ़ाइल (multipart) |
+| tier | string | नहीं | `"balanced"` | गुणवत्ता टियर: `quick`, `balanced`, `quality`, `maximum` |
+| strength | number | नहीं | `50` | डिनॉइज़िंग की तीव्रता (0-100) |
+| detailPreservation | number | नहीं | `50` | कितना विवरण संरक्षित करना है (0-100)। उच्च मान अधिक टेक्स्चर बनाए रखते हैं |
+| colorNoise | number | नहीं | `30` | रंग शोर घटाने की तीव्रता (0-100) |
+| format | string | नहीं | `"original"` | आउटपुट प्रारूप: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | नहीं | `90` | आउटपुट एन्कोडिंग गुणवत्ता (1-100) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
@@ -37,9 +37,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
   -F 'settings={"tier":"quality","strength":60,"detailPreservation":70,"colorNoise":40}'
 ```
 
-## Response {#response}
+## प्रतिक्रिया {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### प्रारंभिक प्रतिक्रिया (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -48,14 +48,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### प्रगति (`/api/v1/jobs/{jobId}/progress` पर SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Denoising...","percent":65}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### अंतिम परिणाम (SSE के माध्यम से) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Denoising...","percent":65}
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `upscale-enhance` मॉडल बंडल का इंस्टॉल होना आवश्यक है (5-6 GB)।
 - गुणवत्ता टियर गति और गुणवत्ता के बीच अदला-बदली करते हैं: `quick` बुनियादी डिनॉइज़िंग के साथ सबसे तेज़ है, `maximum` सबसे गहन मल्टी-पास दृष्टिकोण का उपयोग करता है।

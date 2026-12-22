@@ -2,21 +2,21 @@
 description: "Đọc và ghi metadata tài liệu PDF."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: e00138b4c215
+i18n_output_hash: b3e23c4d49e0
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# Siêu dữ liệu PDF {#pdf-metadata}
 
 Đọc và cập nhật các trường metadata tài liệu PDF như tiêu đề, tác giả, chủ đề và từ khóa, hoặc xóa hoàn toàn metadata của tài liệu. Khi không cung cấp cài đặt nào, metadata hiện có được trả về mà không sửa đổi.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings` tùy chọn.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
@@ -29,7 +29,7 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một
 
 Tất cả các tham số đều tùy chọn. Các trường bị bỏ qua được giữ nguyên không thay đổi, trừ khi đặt `stripAll`.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Định dạng đầu vào được chấp nhận: `.pdf`.
 - Đây là một công cụ nhanh (đồng bộ) trả về kết quả trực tiếp.

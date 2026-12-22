@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 90a8bf132ea7
 ---
 
-# HTML to PDF {#html-to-pdf}
+# HTML'den PDF'e {#html-to-pdf}
 
 Bir HTML dosyasını biçimlendirilmiş bir PDF belgesine dönüştürün. Uzak kaynaklar (harici görüntüler, stil sayfaları, betikler) gizlilik için devre dışı bırakılmıştır.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/html-to-pdf`
 
 Bir HTML dosyası içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın yapılandırılabilir parametresi yoktur. Bir HTML dosyası yükleyin ve PDF'e dönüştürülecektir.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
   -F "file=@page.html"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 `202 Accepted` döndürür. İlerlemeyi `/api/v1/jobs/{jobId}/progress` adresinde SSE üzerinden izleyin.
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Kabul edilen giriş formatları: `.html`, `.htm`.
 - Uzak kaynaklar (URL'ler aracılığıyla başvurulan görüntüler, stil sayfaları, betikler) gizlilik ve güvenlik için getirilmez.

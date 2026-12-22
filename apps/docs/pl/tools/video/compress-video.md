@@ -2,21 +2,21 @@
 description: "Zmniejsz rozmiar pliku wideo z kontrolą jakości lub do docelowego rozmiaru pliku."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 510805067118
+i18n_output_hash: 3b0bf217c2e6
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# Kompresuj wideo {#compress-video}
 
 Zmniejsz rozmiar plików wideo za pomocą konfigurowalnej siły kompresji i opcjonalnego zmniejszenia rozdzielczości albo skompresuj do docelowego rozmiaru pliku, aby wynik zmieścił się w limicie przesyłania.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`. To jest endpoint asynchroniczny - zwraca `202 Accepted` natychmiast, a postęp jest przesyłany strumieniowo przez SSE pod `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Przyjmuje dane formularza multipart z plikiem wideo i polem JSON `settings`. To 
 | resolution | string | Nie | `"original"` | Rozdzielczość wyjściowa: `original`, `1080p`, `720p`, `480p` |
 | targetSizeKb | number | Nie | - | Docelowy rozmiar pliku w KB (1 KB = 1000 bajtów). Wymagane w trybie `targetSize` |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 Skompresuj z poziomem jakości i rozdzielczością:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Ustawienie wstępne `light` zachowuje jakość zbliżoną do oryginalnej. Ustawienie wstępne `strong` agresywnie zmniejsza rozmiar pliku kosztem wierności wizualnej.
 - Zmniejszenie rozdzielczości (np. z 4K do 720p) łączy się z kompresją, dając znaczną redukcję rozmiaru.

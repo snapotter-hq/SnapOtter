@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 191c847722a5
 ---
 
-# Extract ZIP {#extract-zip}
+# Giải nén ZIP {#extract-zip}
 
 Trích xuất tệp từ tệp lưu trữ ZIP một cách an toàn. Tệp lưu trữ chỉ chứa một tệp sẽ trả về trực tiếp tệp bên trong; tệp lưu trữ chứa nhiều tệp sẽ trả về một ZIP phẳng với nội dung đã trích xuất.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/extract-zip`
 
 Nhận dữ liệu multipart form với một tệp ZIP. Không cần trường settings.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số cấu hình. Tải lên một tệp `.zip` để trích xuất.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
   -F "file=@archive.zip"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Chỉ các tệp `.zip` được chấp nhận làm đầu vào.
 - Nếu tệp lưu trữ chứa một tệp duy nhất, tệp đó được trả về trực tiếp (không bọc trong ZIP).

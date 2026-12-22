@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 14ab51070e40
 ---
 
-# PDF to Image {#pdf-to-image}
+# PDF를 이미지로 {#pdf-to-image}
 
 PDF 페이지를 고품질 래스터 이미지로 변환합니다. 페이지 선택, 다양한 출력 형식, DPI 제어, 색상 모드를 지원합니다. 변환 전에 PDF를 검사할 수 있는 info 및 preview 하위 경로를 포함합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-image`
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"png"` | 출력 형식: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl` |
-| dpi | number | No | 150 | 렌더링 해상도(36에서 2400). DPI가 높을수록 더 크고 세밀한 이미지를 생성합니다. |
-| quality | number | No | 85 | 손실 형식의 출력 품질(1에서 100) |
-| colorMode | string | No | `"color"` | 색상 모드: `color`, `grayscale`, `bw` (흑백 임계값) |
-| pages | string | No | `"all"` | 페이지 선택: `all`, 단일 페이지(`3`), 범위(`1-5`), 또는 쉼표로 구분(`1,3,5-8`) |
+| format | string | 아니요 | `"png"` | 출력 형식: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl` |
+| dpi | number | 아니요 | 150 | 렌더링 해상도(36에서 2400). DPI가 높을수록 더 크고 세밀한 이미지를 생성합니다. |
+| quality | number | 아니요 | 85 | 손실 형식의 출력 품질(1에서 100) |
+| colorMode | string | 아니요 | `"color"` | 색상 모드: `color`, `grayscale`, `bw` (흑백 임계값) |
+| pages | string | 아니요 | `"all"` | 페이지 선택: `all`, 단일 페이지(`3`), 범위(`1-5`), 또는 쉼표로 구분(`1,3,5-8`) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
   -F 'settings={"format":"png","dpi":300,"pages":"1-3","colorMode":"color"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -61,20 +61,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## 정보 하위 라우트 {#info-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/info`
 
 페이지를 렌더링하지 않고 PDF의 페이지 수를 반환합니다.
 
-### Info Request {#info-request}
+### 정보 요청 {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
   -F "file=@document.pdf"
 ```
 
-### Info Response {#info-response}
+### 정보 응답 {#info-response}
 
 ```json
 {
@@ -82,20 +82,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
 }
 ```
 
-## Preview Sub-Route {#preview-sub-route}
+## 미리보기 하위 경로 {#preview-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/preview`
 
 모든 페이지의 저해상도 JPEG 썸네일을 base64 data URL로 반환합니다. 페이지 선택 UI를 구축하는 데 유용합니다.
 
-### Preview Request {#preview-request}
+### 미리보기 요청 {#preview-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
   -F "file=@document.pdf"
 ```
 
-### Preview Response {#preview-response}
+### 미리보기 응답 {#preview-response}
 
 ```json
 {
@@ -117,7 +117,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - MuPDF를 사용하여 PDF를 렌더링하므로 올바른 글꼴 렌더링과 벡터 그래픽을 갖춘 고충실도 출력을 제공합니다.
 - 비밀번호로 보호된 PDF는 지원되지 않으며 400 오류를 반환합니다.

@@ -2,7 +2,7 @@
 description: "以 AI 臉部偵測自動偵測並模糊影像中的臉部，用於隱私保護及符合 GDPR 的匿名化。"
 i18n_source_hash: b20c3adb62e6
 i18n_provenance: machine
-i18n_output_hash: 3ae4953f2078
+i18n_output_hash: ed69189f2f29
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 使用 AI 驅動的臉部偵測（MediaPipe）自動偵測並模糊影像中的臉部。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-faces`
 
@@ -18,15 +18,15 @@ i18n_hash_version: 2
 
 **模型套件：** `face-detection`（30-60 MB）
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 影像檔案（multipart） |
-| blurRadius | number | No | `30` | 套用於偵測到臉部的模糊半徑（1-100） |
-| sensitivity | number | No | `0.5` | 臉部偵測靈敏度（0-1）。較低的值以較高的信心偵測較少的臉部 |
+| file | file | 是 | - | 影像檔案（multipart） |
+| blurRadius | number | 否 | `30` | 套用於偵測到臉部的模糊半徑（1-100） |
+| sensitivity | number | 否 | `0.5` | 臉部偵測靈敏度（0-1）。較低的值以較高的信心偵測較少的臉部 |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
   -F 'settings={"blurRadius":40,"sensitivity":0.3}'
 ```
 
-## Response {#response}
+## 回應 {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 初始回應（202 Accepted） {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 進度（SSE 於 `/api/v1/jobs/{jobId}/progress`） {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 最終結果（透過 SSE） {#final-result-via-sse}
 
 ```json
 {
@@ -73,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 }
 ```
 
-### No Faces Detected {#no-faces-detected}
+### 未偵測到人臉 {#no-faces-detected}
 
 若未找到臉部，結果會包含一則警告：
 
@@ -88,7 +88,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 需要安裝 `face-detection` 模型套件（30-60 MB）。
 - 輸出格式會自動與輸入格式相符。

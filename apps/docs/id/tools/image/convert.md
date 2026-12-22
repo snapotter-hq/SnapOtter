@@ -2,7 +2,7 @@
 description: "Konversi gambar antar format termasuk format modern seperti AVIF, JXL, dan HEIC."
 i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: fe954ef83fce
+i18n_output_hash: 248a0b195784
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Konversi gambar antar format. Mendukung format web umum serta format khusus seperti HEIC, JXL, BMP, ICO, JP2, QOI, dan PSD.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/convert`
 

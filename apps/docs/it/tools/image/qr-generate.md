@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: e05c559949e1
 ---
 
-# QR Code Generator {#qr-code-generator}
+# Generatore codici QR {#qr-code-generator}
 
 Genera immagini di codici QR da testo o URL con dimensione configurabile, livello di correzione degli errori e colori personalizzati di primo piano e sfondo.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/qr-generate`
 
 Accetta un **corpo JSON** (non multipart). Non serve caricare alcun file.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Contenuto da codificare nel codice QR (da 1 a 7089 caratteri) |
+| text | string | Sì | - | Contenuto da codificare nel codice QR (da 1 a 7089 caratteri) |
 | size | number | No | `400` | Larghezza/altezza dell'immagine di output in pixel (da 100 a 10000) |
 | errorCorrection | string | No | `"M"` | Livello di correzione degli errori: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
 | foreground | string | No | `"#000000"` | Colore di primo piano/modulo del codice QR in esadecimale (`#RRGGBB`) |
 | background | string | No | `"#FFFFFF"` | Colore di sfondo del codice QR in esadecimale (`#RRGGBB`) |
 | logoDataUri | string | No | - | Immagine del logo come data URI (`data:image/png;base64,...` o `data:image/jpeg;base64,...`, max 700 KB). Centrata sul codice QR al 22% della dimensione del QR. Forza la correzione degli errori a `H` |
 
-### Error Correction Levels {#error-correction-levels}
+### Livelli di correzione degli errori {#error-correction-levels}
 
 | Level | Recovery | Use Case |
 |-------|----------|----------|
@@ -35,7 +35,7 @@ Accetta un **corpo JSON** (non multipart). Non serve caricare alcun file.
 | `Q` | ~25% | Adatto per codici stampati |
 | `H` | ~30% | Ideale per codici con logo in sovraimpressione |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
@@ -53,7 +53,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
   -d '{"text": "Hello World", "size": 300, "foreground": "#1a365d", "background": "#f7fafc"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Questo endpoint accetta JSON, non dati form multipart, poiché non serve caricare alcuna immagine.
 - L'output è sempre un'immagine PNG.

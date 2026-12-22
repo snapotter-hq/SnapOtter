@@ -2,7 +2,7 @@
 description: "Redimensionnement par découpe de coutures qui ajoute ou retire des pixels le long des chemins de faible importance afin de préserver le contenu clé et les visages."
 i18n_source_hash: 80f3a367ed3a
 i18n_provenance: machine
-i18n_output_hash: a50f3a9a7362
+i18n_output_hash: 9d8f2a48cb2d
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Redimensionnement par découpe de coutures qui retire ou ajoute intelligemment des pixels le long des chemins de moindre importance visuelle, préservant le contenu important et protégeant éventuellement les visages.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/content-aware-resize`
 
@@ -18,7 +18,7 @@ Redimensionnement par découpe de coutures qui retire ou ajoute intelligemment d
 
 **Bundle de modèle :** aucun requis pour le fonctionnement de base. La protection des visages utilise le bundle `face-detection` (30-60 Mo) si elle est activée.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
@@ -32,7 +32,7 @@ Redimensionnement par découpe de coutures qui retire ou ajoute intelligemment d
 
 Au moins l'un des paramètres `width`, `height` ou `square` doit être spécifié.
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/content-aware-resize \
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/content-aware-resize \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Utilise la bibliothèque de découpe de coutures `caire` pour le redimensionnement adapté au contenu.
 - Réduit en retirant des coutures ou agrandit en en insérant. Chaque côté peut atteindre au plus le double de sa taille d'origine.

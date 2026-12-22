@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 405b1598f6c3
 ---
 
-# Split CSV {#split-csv}
+# 分割 CSV {#split-csv}
 
 依列數將大型 CSV 或 TSV 檔案分割為較小的檔案。回傳包含各部分的 ZIP 壓縮檔。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/split-csv`
 
 接受包含 CSV 檔案及 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| rowsPerFile | integer | No | `1000` | 每個輸出檔案的資料列數（1-1,000,000） |
-| keepHeader | boolean | No | `true` | 在每個輸出檔案中重複標頭列 |
+| rowsPerFile | integer | 否 | `1000` | 每個輸出檔案的資料列數（1-1,000,000） |
+| keepHeader | boolean | 否 | `true` | 在每個輸出檔案中重複標頭列 |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
   -F 'settings={"rowsPerFile": 500, "keepHeader": true}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 輸出一律為包含分割後 CSV 各部分的 ZIP 壓縮檔，並依序命名（例如 `part-1.csv`、`part-2.csv`）。
 - 當 `keepHeader` 為 `true` 時，每個部分都會包含原始標頭列，因此每個檔案都能獨立使用。

@@ -9,19 +9,19 @@ i18n_output_hash: b9a115201af2
 
 Konvertera en EPUB-e-bok till PDF, Word (DOCX), HTML eller Markdown. Fjärresurser inuti boken hämtas inte.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/epub-convert`
 
 Tar emot multipart-formulärdata med en EPUB-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Utdataformat: `pdf`, `docx`, `html`, `md` |
+| format | string | Ja | - | Utdataformat: `pdf`, `docx`, `html`, `md` |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
   -F 'settings={"format": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 Returnerar `202 Accepted`. Följ förloppet via SSE på `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Returnerar `202 Accepted`. Följ förloppet via SSE på `/api/v1/jobs/{jobId}/pr
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkänt indataformat: `.epub`.
 - Fjärresurser som är inbäddade i EPUB:en (externa bilder, teckensnitt) hämtas inte av säkerhetsskäl.

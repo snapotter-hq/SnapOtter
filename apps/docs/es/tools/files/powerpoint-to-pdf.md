@@ -9,17 +9,17 @@ i18n_output_hash: 2d2670bdbf25
 
 Convierte presentaciones de PowerPoint u OpenDocument a PDF, con una diapositiva por página.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/powerpoint-to-pdf`
 
 Acepta datos de formulario multipart con un archivo PowerPoint/ODP.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 Esta herramienta no tiene parámetros configurables. Sube una presentación y se convertirá a PDF.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/powerpoint-to-pdf \
   -F "file=@slides.pptx"
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 Devuelve `202 Accepted`. Sigue el progreso mediante SSE en `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Devuelve `202 Accepted`. Sigue el progreso mediante SSE en `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formatos de entrada aceptados: `.pptx`, `.ppt`, `.odp`.
 - Cada diapositiva se convierte en una página del PDF.

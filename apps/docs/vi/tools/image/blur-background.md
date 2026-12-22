@@ -2,29 +2,29 @@
 description: "Làm mờ nền trong khi giữ chủ thể sắc nét bằng AI."
 i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 134b4a605809
+i18n_output_hash: eaa5d6f604e9
 i18n_hash_version: 2
 ---
 
-# Blur Background {#blur-background}
+# Làm mờ nền {#blur-background}
 
 Làm mờ nền của một hình ảnh trong khi giữ chủ thể sắc nét. Mô hình AI tách chủ thể, làm mờ nền gốc và ghép chủ thể sắc nét lên trên.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-background`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp hình ảnh và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| intensity | integer | No | `50` | Cường độ làm mờ (1-100) |
-| feather | integer | No | `0` | Bán kính làm mờ viền (0-20) |
-| format | string | No | `"png"` | Định dạng đầu ra: `png` hoặc `webp` |
+| intensity | integer | Không | `50` | Cường độ làm mờ (1-100) |
+| feather | integer | Không | `0` | Bán kính làm mờ viền (0-20) |
+| format | string | Không | `"png"` | Định dạng đầu ra: `png` hoặc `webp` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
   -F 'settings={"intensity": 75, "feather": 3}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
 
 Theo dõi tiến trình qua SSE tại `GET /api/v1/jobs/{jobId}/progress`. Khi công việc hoàn tất, luồng SSE phát ra một sự kiện `completed` với URL tải xuống.
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Đây là một công cụ dựa trên AI trả về `202 Accepted` và xử lý bất đồng bộ. Kết nối tới endpoint SSE để nhận cập nhật tiến trình và kết quả cuối cùng.
 - Yêu cầu cài đặt gói tính năng **background-removal**. Trả về `409` nếu gói không có sẵn.

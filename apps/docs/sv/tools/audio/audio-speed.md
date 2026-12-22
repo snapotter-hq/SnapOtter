@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 85363372dd2b
 ---
 
-# Audio Speed {#audio-speed}
+# Ljudhastighet {#audio-speed}
 
 Snabba upp eller sakta ner ljuduppspelning genom att tillämpa en hastighetsmultiplikator.
 

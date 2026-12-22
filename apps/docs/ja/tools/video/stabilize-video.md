@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 1ec1838c9e4c
 ---
 
-# Stabilize Video {#stabilize-video}
+# 動画手ブレ補正 {#stabilize-video}
 
 FFmpeg の 2パス vidstab 手ブレ補正を使用して、手持ち撮影映像のカメラの揺れを低減します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。これは非同期エンドポイントで、即座に `202 Accepted` を返し、進捗は `GET /api/v1/jobs/{jobId}/progress` の SSE でストリーミングされます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| smoothing | integer | No | `15` | スムージングウィンドウのサイズ（フレーム単位、5-60）。値が大きいほど動きが滑らかになります |
+| smoothing | integer | いいえ | `15` | スムージングウィンドウのサイズ（フレーム単位、5-60）。値が大きいほど動きが滑らかになります |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 手ブレ補正は2パス処理です。1パス目でカメラの動きを解析し、2パス目で補正を適用します。これにはシングルパスのツールのおよそ2倍の時間がかかります。
 - スムージングの値が高いほど揺れは多く除去されますが、端にわずかなズームクロップが生じる場合があります。

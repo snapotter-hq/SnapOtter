@@ -2,7 +2,7 @@
 description: "Verklein of vergroot afbeeldingen op pixels, percentage, fysieke afmeting bij een gekozen DPI of met fit-modi."
 i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: 2c3e7681fb80
+i18n_output_hash: cfb53a0d2445
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Pas de grootte van afbeeldingen aan door exacte pixelafmetingen op te geven, een fysieke afmeting in centimeters, millimeters of inches bij een gekozen DPI, een percentageschaalfactor of een fit-modus die bepaalt hoe de afbeelding zich aanpast aan de doelafmetingen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/resize`
 
@@ -32,7 +32,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON `settings`
 
 Ten minste een van `width`, `height`, `percentage` of `preset` moet worden opgegeven. Een preset bepaalt de grootte, dus stuur die niet mee met `width`, `height` of `percentage`.
 
-### Fit Modes {#fit-modes}
+### Aanpassingsmodi {#fit-modes}
 
 - **contain** - Pas de grootte aan zodat deze binnen de afmetingen past, met behoud van de beeldverhouding (kan lege ruimte overlaten)
 - **cover** - Pas de grootte aan zodat de afmetingen worden gevuld, met behoud van de beeldverhouding (kan bijsnijden)
@@ -62,7 +62,7 @@ De fysieke modus past de limiet van 16383 pixels per zijde en het totale pixelpl
 
 Een fysieke afmeting kan niet worden gecombineerd met `percentage` of `preset`. Ze wordt ook geweigerd voor geanimeerde APNG's, TIFF's met meerdere pagina's en uitvoerformaten die geen dichtheidstag kunnen opslaan (WebP, GIF, AVIF, JXL). Converteer het bestand eerst naar PNG, JPEG of TIFF, of pas de grootte aan op pixels.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \
@@ -89,7 +89,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -100,7 +100,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - De maximale afmeting is 16383 pixels op beide assen (limiet van Sharp/libvips).
 - Het uitvoerformaat komt overeen met het invoerformaat. HEIC-, RAW-, PSD- en SVG-invoer wordt automatisch gedecodeerd voordat deze wordt verwerkt.

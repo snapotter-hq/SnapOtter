@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 3280dff80b5e
 ---
 
-# Merge Videos {#merge-videos}
+# 動画結合 {#merge-videos}
 
 複数の動画クリップを単一の MP4 ファイルに結合します。すべての入力は、最初の動画の解像度と 30 fps に正規化されます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/merge-videos`
 
 2つ以上の動画ファイルを含む multipart フォームデータを受け付けます。これは非同期エンドポイントで、即座に `202 Accepted` を返し、進捗は `GET /api/v1/jobs/{jobId}/progress` の SSE でストリーミングされます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定パラメータはありません。2〜10 個の動画ファイルを複数の `file` パートとしてアップロードします。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
   -F "file=@outro.mp4"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - クリップはアップロードされた順に連結されます。
 - すべてのクリップは、最初のクリップの解像度、フレームレート（30 fps）、コーデック（H.264）に合わせて再エンコードされます。一致しない入力は自動的に正規化されます。

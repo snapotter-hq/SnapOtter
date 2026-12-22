@@ -2,7 +2,7 @@
 description: "Leggi e scrivi i metadati di un documento PDF."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: 33b7e1b62f73
+i18n_output_hash: 541c7fd65578
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 Leggi e aggiorna i campi dei metadati di un documento PDF come titolo, autore, oggetto e parole chiave, oppure rimuovi del tutto i metadati del documento. Quando non vengono fornite impostazioni, i metadati esistenti vengono restituiti senza modifiche.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 Accetta dati di form multipart con un file PDF e un campo JSON opzionale `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | title | string | No | - | Titolo del documento (max 500 caratteri) |
 | author | string | No | - | Autore del documento (max 500 caratteri) |
@@ -29,7 +29,7 @@ Accetta dati di form multipart con un file PDF e un campo JSON opzionale `settin
 
 Tutti i parametri sono opzionali. I campi omessi restano invariati, a meno che non sia impostato `stripAll`.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formato di input accettato: `.pdf`.
 - Questo è uno strumento veloce (sincrono) che restituisce direttamente il risultato.

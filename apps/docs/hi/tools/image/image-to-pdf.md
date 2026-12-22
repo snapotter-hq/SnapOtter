@@ -5,19 +5,19 @@ i18n_provenance: human
 i18n_output_hash: 4d0942ce13f6
 ---
 
-# Image to PDF {#image-to-pdf}
+# इमेज से PDF {#image-to-pdf}
 
 एक या अधिक छवियों को एक PDF दस्तावेज़ में संयोजित करें। कई page size, orientation, margins और गुणवत्ता समायोजन के माध्यम से वैकल्पिक फ़ाइल आकार लक्ष्यीकरण का समर्थन करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/image-to-pdf`
 
 एक या अधिक image फ़ाइलों और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | pageSize | string | नहीं | `"A4"` | Page size: `A4`, `Letter`, `A3`, `A5` |
 | orientation | string | नहीं | `"portrait"` | Page orientation: `portrait` या `landscape` |
@@ -25,16 +25,16 @@ i18n_output_hash: 4d0942ce13f6
 | targetSize | object | नहीं | - | लक्ष्य फ़ाइल आकार बाधा (नीचे देखें) |
 | collate | boolean | नहीं | `true` | सभी छवियों को एक PDF में संयोजित करें। यदि `false`, तो प्रति छवि एक PDF बनाता है। |
 
-### Target Size Object {#target-size-object}
+### लक्ष्य आकार ऑब्जेक्ट {#target-size-object}
 
-| Field | Type | Required | Description |
+| फ़ील्ड | प्रकार | आवश्यक | विवरण |
 |-------|------|----------|-------------|
 | value | number | हाँ | लक्ष्य आकार मान |
 | unit | string | हाँ | इकाई: `KB` या `MB` |
 
 न्यूनतम लक्ष्य आकार 50 KB है।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 बुनियादी multi-image PDF:
 
@@ -67,7 +67,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
   -F 'settings={"collate": false}'
 ```
 
-## Example Response (Collated) {#example-response-collated}
+## प्रतिक्रिया का उदाहरण (कोलेट के साथ) {#example-response-collated}
 
 ```json
 {
@@ -79,7 +79,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
 }
 ```
 
-## Example Response (Non-Collated) {#example-response-non-collated}
+## प्रतिक्रिया का उदाहरण (बिना कोलेट) {#example-response-non-collated}
 
 ```json
 {
@@ -92,7 +92,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
 }
 ```
 
-## Example Response (With Target Size) {#example-response-with-target-size}
+## प्रतिक्रिया का उदाहरण (लक्ष्य आकार के साथ) {#example-response-with-target-size}
 
 ```json
 {
@@ -109,7 +109,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-to-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - छवियाँ पृष्ठ पर केंद्रित होती हैं और aspect ratio संरक्षित करते हुए margins के भीतर फ़िट होने के लिए स्केल की जाती हैं। छवियाँ कभी बड़ी नहीं की जातीं।
 - जब `collate` `false` हो, तो प्रत्येक छवि एक अलग PDF फ़ाइल बन जाती है, और डाउनलोड एक ZIP archive होता है जिसमें सभी PDFs होते हैं।

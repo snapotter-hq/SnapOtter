@@ -2,7 +2,7 @@
 description: "Sắp xếp nhiều trang PDF trên mỗi tờ (2-up, 4-up, v.v.)."
 i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: fb4251f454fa
+i18n_output_hash: b76d068fa052
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Sắp xếp nhiều trang trên mỗi tờ để tiết kiệm giấy khi in, chẳng hạn như bố cục 2-up hoặc 4-up.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/nup-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một
 | border | boolean | Không | `true` | Vẽ đường viền quanh mỗi trang. Đặt thành `false` để in mà không có các đường giữa các trang |
 | margin | number | Không | `0` | Khoảng trống quanh mỗi trang đã sắp xếp, tính bằng point (0-72). `0` giữ bố cục mặc định |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
   -F 'settings={"perSheet": 4}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Các trang được sắp xếp theo thứ tự đọc (trái sang phải, trên xuống dưới).
 - Kích thước trang đầu ra khớp với bản gốc; các trang riêng lẻ được thu nhỏ để vừa với lưới.

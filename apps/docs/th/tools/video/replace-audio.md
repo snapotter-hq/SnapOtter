@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: b4c67b682f10
 ---
 
-# Replace Audio {#replace-audio}
+# แทนที่เสียง {#replace-audio}
 
 สลับแทร็กเสียงของวิดีโอด้วยไฟล์เสียง อัปโหลดทั้งไฟล์วิดีโอและไฟล์เสียง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 รับข้อมูลแบบ multipart form พร้อมสองไฟล์พอดี: ไฟล์วิดีโอตามด้วยไฟล์เสียง
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์การตั้งค่า อัปโหลดไฟล์วิดีโอและไฟล์เสียงเป็นสองส่วน `file`
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต้องอัปโหลดสองไฟล์พอดี: ไฟล์แรกต้องเป็นวิดีโอ ไฟล์ที่สองต้องเป็นไฟล์เสียง
 - หากไฟล์เสียงยาวกว่าวิดีโอ จะถูกตัดให้ตรงกับระยะเวลาของวิดีโอ หากสั้นกว่า วิดีโอส่วนที่เหลือจะเล่นแบบเงียบ

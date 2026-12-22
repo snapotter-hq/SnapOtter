@@ -1,7 +1,7 @@
 ---
 i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: 699aa2fad3f8
+i18n_output_hash: 5ebe49ca962e
 i18n_hash_version: 2
 ---
 # कम-संसाधन वाले सेटअप {#low-resource-setups}
@@ -84,7 +84,7 @@ Pi-स्तर की मशीनों के लिए नोट्स:
 
 सभी सीमाएँ environment variables हैं, जिनका पूरा वर्णन [Configuration](/hi/guide/configuration) में है। `0` का मतलब है असीमित या auto। छोटे hardware पर जो मायने रखते हैं:
 
-| Variable | छोटे बॉक्स के लिए सुझाव | यह किसे बचाता है |
+| वेरिएबल | छोटे बॉक्स के लिए सुझाव | यह किसे बचाता है |
 |---|---|---|
 | [`CONCURRENT_JOBS`](/hi/guide/configuration#env-concurrent-jobs) | `1` | कितने jobs समानांतर चलते हैं। Auto-detect CPU cores में से एक घटाकर चुनता है, जो बड़ी मशीनों पर ठीक है और मेमोरी दबाव में 2-core बॉक्स पर ज़रूरत से ज़्यादा उतावला। |
 | [`MAX_WORKER_THREADS`](/hi/guide/configuration#env-max-worker-threads) | `2` | Image-processing thread pool। |

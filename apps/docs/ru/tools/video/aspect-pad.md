@@ -2,21 +2,21 @@
 description: "Подгонка видео под социальное соотношение сторон с помощью сплошных полос, размытой заливки или обрезки."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: e47fa648ed53
+i18n_output_hash: fceef70dcbd3
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# Поля по соотношению {#aspect-pad}
 
 Впишите видео в целевое соотношение сторон. Инструмент может добавить сплошные полосы, заполнить лишнее пространство размытой копией видео или обрезать кадр до целевой формы.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 Принимает данные multipart form с видеофайлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Если источник уже соответствует целевому соотношению, полос добавлять не нужно, и вывод сохраняет размеры источника.
 - Используйте `9:16` для вертикальных/портретных форматов социальных сетей (TikTok, Reels, Shorts) и `4:5` для публикаций в ленте Instagram, которые дают больше вертикального пространства, чем 1:1, но без высоты полного Reel.

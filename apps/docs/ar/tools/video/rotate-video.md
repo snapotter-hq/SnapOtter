@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 11992779aecb
 ---
 
-# Rotate Video {#rotate-video}
+# تدوير الفيديو {#rotate-video}
 
 تدوير الفيديو بمقدار 90 أو 180 أو 270 درجة، أو قلبه أفقياً أو رأسياً.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| transform | string | Yes | - | التحويل المطلوب تطبيقه: `cw90` أو `ccw90` أو `180` أو `hflip` أو `vflip` |
+| transform | string | نعم | - | التحويل المطلوب تطبيقه: `cw90` أو `ccw90` أو `180` أو `hflip` أو `vflip` |
 
-### Transform Values {#transform-values}
+### قيم التحويل {#transform-values}
 
 - **cw90** - التدوير 90 درجة باتجاه عقارب الساعة
 - **ccw90** - التدوير 90 درجة عكس عقارب الساعة
@@ -29,7 +29,7 @@ i18n_output_hash: 11992779aecb
 - **hflip** - القلب أفقياً (انعكاس مرآوي)
 - **vflip** - القلب رأسياً
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يؤدي التدوير بمقدار 90 أو 270 درجة إلى تبديل عرض الفيديو وارتفاعه.
 - لا تغير عمليات القلب (hflip وvflip) أبعاد الفيديو.

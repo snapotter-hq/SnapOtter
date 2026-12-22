@@ -2,25 +2,25 @@
 description: "Ritaglia una sezione da un file audio specificando l'ora di inizio e di fine."
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: 7ddbc1df21b9
+i18n_output_hash: 1a87e87f60ac
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# Taglia Audio {#trim-audio}
 
 Ritaglia una sezione da un file audio. Puoi mantenere la parte tra un'ora di inizio e una di fine, oppure tagliare una quantità fissa all'inizio e alla fine.
 
 Nell'app i campi dell'ora accettano secondi semplici (`90`), `MM:SS` (`1:30`) o `HH:MM:SS` (`1:02:03.5`). L'API accetta i secondi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 Accetta dati form multipart con un file audio e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | mode | string | No | `range` | `range` mantiene da `startS` a `endS`. `ends` rimuove `cutStartS` dall'inizio e `cutEndS` dalla fine |
 | startS | number | No | `0` | Modalità range: ora di inizio in secondi (minimo 0) |
@@ -28,7 +28,7 @@ Accetta dati form multipart con un file audio e un campo JSON `settings`.
 | cutStartS | number | No | `0` | Modalità ends: secondi da rimuovere dall'inizio |
 | cutEndS | number | No | `0` | Modalità ends: secondi da rimuovere dalla fine |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Gli orari sono specificati in secondi e possono includere decimali (ad esempio `10.5`).
 - In modalità range, `endS` deve essere maggiore di `startS`. Se `endS` supera la durata dell'audio, il file viene ritagliato fino alla fine.

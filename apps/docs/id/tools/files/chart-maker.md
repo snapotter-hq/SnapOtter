@@ -2,30 +2,30 @@
 description: "Buat grafik batang, garis, atau lingkaran dari data CSV atau JSON."
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: c26c42ca5a98
+i18n_output_hash: 4fb4d9699f7e
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# Pembuat Grafik {#chart-maker}
 
 Buat grafik batang, garis, atau lingkaran dari data CSV atau JSON. Mengembalikan gambar PNG dari grafik yang dirender.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 Menerima multipart form data berisi file CSV atau JSON dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| kind | string | No | `"bar"` | Jenis grafik: `bar`, `line`, `pie` |
-| title | string | No | - | Judul grafik (maks 120 karakter) |
-| width | integer | No | `960` | Lebar grafik dalam piksel (320-2048) |
-| height | integer | No | `540` | Tinggi grafik dalam piksel (240-1536) |
+| kind | string | Tidak | `"bar"` | Jenis grafik: `bar`, `line`, `pie` |
+| title | string | Tidak | - | Judul grafik (maks 120 karakter) |
+| width | integer | Tidak | `960` | Lebar grafik dalam piksel (320-2048) |
+| height | integer | Tidak | `540` | Tinggi grafik dalam piksel (240-1536) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Unggah file `.csv` atau `.json`. Format data dibaca dari isi file, sehingga file CSV bernama `.json` tetap diuraikan.
 - Kolom nilai adalah kolom paling kanan yang berisi angka di lebih dari separuh barisnya. Kolom paling kanan yang berisi nilai negatif dilewati, karena nilai diagram tidak boleh negatif.

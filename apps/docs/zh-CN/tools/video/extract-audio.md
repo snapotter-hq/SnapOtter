@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 9529adf6332c
 ---
 
-# Extract Audio {#extract-audio}
+# 提取音频 {#extract-audio}
 
 从视频文件中提取音轨，并保存为 MP3、WAV、M4A 或 OGG。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-audio`
 
 接受包含视频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | 输出音频格式：`mp3`、`wav`、`m4a`、`ogg` |
+| format | string | 否 | `"mp3"` | 输出音频格式：`mp3`、`wav`、`m4a`、`ogg` |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
   -F 'settings={"format": "mp3"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 如果视频没有音轨，请求将返回 400 错误。
 - MP3 是有损格式，但兼容性广泛。WAV 是无损格式，但体积大。M4A（AAC）在质量与大小之间取得良好平衡。OGG 可用于开放编解码器工作流。

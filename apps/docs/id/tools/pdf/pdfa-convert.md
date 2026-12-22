@@ -9,17 +9,17 @@ i18n_output_hash: e383a7d5863f
 
 Konversi PDF menjadi format arsip PDF/A-2, cocok untuk pengarsipan jangka panjang dan kepatuhan regulasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdfa-convert`
 
 Menerima data form multipart berisi file PDF. Tidak diperlukan field `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter pengaturan. Unggah file PDF secara langsung.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdfa-convert \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Output sesuai dengan standar PDF/A-2.
 - PDF/A menyematkan semua font dan melarang referensi eksternal, sehingga file output mungkin lebih besar dari aslinya.

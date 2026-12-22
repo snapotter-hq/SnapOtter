@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 965c1f42a400
 ---
 
-# Rotate PDF {#rotate-pdf}
+# PDF 회전 {#rotate-pdf}
 
 지정한 각도로 PDF의 전체 또는 선택한 페이지를 회전합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/rotate-pdf`
 
 PDF 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| angle | integer | No | `90` | 회전 각도: `90`, `180`, 또는 `270` |
-| range | string | No | `"1-z"` | qpdf 문법의 페이지 범위, 예: `"1-5,8"` (`"1-z"` = 모든 페이지) |
+| angle | integer | 아니요 | `90` | 회전 각도: `90`, `180`, 또는 `270` |
+| range | string | 아니요 | `"1-z"` | qpdf 문법의 페이지 범위, 예: `"1-5,8"` (`"1-z"` = 모든 페이지) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
   -F 'settings={"angle": 90, "range": "1-3"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 회전은 시계 방향입니다.
 - 페이지 범위는 qpdf 문법을 사용합니다: 1페이지부터 5페이지까지는 `1-5`, 마지막 페이지는 `z`, 그리고 쉼표로 범위를 결합합니다.

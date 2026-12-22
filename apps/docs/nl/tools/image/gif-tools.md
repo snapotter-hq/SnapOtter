@@ -2,14 +2,14 @@
 description: "Vergroot/verklein, optimaliseer, wijzig de snelheid, keer om, roteer en extraheer frames uit geanimeerde GIF's in één enkel hulpmiddel."
 i18n_source_hash: 1b2831fe24f0
 i18n_provenance: human
-i18n_output_hash: 584b8c599d03
+i18n_output_hash: 8305b88822d6
 ---
 
 # GIF-tools {#gif-tools}
 
 Vergroot/verklein, optimaliseer, wijzig de snelheid, keer om, extraheer frames en roteer geanimeerde GIF's. Biedt meerdere bewerkingsmodi in één enkel hulpmiddel.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/gif-tools`
 

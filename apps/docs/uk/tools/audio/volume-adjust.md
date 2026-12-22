@@ -9,19 +9,19 @@ i18n_output_hash: 049567a2ea1e
 
 Збільшення або зменшення гучності аудіофайлу шляхом застосування фіксованого підсилення в децибелах.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/audio/volume-adjust`
 
 Приймає дані форми multipart з аудіофайлом та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| gainDb | number | No | `3` | Регулювання гучності в децибелах (від -30 до 30) |
+| gainDb | number | Ні | `3` | Регулювання гучності в децибелах (від -30 до 30) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
   -F 'settings={"gainDb": 6}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Додатні значення збільшують гучність; від'ємні значення зменшують її.
 - Великі додатні підсилення можуть спричинити кліпінг. Використовуйте normalize-audio для безпечного за гучністю вирівнювання.

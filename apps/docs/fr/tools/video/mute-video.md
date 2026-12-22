@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 5c222cea7c4a
 ---
 
-# Mute Video {#mute-video}
+# Couper le son {#mute-video}
 
 Supprime la piste audio d'une vidéo, ne laissant que le flux visuel.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 Accepte des données de formulaire multipart avec un fichier vidéo. Cet outil n'a aucun réglage configurable.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 Cet outil n'a aucun paramètre. Il supprime la piste audio de la vidéo téléversée.
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Le flux vidéo est copié sans réencodage, il n'y a donc aucune perte de qualité.
 - Si la vidéo d'entrée n'a pas de piste audio, le fichier est renvoyé inchangé.

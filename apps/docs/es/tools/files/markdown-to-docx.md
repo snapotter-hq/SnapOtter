@@ -9,7 +9,7 @@ i18n_output_hash: d5d9e8c43f7a
 
 Convierte un archivo Markdown en un documento de Word (DOCX), conservando encabezados, listas, bloques de código y otros formatos.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 

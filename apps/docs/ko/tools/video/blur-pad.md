@@ -2,28 +2,28 @@
 description: "비디오의 흐린 복사본으로 막대를 채웁니다."
 i18n_source_hash: e63392321f5e
 i18n_provenance: machine
-i18n_output_hash: 3f45b6bddc1d
+i18n_output_hash: 2e60b222b384
 i18n_hash_version: 2
 ---
 
-# Blur Pad {#blur-pad}
+# 블러 패딩 {#blur-pad}
 
 패딩 영역을 단색 막대 대신 흐리게 처리하고 크기를 조정한 비디오 복사본으로 채워 비디오를 목표 화면비에 맞춥니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/blur-pad`
 
 비디오 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"16:9"` | 목표 화면비: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
-| blur | number | No | `20` | 배경의 가우시안 흐림 sigma(2-50) |
+| target | string | 아니요 | `"16:9"` | 목표 화면비: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
+| blur | number | 아니요 | `20` | 배경의 가우시안 흐림 sigma(2-50) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
   -F 'settings={"target": "16:9", "blur": 30}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 흐림 값이 높을수록 더 부드럽고 추상적인 배경을 생성합니다. 값이 낮을수록 더 많은 디테일이 보입니다.
 - 원본이 이미 목표 비율과 일치하면 채울 막대가 없으며 출력은 원본 크기를 유지합니다.

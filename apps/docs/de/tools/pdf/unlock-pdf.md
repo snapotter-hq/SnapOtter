@@ -9,19 +9,19 @@ i18n_output_hash: a36f8a5bc0e0
 
 Entfernen Sie den Passwortschutz von einer verschlüsselten PDF, indem Sie das korrekte Passwort angeben.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | password | string | Ja | - | Passwort zum Entschlüsseln der PDF (1-256 Zeichen) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Das korrekte Passwort muss angegeben werden; ein falsches Passwort gibt einen 400-Fehler zurück.
 - Zum Entschlüsseln funktioniert entweder das Benutzerpasswort oder das Besitzerpasswort.

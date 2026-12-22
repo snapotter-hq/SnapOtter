@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 28bb8bd4b45a
 ---
 
-# Silence Removal {#silence-removal}
+# Hapus Keheningan {#silence-removal}
 
 Deteksi dan hapus bagian hening dari file audio berdasarkan ambang batas dan durasi minimum yang dapat dikonfigurasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
 Menerima multipart form data berisi file audio dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| thresholdDb | number | No | `-50` | Ambang batas hening dalam dB (-80 hingga -20). Audio di bawah level ini dianggap hening. |
-| minSilenceS | number | No | `0.5` | Durasi hening minimum dalam detik untuk dihapus (0.1 hingga 5) |
+| thresholdDb | number | Tidak | `-50` | Ambang batas hening dalam dB (-80 hingga -20). Audio di bawah level ini dianggap hening. |
+| minSilenceS | number | Tidak | `0.5` | Durasi hening minimum dalam detik untuk dihapus (0.1 hingga 5) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Ambang batas yang lebih tinggi (kurang negatif) lebih agresif dan menghapus bagian yang lebih pelan serta hening sesungguhnya.
 - Naikkan `minSilenceS` agar hanya jeda yang lebih panjang yang dihapus sementara jeda alami yang singkat tetap dipertahankan.

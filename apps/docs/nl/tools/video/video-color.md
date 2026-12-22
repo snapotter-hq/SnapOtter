@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 85019e556fa6
 ---
 
-# Video Color {#video-color}
+# Videokleur {#video-color}
 
 Pas de helderheid, het contrast, de verzadiging en de gammacorrectie van een video aan.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
@@ -24,7 +24,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 | saturation | number | Nee | `1` | Verzadigingsvermenigvuldiger (0-3). Zet op 0 voor grijstinten |
 | gamma | number | Nee | `1` | Gammacorrectie (0.1-10) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Alle waarden op hun standaardinstelling (brightness 0, contrast 1, saturation 1, gamma 1) geven geen wijziging.
 - Het instellen van saturation op `0` zet de video om naar grijstinten.

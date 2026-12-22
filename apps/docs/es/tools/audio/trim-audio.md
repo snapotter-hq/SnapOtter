@@ -2,7 +2,7 @@
 description: "Recorta una sección de un archivo de audio especificando los tiempos de inicio y fin."
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: ad437b26de11
+i18n_output_hash: 2a88878986d3
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ Recorta una sección de un archivo de audio. Puedes conservar la parte comprendi
 
 En la aplicación, los campos de tiempo aceptan segundos simples (`90`), `MM:SS` (`1:30`) o `HH:MM:SS` (`1:02:03.5`). La API recibe segundos.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 

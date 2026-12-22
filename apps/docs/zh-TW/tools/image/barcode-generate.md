@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 58e94499f352
 ---
 
-# Barcode Generator {#barcode-generator}
+# 條碼產生器 {#barcode-generator}
 
 從文字輸入產生條碼影像。支援 Code 128、EAN-13、UPC-A、Code 39、ITF-14 及 Data Matrix 格式。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-generate`
 
 接受 `application/json` 主體（非 multipart）。條碼由提供的文字產生，而非上傳的檔案。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | 要編碼於條碼中的文字。沒有固定長度上限；每種格式都會拒絕其無法容納的文字。 |
-| type | string | No | `"code128"` | 條碼格式：`code128`、`ean13`、`upca`、`code39`、`itf14`、`datamatrix` |
-| scale | integer | No | `3` | 影像縮放係數（1-8） |
-| includeText | boolean | No | `true` | 是否在條碼下方算繪文字 |
+| text | string | 是 | - | 要編碼於條碼中的文字。沒有固定長度上限；每種格式都會拒絕其無法容納的文字。 |
+| type | string | 否 | `"code128"` | 條碼格式：`code128`、`ean13`、`upca`、`code39`、`itf14`、`datamatrix` |
+| scale | integer | 否 | `3` | 影像縮放係數（1-8） |
+| includeText | boolean | 否 | `true` | 是否在條碼下方算繪文字 |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
   -d '{"text": "5901234123457", "type": "ean13", "scale": 4}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 與多數工具不同，此端點接受 JSON 主體，而非 multipart form data，因為條碼是由文字產生，而非由上傳的檔案產生。
 - EAN-13 需要恰好 12 或 13 個數字。UPC-A 需要恰好 11 或 12 個數字。若省略檢查碼，系統會自動計算。

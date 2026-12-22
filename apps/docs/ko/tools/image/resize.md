@@ -2,7 +2,7 @@
 description: "픽셀, 백분율, 선택한 DPI의 실제 크기 또는 맞춤 모드로 이미지 크기를 조정합니다."
 i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: 9b4d0f983e71
+i18n_output_hash: 074409d1771f
 i18n_hash_version: 2
 ---
 
@@ -10,29 +10,29 @@ i18n_hash_version: 2
 
 정확한 픽셀 치수, 선택한 DPI에서 센티미터, 밀리미터 또는 인치 단위의 실제 크기, 백분율 배율 계수, 또는 이미지가 대상 치수에 어떻게 맞춰지는지 제어하는 맞춤 모드를 지정하여 이미지 크기를 조정합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/resize`
 
 이미지 파일과 JSON `settings` 필드가 포함된 multipart form data를 허용합니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| width | number | No | - | `unit`이 `px`일 때 대상 너비(픽셀, 최대 16383), 그렇지 않으면 선택한 단위의 실제 크기 |
-| height | number | No | - | `unit`이 `px`일 때 대상 높이(픽셀, 최대 16383), 그렇지 않으면 선택한 단위의 실제 크기 |
-| unit | string | No | `"px"` | `width`와 `height`의 단위: `px`, `cm`, `mm` 또는 `in`. 실제 단위는 `dpi`에서 픽셀로 변환되며 `percentage` 또는 `preset`과 함께 사용할 수 없습니다 |
-| dpi | integer | No | `300` | 실제 단위를 변환하는 데 사용되고 출력에 기록되는 인쇄 해상도(1~2400) |
-| fit | string | No | `"contain"` | 이미지가 치수에 맞춰지는 방식: `contain`, `cover`, `fill`, `inside`, `outside` |
-| withoutEnlargement | boolean | No | `false` | 이미지가 대상보다 작으면 확대 방지 |
-| percentage | number | No | - | 백분율로 크기 조정(예: 절반 크기는 50) |
-| preset | string | No | - | 아래 목록의 소셜 미디어 캔버스 ID. 너비와 높이를 설정하며 `fit` 기본값을 `cover`로 지정합니다. |
-| background | string | No | - | `fit: "contain"`의 여백 색상으로 쓰는 6자리 16진수 색상(예: `"#ffffff"`). 지정하지 않으면 알파를 지원하는 형식은 투명하게 유지되고 JPEG는 검은색으로 채워집니다. |
+| width | number | 아니요 | - | `unit`이 `px`일 때 대상 너비(픽셀, 최대 16383), 그렇지 않으면 선택한 단위의 실제 크기 |
+| height | number | 아니요 | - | `unit`이 `px`일 때 대상 높이(픽셀, 최대 16383), 그렇지 않으면 선택한 단위의 실제 크기 |
+| unit | string | 아니요 | `"px"` | `width`와 `height`의 단위: `px`, `cm`, `mm` 또는 `in`. 실제 단위는 `dpi`에서 픽셀로 변환되며 `percentage` 또는 `preset`과 함께 사용할 수 없습니다 |
+| dpi | integer | 아니요 | `300` | 실제 단위를 변환하는 데 사용되고 출력에 기록되는 인쇄 해상도(1~2400) |
+| fit | string | 아니요 | `"contain"` | 이미지가 치수에 맞춰지는 방식: `contain`, `cover`, `fill`, `inside`, `outside` |
+| withoutEnlargement | boolean | 아니요 | `false` | 이미지가 대상보다 작으면 확대 방지 |
+| percentage | number | 아니요 | - | 백분율로 크기 조정(예: 절반 크기는 50) |
+| preset | string | 아니요 | - | 아래 목록의 소셜 미디어 캔버스 ID. 너비와 높이를 설정하며 `fit` 기본값을 `cover`로 지정합니다. |
+| background | string | 아니요 | - | `fit: "contain"`의 여백 색상으로 쓰는 6자리 16진수 색상(예: `"#ffffff"`). 지정하지 않으면 알파를 지원하는 형식은 투명하게 유지되고 JPEG는 검은색으로 채워집니다. |
 
 `width`, `height`, `percentage`, `preset` 중 최소 하나는 제공해야 합니다. 프리셋이 크기를 정하므로 `width`, `height`, `percentage`와 함께 보낼 수 없습니다.
 
-### Fit Modes {#fit-modes}
+### 맞춤 모드 {#fit-modes}
 
 - **contain** - 종횡비를 유지하며 치수 안에 맞도록 크기 조정(빈 공간이 생길 수 있음)
 - **cover** - 종횡비를 유지하며 치수를 덮도록 크기 조정(크롭될 수 있음)
@@ -62,7 +62,7 @@ i18n_hash_version: 2
 
 실제 크기는 `percentage` 또는 `preset`과 함께 사용할 수 없습니다. 또한 애니메이션 APNG, 여러 페이지 TIFF, 밀도 태그를 저장할 수 없는 출력 형식(WebP, GIF, AVIF, JXL)에는 거부됩니다. 먼저 파일을 PNG, JPEG 또는 TIFF로 변환하거나 픽셀 단위로 크기를 조정하세요.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \
@@ -89,7 +89,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -100,7 +100,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 최대 치수는 각 축에서 16383픽셀입니다(Sharp/libvips 제한).
 - 출력 형식은 입력 형식과 일치합니다. HEIC, RAW, PSD, SVG 입력은 처리 전에 자동으로 디코딩됩니다.

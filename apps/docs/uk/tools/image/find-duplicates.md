@@ -2,7 +2,7 @@
 description: "Виявляє дублікати та майже однакові зображення за допомогою перцептивного хешування."
 i18n_source_hash: 4e1f4413f90f
 i18n_provenance: human
-i18n_output_hash: cb3f8318113f
+i18n_output_hash: 28ccf7c73881
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Завантажте кілька зображень, щоб виявити дублікати та майже однакові зображення за допомогою перцептивного хешування (dHash). Групує схожі зображення разом, визначає найякіснішу версію в кожній групі та обчислює потенційну економію місця.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/find-duplicates`
 

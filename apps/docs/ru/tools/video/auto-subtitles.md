@@ -2,28 +2,28 @@
 description: "Генерация файлов субтитров из аудиодорожек видео с помощью ИИ."
 i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 612a7a37de06
+i18n_output_hash: 201cd8a92be5
 i18n_hash_version: 2
 ---
 
-# Auto Subtitles {#auto-subtitles}
+# Автоматические субтитры {#auto-subtitles}
 
 Сгенерируйте файлы субтитров из аудиодорожки видео с помощью распознавания речи на базе ИИ (faster-whisper). Поддерживает автоопределение и 10 явных языков.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/auto-subtitles`
 
 Принимает данные multipart form с видеофайлом и JSON-полем `settings`. Это асинхронный endpoint - он немедленно возвращает `202 Accepted`, а прогресс передаётся через SSE по адресу `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
 | language | string | Нет | `"auto"` | Язык речи: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
 | format | string | Нет | `"srt"` | Выходной формат субтитров: `srt`, `vtt` |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
   -F 'settings={"language": "en", "format": "srt"}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Это инструмент ИИ, требующий установленного пакета функций **transcription**. Если пакет не установлен, API возвращает `409 Feature Not Installed` с инструкциями по его установке через интерфейс администратора.
 - Языковой параметр `auto` использует встроенное определение языка в whisper. Явное указание языка повышает точность и скорость.

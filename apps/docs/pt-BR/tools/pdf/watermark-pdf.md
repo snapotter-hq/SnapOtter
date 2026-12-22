@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: fbc23166e0b6
 ---
 
-# Watermark PDF {#watermark-pdf}
+# Marca d'Água em PDF {#watermark-pdf}
 
 Aplique uma marca d'água de texto em cada página de um PDF com posição, tamanho, opacidade e rotação configuráveis.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -25,13 +25,13 @@ Aceita dados de formulário multipart com um arquivo PDF e um campo JSON `settin
 | opacity | number | Não | `0.3` | Opacidade da marca d'água (0.05-1) |
 | rotation | number | Não | `45` | Ângulo de rotação em graus (-180 a 180) |
 
-### Position Values {#position-values}
+### Valores de posição {#position-values}
 
 - `tl` superior-esquerda, `tc` superior-centro, `tr` superior-direita
 - `l` centro-esquerda, `c` centro, `r` centro-direita
 - `bl` inferior-esquerda, `bc` inferior-centro, `br` inferior-direita
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - A marca d'água é renderizada como uma sobreposição de texto em cada página.
 - O mesmo texto, posição e estilo de marca d'água são aplicados uniformemente a todas as páginas.

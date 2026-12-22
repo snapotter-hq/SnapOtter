@@ -9,7 +9,7 @@ i18n_output_hash: 50f583a22aff
 
 Convertissez les photos en noir et blanc ou en niveaux de gris en couleur complète à l'aide de l'IA (modèle DDColor avec repli sur OpenCV DNN).
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/colorize`
 
@@ -17,7 +17,7 @@ Convertissez les photos en noir et blanc ou en niveaux de gris en couleur compl�
 
 **Bundle de modèle :** `object-eraser-colorize` (1-2 Go)
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Convertissez les photos en noir et blanc ou en niveaux de gris en couleur compl�
 | intensity | number | Non | `1.0` | Intensité des couleurs (0-1). Les valeurs plus basses produisent une colorisation plus subtile |
 | model | string | Non | `"auto"` | Modèle à utiliser : `auto`, `ddcolor`, `opencv` |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
@@ -33,9 +33,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
   -F 'settings={"intensity":0.9,"model":"auto"}'
 ```
 
-## Response {#response}
+## Réponse {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Réponse initiale (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -44,14 +44,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Progression (SSE sur `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Colorizing...","percent":55}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Résultat final (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Colorizing...","percent":55}
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Nécessite l'installation du bundle de modèle `object-eraser-colorize` (1-2 Go).
 - DDColor produit des résultats de meilleure qualité mais est plus lent ; OpenCV DNN est plus rapide avec une qualité légèrement inférieure. `auto` utilise DDColor lorsqu'il est disponible, avec un repli sur OpenCV.

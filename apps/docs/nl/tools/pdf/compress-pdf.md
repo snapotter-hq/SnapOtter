@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 51fa6d44d483
 ---
 
-# Compress PDF {#compress-pdf}
+# PDF comprimeren {#compress-pdf}
 
 Verklein de bestandsgrootte van een PDF door ingebedde afbeeldingen te downsamplen. Kies tussen een kwaliteitsschuif of een doelbestandsgrootte.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
@@ -23,7 +23,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 | quality | integer | Nee | `75` | Compressiekwaliteit, 1-100 (hoger = minder compressie). Gebruikt in de modus `quality` |
 | targetSizeKb | number | Nee | - | Doelbestandsgrootte in kilobytes. Gebruikt in de modus `targetSize` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 Comprimeren op kwaliteit:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - In de modus `quality` produceren lagere waarden kleinere bestanden met meer beeldkwaliteitsverlies.
 - In de modus `targetSize` vindt een binaire zoekopdracht de hoogste DPI die binnen de gevraagde grootte past.

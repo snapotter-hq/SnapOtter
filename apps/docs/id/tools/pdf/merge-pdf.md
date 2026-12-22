@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: efe65253810d
 ---
 
-# Merge PDFs {#merge-pdfs}
+# Gabung PDF {#merge-pdfs}
 
 Gabungkan dua atau lebih file PDF menjadi satu dokumen, mempertahankan urutan halaman setiap file input.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 Menerima data form multipart berisi dua atau lebih file PDF. Tidak diperlukan field `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter pengaturan. Cukup unggah dua atau lebih file PDF.
 
-| Constraint | Value |
+| Constraint | Nilai |
 |------------|-------|
 | Minimum files | 2 |
 | Maximum files | 20 |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - File digabungkan sesuai urutan pengunggahannya.
 - Diperlukan setidaknya dua file PDF; permintaan akan gagal dengan error 400 jika kurang dari itu.

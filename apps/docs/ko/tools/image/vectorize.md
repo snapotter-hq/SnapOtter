@@ -2,32 +2,32 @@
 description: "흑백(potrace) 및 풀컬러 다중 레이어 벡터화로 래스터 이미지를 SVG로 변환합니다."
 i18n_source_hash: 223bec15e889
 i18n_provenance: machine
-i18n_output_hash: e91b64d01e27
+i18n_output_hash: 33bb47efa9b0
 i18n_hash_version: 2
 ---
 
-# Image to SVG {#image-to-svg}
+# 이미지를 SVG로 {#image-to-svg}
 
 트레이싱 알고리즘을 사용해 래스터 이미지를 SVG로 벡터화합니다. 흑백 트레이싱(potrace)과 풀컬러 다중 레이어 벡터화를 지원합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/vectorize`
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| colorMode | string | No | `"bw"` | 트레이싱 모드: `bw`(흑백) 또는 `color`(다중 색상 레이어) |
-| threshold | number | No | 128 | 흑백 모드의 밝기 임계값 (0 ~ 255). 이 값 아래의 픽셀은 검정이 됩니다. |
-| colorPrecision | number | No | 6 | 컬러 모드의 색상 양자화 정밀도 (1 ~ 16). 값이 높을수록 더 뚜렷한 색상 레이어가 생성됩니다. |
-| layerDifference | number | No | 6 | 컬러 모드에서 레이어 간 최소 색상 차이 (1 ~ 128) |
-| filterSpeckle | number | No | 4 | 트레이싱된 도형의 최소 면적(픽셀) (1 ~ 256). 노이즈/얼룩을 제거합니다. |
-| pathMode | string | No | `"spline"` | 경로 스무딩: `none`(들쭉날쭉), `polygon`(직선 세그먼트), `spline`(부드러운 곡선) |
-| cornerThreshold | number | No | 60 | 컬러 모드의 모서리 감지 각도 임계값 (0 ~ 180도) |
-| invert | boolean | No | `false` | 트레이싱 전에 이미지 반전(흑백 교환) |
+| colorMode | string | 아니요 | `"bw"` | 트레이싱 모드: `bw`(흑백) 또는 `color`(다중 색상 레이어) |
+| threshold | number | 아니요 | 128 | 흑백 모드의 밝기 임계값 (0 ~ 255). 이 값 아래의 픽셀은 검정이 됩니다. |
+| colorPrecision | number | 아니요 | 6 | 컬러 모드의 색상 양자화 정밀도 (1 ~ 16). 값이 높을수록 더 뚜렷한 색상 레이어가 생성됩니다. |
+| layerDifference | number | 아니요 | 6 | 컬러 모드에서 레이어 간 최소 색상 차이 (1 ~ 128) |
+| filterSpeckle | number | 아니요 | 4 | 트레이싱된 도형의 최소 면적(픽셀) (1 ~ 256). 노이즈/얼룩을 제거합니다. |
+| pathMode | string | 아니요 | `"spline"` | 경로 스무딩: `none`(들쭉날쭉), `polygon`(직선 세그먼트), `spline`(부드러운 곡선) |
+| cornerThreshold | number | 아니요 | 60 | 컬러 모드의 모서리 감지 각도 임계값 (0 ~ 180도) |
+| invert | boolean | 아니요 | `false` | 트레이싱 전에 이미지 반전(흑백 교환) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
@@ -35,7 +35,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
   -F 'settings={"colorMode":"bw","threshold":128,"filterSpeckle":4,"pathMode":"spline"}'
 ```
 
-### Color Vectorization {#color-vectorization}
+### 컬러 벡터화 {#color-vectorization}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
   -F 'settings={"colorMode":"color","colorPrecision":8,"layerDifference":6,"filterSpeckle":4}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/vectorize \
 
 크거나 세부 묘사가 많은 컬러 트레이싱은 동기 대기 시간을 넘길 수 있습니다. 이 경우 라우트는 `{"jobId":"...","async":true,"statusUrl":"...","progressUrl":"..."}` 대신 `202`을 반환합니다. SSE로 `progressUrl`를 따라가거나(또는 `statusUrl`를 폴링하여) 작업이 완료되면 SVG를 다운로드하세요. [Progress Tracking](/ko/api/rest#progress-tracking)을 참고하세요.
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 입력 형식에 관계없이 출력은 항상 SVG 파일입니다.
 - HEIC, RAW, PSD, SVG 입력 형식을 지원합니다(트레이싱 전에 자동으로 래스터로 디코딩됨).

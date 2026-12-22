@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: d219586f1d35
 ---
 
-# Watermark Video {#watermark-video}
+# Marca d'Água em Vídeo {#watermark-video}
 
 Grava uma marca d'água de texto em cada quadro de um vídeo com posição, tamanho, opacidade e cor configuráveis.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -25,13 +25,13 @@ Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `
 | opacity | number | Não | `0.5` | Opacidade da marca d'água (0.05-1) |
 | color | string | Não | `"#ffffff"` | Cor hexadecimal do texto (por exemplo `"#ffffff"`) |
 
-### Position Values {#position-values}
+### Valores de posição {#position-values}
 
 - **tl** - Superior esquerdo, **tc** - Superior centro, **tr** - Superior direito
 - **l** - Meio esquerdo, **c** - Centro, **r** - Meio direito
 - **bl** - Inferior esquerdo, **bc** - Inferior centro, **br** - Inferior direito
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - A marca d'água é renderizada permanentemente nos quadros do vídeo e não pode ser removida após o processamento.
 - A marca d'água usa uma fonte sans-serif embutida no FFmpeg.

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 4146de35cfc6
 ---
 
-# Noise Removal {#noise-removal}
+# 노이즈 제거 {#noise-removal}
 
 Python 사이드카(SCUNet 모델)를 사용하는, 다단계 품질 옵션을 갖춘 AI 기반 노이즈 및 그레인 제거.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/noise-removal`
 
@@ -17,19 +17,19 @@ Python 사이드카(SCUNet 모델)를 사용하는, 다단계 품질 옵션을 �
 
 **Model bundle:** `upscale-enhance` (5-6 GB)
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 이미지 파일(multipart) |
-| tier | string | No | `"balanced"` | 품질 등급: `quick`, `balanced`, `quality`, `maximum` |
-| strength | number | No | `50` | 노이즈 제거 강도(0~100) |
-| detailPreservation | number | No | `50` | 보존할 디테일 정도(0~100). 값이 높을수록 질감이 더 많이 유지됩니다 |
-| colorNoise | number | No | `30` | 색상 노이즈 감소 강도(0~100) |
-| format | string | No | `"original"` | 출력 형식: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | `90` | 출력 인코딩 품질(1~100) |
+| file | file | 예 | - | 이미지 파일(multipart) |
+| tier | string | 아니요 | `"balanced"` | 품질 등급: `quick`, `balanced`, `quality`, `maximum` |
+| strength | number | 아니요 | `50` | 노이즈 제거 강도(0~100) |
+| detailPreservation | number | 아니요 | `50` | 보존할 디테일 정도(0~100). 값이 높을수록 질감이 더 많이 유지됩니다 |
+| colorNoise | number | 아니요 | `30` | 색상 노이즈 감소 강도(0~100) |
+| format | string | 아니요 | `"original"` | 출력 형식: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | 아니요 | `90` | 출력 인코딩 품질(1~100) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
@@ -37,9 +37,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
   -F 'settings={"tier":"quality","strength":60,"detailPreservation":70,"colorNoise":40}'
 ```
 
-## Response {#response}
+## 응답 {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 초기 응답 (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -48,14 +48,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 진행 상황 (`/api/v1/jobs/{jobId}/progress`의 SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Denoising...","percent":65}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 최종 결과 (SSE를 통해) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Denoising...","percent":65}
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `upscale-enhance` 모델 번들이 설치되어 있어야 합니다(5-6 GB).
 - 품질 등급은 속도와 품질을 맞바꿉니다. `quick`는 기본 노이즈 제거로 가장 빠르고, `maximum`는 가장 철저한 다중 패스 방식을 사용합니다.

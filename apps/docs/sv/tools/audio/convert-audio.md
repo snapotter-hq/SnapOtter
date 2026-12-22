@@ -2,11 +2,11 @@
 description: "Konvertera ljud mellan formaten MP3, WAV, OGG, FLAC och M4A, eller till en målfilstorlek."
 i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 3b91b1dad3da
+i18n_output_hash: e6852da6f9f1
 i18n_hash_version: 2
 ---
 
-# Convert Audio {#convert-audio}
+# Konvertera ljud {#convert-audio}
 
 Konvertera ljudfiler mellan vanliga format inklusive MP3, WAV, OGG, FLAC och M4A, med inställbar utdatabithastighet och samplingsfrekvens, eller komprimera till en målfilstorlek så att resultatet ryms inom en uppladdningsgräns.
 

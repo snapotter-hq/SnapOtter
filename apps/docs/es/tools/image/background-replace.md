@@ -2,7 +2,7 @@
 description: "Reemplaza el fondo de la imagen por un color sólido o un degradado usando IA."
 i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: d35890cf2edd
+i18n_output_hash: 4baa4d70aee1
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 Reemplaza el fondo de una imagen por un color sólido o un degradado. El modelo de IA detecta el sujeto, elimina el fondo original y compone el sujeto sobre el fondo que elijas.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/background-replace`
 
 Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | backgroundType | string | No | `"color"` | Modo de fondo: `color` o `gradient` |
 | color | string | No | `"#ffffff"` | Color hexadecimal de fondo (cuando backgroundType es `color`) |
@@ -28,7 +28,7 @@ Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `s
 | feather | integer | No | `0` | Radio de suavizado de bordes (0-20) |
 | format | string | No | `"png"` | Formato de salida: `png` o `webp` |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
   -F 'settings={"backgroundType": "color", "color": "#2563eb", "feather": 2}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
 
 Sigue el progreso mediante SSE en `GET /api/v1/jobs/{jobId}/progress`. Cuando el trabajo se completa, el flujo SSE emite un evento `completed` con la URL de descarga.
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Esta es una herramienta impulsada por IA que devuelve `202 Accepted` y procesa de forma asíncrona. Conéctate al endpoint SSE para recibir las actualizaciones de progreso y el resultado final.
 - Requiere que esté instalado el paquete de funciones **background-removal**. Devuelve `409` si el paquete no está disponible.

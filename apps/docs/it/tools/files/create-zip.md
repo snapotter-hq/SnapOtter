@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: a3edb0237cf3
 ---
 
-# Create ZIP {#create-zip}
+# Crea ZIP {#create-zip}
 
 Raggruppa più file di qualsiasi tipo in un unico archivio ZIP. I nomi di file duplicati vengono deduplicati automaticamente.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/create-zip`
 
 Accetta dati form multipart con due o più file. Non è richiesto alcun campo settings.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri configurabili. Carica da 2 a 50 file di qualsiasi tipo da raggruppare.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/create-zip \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Richiede tra 2 e 50 file di input.
 - È accettato qualsiasi tipo di file; non ci sono restrizioni sul formato di input.

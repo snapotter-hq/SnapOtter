@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 78d0fad5d829
 ---
 
-# Merge Audio {#merge-audio}
+# 오디오 병합 {#merge-audio}
 
 두 개 이상의 오디오 파일을 업로드된 순서대로 이어붙여 하나의 순차적 트랙으로 결합합니다.
 
@@ -17,9 +17,9 @@ i18n_output_hash: 78d0fad5d829
 
 ## 파라미터 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | 출력 형식: `mp3`, `wav`, `flac`, `m4a` |
+| format | string | 아니요 | `"mp3"` | 출력 형식: `mp3`, `wav`, `flac`, `m4a` |
 
 ## 요청 예시 {#example-request}
 

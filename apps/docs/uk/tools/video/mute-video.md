@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 53b9bf84d469
 ---
 
-# Mute Video {#mute-video}
+# Вимкнення звуку відео {#mute-video}
 
 Видаляє аудіодоріжку з відео, залишаючи лише візуальний потік.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 Приймає дані форми multipart із відеофайлом. Цей інструмент не має налаштувань.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має параметрів. Він видаляє аудіодоріжку із завантаженого відео.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Відеопотік копіюється без перекодування, тому втрати якості немає.
 - Якщо вхідне відео не має аудіодоріжки, файл повертається без змін.

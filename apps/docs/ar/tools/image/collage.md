@@ -2,36 +2,36 @@
 description: "دمج عدة صور في صور مجمّعة شبكية باستخدام قوالب متعددة، مع فجوات وزوايا قابلة للتعديل، وتحريك وتكبير لكل خلية."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: c2b7104a0f50
+i18n_output_hash: 131c217539eb
 ---
 
 # صورة مجمّعة وشبكة {#collage-grid}
 
 ادمج عدة صور في صور مجمّعة شبكية جميلة باستخدام قوالب متعددة. يدعم تخطيطات من صورتين إلى 9 صور مع فجوة قابلة للتخصيص، ونصف قطر للزوايا، ولون خلفية، وعناصر تحكم بالتحريك والتكبير لكل خلية.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/collage`
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| templateId | string | Yes | - | معرّف تخطيط القالب (مثل `2-h-equal`، `3-left-large`، `4-grid`، `9-grid`) |
-| cells | array | No | - | مصفوفة إعدادات لكل خلية تحتوي على `imageIndex`، `panX`، `panY`، `zoom`، `objectFit` |
-| cells[].imageIndex | integer | Yes | - | فهرس الصورة المراد وضعها في هذه الخلية (يبدأ من 0) |
-| cells[].panX | number | No | 0 | إزاحة التحريك الأفقية (-100 إلى 100) |
-| cells[].panY | number | No | 0 | إزاحة التحريك العمودية (-100 إلى 100) |
-| cells[].zoom | number | No | 1 | مستوى التكبير (1 إلى 10) |
-| cells[].objectFit | string | No | `"cover"` | كيفية ملء الصورة للخلية: `cover` أو `contain` |
-| gap | number | No | 8 | الفجوة بين الخلايا بالبكسل (0 إلى 500) |
-| cornerRadius | number | No | 0 | نصف قطر الزوايا لكل خلية بالبكسل (0 إلى 500) |
-| backgroundColor | string | No | `"#FFFFFF"` | لون الخلفية كقيمة hex أو `"transparent"` |
-| aspectRatio | string | No | `"free"` | نسبة أبعاد اللوحة: `free`، `1:1`، `4:3`، `3:2`، `16:9`، `9:16`، `4:5` |
-| outputFormat | string | No | `"png"` | صيغة الإخراج: `png`، `jpeg`، `webp`، `avif`، `jxl` |
-| quality | number | No | 90 | جودة الإخراج (1 إلى 100) |
+| templateId | string | نعم | - | معرّف تخطيط القالب (مثل `2-h-equal`، `3-left-large`، `4-grid`، `9-grid`) |
+| cells | array | لا | - | مصفوفة إعدادات لكل خلية تحتوي على `imageIndex`، `panX`، `panY`، `zoom`، `objectFit` |
+| cells[].imageIndex | integer | نعم | - | فهرس الصورة المراد وضعها في هذه الخلية (يبدأ من 0) |
+| cells[].panX | number | لا | 0 | إزاحة التحريك الأفقية (-100 إلى 100) |
+| cells[].panY | number | لا | 0 | إزاحة التحريك العمودية (-100 إلى 100) |
+| cells[].zoom | number | لا | 1 | مستوى التكبير (1 إلى 10) |
+| cells[].objectFit | string | لا | `"cover"` | كيفية ملء الصورة للخلية: `cover` أو `contain` |
+| gap | number | لا | 8 | الفجوة بين الخلايا بالبكسل (0 إلى 500) |
+| cornerRadius | number | لا | 0 | نصف قطر الزوايا لكل خلية بالبكسل (0 إلى 500) |
+| backgroundColor | string | لا | `"#FFFFFF"` | لون الخلفية كقيمة hex أو `"transparent"` |
+| aspectRatio | string | لا | `"free"` | نسبة أبعاد اللوحة: `free`، `1:1`، `4:3`، `3:2`، `16:9`، `9:16`، `4:5` |
+| outputFormat | string | لا | `"png"` | صيغة الإخراج: `png`، `jpeg`، `webp`، `avif`، `jxl` |
+| quality | number | لا | 90 | جودة الإخراج (1 إلى 100) |
 
-## Available Templates {#available-templates}
+## القوالب المتاحة {#available-templates}
 
 | Template ID | Images | Layout |
 |-------------|--------|--------|
@@ -59,7 +59,7 @@ i18n_output_hash: c2b7104a0f50
 | `8-mosaic` | 8 | تخطيط فسيفسائي |
 | `9-grid` | 9 | شبكة 3x3 |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/collage \
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/collage \
   -F 'settings={"templateId":"4-grid","gap":12,"cornerRadius":8,"backgroundColor":"#F5F5F5","outputFormat":"png","quality":90}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -81,7 +81,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/collage \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - ارفع عدة ملفات صور في طلب multipart. تُسنَد الصور إلى خلايا القالب بترتيب الرفع.
 - بدون `cells`، أرسل صورة واحدة لكل خلية في القالب. إرسال صور أقل يُرجع 400 مع الرمز `INVALID_SETTINGS` وعدد الصور الذي يحتاجه القالب. لترك خلايا فارغة، أرسل `cells` واضبط `imageIndex` على `-1` لكل خلية فارغة.

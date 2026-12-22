@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 72da86b9d112
 ---
 
-# Merge CSVs {#merge-csvs}
+# CSV मर्ज {#merge-csvs}
 
 मिलते-जुलते कॉलम वाली कई CSV या TSV फ़ाइलों को एक ही मर्ज की गई फ़ाइल में जोड़ें। सभी इनपुट फ़ाइलों के कॉलम हेडर एक जैसे होने चाहिए।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-csvs`
 
 दो या अधिक CSV फ़ाइलों के साथ multipart form data स्वीकार करता है। किसी settings फ़ील्ड की आवश्यकता नहीं है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। मिलते-जुलते कॉलम हेडर वाली 2-20 CSV या TSV फ़ाइलें अपलोड करें।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
   -F "file=@march.csv"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - 2 से 20 के बीच इनपुट फ़ाइलों की आवश्यकता होती है।
 - सभी फ़ाइलों के कॉलम हेडर एक जैसे होने चाहिए। यदि कॉलम मेल नहीं खाते तो मर्ज विफल हो जाएगा।

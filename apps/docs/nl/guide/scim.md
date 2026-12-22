@@ -2,7 +2,7 @@
 description: "Stel SCIM 2.0-provisioning in om gebruikers en groepen vanuit je identity provider naar SnapOtter te synchroniseren. Behandelt Okta, Azure AD / Entra ID en aangepaste integraties."
 i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: 7f8287225d0c
+i18n_output_hash: af2027619728
 i18n_hash_version: 2
 ---
 
@@ -64,7 +64,7 @@ Verouderde SCIM-tokens zonder versiebeheer worden afgewezen. Na het upgraden naa
 
 `DELETE /api/v1/enterprise/scim/token` trekt het huidige SCIM-token in. Het heeft dezelfde volledige ingebouwde beheerdersvereiste als het genereren van tokens.
 
-### Rate limiting {#rate-limiting}
+### Snelheidslimiet {#rate-limiting}
 
 SCIM-eindpunten zijn per token beperkt tot 1000 verzoeken per minuut. Wie deze limiet overschrijdt, krijgt HTTP 429 terug.
 

@@ -5,32 +5,32 @@ i18n_provenance: human
 i18n_output_hash: 62e699511ea6
 ---
 
-# Image Watermark {#image-watermark}
+# Watermark Gambar {#image-watermark}
 
 Melapisi logo atau gambar sekunder sebagai watermark pada gambar dasar. Watermark diskalakan relatif terhadap lebar gambar dasar dan diposisikan di sudut atau tengah.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-image`
 
 Menerima data formulir multipart dengan **dua** file gambar dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bottom-right"` | Penempatan watermark: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
-| opacity | number | No | `50` | Persentase opasitas watermark (0 hingga 100) |
-| scale | number | No | `25` | Lebar watermark sebagai persentase dari lebar gambar utama (1 hingga 100) |
+| position | string | Tidak | `"bottom-right"` | Penempatan watermark: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| opacity | number | Tidak | `50` | Persentase opasitas watermark (0 hingga 100) |
+| scale | number | Tidak | `25` | Lebar watermark sebagai persentase dari lebar gambar utama (1 hingga 100) |
 
-### File Fields {#file-fields}
+### Field File {#file-fields}
 
-| Field Name | Required | Description |
+| Field Name | Wajib | Deskripsi |
 |------------|----------|-------------|
-| file | Yes | Gambar utama/dasar |
-| watermark | Yes | Gambar watermark/logo |
+| file | Ya | Gambar utama/dasar |
+| watermark | Ya | Gambar watermark/logo |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
   -F 'settings={"position": "bottom-right", "opacity": 60, "scale": 20}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-image \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Kedua gambar divalidasi dan didekode (HEIC, RAW, PSD, SVG didukung).
 - Watermark diubah ukurannya secara proporsional sehingga lebarnya sama dengan `scale`% dari lebar gambar utama.

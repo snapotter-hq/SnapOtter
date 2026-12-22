@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 2a4af5807d98
 ---
 
-# Extract Pages {#extract-pages}
+# Wyodrębnij strony {#extract-pages}
 
 Wyodrębnij wybrane strony z pliku PDF do nowego, mniejszego dokumentu.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/extract-pages`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| range | string | Yes | - | Zakres stron w składni qpdf, np. `"1-5,8,10-z"` |
+| range | string | Tak | - | Zakres stron w składni qpdf, np. `"1-5,8,10-z"` |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
   -F 'settings={"range": "1-5,8,10-z"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/extract-pages \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Zakresy stron używają składni qpdf: `1-5` dla stron od 1 do 5, `z` dla ostatniej strony oraz przecinki do łączenia zakresów (np. `1-3,7,10-z`).
 - Wyodrębnione strony zachowują oryginalne formatowanie, adnotacje i odnośniki.

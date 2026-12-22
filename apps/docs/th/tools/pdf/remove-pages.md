@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 2bec6fc8fbd1
 ---
 
-# Remove Pages {#remove-pages}
+# ลบหน้า {#remove-pages}
 
 ลบหน้าเฉพาะออกจาก PDF โดยคงหน้าที่เหลือทั้งหมดไว้ครบถ้วน
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/remove-pages`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| pages | string | Yes | - | ช่วงหน้าที่จะลบตามไวยากรณ์ qpdf เช่น `"3,5-7"` |
+| pages | string | ใช่ | - | ช่วงหน้าที่จะลบตามไวยากรณ์ qpdf เช่น `"3,5-7"` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
   -F 'settings={"pages": "3,5-7"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - คุณไม่สามารถลบทุกหน้าออกจากเอกสารได้ ต้องเหลืออย่างน้อยหนึ่งหน้า
 - ช่วงหน้าใช้ไวยากรณ์ qpdf: `3` สำหรับหน้าเดียว, `5-7` สำหรับช่วง และใช้จุลภาคเพื่อรวม (เช่น `1,3,5-7`)

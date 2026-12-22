@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 156cb4586783
 ---
 
-# Audio Channels {#audio-channels}
+# Audiokanalen {#audio-channels}
 
 Converteer audio tussen mono- en stereolay-outs, of wissel het linker- en rechterkanaal van een stereobestand om.
 

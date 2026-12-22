@@ -9,22 +9,22 @@ i18n_output_hash: c6f58796c11d
 
 Genera imágenes de códigos de barras a partir de texto de entrada. Admite los formatos Code 128, EAN-13, UPC-A, Code 39, ITF-14 y Data Matrix.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-generate`
 
 Acepta un cuerpo `application/json` (no multipart). El código de barras se genera a partir del texto proporcionado, no de un archivo subido.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | text | string | Sí | - | Texto a codificar en el código de barras. No hay un límite de longitud fijo; cada formato rechaza el texto que no puede contener. |
 | type | string | No | `"code128"` | Formato del código de barras: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | No | `3` | Factor de escala de la imagen (1-8) |
 | includeText | boolean | No | `true` | Si se debe mostrar el texto debajo del código de barras |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
   -d '{"text": "5901234123457", "type": "ean13", "scale": 4}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-generate \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - A diferencia de la mayoría de las herramientas, este endpoint acepta un cuerpo JSON, no datos de formulario multipart, ya que los códigos de barras se generan a partir de texto en lugar de un archivo subido.
 - EAN-13 requiere exactamente 12 o 13 dígitos. UPC-A requiere exactamente 11 o 12 dígitos. Si se omite un dígito de control, se calcula automáticamente.

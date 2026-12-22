@@ -2,7 +2,7 @@
 description: "Ubah dokumen Word menjadi Markdown, dengan gambar disimpan di folder media."
 i18n_source_hash: 5914acfdd8cd
 i18n_provenance: human
-i18n_output_hash: 6753e030d24c
+i18n_output_hash: 9ecfcade7025
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 Ubah dokumen Word (DOCX) menjadi Markdown yang bisa Anda simpan di wiki, situs dokumentasi, atau repositori Git.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/docx-to-markdown`
 
 Menerima data formulir multipart dengan file `.docx`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak punya parameter yang bisa diatur. Unggah dokumen Word dan dapatkan Markdown.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ Dokumen tanpa gambar kembali sebagai satu file `.md`. Dokumen dengan gambar kemb
 
 Judul, daftar, tebal, miring, tautan, blok kode, dan tabel ikut menjadi Markdown. Konversi berjalan di server dengan Pandoc.
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format masukan yang diterima: `.docx`.
 - DOCX yang rusak atau tidak terbaca ditolak dengan `400` dan kode `DOCUMENT_UNREADABLE`, bukan mengembalikan file kosong.

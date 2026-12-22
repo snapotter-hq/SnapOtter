@@ -2,7 +2,7 @@
 description: "Tempatkan desain pada templat ponsel, laptop, poster, mug, atau kaos dengan perspective warp, atau pada gambar templat Anda sendiri."
 i18n_source_hash: fd56c74fd8d0
 i18n_provenance: machine
-i18n_output_hash: b8f9751f0201
+i18n_output_hash: 1bf8710a2d6f
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Tempatkan desain pada templat produk. Desain di-warp ke area layar atau area cetak templat dengan transformasi perspektif, lalu dikomposit dengan bayangan dan latar belakang opsional. Templat bawaan mencakup ponsel, tablet, laptop, monitor, poster, mug, dan kaos. Mode custom menerima gambar templat Anda sendiri dan empat sudut area cetak.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/mockup-generator`
 

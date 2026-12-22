@@ -2,69 +2,69 @@
 description: "Ubah ukuran, optimalkan, ubah kecepatan, balik, putar, dan ekstrak frame dari GIF beranimasi dalam satu alat."
 i18n_source_hash: 1b2831fe24f0
 i18n_provenance: human
-i18n_output_hash: 5d7ba0e59498
+i18n_output_hash: fe62d3a87f27
 ---
 
-# GIF Tools {#gif-tools}
+# Alat GIF {#gif-tools}
 
 Ubah ukuran, optimalkan, ubah kecepatan, balik, ekstrak frame, dan putar GIF beranimasi. Menyediakan beberapa mode operasi dalam satu alat.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/gif-tools`
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-### Common Parameters {#common-parameters}
+### Parameter Umum {#common-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"resize"` | Mode operasi: `resize`, `optimize`, `speed`, `reverse`, `extract`, `rotate` |
-| loop | number | No | 0 | Jumlah loop untuk GIF output (0 = tak terbatas, 1-100 = loop terbatas) |
+| mode | string | Tidak | `"resize"` | Mode operasi: `resize`, `optimize`, `speed`, `reverse`, `extract`, `rotate` |
+| loop | number | Tidak | 0 | Jumlah loop untuk GIF output (0 = tak terbatas, 1-100 = loop terbatas) |
 
-### Resize Mode Parameters {#resize-mode-parameters}
+### Parameter Mode Ubah Ukuran {#resize-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | Lebar target dalam piksel (1 hingga 16384) |
-| height | integer | No | - | Tinggi target dalam piksel (1 hingga 16384) |
-| percentage | number | No | - | Skala berdasarkan persentase (1 hingga 500). Mengesampingkan width/height bila diatur. |
+| width | integer | Tidak | - | Lebar target dalam piksel (1 hingga 16384) |
+| height | integer | Tidak | - | Tinggi target dalam piksel (1 hingga 16384) |
+| percentage | number | Tidak | - | Skala berdasarkan persentase (1 hingga 500). Mengesampingkan width/height bila diatur. |
 
-### Optimize Mode Parameters {#optimize-mode-parameters}
+### Parameter Mode Optimalkan {#optimize-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| colors | number | No | 256 | Jumlah warna maksimum dalam palet (2, 4, 16, atau 256) |
-| dither | number | No | 1.0 | Kekuatan dithering (0 hingga 1, di mana 0 menonaktifkan dithering) |
-| effort | number | No | 7 | Tingkat upaya optimasi (1 hingga 10, lebih tinggi = lebih lambat tetapi lebih kecil) |
+| colors | number | Tidak | 256 | Jumlah warna maksimum dalam palet (2, 4, 16, atau 256) |
+| dither | number | Tidak | 1.0 | Kekuatan dithering (0 hingga 1, di mana 0 menonaktifkan dithering) |
+| effort | number | Tidak | 7 | Tingkat upaya optimasi (1 hingga 10, lebih tinggi = lebih lambat tetapi lebih kecil) |
 
-### Speed Mode Parameters {#speed-mode-parameters}
+### Parameter Mode Kecepatan {#speed-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| speedFactor | number | No | 1.0 | Pengali kecepatan (0.1 hingga 10). Nilai > 1 mempercepat, < 1 memperlambat. |
+| speedFactor | number | Tidak | 1.0 | Pengali kecepatan (0.1 hingga 10). Nilai > 1 mempercepat, < 1 memperlambat. |
 
-### Extract Mode Parameters {#extract-mode-parameters}
+### Parameter Mode Ekstrak {#extract-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| extractMode | string | No | `"single"` | Mode ekstraksi: `single`, `range`, `all` |
-| frameNumber | number | No | 0 | Indeks frame yang akan diekstrak dalam mode `single` (berbasis 0) |
-| frameStart | number | No | 0 | Indeks frame awal untuk mode `range` (berbasis 0) |
-| frameEnd | number | No | - | Indeks frame akhir untuk mode `range` (berbasis 0, inklusif) |
-| extractFormat | string | No | `"png"` | Format untuk frame yang diekstrak: `png`, `webp` |
+| extractMode | string | Tidak | `"single"` | Mode ekstraksi: `single`, `range`, `all` |
+| frameNumber | number | Tidak | 0 | Indeks frame yang akan diekstrak dalam mode `single` (berbasis 0) |
+| frameStart | number | Tidak | 0 | Indeks frame awal untuk mode `range` (berbasis 0) |
+| frameEnd | number | Tidak | - | Indeks frame akhir untuk mode `range` (berbasis 0, inklusif) |
+| extractFormat | string | Tidak | `"png"` | Format untuk frame yang diekstrak: `png`, `webp` |
 
-### Rotate Mode Parameters {#rotate-mode-parameters}
+### Parameter Mode Putar {#rotate-mode-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| angle | number | No | - | Sudut rotasi: `90`, `180`, atau `270` derajat |
-| flipH | boolean | No | `false` | Balik horizontal |
-| flipV | boolean | No | `false` | Balik vertikal |
+| angle | number | Tidak | - | Sudut rotasi: `90`, `180`, atau `270` derajat |
+| flipH | boolean | Tidak | `false` | Balik horizontal |
+| flipV | boolean | Tidak | `false` | Balik vertikal |
 
-## Example Requests {#example-requests}
+## Contoh Permintaan {#example-requests}
 
-### Resize {#resize}
+### Ubah Ukuran {#resize}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"resize","percentage":50}'
 ```
 
-### Optimize {#optimize}
+### Optimalkan {#optimize}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -80,7 +80,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"optimize","colors":16,"effort":9}'
 ```
 
-### Speed Up {#speed-up}
+### Percepat {#speed-up}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"speed","speedFactor":2.0}'
 ```
 
-### Extract Single Frame {#extract-single-frame}
+### Ekstrak Satu Frame {#extract-single-frame}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
@@ -96,7 +96,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
   -F 'settings={"mode":"extract","extractMode":"single","frameNumber":5,"extractFormat":"png"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -107,20 +107,20 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## Subrute Info {#info-sub-route}
 
 `POST /api/v1/tools/image/gif-tools/info`
 
 Mengembalikan metadata tentang GIF beranimasi tanpa memprosesnya.
 
-### Info Request {#info-request}
+### Permintaan Info {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools/info \
   -F "file=@animation.gif"
 ```
 
-### Info Response {#info-response}
+### Respons Info {#info-response}
 
 ```json
 {
@@ -134,7 +134,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-tools/info \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Menggunakan factory `createToolRoute` standar untuk endpoint pemrosesan utama.
 - Endpoint info hanya memerlukan unggahan file (tidak perlu pengaturan).

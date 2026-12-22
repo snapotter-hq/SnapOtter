@@ -9,7 +9,7 @@ i18n_output_hash: a690d4484bc8
 
 Åtgärda falskt transparenta PNG-filer med ett klick. Använder AI-matting (BiRefNet HR Matting-modell) för att skapa äkta alfatransparens, med defringe-efterbearbetning för att rensa upp kanter.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/transparency-fixer`
 
@@ -17,16 +17,16 @@ i18n_output_hash: a690d4484bc8
 
 **Model bundle:** `background-removal` (4-5 GB)
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Bildfil (multipart) |
-| defringe | number | No | `30` | Defringe-intensitet (0-100). Tar bort halvgenomskinliga kantpixlar runt kanterna |
-| outputFormat | string | No | `"png"` | Utdataformat: `png` eller `webp` |
-| removeWatermark | boolean | No | `false` | Tillämpa förbehandling för borttagning av vattenstämpel (medianfilter) |
+| file | file | Ja | - | Bildfil (multipart) |
+| defringe | number | Nej | `30` | Defringe-intensitet (0-100). Tar bort halvgenomskinliga kantpixlar runt kanterna |
+| outputFormat | string | Nej | `"png"` | Utdataformat: `png` eller `webp` |
+| removeWatermark | boolean | Nej | `false` | Tillämpa förbehandling för borttagning av vattenstämpel (medianfilter) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
   -F 'settings={"defringe":40,"outputFormat":"png"}'
 ```
 
-## Response {#response}
+## Svar {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Inledande svar (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/transparency-fixer \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Förlopp (SSE på `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Slutresultat (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -68,7 +68,7 @@ data: {"phase":"processing","stage":"Processing transparency...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Kräver att modellpaketet `background-removal` är installerat (4-5 GB).
 - Använder `birefnet-hr-matting` som primär modell för högkvalitativ alfa-matting. Faller tillbaka till `birefnet-general` om HR-modellen får slut på minne.

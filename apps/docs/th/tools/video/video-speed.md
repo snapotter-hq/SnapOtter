@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 140ec89a2608
 ---
 
-# Video Speed {#video-speed}
+# ความเร็ววิดีโอ {#video-speed}
 
 เร่งความเร็วหรือชะลอความเร็ววิดีโอ พร้อมตัวเลือกในการคงระดับเสียง (pitch) ของเสียง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-speed`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `2` | ตัวคูณความเร็ว (0.25-4) ค่าที่มากกว่า 1 จะเร่งความเร็ว ค่าที่น้อยกว่า 1 จะชะลอความเร็ว |
-| keepPitch | boolean | No | `true` | คงระดับเสียง (pitch) ไว้เมื่อเปลี่ยนความเร็ว |
+| factor | number | ไม่ | `2` | ตัวคูณความเร็ว (0.25-4) ค่าที่มากกว่า 1 จะเร่งความเร็ว ค่าที่น้อยกว่า 1 จะชะลอความเร็ว |
+| keepPitch | boolean | ไม่ | `true` | คงระดับเสียง (pitch) ไว้เมื่อเปลี่ยนความเร็ว |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
   -F 'settings={"factor": 0.5, "keepPitch": true}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - factor `2` จะเพิ่มความเร็วการเล่นเป็นสองเท่า (ลดระยะเวลาลงครึ่งหนึ่ง) factor `0.5` จะลดความเร็วการเล่นลงครึ่งหนึ่ง (เพิ่มระยะเวลาเป็นสองเท่า)
 - เมื่อ `keepPitch` เป็น `true` เสียงจะถูกยืดตามเวลาเพื่อให้เสียงพูดฟังดูเป็นธรรมชาติ เมื่อ `false` ระดับเสียงจะเปลี่ยนตามสัดส่วนกับความเร็ว

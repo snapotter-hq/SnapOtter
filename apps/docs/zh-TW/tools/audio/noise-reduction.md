@@ -17,9 +17,9 @@ i18n_output_hash: b48fa6dd7ac4
 
 ## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| strength | string | No | `"medium"` | 降噪強度：`light`、`medium`、`strong` |
+| strength | string | 否 | `"medium"` | 降噪強度：`light`、`medium`、`strong` |
 
 ## 範例請求 {#example-request}
 

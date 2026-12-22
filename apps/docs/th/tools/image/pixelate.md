@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 5195281aa98a
 ---
 
-# Pixelate {#pixelate}
+# พิกเซลเลต {#pixelate}
 
 ใส่เอฟเฟกต์พิกเซลกับทั้งภาพหรือเฉพาะบริเวณสี่เหลี่ยมที่กำหนด มีประโยชน์สำหรับปิดบังเนื้อหาที่ละเอียดอ่อน เช่น ใบหน้า ป้ายทะเบียนรถ หรือข้อมูลส่วนบุคคล
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/pixelate`
 
 รับ multipart form data พร้อมไฟล์รูปภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| blockSize | integer | No | `12` | ขนาดบล็อกพิกเซล (2-128) ค่ายิ่งมากยิ่งได้พิกเซลที่หยาบขึ้น |
-| region | object | No | - | จำกัดการทำพิกเซลไว้เฉพาะสี่เหลี่ยม (ดูด้านล่าง) |
+| blockSize | integer | ไม่ | `12` | ขนาดบล็อกพิกเซล (2-128) ค่ายิ่งมากยิ่งได้พิกเซลที่หยาบขึ้น |
+| region | object | ไม่ | - | จำกัดการทำพิกเซลไว้เฉพาะสี่เหลี่ยม (ดูด้านล่าง) |
 
-### Region Object {#region-object}
+### ออบเจ็กต์พื้นที่ {#region-object}
 
-| Field | Type | Required | Description |
+| ฟิลด์ | ชนิด | จำเป็น | คำอธิบาย |
 |-------|------|----------|-------------|
-| left | integer | Yes | ระยะเยื้องด้านซ้ายเป็นพิกเซล (>= 0) |
-| top | integer | Yes | ระยะเยื้องด้านบนเป็นพิกเซล (>= 0) |
-| width | integer | Yes | ความกว้างของบริเวณเป็นพิกเซล (>= 1) |
-| height | integer | Yes | ความสูงของบริเวณเป็นพิกเซล (>= 1) |
+| left | integer | ใช่ | ระยะเยื้องด้านซ้ายเป็นพิกเซล (>= 0) |
+| top | integer | ใช่ | ระยะเยื้องด้านบนเป็นพิกเซล (>= 0) |
+| width | integer | ใช่ | ความกว้างของบริเวณเป็นพิกเซล (>= 1) |
+| height | integer | ใช่ | ความสูงของบริเวณเป็นพิกเซล (>= 1) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ทำพิกเซลทั้งภาพ:
 
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
   -F 'settings={"blockSize": 16, "region": {"left": 100, "top": 50, "width": 200, "height": 150}}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -62,7 +62,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - เมื่อไม่ระบุ `region` ทั้งภาพจะถูกทำพิกเซล
 - พิกัดของบริเวณเป็นพิกเซลสัมพันธ์กับมุมบนซ้ายของรูปภาพ บริเวณต้องอยู่ภายในขอบเขตของรูปภาพ

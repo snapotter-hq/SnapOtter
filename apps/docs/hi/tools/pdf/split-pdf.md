@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: a3a9b248b006
 ---
 
-# Split PDF {#split-pdf}
+# PDF स्प्लिट {#split-pdf}
 
 पृष्ठों की एक रेंज को एक नई PDF में निकालें, या किसी दस्तावेज़ को N पृष्ठों के खंडों में विभाजित करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"range"` | स्प्लिट मोड: `range` या `every` |
+| mode | string | नहीं | `"range"` | स्प्लिट मोड: `range` या `every` |
 | range | string | जब mode `range` हो | - | qpdf सिंटैक्स में पृष्ठ रेंज, उदा. `"1-5,8,10-z"` |
 | everyN | integer | जब mode `every` हो | - | N पृष्ठों के खंडों में विभाजित करें (1-500) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 विशिष्ट पृष्ठ निकालें:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `range` मोड में, चयनित पृष्ठों वाली एक ही PDF लौटाई जाती है।
 - `every` मोड में, परिणाम अलग-अलग भागों वाला एक ZIP आर्काइव होता है।

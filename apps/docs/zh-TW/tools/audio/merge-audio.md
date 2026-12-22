@@ -17,9 +17,9 @@ i18n_output_hash: 7bfd8bb1cd69
 
 ## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | 輸出格式：`mp3`、`wav`、`flac`、`m4a` |
+| format | string | 否 | `"mp3"` | 輸出格式：`mp3`、`wav`、`flac`、`m4a` |
 
 ## 範例請求 {#example-request}
 

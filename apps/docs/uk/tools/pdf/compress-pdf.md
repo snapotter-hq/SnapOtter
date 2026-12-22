@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 9493bdedff6d
 ---
 
-# Compress PDF {#compress-pdf}
+# Стиснення PDF {#compress-pdf}
 
 Зменшуйте розмір файлу PDF шляхом зниження роздільної здатності вбудованих зображень. Оберіть повзунок якості або цільовий розмір файлу.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/compress-pdf`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | Режим стиснення: `quality` або `targetSize` |
-| quality | integer | No | `75` | Якість стиснення, 1-100 (вище = менше стиснення). Використовується в режимі `quality` |
-| targetSizeKb | number | No | - | Цільовий розмір файлу в кілобайтах. Використовується в режимі `targetSize` |
+| mode | string | Ні | `"quality"` | Режим стиснення: `quality` або `targetSize` |
+| quality | integer | Ні | `75` | Якість стиснення, 1-100 (вище = менше стиснення). Використовується в режимі `quality` |
+| targetSizeKb | number | Ні | - | Цільовий розмір файлу в кілобайтах. Використовується в режимі `targetSize` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 Стиснення за якістю:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 500}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/compress-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - У режимі `quality` нижчі значення дають менші файли з більшою деградацією зображення.
 - У режимі `targetSize` двійковий пошук знаходить найвищий DPI, який вкладається в запитаний розмір.

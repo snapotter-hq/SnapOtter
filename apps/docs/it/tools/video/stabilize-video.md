@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 90b55c665f7a
 ---
 
-# Stabilize Video {#stabilize-video}
+# Stabilizza Video {#stabilize-video}
 
 Riduci il tremolio della camera nelle riprese a mano libera usando la stabilizzazione vidstab a due passaggi di FFmpeg.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
 Accetta dati form multipart con un file video e un campo JSON `settings`. Questo è un endpoint asincrono: restituisce `202 Accepted` immediatamente e l'avanzamento viene trasmesso tramite SSE su `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | smoothing | integer | No | `15` | Dimensione della finestra di smoothing in fotogrammi (5-60). Valori più alti producono un movimento più fluido |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La stabilizzazione è un processo a due passaggi: il primo passaggio analizza il movimento della camera e il secondo applica la correzione. Questo richiede circa il doppio del tempo rispetto agli strumenti a passaggio singolo.
 - Valori di smoothing più alti rimuovono più tremolio ma possono introdurre un leggero ritaglio con zoom ai bordi.

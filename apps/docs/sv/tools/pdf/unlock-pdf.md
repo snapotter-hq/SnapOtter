@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: d375099934ee
 ---
 
-# Unlock PDF {#unlock-pdf}
+# Lås upp PDF {#unlock-pdf}
 
 Ta bort lösenordsskydd från en krypterad PDF genom att ange rätt lösenord.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
 | password | string | Ja | - | Lösenord för att dekryptera PDF-filen (1-256 tecken) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Rätt lösenord måste anges; ett felaktigt lösenord returnerar ett 400-fel.
 - Antingen användarlösenordet eller ägarlösenordet fungerar för dekryptering.

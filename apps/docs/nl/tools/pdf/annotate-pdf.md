@@ -2,17 +2,17 @@
 description: "Voeg tekstvakken, rechthoeken en lijnen toe op elke plek in een PDF."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 07ad5aa79554
+i18n_output_hash: 225814f67ce3
 i18n_hash_version: 2
 ---
 
-# Annotate PDF {#annotate-pdf}
+# PDF annoteren {#annotate-pdf}
 
 Voeg nieuwe tekst, rechthoeken en lijnen toe aan de pagina's van een PDF. Klik in de app op **Add text and shapes**, kies een gereedschap en sleep op de pagina. Selecteer een item om de tekst, het lettertype, de grootte, de kleur, de vulling of de lijndikte te wijzigen.
 
 Deze tool voegt alleen nieuwe inhoud toe. Het bewerken van tekst die al in de PDF staat, wordt niet ondersteund. Gebruik [Redact PDF](/nl/tools/pdf/redact-pdf) om bestaande tekst te verwijderen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
@@ -46,7 +46,7 @@ Rechthoekitems (`kind: "rect"`): `color` (omtrek, standaard `#000000`), `fill` (
 
 Lijnitems (`kind: "line"`): `color`, `strokeWidth` (punten, 0.25-24, standaard `2`) en `flip`. Een lijn loopt van de linkerbovenhoek van het vak naar de rechteronderhoek; met `flip: true` loopt hij van linksonder naar rechtsboven.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd invoerformaat: `.pdf`.
 - Dit is een snelle (synchrone) tool die het resultaat direct teruggeeft.

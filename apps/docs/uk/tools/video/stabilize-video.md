@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: d10b375e1bda
 ---
 
-# Stabilize Video {#stabilize-video}
+# Стабілізація відео {#stabilize-video}
 
 Зменшує тремтіння камери в зйомці з рук за допомогою двопрохідної стабілізації vidstab у FFmpeg.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
 Приймає дані форми multipart із відеофайлом і полем JSON `settings`. Це асинхронний ендпоінт: він одразу повертає `202 Accepted`, а прогрес передається через SSE за адресою `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| smoothing | integer | No | `15` | Розмір вікна згладжування в кадрах (5-60). Вищі значення дають плавніший рух |
+| smoothing | integer | Ні | `15` | Розмір вікна згладжування в кадрах (5-60). Вищі значення дають плавніший рух |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Стабілізація - це двопрохідний процес: перший прохід аналізує рух камери, а другий застосовує корекцію. Це займає приблизно вдвічі більше часу, ніж однопрохідні інструменти.
 - Вищі значення згладжування усувають більше тремтіння, але можуть спричинити невелике збільшення з обрізанням по краях.

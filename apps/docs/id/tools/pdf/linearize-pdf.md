@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: da57d3bd0c65
 ---
 
-# Web-Optimize PDF {#web-optimize-pdf}
+# Optimasi PDF untuk Web {#web-optimize-pdf}
 
 Linearisasi PDF agar dapat diunduh dan ditampilkan secara progresif di peramban web tanpa menunggu file lengkap.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 Menerima data form multipart berisi file PDF. Tidak diperlukan field `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter pengaturan. Unggah file PDF secara langsung.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Linearisasi menyusun ulang struktur internal PDF sehingga halaman pertama dapat dirender sebelum file lengkap selesai diunduh.
 - File output mungkin sedikit lebih besar dari input karena data linearisasi yang ditambahkan.

@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 762825d025ab
 ---
 
-# JSON to XML {#json-to-xml}
+# JSON से XML {#json-to-xml}
 
 JSON और XML फ़ॉर्मेट के बीच दोनों दिशाओं में कन्वर्ट करें। XML पाने के लिए एक JSON फ़ाइल अपलोड करें, या JSON पाने के लिए एक XML फ़ाइल अपलोड करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 
 एक JSON या XML फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | इंडेंटेशन के साथ आउटपुट को Pretty-print करें |
+| pretty | boolean | नहीं | `true` | इंडेंटेशन के साथ आउटपुट को Pretty-print करें |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 JSON to XML:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
   -F 'settings={"pretty": true}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - कन्वर्ज़न दिशा इनपुट फ़ाइल एक्सटेंशन से स्वतः पहचानी जाती है: `.json` `.xml` उत्पन्न करता है, और `.xml` `.json` उत्पन्न करता है।
 - `pretty` पैरामीटर दोनों दिशाओं पर लागू होता है। जब `false` होता है, तो आउटपुट बिना इंडेंटेशन के कॉम्पैक्ट होता है।

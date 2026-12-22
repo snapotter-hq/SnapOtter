@@ -2,25 +2,25 @@
 description: "تحويل ملف PDF إلى Markdown مع الإبقاء على العناوين والقوائم والجداول حيث توجد في ملف PDF."
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: 5f766591c303
+i18n_output_hash: 2e7bc108aaf0
 i18n_hash_version: 2
 ---
 
-# PDF to Markdown {#pdf-to-markdown}
+# PDF إلى Markdown {#pdf-to-markdown}
 
 حوّل ملف PDF إلى ملف Markdown يمكنك وضعه في ويكي أو موقع ثابت أو مسار معالجة يعتمد على LLM.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 ليس لهذه الأداة أي معاملات قابلة للتهيئة. ارفع ملف PDF وستحصل على ملف `.md`.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
 
 قد يستغرق ملف PDF الكبير وقتاً أطول من نافذة المعالجة المتزامنة. عندها يردّ API بالرمز `202` مع `jobId`، وتتابع التقدم على `/api/v1/jobs/{jobId}/progress`.
 
-## What gets kept {#what-gets-kept}
+## ما الذي يُحتفظ به {#what-gets-kept}
 
 يخزّن ملف PDF نصاً محدد المواضع لا بنية، لذلك يستنتجها المحوّل:
 
@@ -53,7 +53,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
 
 تُحذف الصور. تُعالَج التخطيطات متعددة الأعمدة وتصاميم الصفحات غير المعتادة بأفضل جهد ممكن، لذا راجع الناتج قبل الاعتماد عليه.
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - صيغة الإدخال المقبولة: `.pdf`.
 - الحقل `chars` في الاستجابة هو طول ناتج Markdown.

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: a0112376720f
 ---
 
-# XML to CSV {#xml-to-csv}
+# XML を CSV に変換 {#xml-to-csv}
 
 XML ファイルから繰り返し要素を抽出してフラットな CSV テーブルにします。このツールは XML ツリー内で最初のオブジェクト配列を自動的に見つけ、各要素を 1 行にマッピングします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/xml-to-csv`
 
 XML ファイルを含むマルチパートフォームデータを受け付けます。設定フィールドは不要です。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定可能なパラメータはありません。繰り返し要素は XML 構造から自動検出されます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
   -F "file=@catalog.xml"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 入力として `.xml` ファイルのみを受け付けます。
 - このツールは XML ツリーをスキャンして、最初に繰り返される兄弟要素のセットを見つけ、それらを行として使用します。

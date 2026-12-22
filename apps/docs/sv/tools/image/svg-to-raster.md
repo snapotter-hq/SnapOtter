@@ -9,22 +9,22 @@ i18n_output_hash: b95821c2ad41
 
 Konvertera SVG-filer till rasterbildformat (PNG, JPEG, WebP, AVIF, TIFF, GIF, HEIF eller JXL) med anpassad upplösning och DPI. Stöder även batchkonvertering av flera SVG-filer.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster`
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | Målbredd i pixlar (1 till 65536). Bevarar bildförhållandet om endast en dimension anges. |
-| height | integer | No | - | Målhöjd i pixlar (1 till 65536). Bevarar bildförhållandet om endast en dimension anges. |
-| dpi | integer | No | 300 | Renderings-DPI, styr bastätheten för rasterisering (36 till 2400) |
-| quality | number | No | 90 | Utdatakvalitet för destruktiva format (1 till 100) |
-| backgroundColor | string | No | `"#00000000"` | Bakgrundsfärg i hex (6 eller 8 tecken, 8 tecken inkluderar alfa) |
-| outputFormat | string | No | `"png"` | Utdataformat: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heif`, `jxl` |
+| width | integer | Nej | - | Målbredd i pixlar (1 till 65536). Bevarar bildförhållandet om endast en dimension anges. |
+| height | integer | Nej | - | Målhöjd i pixlar (1 till 65536). Bevarar bildförhållandet om endast en dimension anges. |
+| dpi | integer | Nej | 300 | Renderings-DPI, styr bastätheten för rasterisering (36 till 2400) |
+| quality | number | Nej | 90 | Utdatakvalitet för destruktiva format (1 till 100) |
+| backgroundColor | string | Nej | `"#00000000"` | Bakgrundsfärg i hex (6 eller 8 tecken, 8 tecken inkluderar alfa) |
+| outputFormat | string | Nej | `"png"` | Utdataformat: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heif`, `jxl` |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
   -F 'settings={"width":1024,"dpi":300,"outputFormat":"png","backgroundColor":"#FFFFFF"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -44,19 +44,19 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster \
 }
 ```
 
-## Batch Endpoint {#batch-endpoint}
+## Batchslutpunkt {#batch-endpoint}
 
 `POST /api/v1/tools/image/svg-to-raster/batch`
 
 Konvertera flera SVG-filer i en begäran. Returnerar ett ZIP-arkiv.
 
-### Additional Batch Parameters {#additional-batch-parameters}
+### Ytterligare batchparametrar {#additional-batch-parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| clientJobId | string | No | - | Valfritt klienttillhandahållet jobb-ID för förloppsspårning (max 128 tecken) |
+| clientJobId | string | Nej | - | Valfritt klienttillhandahållet jobb-ID för förloppsspårning (max 128 tecken) |
 
-### Batch Example Request {#batch-example-request}
+### Exempel på batchbegäran {#batch-example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster/batch \
@@ -66,14 +66,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/svg-to-raster/batch \
   -F 'settings={"width":512,"outputFormat":"png","dpi":150}'
 ```
 
-### Batch Response {#batch-response}
+### Batchsvar {#batch-response}
 
 Batchslutpunkten strömmar en ZIP-fil direkt med rubriker:
 - `Content-Type: application/zip`
 - `X-Job-Id: <jobId>`
 - `X-File-Results: <url-encoded JSON mapping of index to filename>`
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Tar endast emot SVG- och SVGZ-filer (validerar innehåll, inte bara filändelse). SVGZ dekomprimeras automatiskt.
 - SVG-innehåll saneras före rendering för att förhindra XSS och laddning av externa resurser.

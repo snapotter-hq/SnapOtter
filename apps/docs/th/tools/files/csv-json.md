@@ -2,26 +2,26 @@
 description: "แปลงระหว่าง CSV และ JSON ทั้งสองทิศทาง"
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: 740a034837d5
+i18n_output_hash: 3949044bcf8c
 ---
 
-# CSV to JSON {#csv-to-json}
+# CSV เป็น JSON {#csv-to-json}
 
 แปลงระหว่างรูปแบบ CSV และ JSON ทั้งสองทิศทาง อัปโหลดไฟล์ CSV หรือ TSV เพื่อรับอาร์เรย์ JSON ของออบเจกต์ หรืออัปโหลด JSON (อาร์เรย์ของออบเจกต์ หรือออบเจกต์ที่ห่ออาร์เรย์นั้นไว้) เพื่อรับไฟล์ CSV
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 
 รับข้อมูล multipart form ที่มีไฟล์ CSV, TSV หรือ JSON และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | จัดรูปแบบผลลัพธ์ JSON ให้อ่านง่ายพร้อมการเยื้อง |
+| pretty | boolean | ไม่ | `true` | จัดรูปแบบผลลัพธ์ JSON ให้อ่านง่ายพร้อมการเยื้อง |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 CSV to JSON:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ทิศทางการแปลงถูกตรวจจับโดยอัตโนมัติจากนามสกุลไฟล์อินพุต: `.csv` หรือ `.tsv` ให้ผลเป็น `.json` และ `.json` ให้ผลเป็น `.csv`
 - พารามิเตอร์ `pretty` ส่งผลต่อผลลัพธ์ JSON เท่านั้น เมื่อตั้งค่าเป็น `false` ผลลัพธ์จะเป็นสตริง JSON บรรทัดเดียวแบบกะทัดรัด

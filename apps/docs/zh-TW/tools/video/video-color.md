@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 3c8006222812
 ---
 
-# Video Color {#video-color}
+# 影片色彩 {#video-color}
 
 調整影片的亮度、對比度、飽和度和 gamma 校正。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 接受包含一個影片檔案和一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | 亮度調整（-1 到 1） |
-| contrast | number | No | `1` | 對比度倍率（0-4） |
-| saturation | number | No | `1` | 飽和度倍率（0-3）。設為 0 可轉為灰階 |
-| gamma | number | No | `1` | Gamma 校正（0.1-10） |
+| brightness | number | 否 | `0` | 亮度調整（-1 到 1） |
+| contrast | number | 否 | `1` | 對比度倍率（0-4） |
+| saturation | number | 否 | `1` | 飽和度倍率（0-3）。設為 0 可轉為灰階 |
+| gamma | number | 否 | `1` | Gamma 校正（0.1-10） |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 所有數值都為預設值時（亮度 0、對比度 1、飽和度 1、gamma 1）不會產生任何變化。
 - 將飽和度設為 `0` 會將影片轉為灰階。

@@ -2,7 +2,7 @@
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
 i18n_source_hash: 512c56d91e2d
 i18n_provenance: human
-i18n_output_hash: 44fe4347e920
+i18n_output_hash: 8c0d7d353cea
 i18n_hash_version: 2
 ---
 
@@ -153,7 +153,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 
 Các biến này do Python sidecar đọc. Đặt chúng trong môi trường container (hoặc trong `.env` đối với các tệp Compose đã phát hành) rồi khởi động lại.
 
-| Variable | Mặc định | Mô tả |
+| Biến | Mặc định | Mô tả |
 |---|---|---|
 | `SNAPOTTER_GPU` | (trống) | Đặt là `0`, `false` hoặc `no` để giữ mọi công cụ AI chạy trên CPU ngay cả khi có GPU. Giá trị khác, hoặc để trống, sẽ cho phép SnapOtter dùng GPU mà nó phát hiện được. Dùng khi GPU nhỏ hết bộ nhớ giữa chừng một tác vụ, hoặc khi sự cố driver làm các lần chạy GPU thất bại. Biến này có thể quan trọng hơn với bản cài native và LXC, vốn nay dùng GPU khi có pip cuDNN wheel. Chạy trên CPU chậm hơn, và `MAX_CPU_UPSCALE_MP` áp dụng cho việc phóng to ảnh. |
 | `SD15_INPAINT_DIR` | `$MODELS_PATH/sd15-inpainting` | Thư mục chứa mô hình inpainting Stable Diffusion 1.5 (bố cục diffusers) mà Xóa đối tượng dùng ở chế độ chất lượng cao. Gói tính năng `inpaint-hq` đặt nó ở đây, nên chỉ đổi khi bạn để mô hình ở nơi khác. `MODELS_PATH` do SnapOtter đặt thành `ai/models` bên trong thư mục dữ liệu. |

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 2df6bee653a3
 ---
 
-# XML to CSV {#xml-to-csv}
+# XML 转 CSV {#xml-to-csv}
 
 从 XML 文件中提取重复元素，生成扁平的 CSV 表格。该工具会自动找到 XML 树中的第一个对象数组，并将每个元素映射为一行。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/xml-to-csv`
 
 接受包含 XML 文件的 multipart 表单数据。无需 settings 字段。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。重复元素会从 XML 结构中自动检测。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
   -F "file=@catalog.xml"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/xml-to-csv \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 仅接受 `.xml` 文件作为输入。
 - 该工具会扫描 XML 树以找到第一组重复的同级元素，并将它们用作行。

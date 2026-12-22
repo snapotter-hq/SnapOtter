@@ -2,7 +2,7 @@
 description: "편집기 또는 API를 통해 PDF의 페이지를 재정렬, 회전, 삭제하고 다른 PDF의 페이지를 가져옵니다."
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 420e406a90a7
+i18n_output_hash: 748f1065e7a6
 i18n_hash_version: 2
 ---
 
@@ -19,10 +19,10 @@ i18n_hash_version: 2
 
 ## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Description |
+| 매개변수 | 타입 | 필수 | 설명 |
 |-----------|------|----------|-------------|
-| items | array | Yes | 출력 순서대로 정리한 페이지 계획입니다. 각 항목은 `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`입니다. `doc`는 업로드 순서대로 입력 파일을 가리키는 0부터 시작하는 인덱스이고, `page`는 해당 문서에서 1부터 시작하는 페이지 번호입니다. |
-| pageCounts | array | Yes | 각 업로드 문서의 실제 페이지 수를 같은 순서로 나열합니다. 문서의 페이지 수를 초과하는 계획 페이지는 400으로 거부됩니다. |
+| items | array | 예 | 출력 순서대로 정리한 페이지 계획입니다. 각 항목은 `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`입니다. `doc`는 업로드 순서대로 입력 파일을 가리키는 0부터 시작하는 인덱스이고, `page`는 해당 문서에서 1부터 시작하는 페이지 번호입니다. |
+| pageCounts | array | 예 | 각 업로드 문서의 실제 페이지 수를 같은 순서로 나열합니다. 문서의 페이지 수를 초과하는 계획 페이지는 400으로 거부됩니다. |
 
 ## 요청 예시 {#example-request}
 

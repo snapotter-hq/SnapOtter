@@ -2,7 +2,7 @@
 description: "Yeni ara kareler üreterek videonun kare hızını yükseltir."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: c88b296926fa
+i18n_output_hash: 2070eb1e222e
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Hareket kestirimiyle yeni ara kareler üreterek videonun kare hızını yükseltir. 30 fps bir klip, her kareyi çiftlemek yerine gerçek 60 fps olur. Yoğun CPU kullanır ve [FPS Değiştir](/tr/tools/video/change-fps) aracından çok daha yavaştır.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 Bir video dosyası ve JSON `settings` alanıyla multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 | Parametre | Tür | Gerekli | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` mutlak bir hedef hız belirler. `multiplier` kaynak hızı çarpar |
-| fps | number | No | `60` | Hedef kare hızı (1-240), `mode` değeri `fps` iken kullanılır |
-| multiplier | number | No | `2` | Kaynak kare hızı çarpanı, `2` veya `4`, `mode` değeri `multiplier` iken kullanılır |
-| quality | string | No | `standard` | `standard` veya `high`. `high` hareket aramasını genişletir ve belirgin biçimde daha fazla CPU harcar |
+| mode | string | Hayır | `fps` | `fps` mutlak bir hedef hız belirler. `multiplier` kaynak hızı çarpar |
+| fps | number | Hayır | `60` | Hedef kare hızı (1-240), `mode` değeri `fps` iken kullanılır |
+| multiplier | number | Hayır | `2` | Kaynak kare hızı çarpanı, `2` veya `4`, `mode` değeri `multiplier` iken kullanılır |
+| quality | string | Hayır | `standard` | `standard` veya `high`. `high` hareket aramasını genişletir ve belirgin biçimde daha fazla CPU harcar |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Çıktı, kaynağın kapsayıcısını ve sesini korur. Ses akışı kopyalanır, süresi ve senkronu değişmez.
 - Hareket kestirimi örtüşme ve sert kesmelerde zorlanır, bu da kenarları bulandırabilir. `high` kalitesi daha geniş arar ama bunu gidermez.

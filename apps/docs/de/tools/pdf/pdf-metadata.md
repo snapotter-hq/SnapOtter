@@ -2,7 +2,7 @@
 description: "PDF-Dokumentmetadaten lesen und schreiben."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: d06ddbf02a7e
+i18n_output_hash: fa27dd091603
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Lesen und aktualisieren Sie PDF-Dokumentmetadatenfelder wie Titel, Autor, Betreff und Schlüsselwörter, oder entfernen Sie die Metadaten des Dokuments vollständig. Wenn keine Einstellungen angegeben werden, werden die vorhandenen Metadaten unverändert zurückgegeben.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem optionalen JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -29,7 +29,7 @@ Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem optionalen JSON
 
 Alle Parameter sind optional. Weggelassene Felder bleiben unverändert, sofern nicht `stripAll` gesetzt ist.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptiertes Eingabeformat: `.pdf`.
 - Dies ist ein schnelles (synchrones) Tool, das das Ergebnis direkt zurückgibt.

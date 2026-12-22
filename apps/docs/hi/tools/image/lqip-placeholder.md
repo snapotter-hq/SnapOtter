@@ -5,19 +5,19 @@ i18n_provenance: human
 i18n_output_hash: c12b5df79b78
 ---
 
-# LQIP Placeholder {#lqip-placeholder}
+# LQIP प्लेसहोल्डर {#lqip-placeholder}
 
 किसी स्रोत छवि से एक छोटा low-quality image placeholder (LQIP) जनरेट करें। तत्काल एम्बेडिंग के लिए एक छोटी placeholder फ़ाइल के साथ एक base64 data URI, उपयोग के लिए तैयार HTML `<img>` टैग और CSS `background-image` स्निपेट लौटाता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/lqip-placeholder`
 
 एक image फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | width | integer | नहीं | `16` | लक्ष्य चौड़ाई पिक्सेल में (4-16383). आउटपुट आउटपुट पिक्सेल सीमा से भी सीमित है। |
 | blur | number | नहीं | `2` | blur रणनीति के लिए Blur त्रिज्या (0-20) |
@@ -25,7 +25,7 @@ i18n_output_hash: c12b5df79b78
 | format | string | नहीं | `"webp"` | आउटपुट प्रारूप: `webp`, `png`, या `jpeg` |
 | quality | integer | नहीं | `50` | आउटपुट गुणवत्ता (1-100) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/lqip-placeholder \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/lqip-placeholder \
   -F 'settings={"width": 20, "strategy": "blur", "format": "webp"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/lqip-placeholder \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `dataUri` फ़ील्ड में पूर्ण data URI होता है, जो किसी अतिरिक्त अनुरोध के बिना `src` विशेषताओं या CSS में उपयोग के लिए तैयार है।
 - `html` और `css` फ़ील्ड सामान्य उपयोग मामलों के लिए कॉपी-पेस्ट स्निपेट प्रदान करते हैं।

@@ -9,23 +9,23 @@ i18n_output_hash: 507104de8aef
 
 اقتص الصور بتعريف منطقة مستطيلة باستخدام الموضع والحجم. يدعم وحدات البكسل والنسبة المئوية.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/crop`
 
 يقبل بيانات نموذج multipart تحتوي على ملف صورة وحقل JSON باسم `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| left | number | Yes | - | إزاحة X لمنطقة الاقتصاص (من الحافة اليسرى) |
-| top | number | Yes | - | إزاحة Y لمنطقة الاقتصاص (من الحافة العلوية) |
-| width | number | Yes | - | عرض منطقة الاقتصاص |
-| height | number | Yes | - | ارتفاع منطقة الاقتصاص |
-| unit | string | No | `"px"` | وحدة القيم: `px` أو `percent` |
+| left | number | نعم | - | إزاحة X لمنطقة الاقتصاص (من الحافة اليسرى) |
+| top | number | نعم | - | إزاحة Y لمنطقة الاقتصاص (من الحافة العلوية) |
+| width | number | نعم | - | عرض منطقة الاقتصاص |
+| height | number | نعم | - | ارتفاع منطقة الاقتصاص |
+| unit | string | لا | `"px"` | وحدة القيم: `px` أو `percent` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/crop \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/crop \
   -F 'settings={"left": 10, "top": 10, "width": 80, "height": 80, "unit": "percent"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/crop \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يجب أن تلائم منطقة الاقتصاص حدود الصورة. إذا امتدت المنطقة إلى ما وراء الصورة، سيفشل الطلب.
 - عند استخدام وحدة `percent`، تمثّل القيم نسبًا مئوية من أبعاد الصورة (مثل `left: 10` يعني 10% من الحافة اليسرى).

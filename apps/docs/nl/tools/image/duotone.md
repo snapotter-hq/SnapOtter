@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 1afacaec4cbf
 ---
 
-# Duotone {#duotone}
+# Duotoon {#duotone}
 
 Pas een tweekleurig duotone-effect toe op een afbeelding. De afbeelding wordt omgezet naar grijstinten en vervolgens toegewezen aan een verloop tussen de schaduwkleur (donkere tonen) en de hooglichtkleur (heldere tonen).
 

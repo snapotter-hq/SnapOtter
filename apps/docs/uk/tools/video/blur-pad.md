@@ -2,28 +2,28 @@
 description: "Заповнення смуг розмитою копією відео."
 i18n_source_hash: e63392321f5e
 i18n_provenance: machine
-i18n_output_hash: ded183f26a00
+i18n_output_hash: 90a1e8fc52f9
 i18n_hash_version: 2
 ---
 
-# Blur Pad {#blur-pad}
+# Розмиті відступи {#blur-pad}
 
 Впишіть відео в цільове співвідношення сторін, заповнюючи область заповнення розмитою масштабованою копією відео замість суцільнокольорових смуг.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/blur-pad`
 
 Приймає багаточастинні (multipart) дані форми з відеофайлом та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"16:9"` | Цільове співвідношення сторін: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
-| blur | number | No | `20` | Сигма гаусового розмиття для фону (2-50) |
+| target | string | Ні | `"16:9"` | Цільове співвідношення сторін: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
+| blur | number | Ні | `20` | Сигма гаусового розмиття для фону (2-50) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
   -F 'settings={"target": "16:9", "blur": 30}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Вищі значення розмиття дають м'якший, абстрактніший фон. Нижчі значення зберігають більше видимих деталей.
 - Якщо джерело вже відповідає цільовому співвідношенню, заповнювати смуги не потрібно, і вивід зберігає розміри джерела.

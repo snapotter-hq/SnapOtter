@@ -2,15 +2,15 @@
 description: "Real-ESRGANのAI超解像で細部を保ちながら画像を2〜4倍に拡大します。"
 i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: 7d4285c7f0dc
+i18n_output_hash: 21aee403a790
 i18n_hash_version: 2
 ---
 
-# Image Upscaling {#image-upscaling}
+# 画像アップスケール {#image-upscaling}
 
 Real-ESRGANを用いたAI超解像による高精細化です。細部を保ちながら画像を2〜4倍に拡大します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/upscale`
 
@@ -18,19 +18,19 @@ Real-ESRGANを用いたAI超解像による高精細化です。細部を保ち�
 
 **モデルバンドル:** `upscale-enhance`（5〜6 GB）
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 画像ファイル（multipart） |
-| scale | number | No | `2` | 拡大倍率（例: 2, 3, 4） |
-| model | string | No | `"auto"` | 使用するモデル（例: `auto`、特定のモデル名） |
-| faceEnhance | boolean | No | `false` | 拡大時に顔補正を適用します |
-| denoise | number | No | `0` | ノイズ除去の強度（0 = 無効） |
-| format | string | No | `"auto"` | 出力フォーマット: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | number | No | `95` | 出力品質（1〜100） |
+| file | file | はい | - | 画像ファイル（multipart） |
+| scale | number | いいえ | `2` | 拡大倍率（例: 2, 3, 4） |
+| model | string | いいえ | `"auto"` | 使用するモデル（例: `auto`、特定のモデル名） |
+| faceEnhance | boolean | いいえ | `false` | 拡大時に顔補正を適用します |
+| denoise | number | いいえ | `0` | ノイズ除去の強度（0 = 無効） |
+| format | string | いいえ | `"auto"` | 出力フォーマット: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | number | いいえ | `95` | 出力品質（1〜100） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
   -F 'settings={"scale":4,"model":"auto","faceEnhance":true,"format":"png"}'
 ```
 
-## Response {#response}
+## レスポンス {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 初期レスポンス（202 Accepted） {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,14 +49,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 進捗（`/api/v1/jobs/{jobId}/progress` の SSE） {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Upscaling...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 最終結果（SSE 経由） {#final-result-via-sse}
 
 ```json
 {
@@ -75,7 +75,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `upscale-enhance`モデルバンドルのインストールが必要です（5〜6 GB）。
 - 利用可能な場合はReal-ESRGANを使用します。AIモデルが利用できない場合はLanczos補間にフォールバックします。

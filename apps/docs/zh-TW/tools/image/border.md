@@ -2,35 +2,35 @@
 description: "以可預期、可控制的順序為影像加上邊框、內距、圓角及投影。"
 i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 9f6e1e01bb79
+i18n_output_hash: 0e8e717b6e0b
 i18n_hash_version: 2
 ---
 
-# Border & Frame {#border-frame}
+# 邊框與相框 {#border-frame}
 
 為影像加上邊框、內距、圓角及投影。此工具會依序套用效果：內距、邊框、圓角、然後陰影。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/image/border`
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | 邊框粗細，以像素為單位（0 至 16383）。輸出也受輸出像素上限限制。 |
-| borderColor | string | No | `"#000000"` | 邊框顏色，以十六進位表示（例如 `#FF0000`） |
-| padding | number | No | 0 | 影像與邊框之間的內距，以像素為單位（0 至 200） |
-| paddingColor | string | No | `"#FFFFFF"` | 內距填充顏色，以十六進位表示 |
-| cornerRadius | number | No | 0 | 圓角半徑，以像素為單位（0 至 2000） |
-| shadow | boolean | No | `false` | 是否加上投影 |
-| shadowBlur | number | No | 15 | 陰影模糊半徑（1 至 200） |
-| shadowOffsetX | number | No | 0 | 陰影水平偏移（-50 至 50） |
-| shadowOffsetY | number | No | 5 | 陰影垂直偏移（-50 至 50） |
-| shadowColor | string | No | `"#000000"` | 陰影顏色，以十六進位表示 |
-| shadowOpacity | number | No | 40 | 陰影不透明度百分比（0 至 100） |
+| borderWidth | number | 否 | 10 | 邊框粗細，以像素為單位（0 至 16383）。輸出也受輸出像素上限限制。 |
+| borderColor | string | 否 | `"#000000"` | 邊框顏色，以十六進位表示（例如 `#FF0000`） |
+| padding | number | 否 | 0 | 影像與邊框之間的內距，以像素為單位（0 至 200） |
+| paddingColor | string | 否 | `"#FFFFFF"` | 內距填充顏色，以十六進位表示 |
+| cornerRadius | number | 否 | 0 | 圓角半徑，以像素為單位（0 至 2000） |
+| shadow | boolean | 否 | `false` | 是否加上投影 |
+| shadowBlur | number | 否 | 15 | 陰影模糊半徑（1 至 200） |
+| shadowOffsetX | number | 否 | 0 | 陰影水平偏移（-50 至 50） |
+| shadowOffsetY | number | 否 | 5 | 陰影垂直偏移（-50 至 50） |
+| shadowColor | string | 否 | `"#000000"` | 陰影顏色，以十六進位表示 |
+| shadowOpacity | number | 否 | 40 | 陰影不透明度百分比（0 至 100） |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/border \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
   -F 'settings={"borderWidth":20,"borderColor":"#333333","cornerRadius":16,"shadow":true,"shadowBlur":25,"shadowOpacity":50}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 使用標準的 `createToolRoute` 工廠。透過 multipart 上傳接受單一影像檔案。
 - 支援 HEIC、RAW、PSD 及 SVG 輸入格式（自動解碼）。

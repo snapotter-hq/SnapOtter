@@ -9,7 +9,7 @@ i18n_output_hash: 9f207e3c862d
 
 Amplía el lienzo de una imagen con relleno impulsado por IA (outpainting). Extiende la imagen en cualquier dirección y rellena las nuevas áreas con contenido generado por IA que coincide con la imagen existente.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/ai-canvas-expand`
 
@@ -17,9 +17,9 @@ Amplía el lienzo de una imagen con relleno impulsado por IA (outpainting). Exti
 
 **Paquete de modelos:** `object-eraser-colorize` (1-2 GB)
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | file | file | Sí | - | Archivo de imagen (multipart) |
 | extendTop | integer | No | `0` | Píxeles a extender por la parte superior |
@@ -32,7 +32,7 @@ Amplía el lienzo de una imagen con relleno impulsado por IA (outpainting). Exti
 
 Al menos una dirección de extensión debe ser mayor que 0.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
@@ -40,9 +40,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
   -F 'settings={"extendTop":200,"extendBottom":200,"extendLeft":100,"extendRight":100,"tier":"balanced"}'
 ```
 
-## Response {#response}
+## Respuesta {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Respuesta inicial (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -51,14 +51,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Progreso (SSE en `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Resultado final (mediante SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -74,7 +74,7 @@ data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Requiere que esté instalado el paquete de modelos `object-eraser-colorize` (1-2 GB).
 - Usa outpainting basado en LaMa para generar contenido en las regiones ampliadas.

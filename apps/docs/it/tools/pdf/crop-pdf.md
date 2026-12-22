@@ -2,7 +2,7 @@
 description: "Ritaglia tutte le pagine di un PDF con un margine per ogni bordo, margini separati per bordo o fino a un'area."
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: ccfc71a720e0
+i18n_output_hash: 8411b54be735
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 Ritaglia tutte le pagine di un PDF con un unico margine su ogni bordo, un margine separato per ciascun bordo, oppure fino a un'area, come un'etichetta di spedizione stampata in un angolo del foglio.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
 Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | mode | string | No | `uniform` | `uniform`, `sides` o `region` |
 | margin | number | No | `20` | Modalità `uniform`: margine di ritaglio per ogni bordo in punti (0-2000) |
@@ -26,7 +26,7 @@ Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 | x, y | number | No | `0` | Modalità `region`: scostamento dell'area dal bordo sinistro e dal bordo superiore della pagina in punti |
 | width, height | number | No | `288`, `432` | Modalità `region`: dimensioni dell'area in punti (un'etichetta 4x6 in) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Tutti i valori sono espressi in punti PDF (1 punto = 1/72 di pollice). Una pagina US Letter misura 612 x 792 punti.
 - Ogni modalità legge solo i propri campi, quindi una richiesta che invia solo `margin` continua a funzionare.

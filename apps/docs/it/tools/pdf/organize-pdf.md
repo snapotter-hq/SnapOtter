@@ -9,19 +9,19 @@ i18n_output_hash: c7678cecdae6
 
 Riordina le pagine di un PDF specificando la sequenza di pagine desiderata.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| order | string | Yes | - | Ordine di pagina desiderato nella sintassi qpdf, es. `"3,1,2,5-z"` |
+| order | string | Sì | - | Ordine di pagina desiderato nella sintassi qpdf, es. `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Gli intervalli di pagine usano la sintassi qpdf: `3,1,2` riordina le prime tre pagine, e `5-z` aggiunge le pagine da 5 fino all'ultima.
 - Le pagine possono essere duplicate elencandole più di una volta (es. `"1,1,2,3"` duplica la pagina 1).

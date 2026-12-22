@@ -9,17 +9,17 @@ i18n_output_hash: 10deb21c3fb7
 
 Convierte un archivo Markdown en un documento PDF con estilos. Los recursos remotos están deshabilitados por privacidad.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-pdf`
 
 Acepta datos de formulario multipart con un archivo Markdown.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 Esta herramienta no tiene parámetros configurables. Sube un archivo Markdown y se convertirá a PDF.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-pdf \
   -F "file=@document.md"
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 Devuelve `202 Accepted`. Sigue el progreso mediante SSE en `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Devuelve `202 Accepted`. Sigue el progreso mediante SSE en `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formatos de entrada aceptados: `.md`, `.markdown`.
 - Los recursos remotos (imágenes, hojas de estilo referenciadas mediante URL) no se descargan por privacidad y seguridad.

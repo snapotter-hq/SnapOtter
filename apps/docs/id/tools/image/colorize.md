@@ -9,7 +9,7 @@ i18n_output_hash: ed945fdf25f4
 
 Ubah foto hitam-putih atau grayscale menjadi berwarna penuh menggunakan AI (model DDColor dengan fallback OpenCV DNN).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/colorize`
 

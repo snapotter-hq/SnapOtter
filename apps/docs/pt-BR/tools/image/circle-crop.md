@@ -2,7 +2,7 @@
 description: "Recorte uma imagem em um círculo centralizado com cantos transparentes."
 i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: a1ff97634712
+i18n_output_hash: 69f2cd6e615e
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Recorte uma imagem em um círculo centralizado com cantos transparentes. Suporta zoom, deslocamento, borda e tamanho de saída ajustáveis.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/circle-crop`
 

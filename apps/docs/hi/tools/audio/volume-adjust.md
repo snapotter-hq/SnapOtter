@@ -9,19 +9,19 @@ i18n_output_hash: 4c6ec316cac8
 
 डेसिबल में एक निश्चित गेन लागू करके किसी ऑडियो फ़ाइल के वॉल्यूम को बढ़ाएं या घटाएं।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/volume-adjust`
 
 एक ऑडियो फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| gainDb | number | No | `3` | डेसिबल में वॉल्यूम समायोजन (-30 से 30) |
+| gainDb | number | नहीं | `3` | डेसिबल में वॉल्यूम समायोजन (-30 से 30) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
   -F 'settings={"gainDb": 6}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - धनात्मक मान वॉल्यूम बढ़ाते हैं; ऋणात्मक मान इसे घटाते हैं।
 - बड़े धनात्मक गेन क्लिपिंग का कारण बन सकते हैं। लाउडनेस-सुरक्षित लेवलिंग के लिए normalize-audio का उपयोग करें।

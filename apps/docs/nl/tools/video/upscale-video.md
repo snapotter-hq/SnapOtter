@@ -2,7 +2,7 @@
 description: "Schaalt een video 2x of 4x op met Real-ESRGAN, frame voor frame, met behoud van de originele audio."
 i18n_source_hash: 0ffb265e39f3
 i18n_provenance: machine
-i18n_output_hash: 0f47ae66b5ce
+i18n_output_hash: 2ae5fa8968e4
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ Schaalt een video op naar 2x of 4x de grootte. Elk frame gaat door hetzelfde Rea
 - Een NVIDIA-GPU die beschikbaar is voor de AI-sidecar. Op een server met alleen een CPU weigert de tool te starten (HTTP 400) in plaats van een job te beginnen die uren per clip zou duren. De webpagina meldt dit voordat je uploadt. De afbeeldingstool Afbeelding opschalen werkt nog steeds op een CPU.
 - Video opschalen draait altijd op de eigen sidecar van de server, nooit op een [externe AI-worker](/nl/guide/configuration).
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/upscale-video`
 

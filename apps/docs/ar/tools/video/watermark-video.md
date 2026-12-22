@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: ebf40444fe58
 ---
 
-# Watermark Video {#watermark-video}
+# علامة مائية للفيديو {#watermark-video}
 
 طبع علامة مائية نصية على كل إطار من إطارات الفيديو مع موضع وحجم وشفافية ولون قابلة للتهيئة.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | نص العلامة المائية (1-200 حرف) |
-| position | string | No | `"br"` | الموضع على الإطار: `tl` أو `tc` أو `tr` أو `l` أو `c` أو `r` أو `bl` أو `bc` أو `br` |
-| fontSize | integer | No | `36` | حجم الخط بالبكسل (8-120) |
-| opacity | number | No | `0.5` | شفافية العلامة المائية (0.05-1) |
-| color | string | No | `"#ffffff"` | لون سداسي عشري للنص (مثل `"#ffffff"`) |
+| text | string | نعم | - | نص العلامة المائية (1-200 حرف) |
+| position | string | لا | `"br"` | الموضع على الإطار: `tl` أو `tc` أو `tr` أو `l` أو `c` أو `r` أو `bl` أو `bc` أو `br` |
+| fontSize | integer | لا | `36` | حجم الخط بالبكسل (8-120) |
+| opacity | number | لا | `0.5` | شفافية العلامة المائية (0.05-1) |
+| color | string | لا | `"#ffffff"` | لون سداسي عشري للنص (مثل `"#ffffff"`) |
 
-### Position Values {#position-values}
+### قيم الموضع {#position-values}
 
 - **tl** - أعلى اليسار، **tc** - أعلى الوسط، **tr** - أعلى اليمين
 - **l** - منتصف اليسار، **c** - الوسط، **r** - منتصف اليمين
 - **bl** - أسفل اليسار، **bc** - أسفل الوسط، **br** - أسفل اليمين
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - تُطبَع العلامة المائية بشكل دائم في إطارات الفيديو ولا يمكن إزالتها بعد المعالجة.
 - تستخدم العلامة المائية خطاً بلا زوائد مدمجاً في FFmpeg.

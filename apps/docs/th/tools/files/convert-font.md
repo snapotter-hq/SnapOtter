@@ -2,7 +2,7 @@
 description: "แปลงฟอนต์ระหว่าง TTF, OTF, WOFF และ WOFF2"
 i18n_source_hash: a17c8ef18e42
 i18n_provenance: machine
-i18n_output_hash: d17d52e738ad
+i18n_output_hash: 4a2ef0532302
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 แปลงไฟล์ฟอนต์ระหว่าง TrueType (TTF), OpenType CFF (OTF), WOFF และ WOFF2 ใช้เพื่อเปลี่ยนฟอนต์เดสก์ท็อปเป็นเว็บฟอนต์ หรือเพื่อได้ TTF จาก OTF สำหรับแอปที่รับเฉพาะ TrueType
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-font`
 

@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: f5ff7689f5c8
 ---
 
-# Image Info {#image-info}
+# इमेज जानकारी {#image-info}
 
 केवल-पढ़ने योग्य विश्लेषण टूल जो आयाम, प्रारूप, color space, EXIF/ICC/XMP उपस्थिति और प्रति-चैनल histogram आँकड़ों सहित व्यापक छवि मेटाडेटा लौटाता है। कोई संसाधित आउटपुट फ़ाइल उत्पन्न नहीं करता।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/info`
 
 एक image फ़ाइल के साथ multipart form data स्वीकार करता है। किसी settings फ़ील्ड की आवश्यकता नहीं है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य parameter नहीं है। बस image फ़ाइल अपलोड करें।
 
-| Field | Type | Required | Description |
+| फ़ील्ड | प्रकार | आवश्यक | विवरण |
 |-------|------|----------|-------------|
 | file | file | हाँ | विश्लेषण करने के लिए छवि |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/info \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/info \
   -F "file=@photo.jpg"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -60,9 +60,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/info \
 }
 ```
 
-## Response Fields {#response-fields}
+## प्रतिक्रिया फ़ील्ड {#response-fields}
 
-| Field | Type | Description |
+| फ़ील्ड | प्रकार | विवरण |
 |-------|------|-------------|
 | filename | string | स्वच्छ किया गया फ़ाइलनाम |
 | fileSize | number | फ़ाइल आकार बाइट में |
@@ -83,7 +83,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/info \
 | pages | number | पृष्ठों की संख्या (TIFF, GIF जैसे multi-page प्रारूपों के लिए) |
 | histogram | array | प्रति-चैनल आँकड़े (min, max, mean, मानक विचलन) |
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - यह एक केवल-पढ़ने योग्य endpoint है। यह कोई डाउनलोड करने योग्य आउटपुट फ़ाइल या `jobId` उत्पन्न नहीं करता।
 - RAW प्रारूप की छवियों (DNG, CR2, NEF, ARW, आदि) के लिए, ExifTool का उपयोग वास्तविक सेंसर आयाम और मेटाडेटा फ़्लैग निकालने के लिए किया जाता है जिन्हें Sharp सीधे नहीं पढ़ सकता।

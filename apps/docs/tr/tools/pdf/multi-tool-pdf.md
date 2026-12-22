@@ -2,7 +2,7 @@
 description: "Diğer PDF'lerdeki sayfaları tek bir düzenleyicide veya API aracılığıyla yeniden sıralayın, döndürün, silin ve çekin."
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 4a07ce2c4c46
+i18n_output_hash: f7cff63d02f8
 i18n_hash_version: 2
 ---
 
@@ -19,10 +19,10 @@ Bir veya daha fazla PDF dosyası ve bir JSON `settings` alanı içeren multipart
 
 ## Parametreler {#parameters}
 
-| Parameter | Type | Required | Description |
+| Parametre | Tür | Zorunlu | Açıklama |
 |-----------|------|----------|-------------|
-| items | array | Yes | Çıktı sırasına göre çıktı sayfası planı. Her öğe `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`. `doc` yüklenen dosyaları yükleme sırasına göre (0 tabanlı) indeksler; `page` o belgedeki 1 tabanlı sayfa numarasıdır. |
-| pageCounts | array | Yes | Yüklenen her belgenin gerçek sayfa sayısı, aynı sırayla. Belgesinin sayfa sayısını aşan bir plan sayfası 400 ile reddedilir. |
+| items | array | Evet | Çıktı sırasına göre çıktı sayfası planı. Her öğe `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }`. `doc` yüklenen dosyaları yükleme sırasına göre (0 tabanlı) indeksler; `page` o belgedeki 1 tabanlı sayfa numarasıdır. |
+| pageCounts | array | Evet | Yüklenen her belgenin gerçek sayfa sayısı, aynı sırayla. Belgesinin sayfa sayısını aşan bir plan sayfası 400 ile reddedilir. |
 
 ## Örnek İstek {#example-request}
 

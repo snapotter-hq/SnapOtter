@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 4cef403fe66b
 ---
 
-# Audio Metadata {#audio-metadata}
+# Ses Meta Verisi {#audio-metadata}
 
 Başlık, sanatçı ve albüm gibi ses meta veri etiketlerini (ID3 ve benzeri etiket formatları) görüntüleyin, düzenleyin veya kaldırın.
 

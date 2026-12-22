@@ -2,11 +2,11 @@
 description: "Herorden, roteer, verwijder en haal pagina's uit andere PDF's in één editor of via de API."
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 3b03b4095693
+i18n_output_hash: e41029b32477
 i18n_hash_version: 2
 ---
 
-# PDF Multi-Tool {#multi-tool-pdf}
+# PDF-multitool {#multi-tool-pdf}
 
 Stel een PDF samen vanuit een expliciet pagina-plan: herorden, dupliceer, roteer of verwijder pagina's, en haal pagina's uit extra PDF's, allemaal in één verzoek.
 

@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/audio-metadata \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - La réponse inclut un objet `metadata` avec le format du conteneur, la durée, le débit et les balises actuelles.
 - Lorsque `strip` vaut `true`, tous les champs de balises sont ignorés et chaque balise existante est supprimée.

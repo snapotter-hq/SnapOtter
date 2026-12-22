@@ -2,7 +2,7 @@
 description: "カメラのフラッシュによる赤目を AI で検出・補正します。"
 i18n_source_hash: d193f30901d9
 i18n_provenance: machine
-i18n_output_hash: b183ca177a75
+i18n_output_hash: e90071e728f3
 i18n_hash_version: 2
 ---
 
@@ -22,11 +22,11 @@ i18n_hash_version: 2
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 画像ファイル（マルチパート） |
-| sensitivity | number | No | `50` | 赤目検出の感度（0～100）。値が高いほど、より薄い赤目も検出する |
-| strength | number | No | `70` | 補正の強度（0～100）。赤みをどれだけ強く打ち消すか |
-| format | string | No | - | 出力フォーマット（任意の上書き） |
-| quality | number | No | `90` | 出力品質（1～100） |
+| file | file | はい | - | 画像ファイル（マルチパート） |
+| sensitivity | number | いいえ | `50` | 赤目検出の感度（0～100）。値が高いほど、より薄い赤目も検出する |
+| strength | number | いいえ | `70` | 補正の強度（0～100）。赤みをどれだけ強く打ち消すか |
+| format | string | いいえ | - | 出力フォーマット（任意の上書き） |
+| quality | number | いいえ | `90` | 出力品質（1～100） |
 
 ## リクエスト例 {#example-request}
 

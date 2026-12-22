@@ -2,7 +2,7 @@
 description: "ลบลายน้ำข้อความออกจากภาพโดยอัตโนมัติ จากบริเวณคงที่ที่บันทึกเป็นพรีเซ็ตหรือด้วยการตรวจจับข้อความด้วย OCR แล้วเติมช่องว่างด้วย LaMa inpainting"
 i18n_source_hash: 3d32ce063caa
 i18n_provenance: human
-i18n_output_hash: 1aa271b83161
+i18n_output_hash: 41a0d52ee8ea
 i18n_hash_version: 2
 ---
 
@@ -15,7 +15,7 @@ i18n_hash_version: 2
 - **บริเวณคงที่** สี่เหลี่ยมที่กำหนดเป็นสัดส่วนของภาพ เช่น มุมขวาล่าง บริเวณเดียวกันปรับตามขนาดภาพทุกขนาด พรีเซ็ตที่บันทึกไว้อันเดียวจึงใช้กับซัพพลายเออร์ที่วางลายน้ำไว้ตำแหน่งเดิมเสมอได้
 - **การตรวจจับ** OCR ค้นหาข้อความและลบเฉพาะข้อความนั้น เมื่อกำหนดบริเวณไว้ การตรวจจับจะอยู่ภายในบริเวณเหล่านั้น ซึ่งช่วยไม่ให้ไปแตะป้ายผลิตภัณฑ์ส่วนอื่นของภาพ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/remove-text-watermark`
 
@@ -23,21 +23,21 @@ i18n_hash_version: 2
 
 **ชุดโมเดล:** `object-eraser-colorize` (1-2 GB) จำเป็นต้องมี ตัวตรวจจับ `balanced` และ `best` ต้องมีชุด `ocr` ด้วย ส่วนตัวตรวจจับ `fast` ใช้ Tesseract ที่มาพร้อมกับอิมเมจ
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์ภาพ (multipart) |
-| regions | array | No | `[]` | สี่เหลี่ยมได้สูงสุด 8 รูป `{x, y, width, height}` แต่ละค่าเป็นสัดส่วนตั้งแต่ 0 ถึง 1 ของภาพ วัดจากมุมซ้ายบน จำเป็นต้องระบุ เว้นแต่เปิด `detect` |
-| detect | boolean | No | `false` | `false` ลบบริเวณตามที่วาดไว้ `true` ค้นหาข้อความด้วย OCR และลบเฉพาะข้อความนั้น โดยอยู่ภายในบริเวณที่กำหนด หากมีการกำหนดไว้ |
-| sensitivity | integer | No | `50` | 0-100 ยิ่งสูงยิ่งลบข้อความที่ตัวตรวจจับไม่แน่ใจด้วย ใช้กับตัวตรวจจับ `fast` ซึ่งรายงานค่าความมั่นใจของแต่ละคำ |
-| padding | integer | No | `20` | 0-100 เปอร์เซ็นต์ของความสูงกล่องข้อความที่เพิ่มออกไปทุกด้านก่อนลบ เพื่อให้ครอบคลุมขอบที่นุ่มและการลดรอยหยัก |
-| detector | string | No | `"fast"` | `fast`, `balanced` หรือ `best` |
-| language | string | No | `"en"` | `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko` หรือ `ar` ตัวตรวจจับ `fast` รองรับ `en`, `de`, `fr`, `es`, `zh` และ `ja` |
-| outputFormat | string | No | `"png"` | `png`, `jpeg`, `webp` หรือ `avif` |
-| quality | integer | No | `95` | คุณภาพเอาต์พุตสำหรับ `jpeg`, `webp` และ `avif` (1-100) PNG เป็นแบบไม่สูญเสียคุณภาพเสมอ |
+| file | file | ใช่ | - | ไฟล์ภาพ (multipart) |
+| regions | array | ไม่ | `[]` | สี่เหลี่ยมได้สูงสุด 8 รูป `{x, y, width, height}` แต่ละค่าเป็นสัดส่วนตั้งแต่ 0 ถึง 1 ของภาพ วัดจากมุมซ้ายบน จำเป็นต้องระบุ เว้นแต่เปิด `detect` |
+| detect | boolean | ไม่ | `false` | `false` ลบบริเวณตามที่วาดไว้ `true` ค้นหาข้อความด้วย OCR และลบเฉพาะข้อความนั้น โดยอยู่ภายในบริเวณที่กำหนด หากมีการกำหนดไว้ |
+| sensitivity | integer | ไม่ | `50` | 0-100 ยิ่งสูงยิ่งลบข้อความที่ตัวตรวจจับไม่แน่ใจด้วย ใช้กับตัวตรวจจับ `fast` ซึ่งรายงานค่าความมั่นใจของแต่ละคำ |
+| padding | integer | ไม่ | `20` | 0-100 เปอร์เซ็นต์ของความสูงกล่องข้อความที่เพิ่มออกไปทุกด้านก่อนลบ เพื่อให้ครอบคลุมขอบที่นุ่มและการลดรอยหยัก |
+| detector | string | ไม่ | `"fast"` | `fast`, `balanced` หรือ `best` |
+| language | string | ไม่ | `"en"` | `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko` หรือ `ar` ตัวตรวจจับ `fast` รองรับ `en`, `de`, `fr`, `es`, `zh` และ `ja` |
+| outputFormat | string | ไม่ | `"png"` | `png`, `jpeg`, `webp` หรือ `avif` |
+| quality | integer | ไม่ | `95` | คุณภาพเอาต์พุตสำหรับ `jpeg`, `webp` และ `avif` (1-100) PNG เป็นแบบไม่สูญเสียคุณภาพเสมอ |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ลายน้ำคงที่ที่มุมขวาล่างของทุกภาพ:
 
@@ -55,9 +55,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
   -F 'settings={"detect":true,"sensitivity":70,"regions":[{"x":0,"y":0.8,"width":1,"height":0.2}]}'
 ```
 
-## Response {#response}
+## การตอบกลับ {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### การตอบกลับเริ่มต้น (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
 }
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### ผลลัพธ์สุดท้าย (ผ่าน SSE) {#final-result-via-sse}
 
 ```json
 {

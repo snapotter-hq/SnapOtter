@@ -9,17 +9,17 @@ i18n_output_hash: bfba997fdf8a
 
 Brennen Sie interaktive Formularfelder und Anmerkungen in den Seiteninhalt ein und erzeugen Sie eine statische PDF, die überall gleich aussieht.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/flatten-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine konfigurierbaren Parameter. Laden Sie eine PDF hoch, und alle Formulare und Anmerkungen werden reduziert.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
   -F "file=@form.pdf"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptiertes Eingabeformat: `.pdf`.
 - Dies ist ein schnelles (synchrones) Tool, das das Ergebnis direkt zurückgibt.

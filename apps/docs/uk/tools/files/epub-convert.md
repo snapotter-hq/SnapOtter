@@ -9,19 +9,19 @@ i18n_output_hash: 57e827c75f4a
 
 Конвертація електронної книги EPUB у PDF, Word (DOCX), HTML або Markdown. Віддалені ресурси всередині книги не завантажуються.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/epub-convert`
 
 Приймає дані форми multipart з файлом EPUB та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Формат виводу: `pdf`, `docx`, `html`, `md` |
+| format | string | Так | - | Формат виводу: `pdf`, `docx`, `html`, `md` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
   -F 'settings={"format": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 Повертає `202 Accepted`. Відстежуйте прогрес через SSE за адресою `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятний вхідний формат: `.epub`.
 - Віддалені ресурси, вбудовані в EPUB (зовнішні зображення, шрифти), не завантажуються з міркувань безпеки.

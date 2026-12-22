@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 893a002081ec
 ---
 
-# Watermark PDF {#watermark-pdf}
+# PDF 워터마크 {#watermark-pdf}
 
 위치, 크기, 불투명도, 회전을 구성할 수 있는 텍스트 워터마크를 PDF의 모든 페이지에 스탬프합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 PDF 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | 워터마크 텍스트 (1-200자) |
-| position | string | No | `"c"` | 페이지 내 위치: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `48` | 글꼴 크기(포인트, 6-72) |
-| opacity | number | No | `0.3` | 워터마크 불투명도(0.05-1) |
-| rotation | number | No | `45` | 회전 각도(도 단위, -180에서 180) |
+| text | string | 예 | - | 워터마크 텍스트 (1-200자) |
+| position | string | 아니요 | `"c"` | 페이지 내 위치: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | 아니요 | `48` | 글꼴 크기(포인트, 6-72) |
+| opacity | number | 아니요 | `0.3` | 워터마크 불투명도(0.05-1) |
+| rotation | number | 아니요 | `45` | 회전 각도(도 단위, -180에서 180) |
 
-### Position Values {#position-values}
+### 위치 값 {#position-values}
 
 - `tl` 왼쪽 위, `tc` 가운데 위, `tr` 오른쪽 위
 - `l` 왼쪽 가운데, `c` 가운데, `r` 오른쪽 가운데
 - `bl` 왼쪽 아래, `bc` 가운데 아래, `br` 오른쪽 아래
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 워터마크는 각 페이지에 텍스트 오버레이로 렌더링됩니다.
 - 동일한 워터마크 텍스트, 위치, 스타일이 모든 페이지에 균일하게 적용됩니다.

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: a6993cd53f60
 ---
 
-# Mute Video {#mute-video}
+# Video dempen {#mute-video}
 
 Verwijder het audiospoor uit een video, zodat alleen het beeldspoor overblijft.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
@@ -19,7 +19,7 @@ Accepteert multipart form data met een videobestand. Deze tool heeft geen instel
 
 Deze tool heeft geen parameters. Het verwijdert het audiospoor uit de geüploade video.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Het beeldspoor wordt gekopieerd zonder opnieuw te encoderen, dus er is geen kwaliteitsverlies.
 - Als de invoervideo geen audiospoor heeft, wordt het bestand ongewijzigd teruggegeven.

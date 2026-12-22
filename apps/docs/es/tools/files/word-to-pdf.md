@@ -9,17 +9,17 @@ i18n_output_hash: eca87d500470
 
 Convierte documentos de Word, texto OpenDocument, RTF o archivos de texto plano a PDF.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/word-to-pdf`
 
 Acepta datos de formulario multipart con un archivo Word/ODT/RTF/TXT.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 Esta herramienta no tiene parámetros configurables. Sube un documento y se convertirá a PDF.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/word-to-pdf \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 Devuelve `202 Accepted`. Sigue el progreso mediante SSE en `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Devuelve `202 Accepted`. Sigue el progreso mediante SSE en `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formatos de entrada aceptados: `.docx`, `.doc`, `.odt`, `.rtf`, `.txt`.
 - La conversión la realiza LibreOffice ejecutándose en modo headless en el servidor.

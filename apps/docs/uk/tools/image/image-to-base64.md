@@ -2,7 +2,7 @@
 description: "Конвертуйте зображення в data URI у форматі base64 для вбудовування в HTML, CSS тощо."
 i18n_source_hash: ba4b8f3b4ece
 i18n_provenance: human
-i18n_output_hash: 38515004e193
+i18n_output_hash: 9f8ba37752b7
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Конвертуйте одне або кілька зображень у рядки, закодовані в base64, та data URI. Підтримує необовʼязкову конвертацію формату, контроль якості та зміну розміру. Корисно для вбудовування зображень напряму в HTML, CSS, JSON або шаблони листів.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-to-base64`
 

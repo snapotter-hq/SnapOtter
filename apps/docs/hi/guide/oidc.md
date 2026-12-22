@@ -2,7 +2,7 @@
 description: "OpenID Connect के साथ Single Sign-On सेटअप करें। Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta, और अन्य OIDC providers के लिए चरण-दर-चरण गाइड।"
 i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: dd193b2bc343
+i18n_output_hash: b393e5ddd7b6
 ---
 
 # OIDC / Single Sign-On {#oidc-single-sign-on}
@@ -13,7 +13,7 @@ SnapOtter single sign-on के लिए OpenID Connect (OIDC) का समर
 [SAML SSO](/hi/guide/saml) | [SCIM Provisioning](/hi/guide/scim) | [Users, Roles और Permissions](/hi/guide/users-roles)
 :::
 
-## Quick start {#quick-start}
+## झटपट शुरुआत {#quick-start}
 
 अपने `docker-compose.yml` में ये environment variables जोड़ें:
 
@@ -37,9 +37,9 @@ ${EXTERNAL_URL}/api/auth/oidc/callback
 
 उदाहरण के लिए, यदि `EXTERNAL_URL` `https://photos.example.com` है, तो अपने provider का redirect URI `https://photos.example.com/api/auth/oidc/callback` के रूप में configure करें।
 
-## Configuration reference {#configuration-reference}
+## कॉन्फ़िगरेशन संदर्भ {#configuration-reference}
 
-| Variable | Default | Description |
+| वेरिएबल | डिफ़ॉल्ट | विवरण |
 |---|---|---|
 | `OIDC_ENABLED` | `false` | OIDC login सक्षम करें। login page पर एक "Sign in with SSO" बटन दिखाई देता है। |
 | `OIDC_ISSUER_URL` | | Provider का issuer URL। OIDC Discovery (`/.well-known/openid-configuration`) का समर्थन करना चाहिए। |
@@ -57,7 +57,7 @@ ${EXTERNAL_URL}/api/auth/oidc/callback
 | `EXTERNAL_URL` | | वह सार्वजनिक URL जहाँ SnapOtter पहुँच योग्य है। सही redirect URI बनाने के लिए OIDC के लिए आवश्यक। |
 | `COOKIE_SECRET` | स्वतः-जनरेटेड | session cookies पर हस्ताक्षर करने के लिए secret। अनेक replicas चलाते समय इसे स्पष्ट रूप से सेट करें। |
 
-## Provider guides {#provider-guides}
+## प्रदाता गाइड {#provider-guides}
 
 ### Keycloak {#keycloak}
 
@@ -115,15 +115,15 @@ OIDC Discovery का समर्थन करने वाला कोई भ
 
 SnapOtter identity provider groups को roles से map नहीं करता। नए SSO users को `OIDC_DEFAULT_ROLE` मिलती है, admins **Settings > Users** के अंतर्गत roles बदलते हैं, और `OIDC_SCOPES` के माध्यम से group claims का अनुरोध करने का कोई प्रभाव नहीं होता।
 
-## User provisioning {#user-provisioning}
+## उपयोगकर्ता प्रोविज़निंग {#user-provisioning}
 
-### Auto-create {#auto-create}
+### अपने-आप बनाना {#auto-create}
 
 जब `OIDC_AUTO_CREATE_USERS` `true` हो (डिफ़ॉल्ट), तो जब कोई पहली बार OIDC के माध्यम से login करता है तब एक स्थानीय user account बनाया जाता है। username `OIDC_USERNAME_CLAIM` द्वारा निर्दिष्ट claim से लिया जाता है, और role `OIDC_DEFAULT_ROLE` पर सेट होती है।
 
 यदि username टकराव होता है, तो एक संख्यात्मक suffix जोड़ा जाता है (उदा. `jane` `jane_2` बन जाता है)।
 
-### Auto-link {#auto-link}
+### अपने-आप लिंक करना {#auto-link}
 
 जब `OIDC_AUTO_LINK_USERS` `true` हो, तो यदि email पते मेल खाते हैं तो SnapOtter किसी OIDC पहचान को मौजूदा स्थानीय account से जोड़ देता है। यह तब उपयोगी है जब आपके पास पहले से बनाए गए user accounts हैं और आप चाहते हैं कि वे अपना data खोए बिना SSO का उपयोग शुरू करें।
 
@@ -143,7 +143,7 @@ SnapOtter से लॉग आउट करने पर स्थानीय �
 
 `OIDC_POST_LOGOUT_URL` तय करता है कि प्रोवाइडर अपना सत्र समाप्त होने के बाद ब्राउज़र को कहाँ भेजता है। इसका डिफ़ॉल्ट `${EXTERNAL_URL}/login` है। अधिकांश प्रोवाइडर केवल उसी URI पर रीडायरेक्ट करते हैं जिसे आपने उनके पास पंजीकृत किया है, इसलिए मान सेट करने से पहले उसे वहाँ जोड़ें। यदि प्रोवाइडर URI अस्वीकार करता है, तो वह अपना त्रुटि पृष्ठ दिखाता है, और SnapOtter उसे रोक नहीं सकता क्योंकि स्थानीय लॉग आउट पहले ही पूरा हो चुका है।
 
-## Self-signed certificates {#self-signed-certificates}
+## स्व-हस्ताक्षरित प्रमाणपत्र {#self-signed-certificates}
 
 यदि आपका OIDC provider एक self-signed या निजी CA certificate का उपयोग करता है, तो CA bundle को container में mount करें और `NODE_EXTRA_CA_CERTS` को उस पर इंगित करें:
 
@@ -169,9 +169,9 @@ services:
 
 SnapOtter `http://` issuer URL तभी स्वीकार करता है जब `EXTERNAL_URL` भी सादा http हो, जो लोकल या LAN टेस्ट सेटअप के लिए ठीक है। ऐसे में discovery, लॉगिन कोड का आदान-प्रदान और टोकन नेटवर्क पर बिना एन्क्रिप्शन के जाते हैं, इसलिए SnapOtter स्टार्टअप पर issuer होस्ट के नाम के साथ एक चेतावनी लॉग करता है। `https://` वाले `EXTERNAL_URL` के साथ, http issuer को साइन-इन के समय अस्वीकार कर दिया जाता है और स्टार्टअप चेतावनी यह बताती है। दोनों ही स्थितियों में समाधान है अपने identity provider को https पर चलाना।
 
-## Troubleshooting {#troubleshooting}
+## समस्या निवारण {#troubleshooting}
 
-### Redirect URI mismatch {#redirect-uri-mismatch}
+### Redirect URI मेल नहीं खाता {#redirect-uri-mismatch}
 
 सबसे आम त्रुटि। आपका provider जो अपेक्षा करता है और SnapOtter जो भेजता है, उनके बीच इन अंतरों की जाँच करें:
 
@@ -198,7 +198,7 @@ SnapOtter startup पर और login के दौरान provider का dis
 - container और provider के बीच Firewall नियम
 - `OIDC_ISSUER_URL` मान - यह server से पहुँच योग्य होना चाहिए, केवल आपके browser से नहीं
 
-### Missing claims {#missing-claims}
+### अनुपस्थित claim {#missing-claims}
 
 यदि login के बाद usernames या emails खाली हैं, तो हो सकता है आपका provider अपेक्षित claims न लौटा रहा हो। सत्यापित करें:
 

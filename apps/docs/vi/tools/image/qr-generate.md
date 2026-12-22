@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: 297a4b35b999
 ---
 
-# QR Code Generator {#qr-code-generator}
+# Tạo mã QR {#qr-code-generator}
 
 Tạo ảnh mã QR từ văn bản hoặc URL với kích thước, mức sửa lỗi và màu nền trước/nền sau tùy chỉnh có thể cấu hình.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/qr-generate`
 
 Chấp nhận một **JSON body** (không phải multipart). Không cần tải tệp lên.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Nội dung cần mã hóa trong mã QR (1 đến 7089 ký tự) |
-| size | number | No | `400` | Chiều rộng/chiều cao ảnh đầu ra tính bằng pixel (100 đến 10000) |
-| errorCorrection | string | No | `"M"` | Mức sửa lỗi: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
-| foreground | string | No | `"#000000"` | Màu nền trước/mô-đun của mã QR dạng hex (`#RRGGBB`) |
-| background | string | No | `"#FFFFFF"` | Màu nền của mã QR dạng hex (`#RRGGBB`) |
-| logoDataUri | string | No | - | Ảnh logo dưới dạng data URI (`data:image/png;base64,...` hoặc `data:image/jpeg;base64,...`, tối đa 700 KB). Được căn giữa trên mã QR ở 22% kích thước QR. Buộc sửa lỗi thành `H` |
+| text | string | Có | - | Nội dung cần mã hóa trong mã QR (1 đến 7089 ký tự) |
+| size | number | Không | `400` | Chiều rộng/chiều cao ảnh đầu ra tính bằng pixel (100 đến 10000) |
+| errorCorrection | string | Không | `"M"` | Mức sửa lỗi: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
+| foreground | string | Không | `"#000000"` | Màu nền trước/mô-đun của mã QR dạng hex (`#RRGGBB`) |
+| background | string | Không | `"#FFFFFF"` | Màu nền của mã QR dạng hex (`#RRGGBB`) |
+| logoDataUri | string | Không | - | Ảnh logo dưới dạng data URI (`data:image/png;base64,...` hoặc `data:image/jpeg;base64,...`, tối đa 700 KB). Được căn giữa trên mã QR ở 22% kích thước QR. Buộc sửa lỗi thành `H` |
 
-### Error Correction Levels {#error-correction-levels}
+### Các mức sửa lỗi {#error-correction-levels}
 
 | Level | Recovery | Use Case |
 |-------|----------|----------|
@@ -35,7 +35,7 @@ Chấp nhận một **JSON body** (không phải multipart). Không cần tải 
 | `Q` | ~25% | Tốt cho mã in |
 | `H` | ~30% | Tốt nhất cho mã có logo phủ lên |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
@@ -53,7 +53,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
   -d '{"text": "Hello World", "size": 300, "foreground": "#1a365d", "background": "#f7fafc"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Endpoint này chấp nhận JSON, không phải multipart form data, vì không cần tải ảnh lên.
 - Đầu ra luôn là ảnh PNG.

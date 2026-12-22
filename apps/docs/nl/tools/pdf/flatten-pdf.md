@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 474ae6ea34fa
 ---
 
-# Flatten PDF {#flatten-pdf}
+# PDF afvlakken {#flatten-pdf}
 
 Bak interactieve formuliervelden en annotaties in de pagina-inhoud en produceer een statische PDF die er overal hetzelfde uitziet.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/flatten-pdf`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand.
 
 Dit hulpmiddel heeft geen configureerbare parameters. Upload een PDF en alle formulieren en annotaties worden afgevlakt.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
   -F "file=@form.pdf"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd invoerformaat: `.pdf`.
 - Dit is een snel (synchroon) hulpmiddel dat het resultaat direct teruggeeft.

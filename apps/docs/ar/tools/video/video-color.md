@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 42b8fe50ca72
 ---
 
-# Video Color {#video-color}
+# ألوان الفيديو {#video-color}
 
 ضبط السطوع والتباين والتشبع وتصحيح جاما في الفيديو.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | ضبط السطوع (-1 إلى 1) |
-| contrast | number | No | `1` | مضاعِف التباين (0-4) |
-| saturation | number | No | `1` | مضاعِف التشبع (0-3). اضبطه على 0 للتدرج الرمادي |
-| gamma | number | No | `1` | تصحيح جاما (0.1-10) |
+| brightness | number | لا | `0` | ضبط السطوع (-1 إلى 1) |
+| contrast | number | لا | `1` | مضاعِف التباين (0-4) |
+| saturation | number | لا | `1` | مضاعِف التشبع (0-3). اضبطه على 0 للتدرج الرمادي |
+| gamma | number | لا | `1` | تصحيح جاما (0.1-10) |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - جميع القيم عند إعداداتها الافتراضية (السطوع 0، التباين 1، التشبع 1، جاما 1) لا تُحدث أي تغيير.
 - تعيين التشبع على `0` يحوّل الفيديو إلى التدرج الرمادي.

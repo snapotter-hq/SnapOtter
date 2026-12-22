@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 228f0a70b0e2
 ---
 
-# Flatten PDF {#flatten-pdf}
+# Platta ut PDF {#flatten-pdf}
 
 Baka in interaktiva formulärfält och anteckningar i sidinnehållet, vilket skapar en statisk PDF som ser likadan ut överallt.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/flatten-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga konfigurerbara parametrar. Ladda upp en PDF så plattas alla formulär och anteckningar ut.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
   -F "file=@form.pdf"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkänt indataformat: `.pdf`.
 - Detta är ett snabbt (synkront) verktyg som returnerar resultatet direkt.

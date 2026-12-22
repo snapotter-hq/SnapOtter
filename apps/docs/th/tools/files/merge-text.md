@@ -2,7 +2,7 @@
 description: "รวมไฟล์ข้อความ Markdown หรืออีเมลหลายไฟล์เป็นไฟล์เดียวตามลำดับที่คุณเลือก"
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: cf848ff7ab93
+i18n_output_hash: e01c2707a32a
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 รวมไฟล์ข้อความ Markdown หรืออีเมลหลายไฟล์เป็นไฟล์เดียว ไฟล์จะถูกต่อตามลำดับที่อัปโหลด ดังนั้นจัดลำดับในรายการไฟล์ใหม่ก่อนรันหากลำดับสำคัญ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-text`
 
 รับข้อมูลฟอร์มแบบ multipart ที่มีไฟล์ข้อความตั้งแต่สองไฟล์ขึ้นไป และสตริง JSON `settings` แบบไม่บังคับ
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Default | Description |
+| พารามิเตอร์ | ชนิด | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|---------|-------------|
 | `separator` | string | `"blank-line"` | สิ่งที่คั่นระหว่างไฟล์: `"blank-line"`, `"rule"` (บรรทัด `---`) หรือ `"filename-heading"` (ชื่อของแต่ละไฟล์เป็นหัวข้อ) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
   -F 'settings={"separator":"filename-heading"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รับไฟล์ `.txt`, `.md`, `.markdown`, `.csv`, `.log` และ `.eml` ได้ 2 ถึง 50 ไฟล์ต่อคำขอ
 - ไฟล์ข้อความทุกไฟล์ต้องเป็นข้อความ UTF-8 ไฟล์ไบนารีหรือไฟล์ข้อความที่ไม่ใช่ UTF-8 จะถูกปฏิเสธ และชื่อไฟล์จะแสดงในข้อผิดพลาด

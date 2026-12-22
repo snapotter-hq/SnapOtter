@@ -2,15 +2,15 @@
 description: "Maak staaf-, lijn- of taartdiagrammen van CSV- of JSON-data."
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: ea9816ab78be
+i18n_output_hash: e9b99077a781
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# Grafiekmaker {#chart-maker}
 
 Maak staaf-, lijn- of taartdiagrammen van CSV- of JSON-data. Retourneert een PNG-afbeelding van het weergegeven diagram.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
@@ -25,7 +25,7 @@ Accepteert multipart-formulierdata met een CSV- of JSON-bestand en een JSON-veld
 | width | integer | Nee | `960` | Diagrambreedte in pixels (320-2048) |
 | height | integer | Nee | `540` | Diagramhoogte in pixels (240-1536) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Upload een `.csv`- of `.json`-bestand. Het gegevensformaat wordt uit de bestandsinhoud gelezen, dus een CSV-bestand met de naam `.json` wordt nog steeds verwerkt.
 - De waardekolom is de meest rechtse kolom met getallen in meer dan de helft van de rijen. Een meest rechtse kolom met negatieve waarden wordt overgeslagen, omdat diagramwaarden niet negatief kunnen zijn.

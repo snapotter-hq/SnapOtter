@@ -2,30 +2,30 @@
 description: "แทนที่สีเฉพาะในรูปภาพด้วยสีอื่นหรือทำให้โปร่งใส"
 i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: cc0482389e95
+i18n_output_hash: 0a02f463da60
 i18n_hash_version: 2
 ---
 
-# Replace & Invert Color {#replace-invert-color}
+# แทนที่และกลับสี {#replace-invert-color}
 
 แทนที่พิกเซลที่ตรงกับสีต้นทางด้วยสีปลายทาง หรือทำให้โปร่งใส ใช้ระยะทางแบบยูคลิดในปริภูมิ RGB พร้อมค่าความคลาดเคลื่อนที่ปรับได้เพื่อการเกลี่ยที่นุ่มนวลตรงขอบเขตของสี
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/replace-color`
 
 รับ multipart form data พร้อมไฟล์รูปภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| sourceColor | string | No | `"#FF0000"` | สี hex ที่จะค้นหา (รูปแบบ: `#RRGGBB`) |
-| targetColor | string | No | `"#00FF00"` | สี hex ที่จะใช้แทนที่ (รูปแบบ: `#RRGGBB`) |
-| makeTransparent | boolean | No | `false` | ทำให้พิกเซลที่ตรงกันโปร่งใสแทนการแทนที่ด้วยสีปลายทาง |
-| tolerance | number | No | `30` | ค่าความคลาดเคลื่อนในการจับคู่สี (0 ถึง 255) ค่ายิ่งสูงยิ่งจับคู่สีที่คล้ายกันในช่วงกว้างขึ้น |
+| sourceColor | string | ไม่ | `"#FF0000"` | สี hex ที่จะค้นหา (รูปแบบ: `#RRGGBB`) |
+| targetColor | string | ไม่ | `"#00FF00"` | สี hex ที่จะใช้แทนที่ (รูปแบบ: `#RRGGBB`) |
+| makeTransparent | boolean | ไม่ | `false` | ทำให้พิกเซลที่ตรงกันโปร่งใสแทนการแทนที่ด้วยสีปลายทาง |
+| tolerance | number | ไม่ | `30` | ค่าความคลาดเคลื่อนในการจับคู่สี (0 ถึง 255) ค่ายิ่งสูงยิ่งจับคู่สีที่คล้ายกันในช่วงกว้างขึ้น |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
   -F 'settings={"sourceColor": "#00FF00", "makeTransparent": true, "tolerance": 50}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - การจับคู่สีใช้ระยะทางแบบยูคลิดในปริภูมิ RGB ปรับสเกลด้วย `tolerance * sqrt(3)`
 - การเกลี่ยการแทนที่เป็นสัดส่วนกับระยะทางของสี: พิกเซลที่ใกล้สีต้นทางมากขึ้นจะได้รับสีปลายทางมากขึ้น สร้างการเปลี่ยนผ่านที่นุ่มนวล

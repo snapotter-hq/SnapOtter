@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 5a3a351a4e10
 ---
 
-# Split PDF {#split-pdf}
+# PDF 分割 {#split-pdf}
 
 ページ範囲を抽出して新しい PDF にするか、ドキュメントを N ページごとのチャンクに分割します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 PDF ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"range"` | 分割モード: `range` または `every` |
+| mode | string | いいえ | `"range"` | 分割モード: `range` または `every` |
 | range | string | mode が `range` の場合 | - | qpdf 構文のページ範囲。例: `"1-5,8,10-z"` |
 | everyN | integer | mode が `every` の場合 | - | N ページごとのチャンクに分割（1〜500） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 特定のページを抽出する場合:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `range` モードでは、選択したページを含む単一の PDF が返されます。
 - `every` モードでは、個々のパートを含む ZIP アーカイブが結果として返されます。

@@ -2,26 +2,26 @@
 description: "Konvertera mellan CSV och JSON, i båda riktningarna."
 i18n_source_hash: 5b24abf5e9d2
 i18n_provenance: human
-i18n_output_hash: a2074609ec6f
+i18n_output_hash: 046ae5a3e5fd
 ---
 
-# CSV to JSON {#csv-to-json}
+# CSV till JSON {#csv-to-json}
 
 Konvertera mellan formaten CSV och JSON i båda riktningarna. Ladda upp en CSV- eller TSV-fil för att få en JSON-array av objekt, eller ladda upp JSON (en array av objekt, eller ett objekt som innehåller en) för att få en CSV-fil.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-json`
 
 Tar emot multipart-formulärdata med en CSV-, TSV- eller JSON-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | Formatera JSON-utdata snyggt med indrag |
+| pretty | boolean | Nej | `true` | Formatera JSON-utdata snyggt med indrag |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 CSV till JSON:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-json \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Konverteringsriktningen identifieras automatiskt från indatafilens filändelse: `.csv` eller `.tsv` ger `.json`, och `.json` ger `.csv`.
 - Parametern `pretty` påverkar endast JSON-utdata. När den är satt till `false` blir utdata en kompakt JSON-sträng på en enda rad.

@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 1ac630bdf2fd
 ---
 
-# Extract Audio {#extract-audio}
+# Витягнення аудіо {#extract-audio}
 
 Витягує аудіодоріжку з відеофайлу й зберігає її як MP3, WAV, M4A або OGG.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-audio`
 
 Приймає дані форми multipart із відеофайлом і полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | Вихідний формат аудіо: `mp3`, `wav`, `m4a`, `ogg` |
+| format | string | Ні | `"mp3"` | Вихідний формат аудіо: `mp3`, `wav`, `m4a`, `ogg` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
   -F 'settings={"format": "mp3"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-audio \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Якщо у відео немає аудіодоріжки, запит повертає помилку 400.
 - MP3 із втратами, але широко сумісний. WAV без втрат, але великий. M4A (AAC) забезпечує гарний баланс якості та розміру. OGG доступний для робочих процесів із відкритими кодеками.

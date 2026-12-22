@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 4f92916f9eab
 ---
 
-# Split Audio {#split-audio}
+# Audio aufteilen {#split-audio}
 
 Teilt eine Audiodatei in Segmente auf, entweder nach festen Zeitintervallen, gleichen Teilen oder automatischer Stille-Erkennung. Gibt ein ZIP-Archiv der Segmente zurück.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem JSON-Feld `set
 | thresholdDb | number | Nein | `-40` | Stille-Schwellenwert in dB, -80 bis -20 (verwendet, wenn mode `silence` ist) |
 | minSilenceS | number | Nein | `0.3` | Minimale Stille-Lücke in Sekunden, 0,1 bis 10 (verwendet, wenn mode `silence` ist) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 In 30-Sekunden-Segmente aufteilen:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Die `downloadUrl` verweist auf ein ZIP-Archiv, das alle Segmente enthält.
 - Nur die für den gewählten `mode` relevanten Parameter werden verwendet; die übrigen werden ignoriert.

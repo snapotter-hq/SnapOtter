@@ -2,7 +2,7 @@
 description: "تحويل الصور بين الصيغ بما في ذلك الصيغ الحديثة مثل AVIF وJXL وHEIC."
 i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: 870678d96754
+i18n_output_hash: 82d611a6cac1
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 حوّل الصور بين الصيغ. يدعم صيغ الويب الشائعة إضافة إلى صيغ متخصصة مثل HEIC وJXL وBMP وICO وJP2 وQOI وPSD.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/convert`
 
 يقبل بيانات نموذج multipart تحتوي على ملف صورة وحقل JSON باسم `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | الصيغة المستهدفة: `jpg`، `png`، `webp`، `avif`، `tiff`، `gif`، `heic`، `heif`، `jxl`، `bmp`، `ico`، `jp2`، `qoi`، `psd`، `ppm`، `eps`، `tga` |
-| quality | number | No | - | جودة الإخراج (1-100). تنطبق على الصيغ ذات الفقد مثل jpg وwebp وavif وheic. |
+| format | string | نعم | - | الصيغة المستهدفة: `jpg`، `png`، `webp`، `avif`، `tiff`، `gif`، `heic`، `heif`، `jxl`، `bmp`، `ico`، `jp2`، `qoi`، `psd`، `ppm`، `eps`، `tga` |
+| quality | number | لا | - | جودة الإخراج (1-100). تنطبق على الصيغ ذات الفقد مثل jpg وwebp وavif وheic. |
 
-## Supported Output Formats {#supported-output-formats}
+## صيغ الإخراج المدعومة {#supported-output-formats}
 
-| Format | Type | Notes |
+| Format | النوع | ملاحظات |
 |--------|------|-------|
 | jpg | ذات فقد | JPEG، أفضل توافق |
 | png | بلا فقد | يدعم الشفافية |
@@ -44,7 +44,7 @@ i18n_hash_version: 2
 | eps | متجهية | Encapsulated PostScript |
 | tga | بلا فقد | صيغة صورة Targa |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 التحويل إلى WebP:
 
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
   -F 'settings={"format": "png"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -75,7 +75,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يُحدَّث امتداد اسم ملف الإخراج تلقائيًا ليطابق الصيغة المستهدفة.
 - يحتفظ GIF أو WebP المتحرك بكل الإطارات عندما تكون الصيغة المستهدفة GIF أو WebP أو AVIF. يُرمَّز AVIF المتحرك باستخدام FFmpeg. أما الصيغ المستهدفة الأخرى فتحصل على الإطار الأول.

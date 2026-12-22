@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 5ce87e338e84
 ---
 
-# Organize PDF {#organize-pdf}
+# PDF organiseren {#organize-pdf}
 
 Herschik pagina's in een PDF door de gewenste paginavolgorde op te geven.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 |-----------|------|----------|---------|-------------|
 | order | string | Ja | - | Gewenste paginavolgorde in qpdf-syntaxis, bijv. `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Paginabereiken gebruiken qpdf-syntaxis: `3,1,2` herschikt de eerste drie pagina's, en `5-z` voegt pagina's 5 tot en met de laatste pagina toe.
 - Pagina's kunnen worden gedupliceerd door ze meer dan één keer op te sommen (bijv. `"1,1,2,3"` dupliceert pagina 1).

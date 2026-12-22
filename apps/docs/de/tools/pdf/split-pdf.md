@@ -9,13 +9,13 @@ i18n_output_hash: dd583d11a330
 
 Extrahieren Sie einen Seitenbereich in eine neue PDF oder teilen Sie ein Dokument in Blöcke von N Seiten auf.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -23,7 +23,7 @@ Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `sett
 | range | string | Wenn mode `range` ist | - | Seitenbereich in qpdf-Syntax, z. B. `"1-5,8,10-z"` |
 | everyN | integer | Wenn mode `every` ist | - | In Blöcke von N Seiten aufteilen (1-500) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 Bestimmte Seiten extrahieren:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Im Modus `range` wird eine einzelne PDF zurückgegeben, die die ausgewählten Seiten enthält.
 - Im Modus `every` ist das Ergebnis ein ZIP-Archiv, das die einzelnen Teile enthält.

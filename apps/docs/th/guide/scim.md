@@ -2,7 +2,7 @@
 description: "ตั้งค่าการจัดสรร SCIM 2.0 เพื่อซิงก์ผู้ใช้และกลุ่มจากผู้ให้บริการข้อมูลประจำตัว (identity provider) ของคุณไปยัง SnapOtter ครอบคลุม Okta, Azure AD / Entra ID และการผสานรวมแบบกำหนดเอง"
 i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: 2540c171f8a8
+i18n_output_hash: b4f8b0fdaa2e
 i18n_hash_version: 2
 ---
 
@@ -304,7 +304,7 @@ IdP กำลังส่งคำขอมากกว่า 1000 คำขอ�
 
 DELETE ของ SCIM คือการปิดใช้งานแบบซอฟต์ ผู้ใช้ที่ถูกปิดใช้งานจะยังคงปรากฏในรายการผู้ใช้ของผู้ดูแลระบบพร้อมสถานะปิดใช้งาน นี่เป็นการออกแบบเพื่อให้ข้อมูลของพวกเขาถูกเก็บรักษาไว้ บทบาทของพวกเขาจะแสดงเป็น `disabled:<original-role>`
 
-### `externalId` filter misses a user who signs in with OIDC or SAML {#recover-scim-ids-in-oidc-or-saml-users}
+### ตัวกรอง `externalId` ไม่พบผู้ใช้ที่ลงชื่อเข้าใช้ด้วย OIDC หรือ SAML {#recover-scim-ids-in-oidc-or-saml-users}
 
 ก่อนที่ `externalId` ของ SCIM จะมีคอลัมน์ของตัวเอง (`users.scim_external_id`) การ `PUT` หรือ `PATCH` ผ่าน SCIM บนผู้ใช้ที่การเข้าสู่ระบบด้วย OIDC หรือ SAML เชื่อมโยงไว้แล้วจะเขียน id ของ SCIM ลงในตัวตนการเข้าสู่ระบบของผู้ใช้รายนั้น การย้ายข้อมูลตอนอัปเกรดแยกค่านั้นออกจาก OIDC subject หรือ SAML NameID ของจริงไม่ได้ จึงปล่อยผู้ใช้เหล่านั้นไว้ตามเดิม สำหรับพวกเขา `filter=externalId eq "..."` จะไม่คืนอะไรเลยจนกว่า IdP จะส่งการอัปเดตครั้งใหม่ที่พา `externalId` มาด้วย
 

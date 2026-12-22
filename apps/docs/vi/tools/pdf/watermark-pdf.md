@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 50bec810750c
 ---
 
-# Watermark PDF {#watermark-pdf}
+# Hình mờ PDF {#watermark-pdf}
 
 Đóng dấu một hình mờ văn bản trên mọi trang của một PDF với vị trí, kích thước, độ mờ đục và góc xoay có thể cấu hình.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
@@ -25,13 +25,13 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một
 | opacity | number | Không | `0.3` | Độ mờ đục của hình mờ (0.05-1) |
 | rotation | number | Không | `45` | Góc xoay tính bằng độ (-180 đến 180) |
 
-### Position Values {#position-values}
+### Giá trị vị trí {#position-values}
 
 - `tl` trên-trái, `tc` trên-giữa, `tr` trên-phải
 - `l` giữa-trái, `c` giữa, `r` giữa-phải
 - `bl` dưới-trái, `bc` dưới-giữa, `br` dưới-phải
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Hình mờ được kết xuất dưới dạng lớp phủ văn bản trên mỗi trang.
 - Cùng một văn bản hình mờ, vị trí và kiểu dáng được áp dụng đồng nhất cho tất cả các trang.

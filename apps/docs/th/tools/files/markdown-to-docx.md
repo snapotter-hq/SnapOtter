@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 5284cb3c2ada
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown เป็น Word {#markdown-to-word}
 
 แปลงไฟล์ Markdown เป็นเอกสาร Word (DOCX) โดยคงหัวเรื่อง รายการ บล็อกโค้ด และการจัดรูปแบบอื่น ๆ ไว้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 
 รับข้อมูล multipart form ที่มีไฟล์ Markdown
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ที่กำหนดค่าได้ อัปโหลดไฟล์ Markdown แล้วจะถูกแปลงเป็น DOCX
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
   -F "file=@README.md"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบอินพุตที่รับได้: `.md`, `.markdown`
 - นี่คือเครื่องมือแบบเร็ว (ซิงโครนัส) ที่ส่งคืนผลลัพธ์โดยตรง

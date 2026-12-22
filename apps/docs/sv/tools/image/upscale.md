@@ -2,7 +2,7 @@
 description: "Skala upp bilder 2x till 4x med Real-ESRGAN AI-superupplösning samtidigt som fina detaljer bevaras."
 i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: 40c4e111a735
+i18n_output_hash: 3f5f4441d3a5
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 AI-superupplösningsförbättring med Real-ESRGAN. Skalar upp bilder 2x-4x samtidigt som detaljer bevaras.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/upscale`
 
@@ -18,19 +18,19 @@ AI-superupplösningsförbättring med Real-ESRGAN. Skalar upp bilder 2x-4x samti
 
 **Model bundle:** `upscale-enhance` (5-6 GB)
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Bildfil (multipart) |
-| scale | number | No | `2` | Uppskalningsfaktor (t.ex. 2, 3, 4) |
-| model | string | No | `"auto"` | Modell att använda (t.ex. `auto`, specifika modellnamn) |
-| faceEnhance | boolean | No | `false` | Tillämpa ansiktsförbättring under uppskalning |
-| denoise | number | No | `0` | Brusreduceringsstyrka (0 = av) |
-| format | string | No | `"auto"` | Utdataformat: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | number | No | `95` | Utdatakvalitet (1-100) |
+| file | file | Ja | - | Bildfil (multipart) |
+| scale | number | Nej | `2` | Uppskalningsfaktor (t.ex. 2, 3, 4) |
+| model | string | Nej | `"auto"` | Modell att använda (t.ex. `auto`, specifika modellnamn) |
+| faceEnhance | boolean | Nej | `false` | Tillämpa ansiktsförbättring under uppskalning |
+| denoise | number | Nej | `0` | Brusreduceringsstyrka (0 = av) |
+| format | string | Nej | `"auto"` | Utdataformat: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | number | Nej | `95` | Utdatakvalitet (1-100) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
   -F 'settings={"scale":4,"model":"auto","faceEnhance":true,"format":"png"}'
 ```
 
-## Response {#response}
+## Svar {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Inledande svar (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,14 +49,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Förlopp (SSE på `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Upscaling...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Slutresultat (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -75,7 +75,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Kräver att modellpaketet `upscale-enhance` är installerat (5-6 GB).
 - Använder Real-ESRGAN när det är tillgängligt; faller tillbaka till Lanczos-interpolation om AI-modellen inte är tillgänglig.

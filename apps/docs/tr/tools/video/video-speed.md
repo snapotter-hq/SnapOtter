@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: d3dc5ff985a9
 ---
 
-# Video Speed {#video-speed}
+# Video Hızı {#video-speed}
 
 Ses perdesini koruma seçeneğiyle bir videoyu hızlandırın veya yavaşlatın.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/video-speed`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `2` | Hız çarpanı (0.25-4). 1'in üstündeki değerler hızlandırır, altındakiler yavaşlatır |
-| keepPitch | boolean | No | `true` | Hız değişirken ses perdesini koru |
+| factor | number | Hayır | `2` | Hız çarpanı (0.25-4). 1'in üstündeki değerler hızlandırır, altındakiler yavaşlatır |
+| keepPitch | boolean | Hayır | `true` | Hız değişirken ses perdesini koru |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
   -F 'settings={"factor": 0.5, "keepPitch": true}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-speed \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - `2` değerinde bir çarpan oynatma hızını iki katına çıkarır (süreyi yarıya indirir). `0.5` değerinde bir çarpan oynatma hızını yarıya indirir (süreyi iki katına çıkarır).
 - `keepPitch` değeri `true` olduğunda, ses zamanda gerilir, böylece sesler doğal duyulur. `false` olduğunda, perde hızla orantılı olarak kayar.

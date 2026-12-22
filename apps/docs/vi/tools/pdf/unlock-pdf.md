@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 52883f2986e4
 ---
 
-# Unlock PDF {#unlock-pdf}
+# Mở khóa PDF {#unlock-pdf}
 
 Xóa bảo vệ bằng mật khẩu khỏi một PDF được mã hóa bằng cách cung cấp mật khẩu đúng.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
 | password | string | Có | - | Mật khẩu để giải mã PDF (1-256 ký tự) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Phải cung cấp mật khẩu đúng; mật khẩu sai trả về lỗi 400.
 - Cả mật khẩu người dùng hoặc mật khẩu chủ sở hữu đều dùng được để giải mã.

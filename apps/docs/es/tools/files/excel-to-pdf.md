@@ -9,7 +9,7 @@ i18n_output_hash: 16804a39f265
 
 Convierte hojas de cálculo de Excel, OpenDocument o CSV a PDF. Las hojas anchas pueden paginarse en varias páginas.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/excel-to-pdf`
 

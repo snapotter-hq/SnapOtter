@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 2c414d60c25c
 ---
 
-# Rotate Video {#rotate-video}
+# Video roteren {#rotate-video}
 
 Roteer een video 90, 180 of 270 graden, of spiegel hem horizontaal of verticaal.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
@@ -21,7 +21,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 |-----------|------|----------|---------|-------------|
 | transform | string | Ja | - | Toe te passen transformatie: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
 
-### Transform Values {#transform-values}
+### Transformatiewaarden {#transform-values}
 
 - **cw90** - 90 graden met de klok mee roteren
 - **ccw90** - 90 graden tegen de klok in roteren
@@ -29,7 +29,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 - **hflip** - Horizontaal spiegelen (mirror)
 - **vflip** - Verticaal spiegelen
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Rotaties van 90 of 270 graden verwisselen de breedte en hoogte van de video.
 - Spiegelbewerkingen (hflip, vflip) veranderen de videoafmetingen niet.

@@ -2,7 +2,7 @@
 description: "Menaikkan laju bingkai video dengan membuat bingkai perantara baru."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 93aa1fbaa3f3
+i18n_output_hash: 0ca134122917
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Menaikkan laju bingkai video dengan membuat bingkai perantara memakai estimasi gerakan. Klip 30 fps menjadi 60 fps sungguhan, bukan menggandakan setiap bingkai. Ini berat CPU dan jauh lebih lambat daripada [Ubah FPS](/id/tools/video/change-fps).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 Menerima data multipart dengan berkas video dan kolom JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Jenis | Wajib | Bawaan | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` menetapkan laju target absolut. `multiplier` mengalikan laju sumber |
-| fps | number | No | `60` | Laju bingkai target (1-240), dipakai saat `mode` adalah `fps` |
-| multiplier | number | No | `2` | Pengali laju sumber, `2` atau `4`, dipakai saat `mode` adalah `multiplier` |
-| quality | string | No | `standard` | `standard` atau `high`. `high` memperluas pencarian gerakan dan memakan lebih banyak CPU |
+| mode | string | Tidak | `fps` | `fps` menetapkan laju target absolut. `multiplier` mengalikan laju sumber |
+| fps | number | Tidak | `60` | Laju bingkai target (1-240), dipakai saat `mode` adalah `fps` |
+| multiplier | number | Tidak | `2` | Pengali laju sumber, `2` atau `4`, dipakai saat `mode` adalah `multiplier` |
+| quality | string | Tidak | `standard` | `standard` atau `high`. `high` memperluas pencarian gerakan dan memakan lebih banyak CPU |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Hasil mempertahankan kontainer dan audio sumber. Trek audio disalin, jadi durasi dan sinkronisasinya tidak berubah.
 - Estimasi gerakan kesulitan di sekitar oklusi dan potongan cepat, yang bisa mengaburkan tepi. Kualitas `high` mencari lebih luas tetapi tidak menghilangkannya.

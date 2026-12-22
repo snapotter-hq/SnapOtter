@@ -2,32 +2,32 @@
 description: "เพิ่มระยะขอบให้ภาพเป็นสัดส่วนภาพเป้าหมายด้วยพื้นหลังสีทึบ โปร่งใส หรือเบลอ"
 i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: 3305c15914af
+i18n_output_hash: aa9a48de52dd
 i18n_hash_version: 2
 ---
 
-# Image Pad {#image-pad}
+# เพิ่มขอบรูปภาพ {#image-pad}
 
 เพิ่มระยะขอบให้ภาพเป็นสัดส่วนภาพเป้าหมายโดยเพิ่มพื้นหลังสีทึบ โปร่งใส หรือเบลอรอบภาพ มีประโยชน์สำหรับการปรับภาพให้พอดีกับสัดส่วนภาพคงที่สำหรับโซเชียลมีเดียหรืองานพิมพ์โดยไม่ต้องครอบตัด
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-pad`
 
 รับข้อมูลแบบ multipart form data ที่มีไฟล์ภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"1:1"` | สัดส่วนภาพเป้าหมาย: `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, หรือ `custom` |
-| ratioW | integer | No | `1` | ความกว้างสัดส่วนแบบกำหนดเอง (1-100 ใช้เมื่อ target เป็น `custom`) |
-| ratioH | integer | No | `1` | ความสูงสัดส่วนแบบกำหนดเอง (1-100 ใช้เมื่อ target เป็น `custom`) |
-| background | string | No | `"color"` | โหมดพื้นหลัง: `color`, `transparent`, หรือ `blur` |
-| color | string | No | `"#ffffff"` | สีพื้นหลังแบบ hex (เมื่อ background เป็น `color`) |
-| padding | integer | No | `0` | ระยะขอบเพิ่มเติมเป็นเปอร์เซ็นต์ของ canvas (0-50) |
+| target | string | ไม่ | `"1:1"` | สัดส่วนภาพเป้าหมาย: `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, หรือ `custom` |
+| ratioW | integer | ไม่ | `1` | ความกว้างสัดส่วนแบบกำหนดเอง (1-100 ใช้เมื่อ target เป็น `custom`) |
+| ratioH | integer | ไม่ | `1` | ความสูงสัดส่วนแบบกำหนดเอง (1-100 ใช้เมื่อ target เป็น `custom`) |
+| background | string | ไม่ | `"color"` | โหมดพื้นหลัง: `color`, `transparent`, หรือ `blur` |
+| color | string | ไม่ | `"#ffffff"` | สีพื้นหลังแบบ hex (เมื่อ background เป็น `color`) |
+| padding | integer | ไม่ | `0` | ระยะขอบเพิ่มเติมเป็นเปอร์เซ็นต์ของ canvas (0-50) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
   -F 'settings={"target": "16:9", "background": "blur", "padding": 5}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - โหมดพื้นหลัง `blur` สร้างสำเนาที่เบลอของภาพต้นฉบับเป็นการเติมระยะขอบ ทำให้ได้ผลลัพธ์ที่กลมกลืนทางสายตา
 - เมื่อใช้พื้นหลัง `transparent` ภาพนิ่งจะถูกแปลงเป็น PNG และอินพุตแบบเคลื่อนไหว (เช่น GIF หรือ WebP แบบเคลื่อนไหว) จะถูกแปลงเป็น WebP แบบเคลื่อนไหวเพื่อรักษาทั้งอัลฟา 8 บิตและเฟรมภาพเคลื่อนไหว (APNG และ TIFF หลายหน้าจะคงรูปแบบเดิมไว้)

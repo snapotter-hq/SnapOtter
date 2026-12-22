@@ -2,7 +2,7 @@
 description: "Textfelder, Rechtecke und Linien an beliebiger Stelle auf einer PDF hinzufügen."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: e0a50e4468d8
+i18n_output_hash: 0a398d99bc59
 i18n_hash_version: 2
 ---
 
@@ -12,13 +12,13 @@ Fügen Sie den Seiten einer PDF neuen Text, Rechtecke und Linien hinzu. Klicken 
 
 Dieses Tool fügt nur neue Inhalte hinzu. Das Bearbeiten von Text, der bereits in der PDF vorhanden ist, wird nicht unterstützt. Zum Entfernen vorhandenen Texts verwenden Sie [PDF schwärzen](/de/tools/pdf/redact-pdf).
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -46,7 +46,7 @@ Rechteckelemente (`kind: "rect"`): `color` (Umriss, Standard `#000000`), `fill` 
 
 Linienelemente (`kind: "line"`): `color`, `strokeWidth` (Punkt, 0,25-24, Standard `2`) und `flip`. Eine Linie verläuft von der oberen linken zur unteren rechten Ecke ihres Rahmens; `flip: true` lässt sie von unten links nach oben rechts verlaufen.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptiertes Eingabeformat: `.pdf`.
 - Dies ist ein schnelles (synchrones) Tool, das das Ergebnis direkt zurückgibt.

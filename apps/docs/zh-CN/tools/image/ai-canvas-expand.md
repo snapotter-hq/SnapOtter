@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: a0402622243c
 ---
 
-# AI Canvas Expand {#ai-canvas-expand}
+# AI 画布扩展 {#ai-canvas-expand}
 
 使用 AI 驱动的填充（外绘）扩展图像画布。向任意方向延伸图像，并用与现有图像匹配的 AI 生成内容填充新区域。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/image/ai-canvas-expand`
 
@@ -17,9 +17,9 @@ i18n_output_hash: a0402622243c
 
 **模型包：** `object-eraser-colorize`（1-2 GB）
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | file | file | 是 | - | 图像文件（multipart） |
 | extendTop | integer | 否 | `0` | 顶部要扩展的像素数 |
@@ -32,7 +32,7 @@ i18n_output_hash: a0402622243c
 
 至少有一个扩展方向必须大于 0。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
@@ -40,9 +40,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
   -F 'settings={"extendTop":200,"extendBottom":200,"extendLeft":100,"extendRight":100,"tier":"balanced"}'
 ```
 
-## Response {#response}
+## 响应 {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 初始响应（202 Accepted） {#initial-response-202-accepted}
 
 ```json
 {
@@ -51,14 +51,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 进度（位于 `/api/v1/jobs/{jobId}/progress` 的 SSE） {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 最终结果（通过 SSE） {#final-result-via-sse}
 
 ```json
 {
@@ -74,7 +74,7 @@ data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 需要安装 `object-eraser-colorize` 模型包（1-2 GB）。
 - 使用基于 LaMa 的外绘为扩展区域生成内容。

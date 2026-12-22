@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 61cf1be4ea2b
 ---
 
-# Protect PDF {#protect-pdf}
+# ป้องกัน PDF {#protect-pdf}
 
 เพิ่มการป้องกันด้วยรหัสผ่านให้กับ PDF โดยใช้การเข้ารหัส AES-256
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| userPassword | string | Yes | - | รหัสผ่านที่ต้องใช้ในการเปิด PDF (1-256 อักขระ) |
-| ownerPassword | string | No | เหมือนกับ `userPassword` | รหัสผ่านเจ้าของสำหรับสิทธิ์ (1-256 อักขระ) |
+| userPassword | string | ใช่ | - | รหัสผ่านที่ต้องใช้ในการเปิด PDF (1-256 อักขระ) |
+| ownerPassword | string | ไม่ | เหมือนกับ `userPassword` | รหัสผ่านเจ้าของสำหรับสิทธิ์ (1-256 อักขระ) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - การเข้ารหัสใช้ AES-256
 - หากละเว้น `ownerPassword` ค่าเริ่มต้นจะเป็นค่าเดียวกับ `userPassword`

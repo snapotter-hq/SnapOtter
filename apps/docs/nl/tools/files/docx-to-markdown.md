@@ -2,7 +2,7 @@
 description: "Zet een Word-document om naar Markdown, met afbeeldingen in een mediamap."
 i18n_source_hash: 5914acfdd8cd
 i18n_provenance: human
-i18n_output_hash: 7cf510534be8
+i18n_output_hash: 4fce3a091649
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Zet een Word-document (DOCX) om naar Markdown dat je in een wiki, een documentatiesite of een Git-repository kunt bewaren.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/docx-to-markdown`
 
@@ -20,7 +20,7 @@ Accepteert multipart-formuliergegevens met een `.docx`-bestand.
 
 Deze tool heeft geen instelbare parameters. Upload een Word-document en je krijgt Markdown terug.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ Een document zonder afbeeldingen komt terug als één `.md`-bestand. Een documen
 
 Koppen, lijsten, vet, cursief, links, codeblokken en tabellen worden Markdown. De conversie draait op de server in Pandoc.
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd invoerformaat: `.docx`.
 - Een beschadigd of onleesbaar DOCX wordt geweigerd met `400` en de code `DOCUMENT_UNREADABLE` in plaats van een leeg bestand terug te geven.

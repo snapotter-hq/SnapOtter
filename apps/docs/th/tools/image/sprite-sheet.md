@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 73e3f2313606
 ---
 
-# Sprite Sheet {#sprite-sheet}
+# สไปรต์ชีต {#sprite-sheet}
 
 รวมภาพหลายภาพเข้าเป็น sprite sheet แบบตารางเดียว แต่ละภาพจะถูกปรับขนาดให้ตรงกับขนาดของภาพแรก แล้ววางลงในตาราง คืนค่าเป็นภาพ sprite sheet พร้อมเมทาดาทาพิกัดของแต่ละเฟรม
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/sprite-sheet`
 
 รับ multipart form data พร้อมไฟล์ภาพตั้งแต่สองไฟล์ขึ้นไปและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| columns | integer | No | `4` | จำนวนคอลัมน์ในตาราง (1-16) |
-| padding | integer | No | `0` | ระยะห่างระหว่างเซลล์เป็นพิกเซล (0-64) |
-| background | string | No | `"#ffffff"` | สีพื้นหลังแบบ hex |
-| format | string | No | `"png"` | รูปแบบผลลัพธ์: `png`, `webp` หรือ `jpeg` |
-| quality | integer | No | `90` | คุณภาพผลลัพธ์ (1-100) |
+| columns | integer | ไม่ | `4` | จำนวนคอลัมน์ในตาราง (1-16) |
+| padding | integer | ไม่ | `0` | ระยะห่างระหว่างเซลล์เป็นพิกเซล (0-64) |
+| background | string | ไม่ | `"#ffffff"` | สีพื้นหลังแบบ hex |
+| format | string | ไม่ | `"png"` | รูปแบบผลลัพธ์: `png`, `webp` หรือ `jpeg` |
+| quality | integer | ไม่ | `90` | คุณภาพผลลัพธ์ (1-100) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
   -F 'settings={"columns": 2, "padding": 4, "format": "png"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รับภาพได้ 2 ถึง 64 ภาพ ทุกภาพจะถูกปรับขนาดให้ตรงกับขนาดของภาพแรกที่อัปโหลด
 - อาร์เรย์ `frames` ให้พิกัดพิกเซลที่แม่นยำของแต่ละเฟรมในผลลัพธ์ เหมาะสำหรับการกำหนด CSS sprite หรือ frame map ของเกมเอนจิน

@@ -21,14 +21,14 @@ i18n_output_hash: bf379afff59d
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 画像ファイル（マルチパート） |
-| scratchRemoval | boolean | No | `true` | 傷や表面の損傷を除去する |
-| faceEnhancement | boolean | No | `true` | 復元した写真内の顔を補正する |
-| fidelity | number | No | `0.7` | 顔補正の忠実度（0～1）。値が高いほど元の特徴をより多く保持する |
-| denoise | boolean | No | `true` | 復元結果にノイズ除去を適用する |
-| denoiseStrength | number | No | `25` | ノイズ除去の強度（0～100） |
-| colorize | boolean | No | `false` | 復元した写真を着色する（グレースケール画像向け） |
-| colorizeStrength | number | No | `85` | 着色の強度（0～100） |
+| file | file | はい | - | 画像ファイル（マルチパート） |
+| scratchRemoval | boolean | いいえ | `true` | 傷や表面の損傷を除去する |
+| faceEnhancement | boolean | いいえ | `true` | 復元した写真内の顔を補正する |
+| fidelity | number | いいえ | `0.7` | 顔補正の忠実度（0～1）。値が高いほど元の特徴をより多く保持する |
+| denoise | boolean | いいえ | `true` | 復元結果にノイズ除去を適用する |
+| denoiseStrength | number | いいえ | `25` | ノイズ除去の強度（0～100） |
+| colorize | boolean | いいえ | `false` | 復元した写真を着色する（グレースケール画像向け） |
+| colorizeStrength | number | いいえ | `85` | 着色の強度（0～100） |
 
 ## リクエスト例 {#example-request}
 

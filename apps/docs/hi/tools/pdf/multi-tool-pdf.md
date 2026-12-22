@@ -2,29 +2,29 @@
 description: "अन्य PDF से पेजों को एक ही एडिटर में या API के माध्यम से पुनः व्यवस्थित करें, घुमाएँ, हटाएँ और खींचें।"
 i18n_source_hash: 4eca29216d15
 i18n_provenance: machine
-i18n_output_hash: 71bd51b14e33
+i18n_output_hash: 1d64645c1101
 i18n_hash_version: 2
 ---
 
-# PDF Multi-Tool {#multi-tool-pdf}
+# PDF मल्टी-टूल {#multi-tool-pdf}
 
 एक स्पष्ट पेज योजना से PDF बनाएँ: पेजों को पुनः व्यवस्थित करें, डुप्लिकेट करें, घुमाएँ या हटाएँ, और अतिरिक्त PDF से पेज एक ही अनुरोध में खींचें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/multi-tool-pdf`
 
 एक या अधिक PDF फ़ाइलों और एक JSON `settings` फ़ील्ड के साथ multipart फ़ॉर्म डेटा स्वीकार करता है।
 प्रति अनुरोध अधिकतम 20 इनपुट दस्तावेज़ और 1,200 आउटपुट पेज समर्थित हैं।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Description |
+| पैरामीटर | प्रकार | आवश्यक | विवरण |
 |-----------|------|----------|-------------|
-| items | array | Yes | आउटपुट क्रम में आउटपुट पेज योजना। प्रत्येक आइटम `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }` है। `doc` अपलोड क्रम (0-आधारित) में अपलोड की गई फ़ाइलों को इंडेक्स करता है; `page` उस दस्तावेज़ में 1-आधारित पेज संख्या है। |
-| pageCounts | array | Yes | प्रत्येक अपलोड किए गए दस्तावेज़ की वास्तविक पेज संख्या, उसी क्रम में। अपने दस्तावेज़ की संख्या से आगे की योजना पेज 400 के साथ अस्वीकार कर दिया जाता है। |
+| items | array | हाँ | आउटपुट क्रम में आउटपुट पेज योजना। प्रत्येक आइटम `{ "doc": <int>, "page": <int>, "rot": <90\|180\|270, optional> }` है। `doc` अपलोड क्रम (0-आधारित) में अपलोड की गई फ़ाइलों को इंडेक्स करता है; `page` उस दस्तावेज़ में 1-आधारित पेज संख्या है। |
+| pageCounts | array | हाँ | प्रत्येक अपलोड किए गए दस्तावेज़ की वास्तविक पेज संख्या, उसी क्रम में। अपने दस्तावेज़ की संख्या से आगे की योजना पेज 400 के साथ अस्वीकार कर दिया जाता है। |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 पहले दस्तावेज़ के पेज 3 और 1 लें, फिर दूसरे के पेज 1 और 2 लें, पहले आउटपुट पेज को 90° दक्षिणावर्त घुमाएँ:
 
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
   -F 'settings={"items":[{"doc":0,"page":3,"rot":90},{"doc":0,"page":1},{"doc":1,"page":1},{"doc":1,"page":2}],"pageCounts":[3,2]}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/multi-tool-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - एक ही पेज को डुप्लिकेट करने के लिए `items` में कई बार दिखाया जा सकता है।
 - `items` में मौजूद न होने वाले पेज आउटपुट से हटा दिए जाते हैं।

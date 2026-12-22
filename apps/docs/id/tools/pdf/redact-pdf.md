@@ -2,32 +2,32 @@
 description: "Hapus permanen teks, atau area apa pun yang Anda gambar, dari PDF (redaksi asli terverifikasi)."
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: 13ad5ba30352
+i18n_output_hash: 465067aa48db
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# Redaksi PDF {#redact-pdf}
 
 Hapus secara permanen teks yang ditentukan, atau wilayah mana pun pada halaman yang Anda tandai, dari PDF menggunakan redaksi asli terverifikasi. Konten yang diredaksi dihapus sepenuhnya dari file, bukan sekadar ditutup dengan kotak hitam.
 
 Di aplikasi, klik **Draw areas** untuk membuka halaman dan seret kotak ke atas apa pun yang harus dihapus: teks, gambar, konten hasil pindai, tanda tangan. Seret kotak untuk memindahkannya, atau sudutnya untuk mengubah ukuran. Area yang ditandai berlaku untuk satu file dalam satu waktu.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 Menerima data form multipart berisi file PDF dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
 | terms | string[] | Salah satu dari `terms` atau `areas` | `[]` | String teks yang akan diredaksi (hingga 50 term, masing-masing hingga 200 karakter) |
 | areas | object[] | Salah satu dari `terms` atau `areas` | `[]` | Wilayah yang akan diredaksi, hingga 200. Masing-masing berupa `{page, x, y, w, h}`: `page` dimulai dari 0, dan `x`, `y`, `w`, `h` adalah pecahan dari halaman sebagaimana ditampilkan (titik asal di kiri atas, rotasi halaman dan crop box diterapkan) |
-| fill | string | No | `"black"` | Warna kotak yang tertinggal: `black` atau `white` |
-| caseSensitive | boolean | No | `false` | Apakah pencocokan peka huruf besar-kecil |
+| fill | string | Tidak | `"black"` | Warna kotak yang tertinggal: `black` atau `white` |
+| caseSensitive | boolean | Tidak | `false` | Apakah pencocokan peka huruf besar-kecil |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.pdf`.
 - Ini adalah alat cepat (sinkron) yang mengembalikan hasil secara langsung.

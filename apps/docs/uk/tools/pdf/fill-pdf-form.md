@@ -2,7 +2,7 @@
 description: "Заповніть поля форми PDF і зведіть результат у плаский вигляд."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: d8838c50e556
+i18n_output_hash: 7ac1e3b15a10
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Введіть значення в поля AcroForm PDF і за замовчуванням вбудуйте їх у сторінку, щоб завантажений файл більше не був редагованою формою.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 Приймає multipart-дані форми з файлом PDF і полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 | Параметр | Тип | Обов'язково | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ i18n_hash_version: 2
 
 Вебзастосунок читає ті самі імена, коли ви завантажуєте PDF: він показує всі поля, залишає поля лише для читання вимкненими, пропускає підписи й надсилає редаговані значення як `fields`.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятний формат введення: `.pdf`.
 - Це швидкий (синхронний) інструмент, який одразу повертає результат.

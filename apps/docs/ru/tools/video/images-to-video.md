@@ -2,32 +2,32 @@
 description: "Превращение набора изображений в видео-слайдшоу, анимированный GIF или анимированный WebP."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: fcd669206731
+i18n_output_hash: cc82948d22e8
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# Изображения в видео {#images-to-video}
 
 Превращение набора изображений в видео-слайдшоу с настраиваемой длительностью показа каждого изображения, разрешением и частотой кадров либо в анимированный GIF или WebP с заданным временем кадра и числом повторов.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 Принимает multipart form data с двумя или более файлами изображений и полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | Выходной формат: `mp4`, `gif`, `webp` |
-| secondsPerImage | number | No | `2` | Только MP4. Длительность показа одного изображения в секундах (0.5-10) |
-| resolution | string | No | `"720p"` | Только MP4. Выходное разрешение: `1080p`, `720p`, `square` |
-| fps | integer | No | `30` | Только MP4. Выходная частота кадров (10-60) |
-| frameDelayMs | integer | No | `500` | Только GIF и WebP. Время показа каждого изображения в миллисекундах (20-10000) |
-| loop | integer | No | `0` | Только GIF и WebP. Сколько раз проигрывается анимация; `0` означает бесконечный цикл (0-100) |
+| outputFormat | string | Нет | `"mp4"` | Выходной формат: `mp4`, `gif`, `webp` |
+| secondsPerImage | number | Нет | `2` | Только MP4. Длительность показа одного изображения в секундах (0.5-10) |
+| resolution | string | Нет | `"720p"` | Только MP4. Выходное разрешение: `1080p`, `720p`, `square` |
+| fps | integer | Нет | `30` | Только MP4. Выходная частота кадров (10-60) |
+| frameDelayMs | integer | Нет | `500` | Только GIF и WebP. Время показа каждого изображения в миллисекундах (20-10000) |
+| loop | integer | Нет | `0` | Только GIF и WebP. Сколько раз проигрывается анимация; `0` означает бесконечный цикл (0-100) |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Принимает от 2 до 60 файлов изображений за запрос. Изображения появляются в видео в порядке загрузки.
 - Для MP4 изображения масштабируются и дополняются полями, чтобы соответствовать целевому разрешению с сохранением соотношения сторон.

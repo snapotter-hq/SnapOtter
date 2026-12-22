@@ -2,7 +2,7 @@
 description: "Añade cuadros de texto, rectángulos y líneas en cualquier lugar de un PDF."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 4cb72fd2c74e
+i18n_output_hash: 30381af12e86
 i18n_hash_version: 2
 ---
 
@@ -12,13 +12,13 @@ Añade texto nuevo, rectángulos y líneas a las páginas de un PDF. En la aplic
 
 Esta herramienta solo añade contenido nuevo. No se admite editar el texto que ya está en el PDF. Para eliminar texto existente, usa [Redactar PDF](/es/tools/pdf/redact-pdf).
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 Acepta datos de formulario multipart con un archivo PDF y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
@@ -46,7 +46,7 @@ Elementos de rectángulo (`kind: "rect"`): `color` (contorno, predeterminado `#0
 
 Elementos de línea (`kind: "line"`): `color`, `strokeWidth` (puntos, 0,25-24, predeterminado `2`) y `flip`. Una línea va desde la esquina superior izquierda de su cuadro hasta la inferior derecha; `flip: true` la hace ir desde la inferior izquierda hasta la superior derecha.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada aceptado: `.pdf`.
 - Esta es una herramienta rápida (síncrona) que devuelve el resultado directamente.

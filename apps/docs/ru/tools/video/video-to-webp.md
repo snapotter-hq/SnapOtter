@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 4af9f1d3f2f4
 ---
 
-# Video to WebP {#video-to-webp}
+# Видео в WebP {#video-to-webp}
 
 Конвертация видеоклипа в анимированное изображение WebP с настраиваемой частотой кадров, шириной и качеством.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 Принимает multipart form data с файлом видео и полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | Выходная частота кадров (1-30) |
-| width | integer | No | `480` | Выходная ширина в пикселях (16-1920). Высота масштабируется пропорционально |
-| quality | integer | No | `75` | Качество сжатия WebP (1-100) |
-| loop | boolean | No | `true` | Зациклить анимацию |
+| fps | integer | Нет | `12` | Выходная частота кадров (1-30) |
+| width | integer | Нет | `480` | Выходная ширина в пикселях (16-1920). Высота масштабируется пропорционально |
+| quality | integer | Нет | `75` | Качество сжатия WebP (1-100) |
+| loop | boolean | Нет | `true` | Зациклить анимацию |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Анимированный WebP создаёт меньшие по размеру файлы, чем GIF, с лучшей поддержкой цвета (24-битная против 8-битной палитры).
 - Более низкие значения `quality` дают меньшие по размеру файлы за счёт визуальной точности.

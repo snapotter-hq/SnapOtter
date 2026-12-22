@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 464472629bcf
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF เป็นข้อความ {#pdf-to-text}
 
 ดึงข้อความธรรมดาที่อ่านได้ทั้งหมดจากเอกสาร PDF ไปยังไฟล์ข้อความ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ที่ปรับได้ อัปโหลด PDF แล้วเนื้อหาข้อความจะถูกดึงออกมา
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบอินพุตที่รองรับ: `.pdf`
 - นี่เป็นเครื่องมือแบบเร็ว (ซิงโครนัส) ที่คืนผลลัพธ์โดยตรง

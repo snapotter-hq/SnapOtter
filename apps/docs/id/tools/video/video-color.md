@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 3fd38383e25f
 ---
 
-# Video Color {#video-color}
+# Warna Video {#video-color}
 
 Menyesuaikan kecerahan, kontras, saturasi, dan koreksi gamma pada sebuah video.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 Menerima multipart form data dengan file video dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | Penyesuaian kecerahan (-1 hingga 1) |
-| contrast | number | No | `1` | Pengali kontras (0-4) |
-| saturation | number | No | `1` | Pengali saturasi (0-3). Setel ke 0 untuk grayscale |
-| gamma | number | No | `1` | Koreksi gamma (0.1-10) |
+| brightness | number | Tidak | `0` | Penyesuaian kecerahan (-1 hingga 1) |
+| contrast | number | Tidak | `1` | Pengali kontras (0-4) |
+| saturation | number | Tidak | `1` | Pengali saturasi (0-3). Setel ke 0 untuk grayscale |
+| gamma | number | Tidak | `1` | Koreksi gamma (0.1-10) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Semua nilai pada nilai bawaannya (brightness 0, contrast 1, saturation 1, gamma 1) tidak menghasilkan perubahan.
 - Menyetel saturation ke `0` mengonversi video menjadi grayscale.

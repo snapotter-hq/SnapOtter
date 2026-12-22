@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: e7d5cf531013
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown से Word {#markdown-to-word}
 
 एक Markdown फ़ाइल को Word दस्तावेज़ (DOCX) में कन्वर्ट करें, हेडिंग, सूचियाँ, कोड ब्लॉक, और अन्य फ़ॉर्मेटिंग को संरक्षित करते हुए।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 
 एक Markdown फ़ाइल के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। एक Markdown फ़ाइल अपलोड करें और यह DOCX में कन्वर्ट हो जाएगी।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
   -F "file=@README.md"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.md`, `.markdown`।
 - यह एक फ़ास्ट (सिंक्रोनस) टूल है जो परिणाम सीधे लौटाता है।

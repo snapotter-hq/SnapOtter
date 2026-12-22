@@ -2,7 +2,7 @@
 description: "Генерує діаграму RGB-гістограми з поканальною статистикою із зображення."
 i18n_source_hash: 57aa610206a5
 i18n_provenance: human
-i18n_output_hash: 69746668fe40
+i18n_output_hash: e999d199ba19
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Генерує діаграму RGB-гістограми із зображення. Повертає зображення гістограми у форматі PNG разом із поканальною статистикою та сирими даними гістограми на 256 бінів у JSON-відповіді.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/histogram`
 

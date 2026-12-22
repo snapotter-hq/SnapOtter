@@ -2,7 +2,7 @@
 description: "Capturez des pages web ou des extraits HTML en images haute qualité avec émulation d'appareil."
 i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 517fcd1f595e
+i18n_output_hash: 129d887eb923
 i18n_hash_version: 2
 ---
 
@@ -91,7 +91,7 @@ Suivez `progressUrl` (Server-Sent Events) jusqu'à la fin de la tâche. L'évén
 Jusqu'à la 2.3.0, ce point de terminaison gardait toujours la requête ouverte jusqu'à la fin de la capture et répondait `200`. Les scripts qui ne gèrent que `200` doivent aussi gérer `202`.
 :::
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Nécessite que Chromium soit installé sur le serveur. Renvoie HTTP 503 si le service de navigateur n'est pas disponible.
 - Les URL sont validées contre les attaques SSRF (les adresses de réseau privé/interne sont bloquées).

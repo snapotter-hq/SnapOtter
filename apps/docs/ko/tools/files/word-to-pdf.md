@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 5f4e4a48c806
 ---
 
-# Word to PDF {#word-to-pdf}
+# Word를 PDF로 {#word-to-pdf}
 
 Word 문서, OpenDocument 텍스트, RTF 또는 일반 텍스트 파일을 PDF로 변환합니다.
 

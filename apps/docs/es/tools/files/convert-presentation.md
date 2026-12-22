@@ -9,7 +9,7 @@ i18n_output_hash: bf2d2ba53a44
 
 Convierte presentaciones entre los formatos PowerPoint (PPTX) y OpenDocument Presentation (ODP).
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-presentation`
 

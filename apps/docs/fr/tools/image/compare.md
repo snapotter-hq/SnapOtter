@@ -9,13 +9,13 @@ i18n_output_hash: fc7fc59014a7
 
 Téléversez deux images pour calculer une carte des différences au niveau du pixel et un pourcentage de similarité numérique. La sortie est une image de différence mettant en évidence les régions modifiées en rouge.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/compare`
 
 Accepte des données de formulaire multipart avec **deux** fichiers image. Aucun champ de réglages n'est nécessaire.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 Cet outil n'a aucun paramètre configurable. Téléversez exactement deux fichiers image.
 
@@ -24,7 +24,7 @@ Cet outil n'a aucun paramètre configurable. Téléversez exactement deux fichie
 | file (premier) | file | Oui | La première image |
 | file (second) | file | Oui | La deuxième image |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/compare \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
   -F "file=@modified.jpg"
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 }
 ```
 
-## Response Fields {#response-fields}
+## Champs de réponse {#response-fields}
 
 | Champ | Type | Description |
 |-------|------|-------------|
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compare \
 | originalSize | number | Taille combinée des deux images d'entrée en octets |
 | processedSize | number | Taille de l'image de différence en sortie en octets |
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Les deux images sont redimensionnées aux mêmes dimensions (le maximum de chaque axe) avant la comparaison.
 - L'image de différence met en évidence les écarts en rouge avec une opacité proportionnelle à l'ampleur du changement. Les pixels identiques ou quasi identiques (différence < 10) sont affichés sous forme de versions semi-transparentes de l'original.

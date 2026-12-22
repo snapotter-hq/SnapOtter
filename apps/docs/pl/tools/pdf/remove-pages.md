@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: a07b37cb31bb
 ---
 
-# Remove Pages {#remove-pages}
+# Usuń strony {#remove-pages}
 
 Usuń wybrane strony z pliku PDF, zachowując wszystkie pozostałe strony nienaruszone.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/remove-pages`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| pages | string | Yes | - | Zakres stron do usunięcia w składni qpdf, np. `"3,5-7"` |
+| pages | string | Tak | - | Zakres stron do usunięcia w składni qpdf, np. `"3,5-7"` |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
   -F 'settings={"pages": "3,5-7"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Nie można usunąć wszystkich stron z dokumentu; musi pozostać co najmniej jedna strona.
 - Zakresy stron używają składni qpdf: `3` dla pojedynczej strony, `5-7` dla zakresu oraz przecinki do łączenia (np. `1,3,5-7`).

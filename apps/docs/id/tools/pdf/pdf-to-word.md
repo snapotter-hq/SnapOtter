@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: ad10c3ef1d5f
 ---
 
-# PDF to Word {#pdf-to-word}
+# PDF ke Word {#pdf-to-word}
 
 Konversi PDF berbasis teks menjadi dokumen Word (DOCX). Paling cocok untuk PDF dengan teks yang dapat dipilih; halaman hasil pindai perlu OCR terlebih dahulu.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-word`
 
 Menerima data form multipart berisi file PDF.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter yang dapat dikonfigurasi. Unggah PDF dan akan dikonversi menjadi DOCX.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.pdf`.
 - Bekerja paling baik dengan PDF berbasis teks. Halaman hasil pindai atau khusus gambar akan menghasilkan output kosong atau minimal; gunakan [PDF OCR](./ocr-pdf) untuk menambahkan lapisan teks terlebih dahulu.

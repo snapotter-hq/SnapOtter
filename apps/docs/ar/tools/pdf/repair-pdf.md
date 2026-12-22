@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: f9bf610ec6fe
 ---
 
-# Repair PDF {#repair-pdf}
+# إصلاح PDF {#repair-pdf}
 
 حاوِل إصلاح ملف PDF تالف أو مُعطَّل عن طريق إعادة بناء بنيته الداخلية.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF. لا حاجة إلى حقل `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 ليس لهذه الأداة أي معاملات إعدادات. ارفع ملف PDF التالف مباشرة.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يُتخطّى التحقّق البنيوي عند الإدخال للسماح بمرور الملفات المشوّهة.
 - الإصلاح يبذل قصارى جهده؛ قد لا يمكن استرداد الملفات التالفة بشدة بالكامل.

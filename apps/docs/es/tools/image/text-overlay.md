@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Añade texto con estilo a las imágenes con una sombra paralela y una caja de fondo semitransparente opcionales. Adecuado para títulos, subtítulos o anotaciones en las fotos.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/text-overlay`
 

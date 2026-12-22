@@ -5,19 +5,19 @@ i18n_provenance: human
 i18n_output_hash: caaeaed100a3
 ---
 
-# Split Audio {#split-audio}
+# Dividi Audio {#split-audio}
 
 Divide un file audio in segmenti per intervalli di tempo fissi, parti uguali o rilevamento automatico del silenzio. Restituisce un archivio ZIP dei segmenti.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 Accetta dati form multipart con un file audio e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | mode | string | No | `"time"` | Strategia di divisione: `time`, `parts`, `silence` |
 | segmentS | number | No | `60` | Lunghezza del segmento in secondi, da 1 a 3600 (usato quando la mode è `time`) |
@@ -25,7 +25,7 @@ Accetta dati form multipart con un file audio e un campo JSON `settings`.
 | thresholdDb | number | No | `-40` | Soglia di silenzio in dB, da -80 a -20 (usato quando la mode è `silence`) |
 | minSilenceS | number | No | `0.3` | Intervallo minimo di silenzio in secondi, da 0.1 a 10 (usato quando la mode è `silence`) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 Dividi in segmenti da 30 secondi:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Il `downloadUrl` punta a un archivio ZIP contenente tutti i segmenti.
 - Vengono usati solo i parametri rilevanti per la `mode` scelta; gli altri vengono ignorati.

@@ -9,13 +9,13 @@ i18n_output_hash: ed372ab0c6a8
 
 Stempeln Sie eine oder mehrere hochgeladene Signatur-PNG-Bilder auf eine beliebige Seite einer PDF. Diese Route verwendet einen benutzerdefinierten Multipart-Vertrag, da sie die PDF, ein oder mehrere Signaturbilder und Platzierungskoordinaten benötigt.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 Akzeptiert Multipart-Formulardaten. Die PDF wird als `file` gesendet; Signaturen werden als `sig0`, `sig1` usw. gesendet; Platzierungen werden in einem JSON-Feld `placements` gesendet.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Akzeptiert Multipart-Formulardaten. Die PDF wird als `file` gesendet; Signaturen
 | clientJobId | string | Nein | - | Optionale UUID zur Fortschrittsverfolgung über SSE |
 | fileId | string | Nein | - | Optionale Dateibibliotheks-ID, um das signierte Ergebnis als neue Version zu speichern |
 
-## Placement Coordinates {#placement-coordinates}
+## Platzierungskoordinaten {#placement-coordinates}
 
 | Feld | Typ | Beschreibung |
 |-------|------|-------------|
@@ -38,7 +38,7 @@ Akzeptiert Multipart-Formulardaten. Die PDF wird als `file` gesendet; Signaturen
 
 Koordinaten verwenden einen Ursprung oben links. Werte können geringfügig über den Seitenrand hinausragen; der PDF-Renderer beschneidet den endgültigen Stempel auf die Seite.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ Wenn die Anfrage nicht innerhalb des synchronen Wartefensters abgeschlossen werd
 
 Verbinden Sie sich mit `/api/v1/jobs/<jobId>/progress` und laden Sie das Ergebnis herunter, wenn der Job abgeschlossen ist.
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptiertes PDF-Eingabeformat: `.pdf`.
 - Signaturbilder müssen gültige Bilddateien sein, typischerweise PNG mit Transparenz.

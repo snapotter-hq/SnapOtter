@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 52dca075a5e7
 ---
 
-# Rotate Video {#rotate-video}
+# वीडियो रोटेट {#rotate-video}
 
 किसी वीडियो को 90, 180, या 270 डिग्री घुमाएँ, या उसे क्षैतिज या ऊर्ध्वाधर रूप से पलटें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
 एक वीडियो फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| transform | string | Yes | - | लागू करने के लिए रूपांतरण: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
+| transform | string | हाँ | - | लागू करने के लिए रूपांतरण: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
 
-### Transform Values {#transform-values}
+### ट्रांसफ़ॉर्म के मान {#transform-values}
 
 - **cw90** - 90 डिग्री दक्षिणावर्त घुमाएँ
 - **ccw90** - 90 डिग्री वामावर्त घुमाएँ
@@ -29,7 +29,7 @@ i18n_output_hash: 52dca075a5e7
 - **hflip** - क्षैतिज रूप से पलटें (मिरर)
 - **vflip** - ऊर्ध्वाधर रूप से पलटें
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - 90 या 270 डिग्री के घुमाव वीडियो की चौड़ाई और ऊँचाई को आपस में बदल देते हैं।
 - पलटने की क्रियाएँ (hflip, vflip) वीडियो आयामों को नहीं बदलतीं।

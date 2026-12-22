@@ -2,7 +2,7 @@
 description: "Word 문서를 Markdown으로 변환하며 이미지는 media 폴더에 보관합니다."
 i18n_source_hash: 5914acfdd8cd
 i18n_provenance: human
-i18n_output_hash: 1b07c90b708e
+i18n_output_hash: 1748962cfb8f
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 Word 문서(DOCX)를 위키, 문서 사이트, Git 저장소에 둘 수 있는 Markdown으로 바꿉니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/files/docx-to-markdown`
 
 `.docx` 파일이 포함된 multipart 폼 데이터를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 설정할 매개변수가 없습니다. Word 문서를 업로드하면 Markdown이 반환됩니다.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
 
 제목, 목록, 굵게, 기울임, 링크, 코드 블록, 표가 Markdown으로 변환됩니다. 변환은 서버의 Pandoc에서 실행됩니다.
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 허용 입력 형식: `.docx`.
 - 손상되었거나 읽을 수 없는 DOCX는 빈 파일을 반환하는 대신 `400`와 코드 `DOCUMENT_UNREADABLE`로 거부됩니다.

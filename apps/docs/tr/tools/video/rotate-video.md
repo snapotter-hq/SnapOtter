@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: f43adf749503
 ---
 
-# Rotate Video {#rotate-video}
+# Video Döndür {#rotate-video}
 
 Bir videoyu 90, 180 veya 270 derece döndürün ya da yatay veya dikey olarak çevirin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| transform | string | Yes | - | Uygulanacak dönüşüm: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
+| transform | string | Evet | - | Uygulanacak dönüşüm: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
 
-### Transform Values {#transform-values}
+### Dönüştürme Değerleri {#transform-values}
 
 - **cw90** - 90 derece saat yönünde döndür
 - **ccw90** - 90 derece saat yönünün tersine döndür
@@ -29,7 +29,7 @@ Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kab
 - **hflip** - Yatay olarak çevir (ayna)
 - **vflip** - Dikey olarak çevir
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - 90 veya 270 derecelik döndürmeler videonun genişliğini ve yüksekliğini yer değiştirir.
 - Çevirme işlemleri (hflip, vflip) video boyutlarını değiştirmez.

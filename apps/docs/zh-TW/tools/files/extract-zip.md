@@ -9,17 +9,17 @@ i18n_output_hash: e43d9bbdf846
 
 安全地從 ZIP 壓縮檔中解壓縮檔案。單一檔案的壓縮檔會直接回傳所含的檔案；多檔案的壓縮檔則會回傳一個包含解壓縮內容的扁平 ZIP。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/extract-zip`
 
 接受包含一個 ZIP 檔案的 multipart form data。不需要 settings 欄位。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 此工具沒有可設定的參數。上傳一個 `.zip` 檔案來解壓縮。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
   -F "file=@archive.zip"
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 只接受 `.zip` 檔案作為輸入。
 - 若壓縮檔只含有單一檔案，該檔案會被直接回傳（不會包在 ZIP 中）。

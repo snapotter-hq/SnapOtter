@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 5e1f1f1f28f6
 ---
 
-# Sign PDF {#sign-pdf}
+# Підписання PDF {#sign-pdf}
 
 Штампуйте одне або кілька завантажених зображень підписів PNG на будь-яку сторінку PDF. Цей маршрут використовує власний багаточастинний (multipart) контракт, оскільки йому потрібні PDF, одне або кілька зображень підписів та координати розміщення.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 Приймає багаточастинні (multipart) дані форми. PDF надсилається як `file`; підписи надсилаються як `sig0`, `sig1` і так далі; розміщення надсилаються в полі JSON `placements`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Файл PDF для підписання |
-| sig0 | file | Yes | - | Перше зображення підпису. Додаткові зображення використовують `sig1`, `sig2` і так далі |
-| placements | JSON string | Yes | - | Масив об'єктів розміщення: `{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
-| clientJobId | string | No | - | Необов'язковий UUID для відстеження перебігу через SSE |
-| fileId | string | No | - | Необов'язковий ID бібліотеки файлів для збереження підписаного результату як нової версії |
+| file | file | Так | - | Файл PDF для підписання |
+| sig0 | file | Так | - | Перше зображення підпису. Додаткові зображення використовують `sig1`, `sig2` і так далі |
+| placements | JSON string | Так | - | Масив об'єктів розміщення: `{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
+| clientJobId | string | Ні | - | Необов'язковий UUID для відстеження перебігу через SSE |
+| fileId | string | Ні | - | Необов'язковий ID бібліотеки файлів для збереження підписаного результату як нової версії |
 
-## Placement Coordinates {#placement-coordinates}
+## Координати розміщення {#placement-coordinates}
 
-| Field | Type | Description |
+| Поле | Тип | Опис |
 |-------|------|-------------|
 | sig | integer | Індекс зображення підпису. `0` відображається на `sig0` |
 | page | integer | Індекс сторінки PDF, що починається з нуля |
@@ -38,7 +38,7 @@ i18n_output_hash: 5e1f1f1f28f6
 
 Координати використовують початок відліку у верхньому лівому куті. Значення можуть дещо виходити за край сторінки; рендерер PDF обрізає підсумковий штамп до розміру сторінки.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
 
 Підключіться до `/api/v1/jobs/<jobId>/progress` та завантажте результат, коли завдання завершиться.
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятний формат вхідного PDF: `.pdf`.
 - Зображення підписів мають бути дійсними файлами зображень, зазвичай PNG з прозорістю.

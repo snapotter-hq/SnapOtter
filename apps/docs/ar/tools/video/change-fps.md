@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 8978b8298466
 ---
 
-# Change FPS {#change-fps}
+# تغيير FPS {#change-fps}
 
 تغيير معدل إطارات الفيديو إلى قيمة مستهدفة بين 1 و120 إطاراً في الثانية.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/change-fps`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو وحقل JSON `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| fps | number | No | `30` | معدل الإطارات المستهدف (1-120) |
+| fps | number | لا | `30` | معدل الإطارات المستهدف (1-120) |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
   -F 'settings={"fps": 24}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/change-fps \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - خفض معدل الإطارات يُسقط إطارات ويقلل حجم الملف. رفعه يكرر الإطارات لسد الفجوة لكنه لا يضيف تفاصيل حركة حقيقية.
 - القيم المستهدفة الشائعة: 24 (السينما)، 30 (الويب/البث)، 60 (تشغيل سلس).

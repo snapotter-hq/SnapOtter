@@ -2,15 +2,15 @@
 description: "카메라 플래시로 인한 적목 현상을 AI로 감지하고 보정합니다."
 i18n_source_hash: d193f30901d9
 i18n_provenance: machine
-i18n_output_hash: 6e65fbc3412d
+i18n_output_hash: dbca162bcc72
 i18n_hash_version: 2
 ---
 
-# Red Eye Removal {#red-eye-removal}
+# 적목 보정 {#red-eye-removal}
 
 카메라 플래시로 인한 적목 현상을 AI로 감지하고 보정합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/red-eye-removal`
 
@@ -18,17 +18,17 @@ i18n_hash_version: 2
 
 **Model bundle:** `face-detection` (30-60 MB)
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 이미지 파일(multipart) |
-| sensitivity | number | No | `50` | 적목 감지 민감도(0~100). 값이 높을수록 더 미묘한 적목을 감지합니다 |
-| strength | number | No | `70` | 보정 강도(0~100). 적색을 얼마나 적극적으로 중화할지 결정합니다 |
-| format | string | No | - | 출력 형식(선택적 재정의) |
-| quality | number | No | `90` | 출력 품질(1~100) |
+| file | file | 예 | - | 이미지 파일(multipart) |
+| sensitivity | number | 아니요 | `50` | 적목 감지 민감도(0~100). 값이 높을수록 더 미묘한 적목을 감지합니다 |
+| strength | number | 아니요 | `70` | 보정 강도(0~100). 적색을 얼마나 적극적으로 중화할지 결정합니다 |
+| format | string | 아니요 | - | 출력 형식(선택적 재정의) |
+| quality | number | 아니요 | `90` | 출력 품질(1~100) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
   -F 'settings={"sensitivity":60,"strength":80}'
 ```
 
-## Response {#response}
+## 응답 {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 초기 응답 (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 진행 상황 (`/api/v1/jobs/{jobId}/progress`의 SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 최종 결과 (SSE를 통해) {#final-result-via-sse}
 
 ```json
 {
@@ -71,7 +71,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `face-detection` 모델 번들이 설치되어 있어야 합니다(30-60 MB).
 - 먼저 얼굴을 감지하고, 각 얼굴 내에서 눈 영역을 찾은 다음, 마지막으로 적목 픽셀을 식별하고 보정합니다.

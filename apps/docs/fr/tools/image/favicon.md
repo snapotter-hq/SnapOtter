@@ -83,7 +83,7 @@ Le ZIP inclut un fichier `favicon-snippet.html` que vous pouvez coller dans la s
 <link rel="manifest" href="/manifest.json">
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Les images sources sont redimensionnées avec le mode d'ajustement `cover`, ce qui signifie qu'elles sont recadrées pour remplir chaque taille carrée. Pour de meilleurs résultats, utilisez une image source carrée.
 - Lorsque plusieurs fichiers sont téléversés, chacun obtient son propre sous-dossier dans le ZIP (nommé d'après le fichier source).

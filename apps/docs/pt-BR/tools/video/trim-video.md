@@ -2,23 +2,23 @@
 description: "Extrai um clipe de um vídeo especificando os tempos de início e fim."
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: fab2592a9436
+i18n_output_hash: 6eea316b5914
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# Cortar Vídeo {#trim-video}
 
 Extrai um clipe de um vídeo. Mantenha a parte entre um tempo de início e um de fim, ou corte uma quantidade fixa do começo e do fim. Há uma opção para cortes precisos por quadro.
 
 No aplicativo, os campos de tempo aceitam segundos simples (`90`), `MM:SS` (`1:30`) ou `HH:MM:SS` (`1:02:03.5`). A API recebe segundos.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|

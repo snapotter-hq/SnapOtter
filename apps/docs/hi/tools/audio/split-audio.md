@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: d4a67b0a3b28
 ---
 
-# Split Audio {#split-audio}
+# ऑडियो स्प्लिट {#split-audio}
 
 एक ऑडियो फ़ाइल को निश्चित समय अंतराल, समान भागों, या स्वचालित मौन पहचान के आधार पर खंडों में विभाजित करें। खंडों का एक ZIP संग्रह लौटाता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 एक ऑडियो फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"time"` | विभाजन रणनीति: `time`, `parts`, `silence` |
-| segmentS | number | No | `60` | सेकंड में खंड की लंबाई, 1 से 3600 (जब mode `time` हो तब उपयोग किया जाता है) |
-| parts | integer | No | `2` | समान भागों की संख्या, 2 से 20 (जब mode `parts` हो तब उपयोग किया जाता है) |
-| thresholdDb | number | No | `-40` | dB में मौन थ्रेशोल्ड, -80 से -20 (जब mode `silence` हो तब उपयोग किया जाता है) |
-| minSilenceS | number | No | `0.3` | सेकंड में न्यूनतम मौन अंतराल, 0.1 से 10 (जब mode `silence` हो तब उपयोग किया जाता है) |
+| mode | string | नहीं | `"time"` | विभाजन रणनीति: `time`, `parts`, `silence` |
+| segmentS | number | नहीं | `60` | सेकंड में खंड की लंबाई, 1 से 3600 (जब mode `time` हो तब उपयोग किया जाता है) |
+| parts | integer | नहीं | `2` | समान भागों की संख्या, 2 से 20 (जब mode `parts` हो तब उपयोग किया जाता है) |
+| thresholdDb | number | नहीं | `-40` | dB में मौन थ्रेशोल्ड, -80 से -20 (जब mode `silence` हो तब उपयोग किया जाता है) |
+| minSilenceS | number | नहीं | `0.3` | सेकंड में न्यूनतम मौन अंतराल, 0.1 से 10 (जब mode `silence` हो तब उपयोग किया जाता है) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 30-सेकंड के खंडों में विभाजित करें:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `downloadUrl` सभी खंडों वाले एक ZIP संग्रह की ओर इशारा करता है।
 - चुनी गई `mode` से संबंधित केवल पैरामीटर ही उपयोग किए जाते हैं; अन्य को अनदेखा कर दिया जाता है।

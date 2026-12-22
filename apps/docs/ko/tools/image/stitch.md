@@ -9,26 +9,26 @@ i18n_output_hash: d0910de94ddb
 
 여러 이미지를 나란히, 세로로 쌓거나 격자로 배열해 결합합니다. 정렬, 간격, 테두리, 모서리 반경, 여러 리사이즈 모드를 지원합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/stitch`
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| direction | string | No | `"horizontal"` | 레이아웃 방향: `horizontal`, `vertical`, `grid` |
-| gridColumns | integer | No | 2 | 방향이 `grid`일 때의 열 개수 (2 ~ 100) |
-| resizeMode | string | No | `"fit"` | 이미지 리사이즈 방식: `fit`, `original`, `stretch`, `crop` |
-| alignment | string | No | `"center"` | 교차축 정렬: `start`, `center`, `end` |
-| gap | number | No | 0 | 이미지 사이 간격(픽셀) (0 ~ 1000) |
-| border | number | No | 0 | 외곽 테두리 너비(픽셀) (0 ~ 500) |
-| cornerRadius | number | No | 0 | 최종 출력에 적용되는 모서리 반경 (0 ~ 500) |
-| backgroundColor | string | No | `"#FFFFFF"` | 배경/테두리 색상(hex, 예: `#FF0000`) |
-| format | string | No | `"png"` | 출력 형식: `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | 출력 품질 (1 ~ 100) |
+| direction | string | 아니요 | `"horizontal"` | 레이아웃 방향: `horizontal`, `vertical`, `grid` |
+| gridColumns | integer | 아니요 | 2 | 방향이 `grid`일 때의 열 개수 (2 ~ 100) |
+| resizeMode | string | 아니요 | `"fit"` | 이미지 리사이즈 방식: `fit`, `original`, `stretch`, `crop` |
+| alignment | string | 아니요 | `"center"` | 교차축 정렬: `start`, `center`, `end` |
+| gap | number | 아니요 | 0 | 이미지 사이 간격(픽셀) (0 ~ 1000) |
+| border | number | 아니요 | 0 | 외곽 테두리 너비(픽셀) (0 ~ 500) |
+| cornerRadius | number | 아니요 | 0 | 최종 출력에 적용되는 모서리 반경 (0 ~ 500) |
+| backgroundColor | string | 아니요 | `"#FFFFFF"` | 배경/테두리 색상(hex, 예: `#FF0000`) |
+| format | string | 아니요 | `"png"` | 출력 형식: `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | 아니요 | 90 | 출력 품질 (1 ~ 100) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
   -F 'settings={"direction":"horizontal","resizeMode":"fit","gap":10,"backgroundColor":"#FFFFFF","format":"png"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 최소 2개의 이미지가 필요합니다. multipart 요청에 여러 이미지 파일을 업로드하세요.
 - HEIC, RAW, PSD, SVG 입력 형식을 지원합니다(자동으로 디코딩됨).

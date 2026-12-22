@@ -2,7 +2,7 @@
 description: "從 SnapOtter 工具目錄產生的專用轉換預設端點。"
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: b9edb959db97
+i18n_output_hash: e6ed7f18dc7f
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 除了基礎轉換工具之外，SnapOtter 還提供 121 個專用的轉換預設端點。每個預設都會鎖定輸出格式並委派給其基礎處理管線，因此行為、驗證與輸出約定都會與下方所列的基礎工具相符。
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## API 端點格式 {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 傳送 `multipart/form-data`，其中包含一個 `file` 部分以及選填的 `settings` JSON 字串。預設會遵循基礎工具的回應約定。快速預設通常會回傳 `200` 並帶有 `downloadUrl`，但若超過同步等待視窗，則可能回傳 `202`。影片預設以及長時間執行的檔案／文件預設會回傳 `202`，並從 `/api/v1/jobs/<jobId>/progress` 進行進度串流。PDF 轉影像的預設會回傳各頁的下載 URL 以及一個 ZIP URL。
 
-## Image Presets {#image-presets}
+## 圖片預設集 {#image-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ i18n_hash_version: 2
 | `gif-to-pdf` | GIF 轉 PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS 轉 PDF | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## 影片預設集 {#video-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ i18n_hash_version: 2
 | `ass-to-srt` | ASS 轉 SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | none |
 | `srt-to-ass` | SRT 轉 ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | none |
 
-## Audio Presets {#audio-presets}
+## 音訊預設集 {#audio-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ i18n_hash_version: 2
 | `aiff-to-ogg` | AIFF 轉 OGG | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | none |
 | `aiff-to-m4a` | AIFF 轉 M4A | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | none |
 
-## PDF Presets {#pdf-presets}
+## PDF 預設集 {#pdf-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ i18n_hash_version: 2
 | `pdf-to-png` | PDF 轉 PNG | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF 轉 TIFF | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## 檔案預設集 {#files-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ i18n_hash_version: 2
 | `woff2-to-ttf` | WOFF2 轉 TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | none |
 | `ttf-to-woff2` | TTF 轉 WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`、`.otf` | none |
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 預設是一等的 API 端點，並且在其基礎路由支援批次處理的情況下，也可用於批次請求中。
 - 使用影片轉換的預設可能會回傳 `202 Accepted`；請在下載結果前連接到工作進度的 SSE 端點。

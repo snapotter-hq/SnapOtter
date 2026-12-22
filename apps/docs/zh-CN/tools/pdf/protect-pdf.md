@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: a3a9f913be85
 ---
 
-# Protect PDF {#protect-pdf}
+# 保护 PDF {#protect-pdf}
 
 使用 AES-256 加密为 PDF 添加密码保护。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/protect-pdf`
 
 接受包含一个 PDF 文件和一个 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| userPassword | string | Yes | - | 打开 PDF 所需的密码（1-256 个字符） |
-| ownerPassword | string | No | 与 `userPassword` 相同 | 用于权限控制的所有者密码（1-256 个字符） |
+| userPassword | string | 是 | - | 打开 PDF 所需的密码（1-256 个字符） |
+| ownerPassword | string | 否 | 与 `userPassword` 相同 | 用于权限控制的所有者密码（1-256 个字符） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
   -F 'settings={"userPassword": "s3cret", "ownerPassword": "0wn3r"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/protect-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 加密使用 AES-256。
 - 如果省略 `ownerPassword`，则默认为与 `userPassword` 相同的值。

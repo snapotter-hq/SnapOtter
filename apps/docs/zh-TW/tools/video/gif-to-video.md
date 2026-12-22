@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: bf239f5dfc24
 ---
 
-# GIF to Video {#gif-to-video}
+# GIF 轉影片 {#gif-to-video}
 
 將動畫 GIF 轉換為精簡的 MP4、WebM 或 MOV 影片檔案。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/gif-to-video`
 
 接受包含一個 GIF 檔案和一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp4"` | 輸出格式：`mp4`、`webm`、`mov` |
+| format | string | 否 | `"mp4"` | 輸出格式：`mp4`、`webm`、`mov` |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
   -F 'settings={"format": "mp4"}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/gif-to-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 將 GIF 轉換為影片通常可縮小 80-90% 的檔案大小，同時維持相同的視覺品質。
 - 只接受動畫 GIF 檔案。靜態圖片應使用圖片 Convert 工具。

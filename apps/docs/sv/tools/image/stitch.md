@@ -9,26 +9,26 @@ i18n_output_hash: 2c395845781e
 
 Foga samman flera bilder sida vid sida, staplade vertikalt eller arrangerade i ett rutnät. Stöder justering, mellanrum, kant, hörnradie och flera storleksändringslägen.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/stitch`
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| direction | string | No | `"horizontal"` | Layoutriktning: `horizontal`, `vertical`, `grid` |
-| gridColumns | integer | No | 2 | Antal kolumner när riktningen är `grid` (2 till 100) |
-| resizeMode | string | No | `"fit"` | Hur bilder storleksändras: `fit`, `original`, `stretch`, `crop` |
-| alignment | string | No | `"center"` | Justering längs tväraxeln: `start`, `center`, `end` |
-| gap | number | No | 0 | Mellanrum mellan bilder i pixlar (0 till 1000) |
-| border | number | No | 0 | Yttre kantbredd i pixlar (0 till 500) |
-| cornerRadius | number | No | 0 | Hörnradie som tillämpas på slutlig utdata (0 till 500) |
-| backgroundColor | string | No | `"#FFFFFF"` | Bakgrunds-/kantfärg i hex (t.ex. `#FF0000`) |
-| format | string | No | `"png"` | Utdataformat: `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | Utdatakvalitet (1 till 100) |
+| direction | string | Nej | `"horizontal"` | Layoutriktning: `horizontal`, `vertical`, `grid` |
+| gridColumns | integer | Nej | 2 | Antal kolumner när riktningen är `grid` (2 till 100) |
+| resizeMode | string | Nej | `"fit"` | Hur bilder storleksändras: `fit`, `original`, `stretch`, `crop` |
+| alignment | string | Nej | `"center"` | Justering längs tväraxeln: `start`, `center`, `end` |
+| gap | number | Nej | 0 | Mellanrum mellan bilder i pixlar (0 till 1000) |
+| border | number | Nej | 0 | Yttre kantbredd i pixlar (0 till 500) |
+| cornerRadius | number | Nej | 0 | Hörnradie som tillämpas på slutlig utdata (0 till 500) |
+| backgroundColor | string | Nej | `"#FFFFFF"` | Bakgrunds-/kantfärg i hex (t.ex. `#FF0000`) |
+| format | string | Nej | `"png"` | Utdataformat: `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | Nej | 90 | Utdatakvalitet (1 till 100) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
   -F 'settings={"direction":"horizontal","resizeMode":"fit","gap":10,"backgroundColor":"#FFFFFF","format":"png"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/stitch \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Kräver minst 2 bilder. Ladda upp flera bildfiler i multipart-begäran.
 - Stöder indataformaten HEIC, RAW, PSD och SVG (avkodas automatiskt).

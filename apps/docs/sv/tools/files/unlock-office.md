@@ -2,7 +2,7 @@
 description: "Ta bort kalkylblads- och arbetsboksskydd från Office-filer, eller dekryptera en fil med ett känt lösenord."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 3b9d9a832120
+i18n_output_hash: b9ed0d229dde
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Ta bort kalkylblads- och arbetsboksskydd från en Excel-fil, eller dekryptera en .xlsx-, .docx- eller .pptx-fil när du kan lösenordet.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Tar emot multipart-formulärdata med en Office-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Krävs | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | Lösenord för att dekryptera en krypterad fil (1-256 tecken) |
+| password | string | Nej | - | Lösenord för att dekryptera en krypterad fil (1-256 tecken) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Kalkylblads- och arbetsboksskydd är inte kryptering. Lämna lösenordet tomt för att ta bort skyddet utan lösenord.
 - För en fil som krypterats med ett öppningslösenord anger du det lösenordet i inställningsfältet.

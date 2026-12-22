@@ -2,15 +2,15 @@
 description: "Phát hiện và sửa mắt đỏ do đèn flash máy ảnh gây ra, do AI hỗ trợ."
 i18n_source_hash: d193f30901d9
 i18n_provenance: machine
-i18n_output_hash: e2ac5cd3dc6c
+i18n_output_hash: 482683842337
 i18n_hash_version: 2
 ---
 
-# Red Eye Removal {#red-eye-removal}
+# Xóa mắt đỏ {#red-eye-removal}
 
 Phát hiện và sửa mắt đỏ do đèn flash máy ảnh gây ra, do AI hỗ trợ.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/red-eye-removal`
 
@@ -18,17 +18,17 @@ Phát hiện và sửa mắt đỏ do đèn flash máy ảnh gây ra, do AI hỗ
 
 **Model bundle:** `face-detection` (30-60 MB)
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Tệp ảnh (multipart) |
-| sensitivity | number | No | `50` | Độ nhạy phát hiện mắt đỏ (0-100). Giá trị càng cao càng phát hiện mắt đỏ tinh tế hơn |
-| strength | number | No | `70` | Cường độ sửa (0-100). Mức độ mạnh khi trung hòa màu đỏ |
-| format | string | No | - | Định dạng đầu ra (ghi đè tùy chọn) |
-| quality | number | No | `90` | Chất lượng đầu ra (1-100) |
+| file | file | Có | - | Tệp ảnh (multipart) |
+| sensitivity | number | Không | `50` | Độ nhạy phát hiện mắt đỏ (0-100). Giá trị càng cao càng phát hiện mắt đỏ tinh tế hơn |
+| strength | number | Không | `70` | Cường độ sửa (0-100). Mức độ mạnh khi trung hòa màu đỏ |
+| format | string | Không | - | Định dạng đầu ra (ghi đè tùy chọn) |
+| quality | number | Không | `90` | Chất lượng đầu ra (1-100) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
   -F 'settings={"sensitivity":60,"strength":80}'
 ```
 
-## Response {#response}
+## Phản hồi {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Phản hồi ban đầu (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/red-eye-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Tiến độ (SSE tại `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Kết quả cuối cùng (qua SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -71,7 +71,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Yêu cầu cài đặt model bundle `face-detection` (30-60 MB).
 - Trước tiên phát hiện khuôn mặt, sau đó xác định các vùng mắt trong mỗi khuôn mặt, và cuối cùng nhận dạng và sửa các pixel mắt đỏ.

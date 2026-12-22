@@ -9,7 +9,7 @@ i18n_output_hash: 6b2e26cd9b1b
 
 Converteer een EPUB-e-book naar PDF, Word (DOCX), HTML of Markdown. Externe bronnen binnen het boek worden niet opgehaald.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/epub-convert`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formulierdata met een EPUB-bestand en een JSON-veld `settin
 |-----------|------|----------|---------|-------------|
 | format | string | Ja | - | Uitvoerformaat: `pdf`, `docx`, `html`, `md` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
   -F 'settings={"format": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/p
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd invoerformaat: `.epub`.
 - Externe bronnen die in de EPUB zijn ingesloten (externe afbeeldingen, lettertypen) worden om veiligheidsredenen niet opgehaald.

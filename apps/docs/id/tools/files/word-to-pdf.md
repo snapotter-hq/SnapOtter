@@ -9,7 +9,7 @@ i18n_output_hash: 1289f9ccc0c1
 
 Konversi dokumen Word, teks OpenDocument, RTF, atau berkas teks biasa menjadi PDF.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/word-to-pdf`
 

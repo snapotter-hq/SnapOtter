@@ -2,7 +2,7 @@
 description: "透過產生新的中間影格來提高影片影格率。"
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 71040391f43e
+i18n_output_hash: 2898257dc34a
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 透過動作估計產生新的中間影格來提高影片影格率。30 fps 的片段會變成真正的 60 fps，而不是把每個影格複製一次。這會大量佔用 CPU，比[變更影格率](/zh-TW/tools/video/change-fps)慢得多。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 接受包含影片檔案和 JSON `settings` 欄位的 multipart 表單資料。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 | 參數 | 類型 | 必填 | 預設 | 說明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` 設定絕對目標影格率。`multiplier` 乘以來源影格率 |
-| fps | number | No | `60` | 目標影格率（1-240），當 `mode` 為 `fps` 時使用 |
-| multiplier | number | No | `2` | 來源影格率倍數，`2` 或 `4`，當 `mode` 為 `multiplier` 時使用 |
-| quality | string | No | `standard` | `standard` 或 `high`。`high` 會擴大動作搜尋範圍，CPU 開銷明顯更高 |
+| mode | string | 否 | `fps` | `fps` 設定絕對目標影格率。`multiplier` 乘以來源影格率 |
+| fps | number | 否 | `60` | 目標影格率（1-240），當 `mode` 為 `fps` 時使用 |
+| multiplier | number | 否 | `2` | 來源影格率倍數，`2` 或 `4`，當 `mode` 為 `multiplier` 時使用 |
+| quality | string | 否 | `standard` | `standard` 或 `high`。`high` 會擴大動作搜尋範圍，CPU 開銷明顯更高 |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 輸出保留來源的容器和音訊。音訊軌直接複製，長度與同步都不會改變。
 - 動作估計在遮擋和快速剪接處容易吃力，邊緣可能被抹開。`high` 品質會搜尋得更廣，但無法消除這點。

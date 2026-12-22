@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 49899e726065
 ---
 
-# Markdown to HTML {#markdown-to-html}
+# Markdown till HTML {#markdown-to-html}
 
 Konvertera en Markdown-fil till en fristående HTML-sida. Fjärrbilder som refereras i källan lämnas som de är i utdatan.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-html`
 
 Tar emot multipart-formulärdata med en Markdown-fil.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga konfigurerbara parametrar. Ladda upp en Markdown-fil så konverteras den till HTML.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
   -F "file=@notes.md"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkända indataformat: `.md`, `.markdown`.
 - Detta är ett snabbt (synkront) verktyg som returnerar resultatet direkt.

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 3726ad265b7a
 ---
 
-# AI Canvas Expand {#ai-canvas-expand}
+# AI畫布擴展 {#ai-canvas-expand}
 
 以 AI 驅動的填補（外延繪製）擴展影像畫布。可朝任意方向延伸影像，並以與現有影像相符的 AI 生成內容填補新區域。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/image/ai-canvas-expand`
 
@@ -17,22 +17,22 @@ i18n_output_hash: 3726ad265b7a
 
 **模型套件：** `object-eraser-colorize`（1-2 GB）
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 影像檔案（multipart） |
-| extendTop | integer | No | `0` | 頂部延伸的像素數 |
-| extendRight | integer | No | `0` | 右側延伸的像素數 |
-| extendBottom | integer | No | `0` | 底部延伸的像素數 |
-| extendLeft | integer | No | `0` | 左側延伸的像素數 |
-| tier | string | No | `"balanced"` | 品質等級：`fast`、`balanced`、`high` |
-| format | string | No | `"auto"` | 輸出格式：`auto`、`png`、`jpg`、`jpeg`、`webp`、`tiff`、`gif`、`avif`、`heic`、`heif`、`jxl` |
-| quality | integer | No | `95` | 輸出品質（1-100） |
+| file | file | 是 | - | 影像檔案（multipart） |
+| extendTop | integer | 否 | `0` | 頂部延伸的像素數 |
+| extendRight | integer | 否 | `0` | 右側延伸的像素數 |
+| extendBottom | integer | 否 | `0` | 底部延伸的像素數 |
+| extendLeft | integer | 否 | `0` | 左側延伸的像素數 |
+| tier | string | 否 | `"balanced"` | 品質等級：`fast`、`balanced`、`high` |
+| format | string | 否 | `"auto"` | 輸出格式：`auto`、`png`、`jpg`、`jpeg`、`webp`、`tiff`、`gif`、`avif`、`heic`、`heif`、`jxl` |
+| quality | integer | 否 | `95` | 輸出品質（1-100） |
 
 至少要有一個延伸方向大於 0。
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
@@ -40,9 +40,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
   -F 'settings={"extendTop":200,"extendBottom":200,"extendLeft":100,"extendRight":100,"tier":"balanced"}'
 ```
 
-## Response {#response}
+## 回應 {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 初始回應（202 Accepted） {#initial-response-202-accepted}
 
 ```json
 {
@@ -51,14 +51,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ai-canvas-expand \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 進度（SSE 於 `/api/v1/jobs/{jobId}/progress`） {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 最終結果（透過 SSE） {#final-result-via-sse}
 
 ```json
 {
@@ -74,7 +74,7 @@ data: {"phase":"processing","stage":"Expanding canvas...","percent":50}
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 需要安裝 `object-eraser-colorize` 模型套件（1-2 GB）。
 - 使用基於 LaMa 的外延繪製，為擴展區域生成內容。

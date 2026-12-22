@@ -9,19 +9,19 @@ i18n_output_hash: a3b5162e1c18
 
 Löschen Sie bestimmte Seiten aus einer PDF, wobei alle verbleibenden Seiten intakt bleiben.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/remove-pages`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | pages | string | Ja | - | Zu entfernender Seitenbereich in qpdf-Syntax, z. B. `"3,5-7"` |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
   -F 'settings={"pages": "3,5-7"}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Sie können nicht jede Seite aus einem Dokument entfernen; mindestens eine Seite muss erhalten bleiben.
 - Seitenbereiche verwenden die qpdf-Syntax: `3` für eine einzelne Seite, `5-7` für einen Bereich und Kommas zum Kombinieren (z. B. `1,3,5-7`).

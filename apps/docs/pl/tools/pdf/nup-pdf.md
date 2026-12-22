@@ -2,7 +2,7 @@
 description: "Rozmieść wiele stron PDF na jednym arkuszu (2-up, 4-up itd.)."
 i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: f9d4ed12c4fb
+i18n_output_hash: 9818d581ab59
 i18n_hash_version: 2
 ---
 
@@ -10,21 +10,21 @@ i18n_hash_version: 2
 
 Rozmieść wiele stron na jednym arkuszu, aby oszczędzać papier podczas drukowania, na przykład w układach 2-up lub 4-up.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/nup-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| perSheet | integer | No | `2` | Stron na arkusz: `2`, `3`, `4`, `8`, `9`, `12` lub `16` |
-| border | boolean | No | `true` | Rysuje obramowanie wokół każdej strony. Ustaw na `false`, aby drukować bez linii między stronami |
+| perSheet | integer | Nie | `2` | Stron na arkusz: `2`, `3`, `4`, `8`, `9`, `12` lub `16` |
+| border | boolean | Nie | `true` | Rysuje obramowanie wokół każdej strony. Ustaw na `false`, aby drukować bez linii między stronami |
 | margin | number | Nie | `0` | Odstęp wokół każdej rozmieszczonej strony w punktach (0-72). `0` zachowuje domyślny układ |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
   -F 'settings={"perSheet": 4}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Strony są rozmieszczane w kolejności czytania (od lewej do prawej, z góry na dół).
 - Rozmiar strony wynikowej odpowiada oryginałowi; poszczególne strony są skalowane w dół, aby zmieścić się w siatce.

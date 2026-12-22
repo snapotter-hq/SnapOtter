@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 4fcc8e256c04
 ---
 
-# Waveform Image {#waveform-image}
+# รูปคลื่นเสียง {#waveform-image}
 
 สร้างภาพแสดงรูปคลื่นเป็นภาพ PNG จากไฟล์เสียง พร้อมขนาดและสีที่กำหนดค่าได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 
 รับข้อมูล multipart form ที่มีไฟล์เสียงและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `1024` | ความกว้างของภาพเป็นพิกเซล (256 ถึง 3840) |
-| height | integer | No | `256` | ความสูงของภาพเป็นพิกเซล (64 ถึง 1080) |
-| color | string | No | `"#4f46e5"` | สีเลขฐานสิบหกของรูปคลื่น (เช่น `"#4f46e5"`) |
+| width | integer | ไม่ | `1024` | ความกว้างของภาพเป็นพิกเซล (256 ถึง 3840) |
+| height | integer | ไม่ | `256` | ความสูงของภาพเป็นพิกเซล (64 ถึง 1080) |
+| color | string | ไม่ | `"#4f46e5"` | สีเลขฐานสิบหกของรูปคลื่น (เช่น `"#4f46e5"`) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
   -F 'settings={"width": 1920, "height": 400, "color": "#e07832"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ผลลัพธ์จะเป็นภาพ PNG เสมอ ไม่ว่ารูปแบบเสียงอินพุตจะเป็นอะไร
 - รูปคลื่นจะถูกเรนเดอร์บนพื้นหลังโปร่งใส

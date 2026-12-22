@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 70059ad4858f
 ---
 
-# CSV to Excel {#csv-to-excel}
+# CSV in Excel {#csv-to-excel}
 
 Converte tra i formati CSV ed Excel (XLSX) in entrambe le direzioni. Carica un file CSV o TSV per ottenere XLSX, oppure carica un file XLSX per ottenere CSV.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-excel`
 
 Accetta dati form multipart con un file CSV, TSV o XLSX e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | sheet | integer | No | `1` | Numero del foglio di lavoro da esportare quando si converte da XLSX (min 1) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 CSV to Excel:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
   -F 'settings={"sheet": 2}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La direzione della conversione viene rilevata automaticamente dall'estensione del file di input: `.csv` o `.tsv` produce `.xlsx`, e `.xlsx` produce `.csv`.
 - Il parametro `sheet` si applica solo quando si converte da XLSX. Seleziona quale foglio di lavoro esportare.

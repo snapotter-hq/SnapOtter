@@ -2,7 +2,7 @@
 description: "任意のエフェクト（ぼかし、影、グラデーション、カスタム背景）を備えた AI 背景除去。"
 i18n_source_hash: 0814cd471fc1
 i18n_provenance: human
-i18n_output_hash: 0f130a012bde
+i18n_output_hash: f0c47cc0007b
 ---
 
 # 背景除去 {#remove-background}
@@ -23,10 +23,10 @@ i18n_output_hash: 0f130a012bde
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 画像ファイル（マルチパート） |
-| model | string | No | - | 使用する AI モデルのバリアント |
-| edgeRefine | integer | No | - | エッジの精細化レベル（0～3） |
-| decontaminate | boolean | No | - | エッジの色にじみを除去する |
+| file | file | はい | - | 画像ファイル（マルチパート） |
+| model | string | いいえ | - | 使用する AI モデルのバリアント |
+| edgeRefine | integer | いいえ | - | エッジの精細化レベル（0～3） |
+| decontaminate | boolean | いいえ | - | エッジの色にじみを除去する |
 
 ## リクエスト例 {#example-request}
 
@@ -82,25 +82,25 @@ AI モデルを再実行せずに背景エフェクトを再適用します。�
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| settings | JSON | Yes | - | エフェクト設定を含む JSON（下記参照） |
+| settings | JSON | はい | - | エフェクト設定を含む JSON（下記参照） |
 | backgroundImage | file | `backgroundType` が `image` の場合に必須 | - | カスタム背景画像 |
 
 #### settings JSON のフィールド {#settings-json-fields}
 
 | フィールド | 型 | 必須 | デフォルト | 説明 |
 |-------|------|----------|---------|-------------|
-| jobId | string | Yes | - | フェーズ 1 のジョブ ID |
-| filename | string | Yes | - | フェーズ 1 の元のファイル名 |
-| backgroundType | string | No | `"transparent"` | 次のいずれか: `transparent`, `color`, `gradient`, `blur`, `image` |
+| jobId | string | はい | - | フェーズ 1 のジョブ ID |
+| filename | string | はい | - | フェーズ 1 の元のファイル名 |
+| backgroundType | string | いいえ | `"transparent"` | 次のいずれか: `transparent`, `color`, `gradient`, `blur`, `image` |
 | backgroundColor | string | `backgroundType` が `color` の場合に必須 | - | 16 進カラー: `#RRGGBB` または `#RGB`（`#` は任意） |
 | gradientColor1 | string | `backgroundType` が `gradient` の場合に必須 | - | グラデーションの 1 色目。`backgroundColor` と同様の 16 進カラー |
 | gradientColor2 | string | `backgroundType` が `gradient` の場合に必須 | - | グラデーションの 2 色目。`backgroundColor` と同様の 16 進カラー |
-| gradientAngle | number | No | - | グラデーションの角度（度） |
-| blurEnabled | boolean | No | - | 被写体の後ろの元の背景をぼかす（`backgroundType: "blur"` を指定すると暗黙的に有効） |
-| blurIntensity | number | No | - | ぼかしの強度（0～100） |
-| shadowEnabled | boolean | No | - | 被写体にドロップシャドウを有効にする |
-| shadowOpacity | number | No | `35` | 影の不透明度（0～100）。`shadowEnabled` が true の場合に使用 |
-| outputFormat | string | No | `"png"` | 出力フォーマット: `png`, `webp`, または `avif` |
+| gradientAngle | number | いいえ | - | グラデーションの角度（度） |
+| blurEnabled | boolean | いいえ | - | 被写体の後ろの元の背景をぼかす（`backgroundType: "blur"` を指定すると暗黙的に有効） |
+| blurIntensity | number | いいえ | - | ぼかしの強度（0～100） |
+| shadowEnabled | boolean | いいえ | - | 被写体にドロップシャドウを有効にする |
+| shadowOpacity | number | いいえ | `35` | 影の不透明度（0～100）。`shadowEnabled` が true の場合に使用 |
+| outputFormat | string | いいえ | `"png"` | 出力フォーマット: `png`, `webp`, または `avif` |
 
 ### リクエスト例 {#example-request-1}
 

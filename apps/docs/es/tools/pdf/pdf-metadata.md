@@ -2,7 +2,7 @@
 description: "Lee y escribe los metadatos de un documento PDF."
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: eae7b8af9ac5
+i18n_output_hash: fae514c17af3
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Lee y actualiza los campos de metadatos de un documento PDF, como el título, el autor, el asunto y las palabras clave, o elimina por completo los metadatos del documento. Cuando no se proporciona ninguna configuración, se devuelven los metadatos existentes sin modificarlos.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 

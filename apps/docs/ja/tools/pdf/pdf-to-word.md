@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: ae6b0ba83e16
 ---
 
-# PDF to Word {#pdf-to-word}
+# PDF を Word に変換 {#pdf-to-word}
 
 テキストベースの PDF を Word ドキュメント（DOCX）に変換します。選択可能なテキストを含む PDF に最適です。スキャンされたページには先に OCR が必要です。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-word`
 
 PDF ファイルを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定可能なパラメータはありません。PDF をアップロードすると DOCX に変換されます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 `202 Accepted` を返します。進捗は `/api/v1/jobs/{jobId}/progress` の SSE で追跡できます。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.pdf`。
 - テキストベースの PDF に最も適しています。スキャンされたページや画像のみのページでは、出力が空または最小限になります。まず [PDF OCR](./ocr-pdf) を使ってテキストレイヤーを追加してください。

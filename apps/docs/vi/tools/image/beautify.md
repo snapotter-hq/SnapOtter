@@ -5,39 +5,39 @@ i18n_provenance: human
 i18n_output_hash: 6b416f07ac8b
 ---
 
-# Beautify Screenshot {#beautify-screenshot}
+# Làm đẹp ảnh chụp màn hình {#beautify-screenshot}
 
 Thêm nền dải màu, khung thiết bị, bóng đổ, hình mờ và kích thước cho mạng xã hội vào các ảnh chụp màn hình. Lý tưởng để tạo hình ảnh trau chuốt cho tiếp thị sản phẩm, mạng xã hội và tài liệu.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/beautify`
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| backgroundType | string | No | `"linear-gradient"` | Loại nền: `solid`, `linear-gradient`, `radial-gradient`, `image`, `transparent` |
-| backgroundColor | string | No | `"#667eea"` | Màu nền đơn sắc (dùng khi `backgroundType` là `solid`) |
-| gradientStops | array | No | `[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}]` | Các điểm dừng màu của dải màu (tối thiểu 2). Mỗi điểm dừng có `color` (hex) và `position` (0-100). |
-| gradientAngle | number | No | 135 | Góc dải màu theo độ (0 đến 360) |
-| padding | number | No | 64 | Khoảng đệm quanh hình ảnh tính bằng pixel (0 đến 256) |
-| borderRadius | number | No | 12 | Bán kính bo góc trên ảnh chụp màn hình (0 đến 64) |
-| shadowPreset | string | No | `"subtle"` | Cài đặt sẵn bóng đổ: `none`, `subtle`, `medium`, `dramatic`, `custom` |
-| shadowBlur | number | No | 20 | Bán kính làm mờ bóng đổ tùy chỉnh (0 đến 100, dùng khi `shadowPreset` là `custom`) |
-| shadowOffsetX | number | No | 0 | Độ lệch ngang tùy chỉnh của bóng đổ (-50 đến 50) |
-| shadowOffsetY | number | No | 10 | Độ lệch dọc tùy chỉnh của bóng đổ (-50 đến 50) |
-| shadowColor | string | No | `"#000000"` | Màu bóng đổ tùy chỉnh dạng hex |
-| shadowOpacity | number | No | 30 | Độ mờ bóng đổ tùy chỉnh (0 đến 100) |
-| frame | string | No | `"none"` | Khung thiết bị hoặc cửa sổ: `none`, `macos-light`, `macos-dark`, `windows-light`, `windows-dark`, `browser-light`, `browser-dark`, `iphone`, `iphone-dark`, `macbook`, `macbook-dark`, `ipad`, `ipad-dark` |
-| frameTitle | string | No | - | Văn bản tiêu đề hiển thị trong thanh tiêu đề khung cửa sổ |
-| socialPreset | string | No | `"none"` | Đổi kích thước sang kích thước mạng xã hội: `none`, `twitter`, `linkedin`, `instagram-square`, `instagram-story`, `facebook`, `producthunt` |
-| watermarkText | string | No | - | Lớp phủ văn bản hình mờ tùy chọn |
-| watermarkPosition | string | No | `"bottom-right"` | Vị trí hình mờ: `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center` |
-| watermarkOpacity | number | No | 50 | Độ mờ hình mờ (0 đến 100) |
-| outputFormat | string | No | `"png"` | Định dạng đầu ra: `png`, `jpeg`, `webp` |
+| backgroundType | string | Không | `"linear-gradient"` | Loại nền: `solid`, `linear-gradient`, `radial-gradient`, `image`, `transparent` |
+| backgroundColor | string | Không | `"#667eea"` | Màu nền đơn sắc (dùng khi `backgroundType` là `solid`) |
+| gradientStops | array | Không | `[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}]` | Các điểm dừng màu của dải màu (tối thiểu 2). Mỗi điểm dừng có `color` (hex) và `position` (0-100). |
+| gradientAngle | number | Không | 135 | Góc dải màu theo độ (0 đến 360) |
+| padding | number | Không | 64 | Khoảng đệm quanh hình ảnh tính bằng pixel (0 đến 256) |
+| borderRadius | number | Không | 12 | Bán kính bo góc trên ảnh chụp màn hình (0 đến 64) |
+| shadowPreset | string | Không | `"subtle"` | Cài đặt sẵn bóng đổ: `none`, `subtle`, `medium`, `dramatic`, `custom` |
+| shadowBlur | number | Không | 20 | Bán kính làm mờ bóng đổ tùy chỉnh (0 đến 100, dùng khi `shadowPreset` là `custom`) |
+| shadowOffsetX | number | Không | 0 | Độ lệch ngang tùy chỉnh của bóng đổ (-50 đến 50) |
+| shadowOffsetY | number | Không | 10 | Độ lệch dọc tùy chỉnh của bóng đổ (-50 đến 50) |
+| shadowColor | string | Không | `"#000000"` | Màu bóng đổ tùy chỉnh dạng hex |
+| shadowOpacity | number | Không | 30 | Độ mờ bóng đổ tùy chỉnh (0 đến 100) |
+| frame | string | Không | `"none"` | Khung thiết bị hoặc cửa sổ: `none`, `macos-light`, `macos-dark`, `windows-light`, `windows-dark`, `browser-light`, `browser-dark`, `iphone`, `iphone-dark`, `macbook`, `macbook-dark`, `ipad`, `ipad-dark` |
+| frameTitle | string | Không | - | Văn bản tiêu đề hiển thị trong thanh tiêu đề khung cửa sổ |
+| socialPreset | string | Không | `"none"` | Đổi kích thước sang kích thước mạng xã hội: `none`, `twitter`, `linkedin`, `instagram-square`, `instagram-story`, `facebook`, `producthunt` |
+| watermarkText | string | Không | - | Lớp phủ văn bản hình mờ tùy chọn |
+| watermarkPosition | string | Không | `"bottom-right"` | Vị trí hình mờ: `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center` |
+| watermarkOpacity | number | Không | 50 | Độ mờ hình mờ (0 đến 100) |
+| outputFormat | string | Không | `"png"` | Định dạng đầu ra: `png`, `jpeg`, `webp` |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
   -F 'settings={"backgroundType":"linear-gradient","gradientStops":[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}],"gradientAngle":135,"padding":64,"borderRadius":12,"shadowPreset":"medium","frame":"macos-dark","socialPreset":"twitter"}'
 ```
 
-### With Background Image {#with-background-image}
+### Với ảnh nền {#with-background-image}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
   -F 'settings={"backgroundType":"image","padding":80,"borderRadius":16,"shadowPreset":"dramatic"}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Chấp nhận hai trường tệp: `file` (bắt buộc, ảnh chụp màn hình chính) và `backgroundImage` (tùy chọn, dùng khi `backgroundType` là `image`).
 - Hỗ trợ các định dạng đầu vào HEIC, RAW, PSD và SVG (được giải mã tự động).

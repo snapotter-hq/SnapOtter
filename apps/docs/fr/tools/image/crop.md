@@ -9,13 +9,13 @@ i18n_output_hash: e9310ed8f439
 
 Recadrez les images en définissant une région rectangulaire à l'aide d'une position et d'une taille. Prend en charge les unités en pixels et en pourcentage.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/crop`
 
 Accepte des données de formulaire multipart avec un fichier image et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Accepte des données de formulaire multipart avec un fichier image et un champ J
 | height | number | Oui | - | Hauteur de la région de recadrage |
 | unit | string | Non | `"px"` | Unité des valeurs : `px` ou `percent` |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/crop \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/crop \
   -F 'settings={"left": 10, "top": 10, "width": 80, "height": 80, "unit": "percent"}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/crop \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - La région de recadrage doit tenir dans les limites de l'image. Si la région dépasse l'image, la requête échouera.
 - Lors de l'utilisation de l'unité `percent`, les valeurs représentent des pourcentages des dimensions de l'image (par ex. `left: 10` signifie 10 % depuis le bord gauche).

@@ -2,31 +2,31 @@
 description: "Tambahkan kotak teks, persegi panjang, dan garis di mana saja pada PDF."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 229cf6083940
+i18n_output_hash: 8bb4c58f85ad
 i18n_hash_version: 2
 ---
 
-# Annotate PDF {#annotate-pdf}
+# Anotasi PDF {#annotate-pdf}
 
 Tambahkan teks, persegi panjang, dan garis baru ke halaman PDF. Di aplikasi, klik **Add text and shapes**, pilih alat, lalu seret pada halaman. Pilih sebuah item untuk mengubah teks, font, ukuran, warna, isian, atau lebar garisnya.
 
 Alat ini hanya menambahkan konten baru. Mengedit teks yang sudah ada di PDF tidak didukung. Untuk menghapus teks yang ada, gunakan [Redact PDF](/id/tools/pdf/redact-pdf).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 Menerima data formulir multipart berisi file PDF dan field `settings` JSON.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| items | object[] | Yes | - | 1-200 item yang akan digambar. Masing-masing memiliki `kind` berupa `text`, `rect` atau `line`, ditambah field penempatan di bawah |
+| items | object[] | Ya | - | 1-200 item yang akan digambar. Masing-masing memiliki `kind` berupa `text`, `rect` atau `line`, ditambah field penempatan di bawah |
 
 Setiap item membawa penempatan, menggunakan pecahan halaman yang sama dengan [Sign PDF](/id/tools/pdf/sign-pdf):
 
-| Field | Type | Description |
+| Bidang | Tipe | Deskripsi |
 |-------|------|-------------|
 | page | integer | Indeks halaman PDF berbasis nol |
 | x, y | number | Sudut kiri atas sebagai pecahan halaman sebagaimana ditampilkan (rotasi halaman dan crop box diterapkan) |
@@ -34,7 +34,7 @@ Setiap item membawa penempatan, menggunakan pecahan halaman yang sama dengan [Si
 
 Item teks (`kind: "text"`):
 
-| Field | Type | Default | Description |
+| Bidang | Tipe | Default | Deskripsi |
 |-------|------|---------|-------------|
 | text | string | - | Hingga 2000 karakter. Hanya huruf Latin, angka, dan tanda baca umum |
 | fontSize | number | `12` | Ukuran dalam poin, 4-144. Teks yang melebihi kotaknya akan mengecil hingga pas |
@@ -46,7 +46,7 @@ Item persegi panjang (`kind: "rect"`): `color` (garis tepi, default `#000000`), 
 
 Item garis (`kind: "line"`): `color`, `strokeWidth` (poin, 0.25-24, default `2`) dan `flip`. Garis berjalan dari sudut kiri atas kotaknya ke kanan bawah; `flip: true` membuatnya berjalan dari kiri bawah ke kanan atas.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.pdf`.
 - Ini adalah alat cepat (sinkron) yang langsung mengembalikan hasilnya.

@@ -2,7 +2,7 @@
 description: "Erhöht die Bildrate eines Videos durch neu berechnete Zwischenbilder."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: cfe00d80a9d8
+i18n_output_hash: 469172f5b671
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Erhöht die Bildrate eines Videos durch neu berechnete Zwischenbilder mit Bewegungsausgleich. Aus einem Clip mit 30 fps werden echte 60 fps, statt jedes Bild zu verdoppeln. Das kostet viel CPU und dauert deutlich länger als [FPS ändern](/de/tools/video/change-fps).
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` an.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` setzt eine absolute Zielrate. `multiplier` multipliziert die Quellrate |
-| fps | number | No | `60` | Zielbildrate (1-240), verwendet wenn `mode` gleich `fps` ist |
-| multiplier | number | No | `2` | Bildraten-Multiplikator, entweder `2` oder `4`, verwendet wenn `mode` gleich `multiplier` ist |
-| quality | string | No | `standard` | `standard` oder `high`. `high` erweitert die Bewegungssuche und kostet deutlich mehr CPU |
+| mode | string | Nein | `fps` | `fps` setzt eine absolute Zielrate. `multiplier` multipliziert die Quellrate |
+| fps | number | Nein | `60` | Zielbildrate (1-240), verwendet wenn `mode` gleich `fps` ist |
+| multiplier | number | Nein | `2` | Bildraten-Multiplikator, entweder `2` oder `4`, verwendet wenn `mode` gleich `multiplier` ist |
+| quality | string | Nein | `standard` | `standard` oder `high`. `high` erweitert die Bewegungssuche und kostet deutlich mehr CPU |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Die Ausgabe behält Container und Audio der Quelle. Die Audiospur wird kopiert, ihre Dauer und Synchronität bleiben unverändert.
 - Die Bewegungsschätzung tut sich bei Verdeckungen und harten Schnitten schwer, was Kanten verschmieren kann. `high` sucht gründlicher, beseitigt das aber nicht.

@@ -2,7 +2,7 @@
 description: "Recorte sensible al sujeto, a las caras y a la entropía que encuadra las imágenes de forma inteligente con Sharp y detección de caras por IA."
 i18n_source_hash: 7982e2c0ccf6
 i18n_provenance: machine
-i18n_output_hash: 43b313fd736c
+i18n_output_hash: be58ab451fa2
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Recorte inteligente sensible al sujeto, a las caras o basado en el recorte de bordes. Usa las estrategias de atención/entropía de Sharp y la detección de caras por IA para un encuadre inteligente.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/smart-crop`
 

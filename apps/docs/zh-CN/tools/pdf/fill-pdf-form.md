@@ -2,7 +2,7 @@
 description: "填写 PDF 的表单字段并拼合结果。"
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: 8569e02cf981
+i18n_output_hash: 65c681a6ca6c
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 在 PDF 的 AcroForm 字段中输入值，并默认将值烘焙到页面中，使下载的文件不再是可编辑表单。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 接受包含 PDF 文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 | 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ i18n_hash_version: 2
 
 上传 PDF 时，Web 应用读取相同的名称：它会显示所有字段，将只读字段保持为禁用状态，跳过签名，并将可编辑的值作为 `fields` 发送。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.pdf`。
 - 这是一个快速（同步）工具，直接返回结果。

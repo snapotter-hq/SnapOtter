@@ -9,19 +9,19 @@ i18n_output_hash: 439dff4bfa27
 
 Escanea las imágenes subidas en busca de todo tipo de códigos de barras y códigos QR. Devuelve el texto decodificado, el tipo de código de barras y los datos de posición de cada código detectado. También genera una imagen anotada con recuadros de color alrededor de los códigos detectados.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-read`
 
 Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `settings` opcional.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | tryHarder | boolean | No | `true` | Habilita el modo de escaneo agresivo para códigos de barras más difíciles de leer (más lento pero más exhaustivo) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
   -F 'settings={"tryHarder": true}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -62,30 +62,30 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
 }
 ```
 
-## Response Fields {#response-fields}
+## Campos de la respuesta {#response-fields}
 
-| Field | Type | Description |
+| Campo | Tipo | Descripción |
 |-------|------|-------------|
 | filename | string | Nombre de archivo original |
 | barcodes | array | Array de objetos de código de barras detectados |
 | annotatedUrl | string o null | URL para descargar la imagen anotada (null si no se encuentran códigos de barras) |
 | previewUrl | string o null | Igual que annotatedUrl (para compatibilidad con la previsualización del frontend) |
 
-### Barcode Object {#barcode-object}
+### Objeto de código de barras {#barcode-object}
 
-| Field | Type | Description |
+| Campo | Tipo | Descripción |
 |-------|------|-------------|
 | type | string | Formato del código de barras (QRCode, EAN-13, Code128, DataMatrix, PDF417, etc.) |
 | text | string | Contenido decodificado del código de barras |
 | position | object | Recuadro delimitador con coordenadas topLeft, topRight, bottomLeft, bottomRight |
 
-## Supported Barcode Types {#supported-barcode-types}
+## Tipos de código de barras compatibles {#supported-barcode-types}
 
 Códigos de barras 1D: Code128, Code39, Code93, Codabar, EAN-8, EAN-13, ITF, UPC-A, UPC-E
 
 Códigos de barras 2D: QRCode, DataMatrix, PDF417, Aztec, MaxiCode
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Usa la biblioteca zxing-wasm para la detección de códigos de barras.
 - La imagen anotada superpone recuadros poligonales de color y etiquetas numeradas sobre cada código de barras detectado.

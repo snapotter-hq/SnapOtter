@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: ca7e9e0cde07
 ---
 
-# Rotate PDF {#rotate-pdf}
+# หมุน PDF {#rotate-pdf}
 
 หมุนทุกหน้าหรือหน้าที่เลือกใน PDF ไปตามมุมที่ระบุ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/rotate-pdf`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| angle | integer | No | `90` | มุมการหมุน: `90`, `180` หรือ `270` |
-| range | string | No | `"1-z"` | ช่วงหน้าตามไวยากรณ์ qpdf เช่น `"1-5,8"` (`"1-z"` = ทุกหน้า) |
+| angle | integer | ไม่ | `90` | มุมการหมุน: `90`, `180` หรือ `270` |
+| range | string | ไม่ | `"1-z"` | ช่วงหน้าตามไวยากรณ์ qpdf เช่น `"1-5,8"` (`"1-z"` = ทุกหน้า) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
   -F 'settings={"angle": 90, "range": "1-3"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - การหมุนเป็นแบบตามเข็มนาฬิกา
 - ช่วงหน้าใช้ไวยากรณ์ qpdf: `1-5` สำหรับหน้า 1 ถึง 5, `z` สำหรับหน้าสุดท้าย และใช้จุลภาคเพื่อรวมช่วงต่าง ๆ

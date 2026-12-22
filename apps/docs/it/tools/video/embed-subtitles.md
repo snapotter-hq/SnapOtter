@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 007bfde593fa
 ---
 
-# Embed Subtitles {#embed-subtitles}
+# Incorpora Sottotitoli {#embed-subtitles}
 
 Effettua il mux di un file di sottotitoli nel contenitore video come traccia di sottotitoli soft che gli spettatori possono attivare o disattivare.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/embed-subtitles`
 
 Accetta dati form multipart con un file video e un file di sottotitoli, più un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"eng"` | Codice lingua ISO 639-2/B (3 lettere minuscole, ad es. `"eng"`, `"fra"`, `"deu"`) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
   -F 'settings={"language": "fra"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/embed-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Carica due file: il primo deve essere un video, il secondo deve essere un file di sottotitoli (.srt, .vtt o .ass).
 - I sottotitoli incorporati (soft) possono essere attivati e disattivati dallo spettatore nel proprio lettore multimediale. Per sottotitoli sempre visibili, usa invece lo strumento Burn Subtitles.

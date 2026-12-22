@@ -9,7 +9,7 @@ i18n_output_hash: c6d920a27df4
 
 Mô phỏng rối loạn sắc giác (CVD) để xem trước cách ảnh hiển thị với những người mắc các loại mù màu khác nhau. Hữu ích cho việc kiểm thử khả năng tiếp cận của thiết kế, biểu đồ và giao diện.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/color-blindness`
 

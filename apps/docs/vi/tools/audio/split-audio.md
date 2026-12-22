@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 36399c884a4f
 ---
 
-# Split Audio {#split-audio}
+# Tách âm thanh {#split-audio}
 
 Chia một tệp âm thanh thành các đoạn theo khoảng thời gian cố định, số phần bằng nhau, hoặc phát hiện im lặng tự động. Trả về một tệp lưu trữ ZIP chứa các đoạn.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 Nhận dữ liệu multipart form với một tệp âm thanh và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"time"` | Chiến lược chia: `time`, `parts`, `silence` |
-| segmentS | number | No | `60` | Độ dài mỗi đoạn tính bằng giây, 1 đến 3600 (dùng khi mode là `time`) |
-| parts | integer | No | `2` | Số phần bằng nhau, 2 đến 20 (dùng khi mode là `parts`) |
-| thresholdDb | number | No | `-40` | Ngưỡng im lặng tính bằng dB, -80 đến -20 (dùng khi mode là `silence`) |
-| minSilenceS | number | No | `0.3` | Khoảng lặng tối thiểu tính bằng giây, 0.1 đến 10 (dùng khi mode là `silence`) |
+| mode | string | Không | `"time"` | Chiến lược chia: `time`, `parts`, `silence` |
+| segmentS | number | Không | `60` | Độ dài mỗi đoạn tính bằng giây, 1 đến 3600 (dùng khi mode là `time`) |
+| parts | integer | Không | `2` | Số phần bằng nhau, 2 đến 20 (dùng khi mode là `parts`) |
+| thresholdDb | number | Không | `-40` | Ngưỡng im lặng tính bằng dB, -80 đến -20 (dùng khi mode là `silence`) |
+| minSilenceS | number | Không | `0.3` | Khoảng lặng tối thiểu tính bằng giây, 0.1 đến 10 (dùng khi mode là `silence`) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 Chia thành các đoạn 30 giây:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - `downloadUrl` trỏ đến một tệp lưu trữ ZIP chứa tất cả các đoạn.
 - Chỉ các tham số liên quan đến `mode` đã chọn mới được dùng; các tham số khác bị bỏ qua.

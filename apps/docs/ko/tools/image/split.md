@@ -9,22 +9,22 @@ i18n_output_hash: 12cc7ec531f9
 
 단일 이미지를 열/행 개수 또는 특정 픽셀 크기로 격자 타일로 분할합니다. 모든 타일을 담은 ZIP 아카이브를 반환합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/split`
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| columns | integer | No | 3 | 분할할 열 개수 (1 ~ 100) |
-| rows | integer | No | 3 | 분할할 행 개수 (1 ~ 100) |
-| tileWidth | integer | No | - | 타일 너비(픽셀, 최소 10). `tileWidth`와 `tileHeight`가 모두 설정되면 `columns`을 재정의합니다. |
-| tileHeight | integer | No | - | 타일 높이(픽셀, 최소 10). `tileWidth`와 `tileHeight`가 모두 설정되면 `rows`을 재정의합니다. |
-| outputFormat | string | No | `"original"` | 타일 출력 형식: `original`, `png`, `jpg`, `webp`, `avif`, `jxl` |
-| quality | number | No | 90 | 손실 형식의 출력 품질 (1 ~ 100) |
+| columns | integer | 아니요 | 3 | 분할할 열 개수 (1 ~ 100) |
+| rows | integer | 아니요 | 3 | 분할할 행 개수 (1 ~ 100) |
+| tileWidth | integer | 아니요 | - | 타일 너비(픽셀, 최소 10). `tileWidth`와 `tileHeight`가 모두 설정되면 `columns`을 재정의합니다. |
+| tileHeight | integer | 아니요 | - | 타일 높이(픽셀, 최소 10). `tileWidth`와 `tileHeight`가 모두 설정되면 `rows`을 재정의합니다. |
+| outputFormat | string | 아니요 | `"original"` | 타일 출력 형식: `original`, `png`, `jpg`, `webp`, `avif`, `jxl` |
+| quality | number | 아니요 | 90 | 손실 형식의 출력 품질 (1 ~ 100) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/split \
@@ -33,13 +33,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/split \
   --output split-tiles.zip
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 응답은 `Content-Type: application/zip`과 함께 ZIP 파일로 직접 스트리밍됩니다. 파일명은 `split-<jobId>.zip` 패턴을 따릅니다.
 
 ZIP 내부의 각 타일은 `<originalBaseName>_r<row>_c<col>.<ext>`으로 이름이 지정됩니다 (예: `photo_r1_c1.png`, `photo_r2_c3.webp`).
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 단일 이미지 파일을 받습니다.
 - HEIC, RAW, PSD, SVG 입력 형식을 지원합니다(자동으로 디코딩됨).

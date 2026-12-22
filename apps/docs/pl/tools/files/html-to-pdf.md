@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: c847ece23f89
 ---
 
-# HTML to PDF {#html-to-pdf}
+# HTML na PDF {#html-to-pdf}
 
 Konwertuje plik HTML na sformatowany dokument PDF. Zasoby zdalne (zewnętrzne obrazy, arkusze stylów, skrypty) są wyłączone ze względu na prywatność.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/files/html-to-pdf`
 
 Przyjmuje dane formularza multipart z plikiem HTML.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma konfigurowalnych parametrów. Prześlij plik HTML, a zostanie on przekonwertowany na PDF.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
   -F "file=@page.html"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 Zwraca `202 Accepted`. Śledź postęp przez SSE pod `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Zwraca `202 Accepted`. Śledź postęp przez SSE pod `/api/v1/jobs/{jobId}/progr
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Akceptowane formaty wejściowe: `.html`, `.htm`.
 - Zasoby zdalne (obrazy, arkusze stylów, skrypty wskazywane przez adresy URL) nie są pobierane ze względów prywatności i bezpieczeństwa.

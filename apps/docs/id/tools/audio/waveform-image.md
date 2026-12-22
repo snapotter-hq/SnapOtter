@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 2ee074ff47df
 ---
 
-# Waveform Image {#waveform-image}
+# Gambar Gelombang {#waveform-image}
 
 Hasilkan visualisasi bentuk gelombang sebagai gambar PNG dari file audio, dengan dimensi dan warna yang dapat dikonfigurasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 
 Menerima multipart form data berisi file audio dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `1024` | Lebar gambar dalam piksel (256 hingga 3840) |
-| height | integer | No | `256` | Tinggi gambar dalam piksel (64 hingga 1080) |
-| color | string | No | `"#4f46e5"` | Warna heksadesimal bentuk gelombang (mis. `"#4f46e5"`) |
+| width | integer | Tidak | `1024` | Lebar gambar dalam piksel (256 hingga 3840) |
+| height | integer | Tidak | `256` | Tinggi gambar dalam piksel (64 hingga 1080) |
+| color | string | Tidak | `"#4f46e5"` | Warna heksadesimal bentuk gelombang (mis. `"#4f46e5"`) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
   -F 'settings={"width": 1920, "height": 400, "color": "#e07832"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Output selalu berupa gambar PNG, terlepas dari format audio input.
 - Bentuk gelombang dirender pada latar belakang transparan.

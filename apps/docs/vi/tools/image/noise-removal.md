@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: e84afc5fb1a9
 ---
 
-# Noise Removal {#noise-removal}
+# Khử nhiễu {#noise-removal}
 
 Khử nhiễu và hạt do AI hỗ trợ với các tùy chọn chất lượng nhiều cấp, sử dụng Python sidecar (mô hình SCUNet).
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/noise-removal`
 
@@ -17,19 +17,19 @@ Khử nhiễu và hạt do AI hỗ trợ với các tùy chọn chất lượng 
 
 **Model bundle:** `upscale-enhance` (5-6 GB)
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Tệp ảnh (multipart) |
-| tier | string | No | `"balanced"` | Cấp chất lượng: `quick`, `balanced`, `quality`, `maximum` |
-| strength | number | No | `50` | Cường độ khử nhiễu (0-100) |
-| detailPreservation | number | No | `50` | Mức độ giữ lại chi tiết (0-100). Giá trị càng cao càng giữ nhiều kết cấu |
-| colorNoise | number | No | `30` | Cường độ khử nhiễu màu (0-100) |
-| format | string | No | `"original"` | Định dạng đầu ra: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
-| quality | number | No | `90` | Chất lượng mã hóa đầu ra (1-100) |
+| file | file | Có | - | Tệp ảnh (multipart) |
+| tier | string | Không | `"balanced"` | Cấp chất lượng: `quick`, `balanced`, `quality`, `maximum` |
+| strength | number | Không | `50` | Cường độ khử nhiễu (0-100) |
+| detailPreservation | number | Không | `50` | Mức độ giữ lại chi tiết (0-100). Giá trị càng cao càng giữ nhiều kết cấu |
+| colorNoise | number | Không | `30` | Cường độ khử nhiễu màu (0-100) |
+| format | string | Không | `"original"` | Định dạng đầu ra: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
+| quality | number | Không | `90` | Chất lượng mã hóa đầu ra (1-100) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
@@ -37,9 +37,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
   -F 'settings={"tier":"quality","strength":60,"detailPreservation":70,"colorNoise":40}'
 ```
 
-## Response {#response}
+## Phản hồi {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Phản hồi ban đầu (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -48,14 +48,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Tiến độ (SSE tại `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Denoising...","percent":65}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Kết quả cuối cùng (qua SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Denoising...","percent":65}
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Yêu cầu cài đặt model bundle `upscale-enhance` (5-6 GB).
 - Các cấp chất lượng đánh đổi tốc độ lấy chất lượng: `quick` nhanh nhất với khử nhiễu cơ bản, `maximum` dùng phương pháp nhiều lượt kỹ lưỡng nhất.

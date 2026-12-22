@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 986c5b07052b
 ---
 
-# Rotate Video {#rotate-video}
+# Обертання відео {#rotate-video}
 
 Обертає відео на 90, 180 або 270 градусів чи віддзеркалює його горизонтально або вертикально.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
 Приймає дані форми multipart із відеофайлом і полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| transform | string | Yes | - | Перетворення для застосування: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
+| transform | string | Так | - | Перетворення для застосування: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
 
-### Transform Values {#transform-values}
+### Значення перетворення {#transform-values}
 
 - **cw90** - Обернути на 90 градусів за годинниковою стрілкою
 - **ccw90** - Обернути на 90 градусів проти годинникової стрілки
@@ -29,7 +29,7 @@ i18n_output_hash: 986c5b07052b
 - **hflip** - Віддзеркалити горизонтально (дзеркало)
 - **vflip** - Віддзеркалити вертикально
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Обертання на 90 або 270 градусів міняє місцями ширину й висоту відео.
 - Операції віддзеркалення (hflip, vflip) не змінюють розміри відео.

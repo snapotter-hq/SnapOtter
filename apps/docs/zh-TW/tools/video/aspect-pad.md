@@ -2,7 +2,7 @@
 description: "使用純色橫條、模糊填充或裁切，將影片調整為社群媒體長寬比。"
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: 39e8ef367bbd
+i18n_output_hash: 16a6cd83b817
 i18n_hash_version: 2
 ---
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {

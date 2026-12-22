@@ -2,7 +2,7 @@
 description: "Задайте або перевірте роздільність друку (DPI) зображення."
 i18n_source_hash: 4c0dd13b499a
 i18n_provenance: machine
-i18n_output_hash: cb4f9926ec37
+i18n_output_hash: 7c51701e3fd7
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Задайте роздільність друку, збережену в зображенні, або перевибірте його пікселі, щоб за нової роздільності зберігався той самий фізичний розмір. У відповіді також указано щільність, яку мав файл до зміни.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-dpi`
 

@@ -2,7 +2,7 @@
 description: "ادمج عدّة ملفات نصية أو Markdown أو بريد إلكتروني في ملف واحد بالترتيب الذي تختاره."
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: a6a111aa44c0
+i18n_output_hash: a8f1f48ec75f
 i18n_hash_version: 2
 ---
 
@@ -18,7 +18,7 @@ i18n_hash_version: 2
 
 ## المعاملات {#parameters}
 
-| Parameter | Type | Default | Description |
+| المعامل | النوع | الافتراضي | الوصف |
 |-----------|------|---------|-------------|
 | `separator` | string | `"blank-line"` | ما يوضع بين الملفات: `"blank-line"` أو `"rule"` (سطر `---`) أو `"filename-heading"` (اسم كل ملف كعنوان) |
 

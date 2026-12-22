@@ -2,29 +2,29 @@
 description: "AI का उपयोग करके विषय को तीक्ष्ण रखते हुए पृष्ठभूमि को धुंधला करें।"
 i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 0919cdcb6ff1
+i18n_output_hash: 325429752a1d
 i18n_hash_version: 2
 ---
 
-# Blur Background {#blur-background}
+# पृष्ठभूमि धुंधला {#blur-background}
 
 विषय को तीक्ष्ण रखते हुए किसी छवि की पृष्ठभूमि को धुंधला करें। AI मॉडल विषय को अलग करता है, मूल पृष्ठभूमि पर एक ब्लर लागू करता है, और तीक्ष्ण विषय को ऊपर कंपोज़िट करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-background`
 
 एक छवि फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| intensity | integer | No | `50` | ब्लर तीव्रता (1-100) |
-| feather | integer | No | `0` | एज फ़ेदरिंग त्रिज्या (0-20) |
-| format | string | No | `"png"` | आउटपुट प्रारूप: `png` या `webp` |
+| intensity | integer | नहीं | `50` | ब्लर तीव्रता (1-100) |
+| feather | integer | नहीं | `0` | एज फ़ेदरिंग त्रिज्या (0-20) |
+| format | string | नहीं | `"png"` | आउटपुट प्रारूप: `png` या `webp` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
   -F 'settings={"intensity": 75, "feather": 3}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
 
 `GET /api/v1/jobs/{jobId}/progress` पर SSE के ज़रिए प्रगति ट्रैक करें। जब जॉब पूरा होता है, तो SSE स्ट्रीम डाउनलोड URL के साथ एक `completed` इवेंट उत्सर्जित करता है।
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - यह एक AI-संचालित टूल है जो `202 Accepted` लौटाता है और असिंक्रोनस रूप से प्रोसेस करता है। प्रगति अपडेट और अंतिम परिणाम प्राप्त करने के लिए SSE एंडपॉइंट से कनेक्ट करें।
 - इसके लिए **background-removal** फ़ीचर बंडल का इंस्टॉल होना आवश्यक है। यदि बंडल उपलब्ध नहीं है तो `409` लौटाता है।

@@ -9,7 +9,7 @@ i18n_output_hash: 8b7e70a7ac08
 
 Modifiez les champs de métadonnées d'image, notamment EXIF, IPTC, les coordonnées GPS, les dates et les mots-clés. Utilise ExifTool en interne, de sorte que les métadonnées sont écrites sur place sans réencoder les pixels, préservant la qualité complète de l'image.
 
-## API Endpoints {#api-endpoints}
+## Points de terminaison API {#api-endpoints}
 
 ### Modifier les métadonnées {#edit-metadata-1}
 
@@ -23,7 +23,7 @@ Modifiez les champs de métadonnées d'image, notamment EXIF, IPTC, les coordonn
 
 Renvoie l'ensemble des métadonnées de l'image via ExifTool au format JSON. Ne modifie pas l'image.
 
-## Parameters (Edit) {#parameters-edit}
+## Paramètres (modification) {#parameters-edit}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
@@ -50,7 +50,7 @@ Renvoie l'ensemble des métadonnées de l'image via ExifTool au format JSON. Ne 
 | iptcState | string | Non | - | IPTC Province/State |
 | iptcCountry | string | Non | - | IPTC Country |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 Définir l'auteur et le droit d'auteur :
 
@@ -87,7 +87,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/edit-metadata/inspect \
   -F "file=@photo.jpg"
 ```
 
-## Example Response (Edit) {#example-response-edit}
+## Exemple de réponse (modification) {#example-response-edit}
 
 ```json
 {
@@ -98,7 +98,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/edit-metadata/inspect \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Cet outil nécessite l'installation d'ExifTool sur le serveur. Il est inclus dans l'image Docker.
 - Les métadonnées sont écrites sur place, donc aucun réencodage des pixels n'a lieu. La variation de la taille du fichier est minime (juste les octets de métadonnées).

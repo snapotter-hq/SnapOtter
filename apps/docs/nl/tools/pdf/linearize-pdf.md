@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 1f31a94205e7
 ---
 
-# Web-Optimize PDF {#web-optimize-pdf}
+# PDF weboptimaliseren {#web-optimize-pdf}
 
 Lineariseer een PDF zodat deze progressief kan worden gedownload en weergegeven in webbrowsers zonder op het volledige bestand te wachten.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand. Er is geen veld `set
 
 Dit hulpmiddel heeft geen instellingsparameters. Upload het PDF-bestand direct.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Linearisatie herschikt de interne structuur van de PDF zodat de eerste pagina kan worden weergegeven voordat het volledige bestand is gedownload.
 - Het uitvoerbestand kan iets groter zijn dan de invoer vanwege de toegevoegde linearisatiegegevens.

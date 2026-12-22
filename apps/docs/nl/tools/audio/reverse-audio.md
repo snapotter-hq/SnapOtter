@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 72b27748eb26
 ---
 
-# Reverse Audio {#reverse-audio}
+# Audio omkeren {#reverse-audio}
 
 Keer een audiobestand om zodat het achterstevoren afspeelt.
 

@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 8285f45a3f9a
 ---
 
-# Organize PDF {#organize-pdf}
+# Organisera PDF {#organize-pdf}
 
 Ändra ordning på sidorna i en PDF genom att ange den önskade sidsekvensen.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
 | order | string | Ja | - | Önskad sidordning i qpdf-syntax, t.ex. `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Sidintervall använder qpdf-syntax: `3,1,2` ordnar om de tre första sidorna, och `5-z` lägger till sidorna 5 till sista sidan.
 - Sidor kan dupliceras genom att de listas mer än en gång (t.ex. duplicerar `"1,1,2,3"` sidan 1).

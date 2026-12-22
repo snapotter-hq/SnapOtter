@@ -2,15 +2,15 @@
 description: "SharpとAI顔検出を用いて、被写体・顔・エントロピーを認識しながら画像を賢くフレーミングして切り抜きます。"
 i18n_source_hash: 7982e2c0ccf6
 i18n_provenance: machine
-i18n_output_hash: f6b62ed5dcb1
+i18n_output_hash: 5d945254a716
 i18n_hash_version: 2
 ---
 
-# Smart Crop {#smart-crop}
+# スマートクロップ {#smart-crop}
 
 被写体認識、顔認識、またはトリムベースのスマートな切り抜きです。Sharpのattention/entropy戦略とAI顔検出を用いて、賢くフレーミングします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/smart-crop`
 
@@ -18,25 +18,25 @@ i18n_hash_version: 2
 
 **モデルバンドル:** `face-detection`（30〜60 MB）- `face`モードでのみ必要
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 画像ファイル（multipart） |
-| mode | string | No | `"subject"` | 切り抜きモード: `subject`, `face`, `trim`。（従来値の`attention`と`content`はそれぞれ`subject`と`trim`に対応します） |
-| strategy | string | No | `"attention"` | subjectモードの戦略: `attention`または`entropy` |
-| width | integer | No | - | 目標の幅（ピクセル） |
-| height | integer | No | - | 目標の高さ（ピクセル） |
-| padding | integer | No | `0` | 被写体周囲の余白の割合（0〜50）。`trim` モードでは、トリミングした内容の周囲に残す余白で、元のピクセルから取られます |
-| facePreset | string | No | `"head-shoulders"` | 顔フレーミングのプリセット: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
-| sensitivity | number | No | `0.5` | 顔検出の感度（0〜1） |
-| threshold | integer | No | `30` | トリムモードでの背景検出のしきい値（0〜255） |
-| padToSquare | boolean | No | `false` | トリム結果を正方形にパディングします |
-| padColor | string | No | `"#ffffff"` | パディングの背景色 (`#rrggbb`) |
-| targetSize | integer | No | - | パディング済み出力の目標サイズ（ピクセル） |
-| quality | integer | No | - | 出力品質（1〜100） |
+| file | file | はい | - | 画像ファイル（multipart） |
+| mode | string | いいえ | `"subject"` | 切り抜きモード: `subject`, `face`, `trim`。（従来値の`attention`と`content`はそれぞれ`subject`と`trim`に対応します） |
+| strategy | string | いいえ | `"attention"` | subjectモードの戦略: `attention`または`entropy` |
+| width | integer | いいえ | - | 目標の幅（ピクセル） |
+| height | integer | いいえ | - | 目標の高さ（ピクセル） |
+| padding | integer | いいえ | `0` | 被写体周囲の余白の割合（0〜50）。`trim` モードでは、トリミングした内容の周囲に残す余白で、元のピクセルから取られます |
+| facePreset | string | いいえ | `"head-shoulders"` | 顔フレーミングのプリセット: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
+| sensitivity | number | いいえ | `0.5` | 顔検出の感度（0〜1） |
+| threshold | integer | いいえ | `30` | トリムモードでの背景検出のしきい値（0〜255） |
+| padToSquare | boolean | いいえ | `false` | トリム結果を正方形にパディングします |
+| padColor | string | いいえ | `"#ffffff"` | パディングの背景色 (`#rrggbb`) |
+| targetSize | integer | いいえ | - | パディング済み出力の目標サイズ（ピクセル） |
+| quality | integer | いいえ | - | 出力品質（1〜100） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/smart-crop \
@@ -44,9 +44,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/smart-crop \
   -F 'settings={"mode":"face","width":1080,"height":1080,"facePreset":"head-shoulders"}'
 ```
 
-## Response {#response}
+## レスポンス {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 初期レスポンス（202 Accepted） {#initial-response-202-accepted}
 
 ```json
 {
@@ -55,14 +55,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/smart-crop \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 進捗（`/api/v1/jobs/{jobId}/progress` の SSE） {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","percent":50}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 最終結果（SSE 経由） {#final-result-via-sse}
 
 ```json
 {
@@ -77,18 +77,18 @@ data: {"phase":"processing","percent":50}
 }
 ```
 
-## Modes {#modes}
+## モード {#modes}
 
-### Subject Mode {#subject-mode}
+### 被写体モード {#subject-mode}
 Sharpのattentionまたはentropy戦略を用いて、視覚的に最も興味深い領域を見つけ、その周囲を切り抜きます。
 
-### Face Mode {#face-mode}
+### 顔モード {#face-mode}
 AIで顔を検出し、指定した`facePreset`を用いて検出された顔の周囲を切り抜きます。顔が検出されない場合はsubjectモード（attention戦略）にフォールバックします。
 
-### Trim Mode {#trim-mode}
+### トリミングモード {#trim-mode}
 画像から均一な余白/背景を取り除きます。オプションで、指定した背景色と目標サイズで結果を正方形にパディングします。
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - このツールは`createToolRoute`を指定した`executionHint: "long"`ファクトリを使用するため、SSE進捗とともに202を返します。
 - faceモードには`face-detection`モデルバンドル（30〜60 MB）が必要です。

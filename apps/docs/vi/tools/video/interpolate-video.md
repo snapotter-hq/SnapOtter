@@ -2,7 +2,7 @@
 description: "Tăng tốc độ khung hình của video bằng cách tạo khung hình trung gian mới."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 747bf9b6ab23
+i18n_output_hash: e67c060a7f9f
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Tăng tốc độ khung hình bằng cách tạo khung hình trung gian với ước lượng chuyển động. Một clip 30 fps thành 60 fps thật thay vì lặp lại từng khung. Việc này ngốn CPU và chậm hơn nhiều so với [Đổi FPS](/vi/tools/video/change-fps).
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 Nhận dữ liệu multipart với tệp video và trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` đặt tốc độ đích tuyệt đối. `multiplier` nhân tốc độ nguồn |
-| fps | number | No | `60` | Tốc độ khung hình đích (1-240), dùng khi `mode` là `fps` |
-| multiplier | number | No | `2` | Hệ số nhân tốc độ nguồn, `2` hoặc `4`, dùng khi `mode` là `multiplier` |
-| quality | string | No | `standard` | `standard` hoặc `high`. `high` mở rộng tìm kiếm chuyển động và tốn nhiều CPU hơn hẳn |
+| mode | string | Không | `fps` | `fps` đặt tốc độ đích tuyệt đối. `multiplier` nhân tốc độ nguồn |
+| fps | number | Không | `60` | Tốc độ khung hình đích (1-240), dùng khi `mode` là `fps` |
+| multiplier | number | Không | `2` | Hệ số nhân tốc độ nguồn, `2` hoặc `4`, dùng khi `mode` là `multiplier` |
+| quality | string | Không | `standard` | `standard` hoặc `high`. `high` mở rộng tìm kiếm chuyển động và tốn nhiều CPU hơn hẳn |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Đầu ra giữ nguyên container và âm thanh của nguồn. Track âm thanh được sao chép nên thời lượng và đồng bộ không đổi.
 - Ước lượng chuyển động gặp khó ở chỗ che khuất và cắt cảnh nhanh, có thể làm nhòe viền. Chất lượng `high` tìm rộng hơn nhưng không loại bỏ điều đó.

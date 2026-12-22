@@ -2,32 +2,32 @@
 description: "एक PDF से टेक्स्ट, या आपके द्वारा बनाए गए किसी भी क्षेत्र को स्थायी रूप से हटाएं (सत्यापित सच्ची रिडैक्शन)।"
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: 74fda54850d9
+i18n_output_hash: 40ca8ee94ea5
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# PDF रिडैक्ट {#redact-pdf}
 
 सत्यापित सच्ची रिडैक्शन का उपयोग करके एक PDF से निर्दिष्ट टेक्स्ट, या पेज के किसी भी चिह्नित क्षेत्र को स्थायी रूप से हटाएं। रिडैक्ट की गई सामग्री फ़ाइल से पूरी तरह हटा दी जाती है, न कि केवल एक काले बॉक्स से ढकी जाती है।
 
 ऐप में, पेज खोलने के लिए **Draw areas** पर क्लिक करें और हर उस चीज़ पर बॉक्स खींचें जिसे हटाना है: टेक्स्ट, इमेज, स्कैन की गई सामग्री, हस्ताक्षर। किसी बॉक्स को ले जाने के लिए उसे खींचें, या आकार बदलने के लिए उसका कोना खींचें। चिह्नित क्षेत्र एक समय में एक फ़ाइल पर लागू होते हैं।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | terms | string[] | `terms` या `areas` में से एक | `[]` | रिडैक्ट करने के लिए टेक्स्ट स्ट्रिंग (50 शब्दों तक, प्रत्येक 200 अक्षरों तक) |
 | areas | object[] | `terms` या `areas` में से एक | `[]` | रिडैक्ट करने के क्षेत्र, 200 तक। प्रत्येक `{page, x, y, w, h}` है: `page` 0 से शुरू होता है, और `x`, `y`, `w`, `h` दिखाए गए पेज के अंश हैं (ऊपर-बाएं मूल बिंदु, पेज रोटेशन और क्रॉप बॉक्स लागू) |
-| fill | string | No | `"black"` | पीछे छोड़े गए बॉक्स का रंग: `black` या `white` |
-| caseSensitive | boolean | No | `false` | क्या मिलान केस-संवेदनशील है |
+| fill | string | नहीं | `"black"` | पीछे छोड़े गए बॉक्स का रंग: `black` या `white` |
+| caseSensitive | boolean | नहीं | `false` | क्या मिलान केस-संवेदनशील है |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.pdf`।
 - यह एक फ़ास्ट (सिंक्रोनस) टूल है जो परिणाम सीधे लौटाता है।

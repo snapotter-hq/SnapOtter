@@ -9,29 +9,29 @@ i18n_output_hash: 4be05e1bbd47
 
 Applica una filigrana di testo su ogni pagina di un PDF con posizione, dimensione, opacità e rotazione configurabili.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Testo della filigrana (1-200 caratteri) |
+| text | string | Sì | - | Testo della filigrana (1-200 caratteri) |
 | position | string | No | `"c"` | Posizionamento sulla pagina: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
 | fontSize | integer | No | `48` | Dimensione del carattere in punti (6-72) |
 | opacity | number | No | `0.3` | Opacità della filigrana (0.05-1) |
 | rotation | number | No | `45` | Angolo di rotazione in gradi (da -180 a 180) |
 
-### Position Values {#position-values}
+### Valori di posizione {#position-values}
 
 - `tl` in alto a sinistra, `tc` in alto al centro, `tr` in alto a destra
 - `l` al centro a sinistra, `c` al centro, `r` al centro a destra
 - `bl` in basso a sinistra, `bc` in basso al centro, `br` in basso a destra
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - La filigrana viene resa come una sovrapposizione di testo su ogni pagina.
 - Lo stesso testo, posizione e stile della filigrana vengono applicati in modo uniforme a tutte le pagine.

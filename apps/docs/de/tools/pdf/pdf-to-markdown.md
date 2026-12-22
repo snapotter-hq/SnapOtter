@@ -2,7 +2,7 @@
 description: "Eine PDF in Markdown umwandeln, wobei Überschriften, Listen und Tabellen erhalten bleiben, sofern die PDF sie enthält."
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: a24e543e25f3
+i18n_output_hash: 79a3f42649b0
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 Wandeln Sie eine PDF in eine Markdown-Datei um, die Sie in ein Wiki, eine statische Website oder eine LLM-Pipeline übernehmen können.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine konfigurierbaren Parameter. Laden Sie eine PDF hoch und erhalten Sie eine `.md`-Datei zurück.
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -53,7 +53,7 @@ Eine PDF speichert positionierten Text, keine Struktur, daher leitet der Konvert
 
 Bilder werden verworfen. Mehrspaltige Layouts und ungewöhnliche Seitengestaltungen werden nach bestem Bemühen verarbeitet, prüfen Sie das Ergebnis also, bevor Sie sich darauf verlassen.
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptiertes Eingabeformat: `.pdf`.
 - Das Feld `chars` in der Antwort gibt die Länge der Markdown-Ausgabe an.

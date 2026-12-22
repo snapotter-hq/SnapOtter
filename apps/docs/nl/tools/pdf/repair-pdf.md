@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 085995aa0a81
 ---
 
-# Repair PDF {#repair-pdf}
+# PDF repareren {#repair-pdf}
 
 Probeer een beschadigde of corrupte PDF te repareren door de interne structuur ervan te reconstrueren.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand. Er is geen veld `set
 
 Dit hulpmiddel heeft geen instellingsparameters. Upload het beschadigde PDF-bestand direct.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Structurele validatie wordt bij invoer overgeslagen om misvormde bestanden door te laten.
 - Reparatie is een best-effort; ernstig corrupte bestanden zijn mogelijk niet volledig te herstellen.

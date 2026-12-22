@@ -2,23 +2,23 @@
 description: "通过透视变换将设计图放置到手机、笔记本电脑、海报、马克杯或 T 恤模板上，或放置到您自己的模板图片上。"
 i18n_source_hash: fd56c74fd8d0
 i18n_provenance: machine
-i18n_output_hash: 236e840647a4
+i18n_output_hash: c2adc3dc8905
 i18n_hash_version: 2
 ---
 
-# Mockup Generator {#mockup-generator}
+# 样机生成器 {#mockup-generator}
 
 将设计图放置到产品模板上。设计图通过透视变换被扭曲到模板的屏幕或打印区域，然后与可选的阴影和背景合成。内置模板涵盖手机、平板、笔记本电脑、显示器、海报、马克杯和 T 恤。自定义模式接受您自己的模板图片以及打印区域的四个角。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/image/mockup-generator`
 
 接受 multipart 表单数据，包含一个图片文件（设计图）和一个 JSON `settings` 字段。在自定义模式下，请发送两个图片文件：先是设计图，再是您的模板图片。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | template | string | 否 | `"iphone"` | 内置模板 id，或 `"custom"` |
 | customCorners | array | 否 | 内缩 10% 的矩形 | 四个 `{x, y}` 点，每个值为 0-1，以模板图片的比例表示，从左上角起按顺时针排列。仅限自定义模式 |
@@ -33,7 +33,7 @@ i18n_hash_version: 2
 
 内置模板 id： `iphone`、`iphone-dark`、`ipad`、`ipad-dark`、`macbook`、`macbook-dark`、`phone-tilted`、`monitor`、`poster-frame`、`poster-angled`、`mug`、`tshirt`。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
   -F 'settings={"template": "custom", "customCorners": [{"x":0.2,"y":0.25},{"x":0.78,"y":0.22},{"x":0.8,"y":0.7},{"x":0.19,"y":0.72}]}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - `designCorners` 给出设计图四个角在输出中的像素位置（左上、右上、右下、左下），已计入间距和阴影。
 - 四个自定义角点必须按该顺序构成凸形。蝴蝶结形（bow-tie）或凹形会被拒绝并返回 400。

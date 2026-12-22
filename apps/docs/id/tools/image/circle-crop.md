@@ -2,7 +2,7 @@
 description: "Pangkas gambar menjadi lingkaran terpusat dengan sudut transparan."
 i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: c1f7b6418503
+i18n_output_hash: 8b8df2012e25
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Pangkas gambar menjadi lingkaran terpusat dengan sudut transparan. Mendukung zoom, offset, bingkai, dan ukuran keluaran yang dapat disesuaikan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/circle-crop`
 

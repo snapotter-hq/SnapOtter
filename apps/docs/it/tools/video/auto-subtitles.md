@@ -2,7 +2,7 @@
 description: "Genera file di sottotitoli dalle tracce audio dei video usando l'IA."
 i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 882062f3f543
+i18n_output_hash: 2f9c81517667
 i18n_hash_version: 2
 ---
 
@@ -10,20 +10,20 @@ i18n_hash_version: 2
 
 Genera file di sottotitoli dalla traccia audio di un video usando il riconoscimento vocale basato sull'IA (faster-whisper). Supporta il rilevamento automatico e 10 lingue esplicite.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/auto-subtitles`
 
 Accetta dati di form multipart con un file video e un campo JSON `settings`. Questo è un endpoint asincrono: restituisce `202 Accepted` immediatamente e l'avanzamento viene trasmesso in streaming tramite SSE su `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Lingua del parlato: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
 | format | string | No | `"srt"` | Formato di output dei sottotitoli: `srt`, `vtt` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
   -F 'settings={"language": "en", "format": "srt"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Questo è uno strumento IA che richiede l'installazione del bundle della funzionalità **transcription**. Se il bundle non è installato, l'API restituisce `409 Feature Not Installed` con le istruzioni per installarlo tramite l'interfaccia di amministrazione.
 - L'opzione lingua `auto` usa il rilevamento automatico della lingua integrato in whisper. Specificare la lingua in modo esplicito migliora l'accuratezza e la velocità.

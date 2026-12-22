@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 363f01839a6f
 ---
 
-# Rotate Video {#rotate-video}
+# 動画回転 {#rotate-video}
 
 動画を 90、180、または 270 度回転するか、水平または垂直に反転します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| transform | string | Yes | - | 適用する変換: `cw90`、`ccw90`、`180`、`hflip`、`vflip` |
+| transform | string | はい | - | 適用する変換: `cw90`、`ccw90`、`180`、`hflip`、`vflip` |
 
-### Transform Values {#transform-values}
+### 変換の値 {#transform-values}
 
 - **cw90** - 時計回りに 90 度回転
 - **ccw90** - 反時計回りに 90 度回転
@@ -29,7 +29,7 @@ i18n_output_hash: 363f01839a6f
 - **hflip** - 水平反転（ミラー）
 - **vflip** - 垂直反転
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 90 度または 270 度の回転は、動画の幅と高さを入れ替えます。
 - 反転操作（hflip、vflip）は動画の寸法を変更しません。

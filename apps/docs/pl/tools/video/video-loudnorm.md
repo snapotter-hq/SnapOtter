@@ -2,24 +2,24 @@
 description: "Normalizacja głośności audio wideo do celu strumieniowania -16 LUFS."
 i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 125f6d5b51a6
+i18n_output_hash: a4111e0828a5
 ---
 
 # Normalizuj audio wideo {#normalize-audio}
 
 Normalizuj głośność audio wideo do -16 LUFS, celu dla strumieniowania i podcastów, za pomocą pomiaru głośności EBU R128.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-loudnorm`
 
 Przyjmuje dane formularza multipart z plikiem wideo. To narzędzie nie ma konfigurowalnych ustawień.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma parametrów. Stosuje normalizację głośności EBU R128 przy -16 LUFS do ścieżki audio.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Używa filtra `loudnorm` FFmpeg celującego w zintegrowaną głośność -16 LUFS z prawdziwym szczytem -1.5 dBTP i zakresem głośności 11 LU. EBU R128 to pomiar głośności; -16 LUFS to cel dla strumieniowania i podcastów.
 - Częstotliwość próbkowania źródłowego audio jest zachowywana na wyjściu.

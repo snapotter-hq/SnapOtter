@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 5b507d9193ec
 ---
 
-# Watermark PDF {#watermark-pdf}
+# ลายน้ำ PDF {#watermark-pdf}
 
 ประทับลายน้ำข้อความลงบนทุกหน้าของ PDF โดยปรับตำแหน่ง ขนาด ความทึบ และการหมุนได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 รับข้อมูลแบบ multipart form data พร้อมไฟล์ PDF และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | ข้อความลายน้ำ (1-200 อักขระ) |
-| position | string | No | `"c"` | ตำแหน่งบนหน้า: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `48` | ขนาดฟอนต์เป็นพอยต์ (6-72) |
-| opacity | number | No | `0.3` | ความทึบของลายน้ำ (0.05-1) |
-| rotation | number | No | `45` | มุมการหมุนเป็นองศา (-180 ถึง 180) |
+| text | string | ใช่ | - | ข้อความลายน้ำ (1-200 อักขระ) |
+| position | string | ไม่ | `"c"` | ตำแหน่งบนหน้า: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | ไม่ | `48` | ขนาดฟอนต์เป็นพอยต์ (6-72) |
+| opacity | number | ไม่ | `0.3` | ความทึบของลายน้ำ (0.05-1) |
+| rotation | number | ไม่ | `45` | มุมการหมุนเป็นองศา (-180 ถึง 180) |
 
-### Position Values {#position-values}
+### ค่าตำแหน่ง {#position-values}
 
 - `tl` บนซ้าย, `tc` บนกลาง, `tr` บนขวา
 - `l` กลางซ้าย, `c` กึ่งกลาง, `r` กลางขวา
 - `bl` ล่างซ้าย, `bc` ล่างกลาง, `br` ล่างขวา
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ลายน้ำจะถูกเรนเดอร์เป็นข้อความซ้อนทับบนแต่ละหน้า
 - ข้อความลายน้ำ ตำแหน่ง และรูปแบบเดียวกันจะถูกใช้กับทุกหน้าอย่างสม่ำเสมอ

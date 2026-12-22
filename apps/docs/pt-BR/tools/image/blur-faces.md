@@ -2,7 +2,7 @@
 description: "Detecte e desfoque rostos em imagens automaticamente com detecção de rostos por IA para privacidade e anonimização em conformidade com o GDPR."
 i18n_source_hash: b20c3adb62e6
 i18n_provenance: machine
-i18n_output_hash: 21bb03d0bde1
+i18n_output_hash: efad5d2cb607
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Detecte e desfoque rostos em imagens automaticamente usando detecção de rostos por IA (MediaPipe).
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-faces`
 

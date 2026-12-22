@@ -2,7 +2,7 @@
 description: "Office 파일에서 시트 및 통합 문서 보호를 제거하거나 알려진 암호로 파일을 해독합니다."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 882e0732ae10
+i18n_output_hash: a3e16bc28739
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Excel 파일에서 시트 및 통합 문서 보호를 제거하거나 암호를 아는 .xlsx, .docx, .pptx 파일을 해독합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Office 파일과 JSON 필드가 포함된 multipart 양식 데이터를 받습니다 `settings`.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 | 매개변수 | 유형 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | 암호화된 파일을 해독할 암호(1~256자) |
+| password | string | 아니요 | - | 암호화된 파일을 해독할 암호(1~256자) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 시트 및 통합 문서 보호는 암호화가 아닙니다. 암호를 비워 두면 암호 없이 제거됩니다.
 - 열기 암호로 암호화된 파일은 해당 암호를 설정 필드에 입력하세요.

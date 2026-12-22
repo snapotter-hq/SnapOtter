@@ -2,7 +2,7 @@
 description: "Restaurez et affinez les visages flous ou de faible qualité dans les images avec les modèles d'IA GFPGAN et CodeFormer."
 i18n_source_hash: f31067aa7ad7
 i18n_provenance: machine
-i18n_output_hash: 52e7e333ef93
+i18n_output_hash: 39164542f71b
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Restaurez et améliorez les visages dans les images à l'aide de modèles d'IA (GFPGAN/CodeFormer).
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/enhance-faces`
 
@@ -18,7 +18,7 @@ Restaurez et améliorez les visages dans les images à l'aide de modèles d'IA (
 
 **Bundles de modèles :** `upscale-enhance` (5-6 Go) et `face-detection` (30-60 Mo)
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
@@ -28,7 +28,7 @@ Restaurez et améliorez les visages dans les images à l'aide de modèles d'IA (
 | onlyCenterFace | boolean | Non | `false` | N'améliorer que le visage le plus central/proéminent |
 | sensitivity | number | Non | `0.5` | Sensibilité de la détection des visages (0-1) |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
@@ -36,9 +36,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
   -F 'settings={"model":"codeformer","strength":0.7,"onlyCenterFace":false}'
 ```
 
-## Response {#response}
+## Réponse {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Réponse initiale (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -47,14 +47,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/enhance-faces \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Progression (SSE sur `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Résultat final (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -76,7 +76,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Nécessite à la fois le bundle de modèle `upscale-enhance` (5-6 Go) et le bundle de modèle `face-detection` (30-60 Mo).
 - GFPGAN produit une amélioration plus agressive ; CodeFormer préserve mieux l'identité. `auto` sélectionne le meilleur modèle pour l'entrée.

@@ -17,9 +17,9 @@ i18n_output_hash: c02df349a775
 
 ## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `1.5` | 速度倍率（0.25 至 4）。小於 1 會放慢；大於 1 會加速。 |
+| factor | number | 否 | `1.5` | 速度倍率（0.25 至 4）。小於 1 會放慢；大於 1 會加速。 |
 
 ## 範例請求 {#example-request}
 

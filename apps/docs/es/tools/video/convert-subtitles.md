@@ -2,7 +2,7 @@
 description: "Convierte archivos de subtítulos entre SRT, WebVTT y ASS."
 i18n_source_hash: 497ff19cf9be
 i18n_provenance: machine
-i18n_output_hash: af734fb0058f
+i18n_output_hash: 9ccdfe00ce7a
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Convierte un archivo de subtítulos entre SRT, WebVTT y ASS. La sincronización y el texto se conservan; el posicionamiento y los efectos de ASS no.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/convert-subtitles`
 

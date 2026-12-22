@@ -2,7 +2,7 @@
 description: "Temukan tepi halaman pada foto, perbaiki perspektif, dan simpan halaman sebagai hasil pindaian datar."
 i18n_source_hash: a85fc7398ca0
 i18n_provenance: machine
-i18n_output_hash: 036422970caa
+i18n_output_hash: f0bd333ecd52
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Ubah foto halaman dari ponsel menjadi hasil pindaian datar. Alat ini menemukan tepi halaman, menghilangkan perspektif, dan mengembalikan halaman sebagai persegi panjang tegak. Anda juga dapat menetapkan sendiri keempat sudut halaman.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/document-scanner`
 

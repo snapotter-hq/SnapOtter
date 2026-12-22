@@ -2,25 +2,25 @@
 description: "Supprime les métadonnées d'une vidéo et signale ce qui a été trouvé."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: bbdf2133ad7f
+i18n_output_hash: 7dc978dd98a2
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# Nettoyer les métadonnées vidéo {#clean-video-metadata}
 
 Supprime les métadonnées (date de création, coordonnées GPS, modèle d'appareil, balises logicielles, etc.) d'une vidéo et signale ce qui a été supprimé.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 Accepte des données de formulaire multipart avec un fichier vidéo. Cet outil n'a aucun réglage configurable.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 Cet outil n'a aucun paramètre. Il supprime toutes les métadonnées du conteneur vidéo.
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - `metadata.removed` liste les noms des balises de conteneur qui ont été supprimées. Les valeurs ne sont pas renvoyées. Un tableau vide signifie que rien n'a été supprimé.
 - Les métadonnées supprimées incluent les horodatages de création, les données GPS/de localisation, les informations sur l'appareil/le périphérique et les balises logicielles.

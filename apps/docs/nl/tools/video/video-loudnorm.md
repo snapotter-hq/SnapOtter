@@ -2,14 +2,14 @@
 description: "Normaliseer het audiovolume van video naar een streamingdoel van -16 LUFS."
 i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 7ca3feea8153
+i18n_output_hash: 049964011c8f
 ---
 
 # Video-audio normaliseren {#normalize-audio}
 
 Normaliseer het audiovolume van video naar -16 LUFS, een doel voor streaming en podcasts, met EBU R128-luidheidsmeting.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/video-loudnorm`
 
@@ -19,7 +19,7 @@ Accepteert multipart form data met een videobestand. Deze tool heeft geen instel
 
 Deze tool heeft geen parameters. Het past EBU R128-luidheidsnormalisatie op -16 LUFS toe op het audiospoor.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Gebruikt het `loudnorm`-filter van FFmpeg gericht op -16 LUFS geïntegreerde luidheid met -1.5 dBTP true peak en 11 LU loudness range. EBU R128 is de luidheidsmeting; -16 LUFS is een doel voor streaming en podcasts.
 - De samplerate van de bronaudio blijft in de uitvoer behouden.

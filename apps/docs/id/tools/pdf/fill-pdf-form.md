@@ -2,7 +2,7 @@
 description: "Isi kolom formulir PDF dan ratakan hasilnya."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: 3a0d121d9bed
+i18n_output_hash: 3398bb73fb45
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Ketik nilai ke kolom AcroForm PDF dan, secara default, bake nilai tersebut ke halaman sehingga unduhan bukan lagi formulir yang dapat diedit.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 Menerima data formulir multipart dengan berkas PDF dan kolom JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ Nama berasal dari PDF itu sendiri. Nama yang dipakai bersama oleh beberapa widge
 
 Aplikasi web membaca nama yang sama saat Anda mengunggah PDF: aplikasi menampilkan setiap kolom, membiarkan kolom hanya-baca dinonaktifkan, melewati tanda tangan, dan mengirim nilai yang dapat diedit sebagai `fields`.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format masukan yang diterima: `.pdf`.
 - Ini adalah alat cepat (sinkron) yang mengembalikan hasil secara langsung.

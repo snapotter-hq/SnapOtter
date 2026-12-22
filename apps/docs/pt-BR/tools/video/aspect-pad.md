@@ -2,21 +2,21 @@
 description: "Ajuste um vídeo a uma proporção social com barras de cor sólida, preenchimento desfocado ou recorte."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: a7fc6dee7b93
+i18n_output_hash: 0d7c58d7395d
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# Preenchimento de Proporção {#aspect-pad}
 
 Ajuste um vídeo a uma proporção alvo. A ferramenta pode adicionar barras de cor sólida, preencher o espaço extra com uma cópia desfocada do vídeo ou recortar o quadro para o formato alvo.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Se a origem já corresponder à proporção alvo, não há barras a adicionar e a saída mantém as dimensões da origem.
 - Use `9:16` para formatos verticais/retrato de mídias sociais (TikTok, Reels, Shorts) e `4:5` para posts do feed do Instagram, que mostram mais espaço vertical que 1:1 sem a altura de um Reel completo.

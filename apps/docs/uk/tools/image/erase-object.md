@@ -2,15 +2,15 @@
 description: "Видаляйте небажані об'єкти із зображень за допомогою AI-домальовування (LaMa), керованого маскою області для стирання."
 i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 74300fb59164
+i18n_output_hash: f073b2287581
 i18n_hash_version: 2
 ---
 
-# Object Eraser {#object-eraser}
+# Видалення об'єктів {#object-eraser}
 
 Видаляйте небажані об'єкти із зображень за допомогою AI-домальовування (модель LaMa). Приймає зображення та маску, що вказує область для стирання.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/erase-object`
 
@@ -18,17 +18,17 @@ i18n_hash_version: 2
 
 **Model bundle:** `object-eraser-colorize` (1-2 GB)
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Файл вихідного зображення (multipart) |
-| mask | file | Yes | - | Зображення-маска (біле = область для стирання, чорне = зберегти). Має завантажуватися з іменем поля `mask` |
-| format | string | No | `"auto"` | Вихідний формат: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | integer | No | `95` | Якість вихідного файлу (1-100) |
-| qualityMode | string | No | `"fast"` | `fast` використовує LaMa. `hq` використовує інпейнтинг Stable Diffusion 1.5 і потребує пакета `inpaint-hq` (5-7 GB) |
+| file | file | Так | - | Файл вихідного зображення (multipart) |
+| mask | file | Так | - | Зображення-маска (біле = область для стирання, чорне = зберегти). Має завантажуватися з іменем поля `mask` |
+| format | string | Ні | `"auto"` | Вихідний формат: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | integer | Ні | `95` | Якість вихідного файлу (1-100) |
+| qualityMode | string | Ні | `"fast"` | `fast` використовує LaMa. `hq` використовує інпейнтинг Stable Diffusion 1.5 і потребує пакета `inpaint-hq` (5-7 GB) |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
   -F "quality=95"
 ```
 
-## Response {#response}
+## Відповідь {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Початкова відповідь (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,14 +49,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/erase-object \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Прогрес (SSE на `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Inpainting...","percent":70}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Кінцевий результат (через SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -72,7 +72,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Потрібно встановити пакет моделі `object-eraser-colorize` (1-2 GB).
 - Маска має бути того самого розміру, що й вихідне зображення. Білі пікселі позначають області для стирання; AI заповнює їх правдоподібним вмістом.

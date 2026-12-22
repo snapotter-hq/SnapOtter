@@ -2,21 +2,21 @@
 description: "Tworzy wykresy słupkowe, liniowe lub kołowe z danych CSV lub JSON."
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: 75c7b63127cf
+i18n_output_hash: e4a0d5b7f29a
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# Kreator wykresów {#chart-maker}
 
 Tworzy wykresy słupkowe, liniowe lub kołowe z danych CSV lub JSON. Zwraca obraz PNG z wyrenderowanym wykresem.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 Przyjmuje dane formularza multipart z plikiem CSV lub JSON oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Przyjmuje dane formularza multipart z plikiem CSV lub JSON oraz polem JSON `sett
 | width | integer | Nie | `960` | Szerokość wykresu w pikselach (320-2048) |
 | height | integer | Nie | `540` | Wysokość wykresu w pikselach (240-1536) |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Prześlij plik `.csv` lub `.json`. Format danych jest odczytywany z zawartości pliku, więc plik CSV o nazwie `.json` nadal zostanie przetworzony.
 - Kolumna wartości to skrajna prawa kolumna zawierająca liczby w więcej niż połowie wierszy. Skrajna prawa kolumna z wartościami ujemnymi jest pomijana, ponieważ wartości wykresu nie mogą być ujemne.

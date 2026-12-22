@@ -2,7 +2,7 @@
 description: "Entfernt Textwasserzeichen automatisch aus Bildern, über feste Bereiche, die als Voreinstellung gespeichert sind, oder durch Texterkennung per OCR, und füllt die Lücke anschließend per LaMa-Inpainting."
 i18n_source_hash: 3d32ce063caa
 i18n_provenance: human
-i18n_output_hash: 037538a84b02
+i18n_output_hash: b0cfc70dea3f
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ Es gibt zwei Wege, anzugeben, wo das Wasserzeichen sitzt, und sie lassen sich ko
 |-----------|------|----------|---------|-------------|
 | file | file | Ja | - | Bilddatei (Multipart) |
 | regions | array | Nein | `[]` | Bis zu 8 Rechtecke `{x, y, width, height}`, jeweils als Bruchteil von 0 bis 1 des Bildes, von oben links gemessen. Erforderlich, außer `detect` ist aktiviert |
-| detect | boolean | No | `false` | `false` löscht die Bereiche wie gezeichnet. `true` findet Text per OCR und löscht nur diesen, innerhalb der Bereiche, sofern welche angegeben sind |
-| sensitivity | integer | No | `50` | 0-100. Höhere Werte löschen auch Text, bei dem sich der Detektor weniger sicher ist. Gilt für den Detektor `fast`, der pro Wort eine Konfidenz meldet |
-| padding | integer | No | `20` | 0-100. Prozent der Höhe jedes Textfelds, die vor dem Löschen an jeder Seite hinzugefügt werden, damit weiche Kanten und Kantenglättung abgedeckt sind |
-| detector | string | No | `"fast"` | `fast`, `balanced` oder `best` |
-| language | string | No | `"en"` | `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko` oder `ar`. `fast` unterstützt `en`, `de`, `fr`, `es`, `zh` und `ja` |
-| outputFormat | string | No | `"png"` | `png`, `jpeg`, `webp` oder `avif` |
-| quality | integer | No | `95` | Ausgabequalität für `jpeg`, `webp` und `avif` (1-100). PNG ist immer verlustfrei |
+| detect | boolean | Nein | `false` | `false` löscht die Bereiche wie gezeichnet. `true` findet Text per OCR und löscht nur diesen, innerhalb der Bereiche, sofern welche angegeben sind |
+| sensitivity | integer | Nein | `50` | 0-100. Höhere Werte löschen auch Text, bei dem sich der Detektor weniger sicher ist. Gilt für den Detektor `fast`, der pro Wort eine Konfidenz meldet |
+| padding | integer | Nein | `20` | 0-100. Prozent der Höhe jedes Textfelds, die vor dem Löschen an jeder Seite hinzugefügt werden, damit weiche Kanten und Kantenglättung abgedeckt sind |
+| detector | string | Nein | `"fast"` | `fast`, `balanced` oder `best` |
+| language | string | Nein | `"en"` | `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko` oder `ar`. `fast` unterstützt `en`, `de`, `fr`, `es`, `zh` und `ja` |
+| outputFormat | string | Nein | `"png"` | `png`, `jpeg`, `webp` oder `avif` |
+| quality | integer | Nein | `95` | Ausgabequalität für `jpeg`, `webp` und `avif` (1-100). PNG ist immer verlustfrei |
 
 ## Beispielanfrage {#example-request}
 

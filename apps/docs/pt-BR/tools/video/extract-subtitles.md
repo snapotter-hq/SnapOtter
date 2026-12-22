@@ -2,29 +2,29 @@
 description: "Extrai a trilha de legendas de um vídeo como um arquivo SRT, WebVTT ou ASS."
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: cbb3c5ba48de
+i18n_output_hash: ce7b5f58327d
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# Extrair Legendas {#extract-subtitles}
 
 Extrai a faixa de legenda embutida de um contêiner de vídeo e a baixa como um arquivo SRT, WebVTT ou ASS.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e uma string JSON `settings` opcional.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
-| Name | Type | Default | Description |
+| Nome | Tipo | Padrão | Descrição |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | Formato de saída: `srt`, `vtt` (WebVTT) ou `ass` |
 
 A primeira faixa de legenda encontrada no contêiner do vídeo é extraída.
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - O vídeo deve conter uma faixa de legenda embutida. Se nenhuma faixa de legenda for encontrada, a requisição retorna um erro 400.
 - Se o vídeo tiver várias faixas de legenda, a primeira é extraída.

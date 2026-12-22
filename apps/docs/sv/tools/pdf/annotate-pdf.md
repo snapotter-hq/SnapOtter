@@ -2,31 +2,31 @@
 description: "Lägg till textrutor, rektanglar och linjer var som helst på en PDF."
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 1a1842d15d6a
+i18n_output_hash: 1b5a902209a4
 i18n_hash_version: 2
 ---
 
-# Annotate PDF {#annotate-pdf}
+# Kommentera PDF {#annotate-pdf}
 
 Lägg till ny text, rektanglar och linjer på sidorna i en PDF. Klicka på **Lägg till text och former** i appen, välj ett verktyg och dra på sidan. Markera ett objekt för att ändra dess text, typsnitt, storlek, färg, fyllning eller linjebredd.
 
 Det här verktyget lägger bara till nytt innehåll. Det går inte att redigera text som redan finns i PDF-filen. Använd [Redact PDF](/sv/tools/pdf/redact-pdf) för att ta bort befintlig text.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
 | items | object[] | Ja | - | 1-200 objekt att rita. Varje objekt har en `kind` som är `text`, `rect` eller `line`, plus placeringsfälten nedan |
 
 Varje objekt har en placering som använder samma sidandelar som [Sign PDF](/sv/tools/pdf/sign-pdf):
 
-| Field | Type | Description |
+| Fält | Typ | Beskrivning |
 |-------|------|-------------|
 | page | integer | Nollbaserat PDF-sidindex |
 | x, y | number | Övre vänstra hörnet som andelar av sidan som den visas (med sidrotation och beskärningsruta tillämpade) |
@@ -34,7 +34,7 @@ Varje objekt har en placering som använder samma sidandelar som [Sign PDF](/sv/
 
 Textobjekt (`kind: "text"`):
 
-| Field | Type | Default | Description |
+| Fält | Typ | Standard | Beskrivning |
 |-------|------|---------|-------------|
 | text | string | - | Upp till 2000 tecken. Endast latinska bokstäver, siffror och vanliga skiljetecken |
 | fontSize | number | `12` | Storlek i punkter, 4-144. Text som skulle överskrida sin ruta krymps tills den ryms |
@@ -46,7 +46,7 @@ Rektangelobjekt (`kind: "rect"`): `color` (kontur, standard `#000000`), `fill` (
 
 Linjeobjekt (`kind: "line"`): `color`, `strokeWidth` (punkter, 0.25-24, standard `2`) och `flip`. En linje går från rutans övre vänstra hörn till det nedre högra; `flip: true` låter den gå från nedre vänstra till övre högra hörnet.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkänt indataformat: `.pdf`.
 - Detta är ett snabbt (synkront) verktyg som returnerar resultatet direkt.

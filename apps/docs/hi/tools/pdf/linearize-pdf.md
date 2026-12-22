@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: cdb0c0ae2c33
 ---
 
-# Web-Optimize PDF {#web-optimize-pdf}
+# PDF वेब-ऑप्टिमाइज़ {#web-optimize-pdf}
 
 एक PDF को लीनियराइज़ करें ताकि पूरी फ़ाइल की प्रतीक्षा किए बिना उसे वेब ब्राउज़र में प्रोग्रेसिव रूप से डाउनलोड और प्रदर्शित किया जा सके।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 एक PDF फ़ाइल के साथ multipart form data स्वीकार करता है। कोई `settings` फ़ील्ड आवश्यक नहीं है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई सेटिंग्स पैरामीटर नहीं हैं। PDF फ़ाइल सीधे अपलोड करें।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - लीनियराइज़ेशन PDF की आंतरिक संरचना को पुनर्व्यवस्थित करता है ताकि पूरी फ़ाइल डाउनलोड होने से पहले पहला पृष्ठ रेंडर हो सके।
 - जोड़े गए लीनियराइज़ेशन डेटा के कारण आउटपुट फ़ाइल इनपुट से थोड़ी बड़ी हो सकती है।

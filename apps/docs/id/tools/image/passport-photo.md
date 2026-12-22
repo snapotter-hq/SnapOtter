@@ -2,15 +2,15 @@
 description: "Pembuat foto paspor dan ID bertenaga AI dengan deteksi wajah, penghapusan latar belakang, dan penataan lembar cetak."
 i18n_source_hash: 95ef3e208b62
 i18n_provenance: machine
-i18n_output_hash: 6aa8bce88475
+i18n_output_hash: ef430028208a
 i18n_hash_version: 2
 ---
 
-# Passport Photo {#passport-photo}
+# Foto Paspor {#passport-photo}
 
 Pembuat foto paspor dan ID bertenaga AI. Alur kerja dua fase: analisis (deteksi wajah + penghapusan latar belakang) lalu generasi (pemotongan, pengubahan ukuran, dan penataan untuk pencetakan).
 
-## API Endpoints {#api-endpoints}
+## API Endpoint {#api-endpoints}
 
 Alat ini menggunakan alur dua fase dengan endpoint terpisah untuk analisis dan generasi.
 
@@ -18,27 +18,27 @@ Alat ini menggunakan alur dua fase dengan endpoint terpisah untuk analisis dan g
 
 ---
 
-### Phase 1: Analyze {#phase-1-analyze}
+### Fase 1: Analisis {#phase-1-analyze}
 
 `POST /api/v1/tools/image/passport-photo/analyze`
 
 Mendeteksi landmark wajah dan menghapus latar belakang. Mengembalikan data landmark dan pratinjau agar frontend dapat menampilkan pratinjau pemotongan.
 
-#### Parameters {#parameters}
+#### Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Berkas gambar (multipart) |
-| clientJobId | string | No | - | ID job opsional untuk pelacakan progres via SSE |
+| file | file | Ya | - | Berkas gambar (multipart) |
+| clientJobId | string | Tidak | - | ID job opsional untuk pelacakan progres via SSE |
 
-#### Example Request {#example-request}
+#### Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
   -F "file=@headshot.jpg"
 ```
 
-#### Response (200 OK) {#response-200-ok}
+#### Respons (200 OK) {#response-200-ok}
 
 ```json
 {
@@ -62,11 +62,11 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 }
 ```
 
-#### Progress (SSE, optional) {#progress-sse-optional}
+#### Progres (SSE, opsional) {#progress-sse-optional}
 
 Jika `clientJobId` disediakan, progres dialirkan (0-30% untuk deteksi wajah, 30-95% untuk penghapusan latar belakang).
 
-#### Error: No Face Detected (422) {#error-no-face-detected-422}
+#### Kesalahan: Tidak Ada Wajah Terdeteksi (422) {#error-no-face-detected-422}
 
 ```json
 {
@@ -77,7 +77,7 @@ Jika `clientJobId` disediakan, progres dialirkan (0-30% untuk deteksi wajah, 30-
 
 ---
 
-### Phase 2: Generate {#phase-2-generate}
+### Fase 2: Hasilkan {#phase-2-generate}
 
 `POST /api/v1/tools/image/passport-photo/generate`
 
@@ -85,29 +85,29 @@ Memotong, mengubah ukuran, dan secara opsional menata foto ke lembar cetak. Meng
 
 Pemotongan berjalan sebagai job dalam antrean. Jika selesai dalam jendela tunggu sinkron, Anda mendapat hasil di bawah dengan `200`. Yang lebih lambat dijawab dengan `202` beserta `{"jobId":"...","async":true}`, dan hasilnya tiba di stream progres job; ikuti seperti dijelaskan di [Progress Tracking](/id/api/rest#progress-tracking). Job dapat dibatalkan dengan `POST /api/v1/jobs/{jobId}/cancel`. Hingga 2.3.0 endpoint ini selalu menunggu dan menjawab `200`, jadi skrip yang hanya menangani `200` sebaiknya juga menangani `202`.
 
-#### Parameters (JSON body) {#parameters-json-body}
+#### Parameter (body JSON) {#parameters-json-body}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| jobId | string | Yes | - | ID job dari Fase 1 |
-| filename | string | Yes | - | Nama berkas asli dari Fase 1 |
-| countryCode | string | Yes | - | Kode negara untuk spesifikasi paspor (mis., `US`, `GB`, `IN`) |
-| documentType | string | No | `"passport"` | Jenis dokumen (dari spesifikasi negara) |
-| bgColor | string | No | `"#FFFFFF"` | Warna latar belakang hex |
-| printLayout | string | No | `"none"` | Tata letak kertas cetak: `none`, `4x6`, `a4` |
-| maxFileSizeKb | number | No | `0` | Batas ukuran berkas maksimum dalam KB, dengan 1 KB = 1000 byte (0 = tanpa batas) |
-| dpi | number | No | `300` | DPI output (72-1200) |
-| customWidthMm | number | No | - | Lebar foto kustom dalam mm (menimpa spesifikasi negara) |
-| customHeightMm | number | No | - | Tinggi foto kustom dalam mm (menimpa spesifikasi negara) |
-| zoom | number | No | `1` | Faktor zoom (0.5-3). Nilai > 1 memotong lebih ketat |
-| adjustX | number | No | `0` | Penyesuaian posisi horizontal |
-| adjustY | number | No | `0` | Penyesuaian posisi vertikal |
-| landmarks | object | Yes | - | Objek landmark dari respons Fase 1 |
-| imageWidth | number | Yes | - | Lebar gambar dari respons Fase 1 |
-| imageHeight | number | Yes | - | Tinggi gambar dari respons Fase 1 |
-| clientJobId | string | No | (generated) | ID job Anda sendiri, agar Anda bisa membuka stream progres sebelum jawaban tiba |
+| jobId | string | Ya | - | ID job dari Fase 1 |
+| filename | string | Ya | - | Nama berkas asli dari Fase 1 |
+| countryCode | string | Ya | - | Kode negara untuk spesifikasi paspor (mis., `US`, `GB`, `IN`) |
+| documentType | string | Tidak | `"passport"` | Jenis dokumen (dari spesifikasi negara) |
+| bgColor | string | Tidak | `"#FFFFFF"` | Warna latar belakang hex |
+| printLayout | string | Tidak | `"none"` | Tata letak kertas cetak: `none`, `4x6`, `a4` |
+| maxFileSizeKb | number | Tidak | `0` | Batas ukuran berkas maksimum dalam KB, dengan 1 KB = 1000 byte (0 = tanpa batas) |
+| dpi | number | Tidak | `300` | DPI output (72-1200) |
+| customWidthMm | number | Tidak | - | Lebar foto kustom dalam mm (menimpa spesifikasi negara) |
+| customHeightMm | number | Tidak | - | Tinggi foto kustom dalam mm (menimpa spesifikasi negara) |
+| zoom | number | Tidak | `1` | Faktor zoom (0.5-3). Nilai > 1 memotong lebih ketat |
+| adjustX | number | Tidak | `0` | Penyesuaian posisi horizontal |
+| adjustY | number | Tidak | `0` | Penyesuaian posisi vertikal |
+| landmarks | object | Ya | - | Objek landmark dari respons Fase 1 |
+| imageWidth | number | Ya | - | Lebar gambar dari respons Fase 1 |
+| imageHeight | number | Ya | - | Tinggi gambar dari respons Fase 1 |
+| clientJobId | string | Tidak | (generated) | ID job Anda sendiri, agar Anda bisa membuka stream progres sebelum jawaban tiba |
 
-#### Example Request {#example-request-1}
+#### Contoh Permintaan {#example-request-1}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
@@ -129,7 +129,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
   }'
 ```
 
-#### Response (200 OK) {#response-200-ok-1}
+#### Respons (200 OK) {#response-200-ok-1}
 
 ```json
 {
@@ -154,7 +154,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
 }
 ```
 
-#### Error: Analysis Expired (410) {#error-analysis-expired-410}
+#### Kesalahan: Analisis Kedaluwarsa (410) {#error-analysis-expired-410}
 
 Generate bekerja dari gambar yang sudah dihapus latar belakangnya dan disimpan oleh analyze untuk `jobId`. Keluaran tersimpan dibersihkan setelah beberapa waktu, jadi jika terlalu lama berlalu antara kedua panggilan, gambar itu sudah hilang. Panggil analyze lagi dengan foto yang sama dan gunakan `jobId` yang dikembalikannya.
 
@@ -169,7 +169,7 @@ Generate bekerja dari gambar yang sudah dihapus latar belakangnya dan disimpan o
 
 ---
 
-### Base Route {#base-route}
+### Rute Dasar {#base-route}
 
 `POST /api/v1/tools/image/passport-photo`
 
@@ -181,7 +181,7 @@ Mengembalikan panduan untuk menggunakan sub-endpoint yang benar.
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Membutuhkan model bundle `background-removal` dan `face-detection` terpasang.
 - Fase 1 menjalankan AI (landmark wajah + penghapusan latar belakang) dan meng-cache hasilnya. Fase 2 adalah manipulasi gambar Sharp murni (cepat, tanpa perlu AI).

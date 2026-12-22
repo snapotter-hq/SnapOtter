@@ -2,15 +2,15 @@
 description: "Vul balken met een vervaagde kopie van de video."
 i18n_source_hash: e63392321f5e
 i18n_provenance: machine
-i18n_output_hash: 0b8a2a58ae87
+i18n_output_hash: 792762d7f08a
 i18n_hash_version: 2
 ---
 
-# Blur Pad {#blur-pad}
+# Wazige opvulling {#blur-pad}
 
 Pas een video in een doelbeeldverhouding door het opvulgebied te vullen met een vervaagde, geschaalde kopie van de video in plaats van balken in een effen kleur.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/blur-pad`
 
@@ -23,7 +23,7 @@ Accepteert multipart-formuliergegevens met een videobestand en een JSON-veld `se
 | target | string | Nee | `"16:9"` | Doelbeeldverhouding: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
 | blur | number | Nee | `20` | Gaussische vervaging-sigma voor de achtergrond (2-50) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
   -F 'settings={"target": "16:9", "blur": 30}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Hogere vervagingswaarden produceren een zachtere, abstractere achtergrond. Lagere waarden houden meer detail zichtbaar.
 - Als de bron al overeenkomt met de doelverhouding, zijn er geen balken te vullen en behoudt de uitvoer de afmetingen van de bron.

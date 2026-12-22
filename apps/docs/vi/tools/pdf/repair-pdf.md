@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 78667764c2f7
 ---
 
-# Repair PDF {#repair-pdf}
+# Sửa chữa PDF {#repair-pdf}
 
 Cố gắng sửa chữa một PDF bị hỏng hoặc lỗi bằng cách tái tạo lại cấu trúc bên trong của nó.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF. Không cần trường `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 Công cụ này không có tham số cài đặt. Tải trực tiếp tệp PDF bị hỏng lên.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Việc xác thực cấu trúc được bỏ qua ở đầu vào để cho phép các tệp không đúng định dạng đi qua.
 - Việc sửa chữa là nỗ lực tốt nhất có thể; các tệp bị hỏng nghiêm trọng có thể không được khôi phục hoàn toàn.

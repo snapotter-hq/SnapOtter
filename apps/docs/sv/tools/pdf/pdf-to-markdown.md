@@ -2,25 +2,25 @@
 description: "Konvertera en PDF till Markdown och behåll rubriker, listor och tabeller där PDF-filen har dem."
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: 92fa1cf67b59
+i18n_output_hash: 8fa003eaafcc
 i18n_hash_version: 2
 ---
 
-# PDF to Markdown {#pdf-to-markdown}
+# PDF till Markdown {#pdf-to-markdown}
 
 Gör om en PDF till en Markdown-fil som du kan lägga i en wiki, på en statisk webbplats eller i en LLM-pipeline.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
 Tar emot multipart-formulärdata med en PDF-fil.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga konfigurerbara parametrar. Ladda upp en PDF så får du en `.md`-fil tillbaka.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
 
 En stor PDF kan ta längre tid än synkfönstret. API:t svarar då `202` med en `jobId`, och du följer förloppet på `/api/v1/jobs/{jobId}/progress`.
 
-## What gets kept {#what-gets-kept}
+## Vad som behålls {#what-gets-kept}
 
 En PDF lagrar placerad text, inte struktur, så konverteraren härleder den:
 
@@ -53,7 +53,7 @@ En PDF lagrar placerad text, inte struktur, så konverteraren härleder den:
 
 Bilder tas bort. Layouter med flera kolumner och ovanliga sidutformningar hanteras efter bästa förmåga, så kontrollera resultatet innan du förlitar dig på det.
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkänt indataformat: `.pdf`.
 - Fältet `chars` i svaret är längden på Markdown-utdata.

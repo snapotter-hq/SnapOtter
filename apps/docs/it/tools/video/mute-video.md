@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 6f907408af86
 ---
 
-# Mute Video {#mute-video}
+# Silenzia Video {#mute-video}
 
 Rimuovi la traccia audio da un video, lasciando solo il flusso visivo.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 Accetta dati form multipart con un file video. Questo strumento non ha impostazioni configurabili.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
 Questo strumento non ha parametri. Rimuove la traccia audio dal video caricato.
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Il flusso video viene copiato senza ricodifica, quindi non c'è perdita di qualità.
 - Se il video di input non ha una traccia audio, il file viene restituito invariato.

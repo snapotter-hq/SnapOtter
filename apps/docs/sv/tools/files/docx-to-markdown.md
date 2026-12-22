@@ -2,7 +2,7 @@
 description: "Gör om ett Word-dokument till Markdown, med bilderna kvar i en mediamapp."
 i18n_source_hash: 5914acfdd8cd
 i18n_provenance: human
-i18n_output_hash: fcf02d17bf4d
+i18n_output_hash: fdab5bf5337f
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 Gör om ett Word-dokument (DOCX) till Markdown som du kan ha i en wiki, på en dokumentationssajt eller i ett Git-repo.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/docx-to-markdown`
 
 Tar emot multipart-formulärdata med en `.docx`-fil.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Det här verktyget har inga inställningar. Ladda upp ett Word-dokument och få Markdown tillbaka.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ Ett dokument utan bilder kommer tillbaka som en enda `.md`-fil. Ett dokument med
 
 Rubriker, listor, fet, kursiv, länkar, kodblock och tabeller blir Markdown. Konverteringen körs på servern i Pandoc.
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkänt indataformat: `.docx`.
 - En skadad eller oläsbar DOCX avvisas med `400` och koden `DOCUMENT_UNREADABLE` i stället för att lämna en tom fil.

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 1618923be6be
 ---
 
-# PowerPoint to PDF {#powerpoint-to-pdf}
+# PowerPoint를 PDF로 {#powerpoint-to-pdf}
 
 PowerPoint 또는 OpenDocument 프레젠테이션을 슬라이드당 한 페이지로 PDF로 변환합니다.
 

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 8329aa5c43b7
 ---
 
-# Convert Presentation {#convert-presentation}
+# Presentatie converteren {#convert-presentation}
 
 Converteer presentaties tussen PowerPoint (PPTX) en OpenDocument Presentation (ODP) formaten.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-presentation`
 
@@ -21,7 +21,7 @@ Accepteert multipart-formulierdata met een PowerPoint-/ODP-bestand en een JSON-v
 |-----------|------|----------|---------|-------------|
 | format | string | Ja | - | Uitvoerformaat: `pptx`, `odp` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-presentation \
   -F 'settings={"format": "odp"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/p
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerde invoerformaten: `.pptx`, `.ppt`, `.odp`.
 - De conversie wordt uitgevoerd door LibreOffice dat headless op de server draait.

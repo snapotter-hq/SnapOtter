@@ -2,21 +2,21 @@
 description: "Erstellt Balken-, Linien- oder Kreisdiagramme aus CSV- oder JSON-Daten."
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: b1420c7d6ab8
+i18n_output_hash: 9f5d2c51e6c9
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# Diagramm-Ersteller {#chart-maker}
 
 Erstellt Balken-, Linien- oder Kreisdiagramme aus CSV- oder JSON-Daten. Gibt ein PNG-Bild des gerenderten Diagramms zurück.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 Akzeptiert Multipart-Formulardaten mit einer CSV- oder JSON-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Akzeptiert Multipart-Formulardaten mit einer CSV- oder JSON-Datei und einem JSON
 | width | integer | Nein | `960` | Diagrammbreite in Pixeln (320-2048) |
 | height | integer | Nein | `540` | Diagrammhöhe in Pixeln (240-1536) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Lade eine `.csv`- oder `.json`-Datei hoch. Das Datenformat wird aus dem Dateiinhalt gelesen, daher wird eine CSV-Datei namens `.json` trotzdem eingelesen.
 - Die Wertspalte ist die Spalte am weitesten rechts, die in mehr als der Hälfte ihrer Zeilen Zahlen enthält. Eine Spalte ganz rechts mit negativen Werten wird übersprungen, da Diagrammwerte nicht negativ sein dürfen.

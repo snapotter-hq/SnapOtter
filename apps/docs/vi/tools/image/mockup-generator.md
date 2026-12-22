@@ -2,38 +2,38 @@
 description: "Đặt một thiết kế lên mẫu điện thoại, laptop, áp phích, cốc hoặc áo thun bằng phép biến đổi phối cảnh, hoặc lên ảnh mẫu của riêng bạn."
 i18n_source_hash: fd56c74fd8d0
 i18n_provenance: machine
-i18n_output_hash: 0bf7d3071495
+i18n_output_hash: 1a6cdb3d8e70
 i18n_hash_version: 2
 ---
 
-# Mockup Generator {#mockup-generator}
+# Trình tạo mockup {#mockup-generator}
 
 Đặt một thiết kế lên mẫu sản phẩm. Thiết kế được biến dạng lên màn hình hoặc vùng in của mẫu bằng phép biến đổi phối cảnh, sau đó được ghép với bóng đổ và nền tùy chọn. Các mẫu có sẵn gồm điện thoại, máy tính bảng, laptop, một màn hình, áp phích, một chiếc cốc và một chiếc áo thun. Chế độ custom nhận ảnh mẫu của riêng bạn và bốn góc của vùng in.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/mockup-generator`
 
 Nhận dữ liệu form multipart gồm một tệp ảnh (thiết kế) và một trường JSON `settings`. Ở chế độ custom, hãy gửi hai tệp ảnh: thiết kế trước, rồi đến ảnh mẫu của bạn.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| template | string | No | `"iphone"` | Id mẫu có sẵn, hoặc `"custom"` |
-| customCorners | array | No | hình chữ nhật thụt vào 10% | Bốn điểm `{x, y}`, mỗi giá trị 0-1, dưới dạng phân số của ảnh mẫu, theo chiều kim đồng hồ từ góc trên bên trái. Chỉ ở chế độ custom |
-| fit | string | No | `"cover"` | Cách thiết kế lấp đầy vùng in: `cover`, `contain` hoặc `stretch` |
-| backgroundType | string | No | `"transparent"` | `transparent`, `solid`, `linear-gradient`, hoặc `radial-gradient` |
-| backgroundColor | string | No | `"#f3f4f6"` | Màu hex cho nền đơn sắc |
-| gradientStops | array | No | dải màu tím | Hai hoặc nhiều điểm dừng `{color, position}` (vị trí 0-100) |
-| gradientAngle | number | No | `135` | Góc dải màu tuyến tính (0-360) |
-| padding | integer | No | `0` | Khoảng cách xung quanh mockup tính bằng pixel (0-256) |
-| shadowPreset | string | No | `"none"` | `none`, `subtle`, `medium`, hoặc `dramatic` |
-| outputFormat | string | No | `"png"` | `png`, `jpeg`, hoặc `webp` |
+| template | string | Không | `"iphone"` | Id mẫu có sẵn, hoặc `"custom"` |
+| customCorners | array | Không | hình chữ nhật thụt vào 10% | Bốn điểm `{x, y}`, mỗi giá trị 0-1, dưới dạng phân số của ảnh mẫu, theo chiều kim đồng hồ từ góc trên bên trái. Chỉ ở chế độ custom |
+| fit | string | Không | `"cover"` | Cách thiết kế lấp đầy vùng in: `cover`, `contain` hoặc `stretch` |
+| backgroundType | string | Không | `"transparent"` | `transparent`, `solid`, `linear-gradient`, hoặc `radial-gradient` |
+| backgroundColor | string | Không | `"#f3f4f6"` | Màu hex cho nền đơn sắc |
+| gradientStops | array | Không | dải màu tím | Hai hoặc nhiều điểm dừng `{color, position}` (vị trí 0-100) |
+| gradientAngle | number | Không | `135` | Góc dải màu tuyến tính (0-360) |
+| padding | integer | Không | `0` | Khoảng cách xung quanh mockup tính bằng pixel (0-256) |
+| shadowPreset | string | Không | `"none"` | `none`, `subtle`, `medium`, hoặc `dramatic` |
+| outputFormat | string | Không | `"png"` | `png`, `jpeg`, hoặc `webp` |
 
 Id các mẫu có sẵn: `iphone`, `iphone-dark`, `ipad`, `ipad-dark`, `macbook`, `macbook-dark`, `phone-tilted`, `monitor`, `poster-frame`, `poster-angled`, `mug`, `tshirt`.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
   -F 'settings={"template": "custom", "customCorners": [{"x":0.2,"y":0.25},{"x":0.78,"y":0.22},{"x":0.8,"y":0.7},{"x":0.19,"y":0.72}]}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - `designCorners` cho biết vị trí pixel đầu ra của bốn góc thiết kế (trên trái, trên phải, dưới phải, dưới trái), sau khi áp dụng khoảng cách và bóng đổ.
 - Bốn góc tùy chỉnh phải tạo thành hình lồi theo đúng thứ tự đó. Hình nơ (bow-tie) hoặc hình lõm sẽ bị từ chối với mã 400.

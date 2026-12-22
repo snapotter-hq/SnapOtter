@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 2e5f45dbd8d8
 ---
 
-# CSV to Excel {#csv-to-excel}
+# CSV - Excel {#csv-to-excel}
 
 CSV ve Excel (XLSX) formatları arasında her iki yönde dönüştürün. XLSX almak için bir CSV veya TSV dosyası yükleyin veya CSV almak için bir XLSX dosyası yükleyin.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/csv-excel`
 
 Bir CSV, TSV veya XLSX dosyası ve JSON `settings` alanı içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| sheet | integer | No | `1` | XLSX'ten dönüştürürken dışa aktarılacak çalışma sayfası numarası (min 1) |
+| sheet | integer | Hayır | `1` | XLSX'ten dönüştürürken dışa aktarılacak çalışma sayfası numarası (min 1) |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 CSV'den Excel'e:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
   -F 'settings={"sheet": 2}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/csv-excel \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Dönüştürme yönü giriş dosyası uzantısından otomatik olarak algılanır: `.csv` veya `.tsv` `.xlsx` üretir ve `.xlsx` `.csv` üretir.
 - `sheet` parametresi yalnızca XLSX'ten dönüştürürken geçerlidir. Hangi çalışma sayfasının dışa aktarılacağını seçer.

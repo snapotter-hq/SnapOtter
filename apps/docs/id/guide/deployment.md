@@ -2,7 +2,7 @@
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
 i18n_source_hash: 5242552da36d
 i18n_provenance: human
-i18n_output_hash: 2ed603e41c56
+i18n_output_hash: 5d9436b24c27
 i18n_hash_version: 2
 ---
 
@@ -595,7 +595,7 @@ Simpan kredensial proxy di luar file Compose (misalnya dalam file atau secret `.
 
 Jika huggingface.co sendiri diblokir atau dibatasi lajunya dan bukan sekadar memerlukan proxy, arahkan unduhan AI ke mirror Hugging Face dengan `HF_ENDPOINT` (misalnya `HF_ENDPOINT: https://hf-mirror.com`). Lihat [Mengunduh melalui mirror](/id/api/ai#downloading-through-a-mirror).
 
-## Health Check {#health-check}
+## Pemeriksaan Kesehatan {#health-check}
 
 Kontainer menyertakan health check bawaan:
 

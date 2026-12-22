@@ -9,25 +9,25 @@ i18n_output_hash: 193814878a02
 
 Fügen Sie Seitenzahlen im Format "Seite N von M" zu jeder Seite einer PDF hinzu.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | position | string | Nein | `"bc"` | Platzierung der Seitenzahl: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
 | fontSize | integer | Nein | `10` | Schriftgröße in Punkten (6-24) |
 
-### Position Values {#position-values}
+### Positionswerte {#position-values}
 
 - `tl` oben links, `tc` oben Mitte, `tr` oben rechts
 - `bl` unten links, `bc` unten Mitte, `br` unten rechts
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Seitenzahlen werden im Format "Seite 1 von 10" gerendert.
 - Die Nummern werden zu jeder Seite hinzugefügt, einschließlich vorhandener Titel- oder Deckblätter.

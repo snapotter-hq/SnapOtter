@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 952891218501
 ---
 
-# Mute Video {#mute-video}
+# Wycisz wideo {#mute-video}
 
 Usuwa ścieżkę audio z wideo, pozostawiając tylko strumień wizualny.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 Przyjmuje dane formularza multipart z plikiem wideo. To narzędzie nie ma konfigurowalnych ustawień.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma parametrów. Usuwa ścieżkę audio z przesłanego wideo.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Strumień wideo jest kopiowany bez ponownego kodowania, więc nie ma utraty jakości.
 - Jeśli wejściowe wideo nie ma ścieżki audio, plik jest zwracany bez zmian.

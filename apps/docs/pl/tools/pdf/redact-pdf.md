@@ -2,32 +2,32 @@
 description: "Trwale usuń tekst lub dowolny narysowany obszar z pliku PDF (zweryfikowana prawdziwa redakcja)."
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: f78cd68bd114
+i18n_output_hash: 62d8eae5c79b
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# Zaciemnij PDF {#redact-pdf}
 
 Trwale usuń określony tekst lub dowolny zaznaczony obszar strony z pliku PDF przy użyciu zweryfikowanej prawdziwej redakcji. Zredagowana zawartość jest całkowicie usuwana z pliku, a nie tylko zakrywana czarnym prostokątem.
 
 W aplikacji kliknij **Draw areas**, aby otworzyć strony i przeciągnąć prostokąty nad wszystkim, co ma zniknąć: tekstem, obrazami, zeskanowaną zawartością, podpisami. Przeciągnij prostokąt, aby go przesunąć, lub jego róg, aby zmienić rozmiar. Zaznaczone obszary dotyczą jednego pliku naraz.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
 | terms | string[] | Jedno z `terms` lub `areas` | `[]` | Ciągi tekstowe do zredagowania (do 50 terminów, każdy do 200 znaków) |
 | areas | object[] | Jedno z `terms` lub `areas` | `[]` | Obszary do zredagowania, do 200. Każdy ma postać `{page, x, y, w, h}`: `page` liczone jest od 0, a `x`, `y`, `w`, `h` to ułamki strony w widoku wyświetlanym (początek w lewym górnym rogu, z uwzględnieniem obrotu strony i obszaru przycięcia) |
-| fill | string | No | `"black"` | Kolor pozostawionego prostokąta: `black` lub `white` |
-| caseSensitive | boolean | No | `false` | Czy dopasowanie uwzględnia wielkość liter |
+| fill | string | Nie | `"black"` | Kolor pozostawionego prostokąta: `black` lub `white` |
+| caseSensitive | boolean | Nie | `false` | Czy dopasowanie uwzględnia wielkość liter |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Akceptowany format wejściowy: `.pdf`.
 - To szybkie (synchroniczne) narzędzie, które zwraca wynik bezpośrednio.

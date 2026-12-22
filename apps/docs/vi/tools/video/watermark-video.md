@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: cea9f9ac47b7
 ---
 
-# Watermark Video {#watermark-video}
+# Watermark video {#watermark-video}
 
 Kết xuất watermark văn bản lên mọi khung hình của video với vị trí, kích thước, độ mờ và màu sắc có thể cấu hình.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Văn bản watermark (1-200 ký tự) |
-| position | string | No | `"br"` | Vị trí trên khung hình: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `36` | Cỡ chữ tính bằng pixel (8-120) |
-| opacity | number | No | `0.5` | Độ mờ watermark (0.05-1) |
-| color | string | No | `"#ffffff"` | Màu hex cho văn bản (ví dụ `"#ffffff"`) |
+| text | string | Có | - | Văn bản watermark (1-200 ký tự) |
+| position | string | Không | `"br"` | Vị trí trên khung hình: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | Không | `36` | Cỡ chữ tính bằng pixel (8-120) |
+| opacity | number | Không | `0.5` | Độ mờ watermark (0.05-1) |
+| color | string | Không | `"#ffffff"` | Màu hex cho văn bản (ví dụ `"#ffffff"`) |
 
-### Position Values {#position-values}
+### Giá trị vị trí {#position-values}
 
 - **tl** - Trên bên trái, **tc** - Trên giữa, **tr** - Trên bên phải
 - **l** - Giữa bên trái, **c** - Chính giữa, **r** - Giữa bên phải
 - **bl** - Dưới bên trái, **bc** - Dưới giữa, **br** - Dưới bên phải
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Watermark được kết xuất vĩnh viễn vào các khung hình video và không thể xóa sau khi xử lý.
 - Watermark dùng font sans-serif tích hợp sẵn trong FFmpeg.

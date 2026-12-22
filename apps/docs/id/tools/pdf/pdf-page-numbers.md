@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 59a32f421f09
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# Nomor Halaman PDF {#pdf-page-numbers}
 
 Tambahkan nomor halaman "Page N of M" ke setiap halaman PDF.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 Menerima data form multipart berisi file PDF dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bc"` | Penempatan nomor halaman: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
-| fontSize | integer | No | `10` | Ukuran font dalam poin (6-24) |
+| position | string | Tidak | `"bc"` | Penempatan nomor halaman: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
+| fontSize | integer | Tidak | `10` | Ukuran font dalam poin (6-24) |
 
-### Position Values {#position-values}
+### Nilai Posisi {#position-values}
 
 - `tl` kiri-atas, `tc` tengah-atas, `tr` kanan-atas
 - `bl` kiri-bawah, `bc` tengah-bawah, `br` kanan-bawah
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Nomor halaman dirender dalam format "Page 1 of 10".
 - Nomor ditambahkan ke setiap halaman, termasuk halaman judul atau sampul yang ada.

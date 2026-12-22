@@ -2,7 +2,7 @@
 description: "임의의 각도로 이미지를 회전하고 가로 또는 세로로 뒤집습니다."
 i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: f42f26789b3f
+i18n_output_hash: 0365c1e87e19
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 임의의 각도로 이미지를 회전하고 가로 또는 세로로 뒤집습니다. 회전과 뒤집기 작업을 단일 요청으로 결합할 수 있습니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/rotate`
 
 이미지 파일과 JSON `settings` 필드가 포함된 multipart form data를 허용합니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| angle | number | No | `0` | 회전 각도(도, 시계 방향). 임의의 숫자 값을 허용합니다. |
-| horizontal | boolean | No | `false` | 이미지를 가로로 뒤집기(미러) |
-| vertical | boolean | No | `false` | 이미지를 세로로 뒤집기 |
-| transparent | boolean | No | `false` | 90도 배수가 아닌 회전으로 추가되는 모서리를 투명하게 채웁니다. PNG, WebP, AVIF, TIFF, JXL 출력만 알파 채널을 유지할 수 있습니다. JPEG와 GIF는 불투명한 검정으로 남습니다. 명시적인 배경색이 지정되면 그 색이 우선합니다. |
+| angle | number | 아니요 | `0` | 회전 각도(도, 시계 방향). 임의의 숫자 값을 허용합니다. |
+| horizontal | boolean | 아니요 | `false` | 이미지를 가로로 뒤집기(미러) |
+| vertical | boolean | 아니요 | `false` | 이미지를 세로로 뒤집기 |
+| transparent | boolean | 아니요 | `false` | 90도 배수가 아닌 회전으로 추가되는 모서리를 투명하게 채웁니다. PNG, WebP, AVIF, TIFF, JXL 출력만 알파 채널을 유지할 수 있습니다. JPEG와 GIF는 불투명한 검정으로 남습니다. 명시적인 배경색이 지정되면 그 색이 우선합니다. |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 시계 방향으로 90도 회전:
 
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
   -F 'settings={"angle": 45, "vertical": true}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 회전이 먼저 적용된 다음 뒤집기 작업이 적용됩니다.
 - 90도가 아닌 회전(예: 45도)은 회전된 이미지에 맞게 캔버스를 확장합니다. `transparent`가 true이고 출력 형식이 알파를 지원하면(PNG, WebP, AVIF, TIFF, JXL) 드러난 모서리가 투명해집니다. JPEG와 GIF는 불투명한 검정 모서리를 유지합니다.

@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: 7d1ab3e67559
 ---
 
-# Image Composition {#image-composition}
+# इमेज कंपोज़िशन {#image-composition}
 
 एक ओवरले छवि को आधार छवि के ऊपर विन्यास योग्य स्थिति, अपारदर्शिता, और ब्लेंड मोड के साथ परत में रखें। लोगो, ग्राफ़िक्स, या कई छवियों को संयोजित करने के लिए उपयोगी।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/compose`
 
 **दो** छवि फ़ाइलों और एक JSON `settings` फ़ील्ड के साथ मल्टीपार्ट फ़ॉर्म डेटा स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| x | number | No | `0` | ऊपर-बायें कोने से ओवरले का क्षैतिज ऑफ़सेट पिक्सेल में (न्यूनतम 0) |
-| y | number | No | `0` | ऊपर-बायें कोने से ओवरले का ऊर्ध्वाधर ऑफ़सेट पिक्सेल में (न्यूनतम 0) |
-| opacity | number | No | `100` | ओवरले अपारदर्शिता प्रतिशत (0 से 100) |
-| blendMode | string | No | `"over"` | कंपोज़िटिंग ब्लेंड मोड |
+| x | number | नहीं | `0` | ऊपर-बायें कोने से ओवरले का क्षैतिज ऑफ़सेट पिक्सेल में (न्यूनतम 0) |
+| y | number | नहीं | `0` | ऊपर-बायें कोने से ओवरले का ऊर्ध्वाधर ऑफ़सेट पिक्सेल में (न्यूनतम 0) |
+| opacity | number | नहीं | `100` | ओवरले अपारदर्शिता प्रतिशत (0 से 100) |
+| blendMode | string | नहीं | `"over"` | कंपोज़िटिंग ब्लेंड मोड |
 
-### Blend Modes {#blend-modes}
+### ब्लेंड मोड {#blend-modes}
 
-| Value | Description |
+| मान | विवरण |
 |-------|-------------|
 | `over` | सामान्य ओवरले (डिफ़ॉल्ट) |
 | `multiply` | पिक्सेल मानों को गुणा करके गहरा करना |
@@ -39,14 +39,14 @@ i18n_output_hash: 7d1ab3e67559
 | `difference` | परतों के बीच पूर्ण अंतर |
 | `exclusion` | difference के समान लेकिन कम कंट्रास्ट |
 
-### File Fields {#file-fields}
+### फ़ाइल फ़ील्ड {#file-fields}
 
-| Field Name | Required | Description |
+| Field Name | आवश्यक | विवरण |
 |------------|----------|-------------|
-| file | Yes | आधार/पृष्ठभूमि छवि |
-| overlay | Yes | ओवरले/अग्रभूमि छवि |
+| file | हाँ | आधार/पृष्ठभूमि छवि |
+| overlay | हाँ | ओवरले/अग्रभूमि छवि |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/compose \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compose \
   -F 'settings={"x": 0, "y": 0, "opacity": 50, "blendMode": "multiply"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compose \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - कंपोज़िटिंग से पहले दोनों छवियाँ मान्य और डिकोड की जाती हैं (HEIC, RAW, PSD, SVG समर्थित)।
 - ओवरले `x` और `y` द्वारा निर्दिष्ट सटीक पिक्सेल निर्देशांक पर रखा जाता है। इसे फ़िट करने के लिए आकार नहीं बदला जाता।

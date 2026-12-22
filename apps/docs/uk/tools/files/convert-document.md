@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 0a1e6888ab88
 ---
 
-# Convert Document {#convert-document}
+# Конвертація документа {#convert-document}
 
 Конвертація документів між форматами Word (DOCX), OpenDocument (ODT), RTF та простим текстом за допомогою LibreOffice.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-document`
 
 Приймає дані форми multipart з файлом Word/ODT/RTF/TXT та JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Формат виводу: `docx`, `odt`, `rtf`, `txt` |
+| format | string | Так | - | Формат виводу: `docx`, `odt`, `rtf`, `txt` |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
   -F 'settings={"format": "odt"}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 Повертає `202 Accepted`. Відстежуйте прогрес через SSE за адресою `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-document \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Прийнятні вхідні формати: `.docx`, `.doc`, `.odt`, `.rtf`, `.txt`.
 - Конвертація обробляється LibreOffice, що працює в безголовому режимі на сервері.

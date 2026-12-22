@@ -9,20 +9,20 @@ i18n_output_hash: f67352cb8882
 
 Extrayez les couleurs dominantes d'une image et renvoyez-les sous forme de valeurs hexadécimales. Utilise une analyse de fréquence quantifiée pour identifier les couleurs les plus marquantes et visuellement distinctes.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/color-palette`
 
 Accepte des données de formulaire multipart avec un fichier image et un champ JSON `settings` optionnel.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
 | count | integer | Non | `8` | Nombre de couleurs à extraire (2-16) |
 | format | string | Non | `"hex"` | Format de couleur : `hex`, `rgb`, `hsl` |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
   -F 'settings={"count": 6, "format": "hex"}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
 }
 ```
 
-## Response Fields {#response-fields}
+## Champs de réponse {#response-fields}
 
 | Champ | Type | Description |
 |-------|------|-------------|
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
 | hex | array | Tableau de chaînes de couleurs hexadécimales (toujours en hexadécimal, quel que soit le réglage `format`) |
 | count | number | Nombre de couleurs extraites |
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Renvoie jusqu'à `count` couleurs dominantes (8 par défaut, plage 2-16), triées par fréquence (la plus courante en premier).
 - L'image est redimensionnée en interne à 100x100 pixels pour l'analyse, de sorte que la palette représente la distribution globale des couleurs plutôt que de petits détails.

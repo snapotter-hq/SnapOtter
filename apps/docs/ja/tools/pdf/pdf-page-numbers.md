@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: cda54868c793
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# PDF ページ番号 {#pdf-page-numbers}
 
 PDF のすべてのページに「Page N of M」形式のページ番号を追加します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 PDF ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bc"` | ページ番号の配置: `bl`、`bc`、`br`、`tl`、`tc`、`tr` |
-| fontSize | integer | No | `10` | フォントサイズ（ポイント単位、6〜24） |
+| position | string | いいえ | `"bc"` | ページ番号の配置: `bl`、`bc`、`br`、`tl`、`tc`、`tr` |
+| fontSize | integer | いいえ | `10` | フォントサイズ（ポイント単位、6〜24） |
 
-### Position Values {#position-values}
+### 位置の値 {#position-values}
 
 - `tl` 左上、`tc` 中央上、`tr` 右上
 - `bl` 左下、`bc` 中央下、`br` 右下
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - ページ番号は「Page 1 of 10」の形式でレンダリングされます。
 - 番号は、既存のタイトルページや表紙を含むすべてのページに追加されます。

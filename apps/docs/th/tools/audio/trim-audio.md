@@ -2,33 +2,33 @@
 description: "ตัดช่วงหนึ่งออกจากไฟล์เสียงโดยระบุเวลาเริ่มต้นและสิ้นสุด"
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: c3e2d39b81ad
+i18n_output_hash: 52d7a324e100
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# ตัดเสียง {#trim-audio}
 
 ตัดช่วงหนึ่งออกจากไฟล์เสียง โดยเลือกเก็บช่วงระหว่างเวลาเริ่มต้นและสิ้นสุด หรือตัดปริมาณคงที่ออกจากต้นและท้ายไฟล์
 
 ในแอป ช่องเวลารับค่าเป็นวินาทีล้วน (`90`), `MM:SS` (`1:30`) หรือ `HH:MM:SS` (`1:02:03.5`) ส่วน API รับเป็นวินาที
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 รับข้อมูล multipart form ที่มีไฟล์เสียงและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` เก็บช่วง `startS` ถึง `endS` ส่วน `ends` ตัด `cutStartS` ออกจากต้นไฟล์และ `cutEndS` ออกจากท้ายไฟล์ |
-| startS | number | No | `0` | โหมด range: เวลาเริ่มต้นเป็นวินาที (ต่ำสุด 0) |
+| mode | string | ไม่ | `range` | `range` เก็บช่วง `startS` ถึง `endS` ส่วน `ends` ตัด `cutStartS` ออกจากต้นไฟล์และ `cutEndS` ออกจากท้ายไฟล์ |
+| startS | number | ไม่ | `0` | โหมด range: เวลาเริ่มต้นเป็นวินาที (ต่ำสุด 0) |
 | endS | number | Range mode | - | โหมด range: เวลาสิ้นสุดเป็นวินาที (ต้องอยู่หลังเวลาเริ่มต้น) |
-| cutStartS | number | No | `0` | โหมด ends: จำนวนวินาทีที่ตัดออกจากต้นไฟล์ |
-| cutEndS | number | No | `0` | โหมด ends: จำนวนวินาทีที่ตัดออกจากท้ายไฟล์ |
+| cutStartS | number | ไม่ | `0` | โหมด ends: จำนวนวินาทีที่ตัดออกจากต้นไฟล์ |
+| cutEndS | number | ไม่ | `0` | โหมด ends: จำนวนวินาทีที่ตัดออกจากท้ายไฟล์ |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - เวลาระบุเป็นวินาทีและมีทศนิยมได้ (เช่น `10.5`)
 - ในโหมด range `endS` ต้องมากกว่า `startS` หาก `endS` เกินความยาวของเสียง ไฟล์จะถูกตัดถึงจุดสิ้นสุด

@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/audio-channels \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - `stereo-to-mono` mixe les deux canaux en une seule piste mono.
 - `mono-to-stereo` duplique le canal mono vers la gauche et la droite.

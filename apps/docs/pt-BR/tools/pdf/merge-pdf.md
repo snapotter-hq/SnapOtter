@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: b587bdc028a3
 ---
 
-# Merge PDFs {#merge-pdfs}
+# Mesclar PDFs {#merge-pdfs}
 
 Combine dois ou mais arquivos PDF em um único documento, preservando a ordem das páginas de cada arquivo de entrada.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 Aceita dados de formulário multipart com dois ou mais arquivos PDF. Nenhum campo `settings` é necessário.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 Esta ferramenta não tem parâmetros de configuração. Basta enviar dois ou mais arquivos PDF.
 
@@ -24,7 +24,7 @@ Esta ferramenta não tem parâmetros de configuração. Basta enviar dois ou mai
 | Mínimo de arquivos | 2 |
 | Máximo de arquivos | 20 |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Os arquivos são combinados na ordem em que são enviados.
 - São necessários pelo menos dois arquivos PDF; a requisição falhará com um erro 400 se forem fornecidos menos.

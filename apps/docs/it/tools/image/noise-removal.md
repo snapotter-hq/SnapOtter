@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 535eedd06cac
 ---
 
-# Noise Removal {#noise-removal}
+# Rimozione rumore {#noise-removal}
 
 Rimozione di rumore e grana basata sull'AI con opzioni di qualità a più livelli, che usa il sidecar Python (modello SCUNet).
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/noise-removal`
 
@@ -17,11 +17,11 @@ Rimozione di rumore e grana basata sull'AI con opzioni di qualità a più livell
 
 **Bundle del modello:** `upscale-enhance` (5-6 GB)
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | File immagine (multipart) |
+| file | file | Sì | - | File immagine (multipart) |
 | tier | string | No | `"balanced"` | Livello di qualità: `quick`, `balanced`, `quality`, `maximum` |
 | strength | number | No | `50` | Intensità della riduzione del rumore (0-100) |
 | detailPreservation | number | No | `50` | Quanto dettaglio preservare (0-100). Valori più alti mantengono più texture |
@@ -29,7 +29,7 @@ Rimozione di rumore e grana basata sull'AI con opzioni di qualità a più livell
 | format | string | No | `"original"` | Formato di output: `original`, `png`, `jpeg`, `webp`, `avif`, `jxl` |
 | quality | number | No | `90` | Qualità di codifica dell'output (1-100) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
@@ -37,9 +37,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
   -F 'settings={"tier":"quality","strength":60,"detailPreservation":70,"colorNoise":40}'
 ```
 
-## Response {#response}
+## Risposta {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Risposta iniziale (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -48,14 +48,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/noise-removal \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Avanzamento (SSE su `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Denoising...","percent":65}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Risultato finale (tramite SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Denoising...","percent":65}
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Richiede l'installazione del bundle del modello `upscale-enhance` (5-6 GB).
 - I livelli di qualità bilanciano velocità e qualità: `quick` è il più veloce con una riduzione del rumore di base, `maximum` usa l'approccio multi-passaggio più accurato.

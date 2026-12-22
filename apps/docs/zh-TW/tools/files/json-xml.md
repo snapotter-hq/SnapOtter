@@ -9,19 +9,19 @@ i18n_output_hash: cec9997b2d97
 
 在 JSON 與 XML 格式之間雙向轉換。上傳 JSON 檔案以取得 XML，或上傳 XML 檔案以取得 JSON。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 
 接受包含一個 JSON 或 XML 檔案以及一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | 以縮排美化輸出 |
+| pretty | boolean | 否 | `true` | 以縮排美化輸出 |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 JSON 轉 XML：
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
   -F 'settings={"pretty": true}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 轉換方向會依輸入檔案的副檔名自動偵測：`.json` 會產生 `.xml`，而 `.xml` 會產生 `.json`。
 - `pretty` 參數對兩個方向都適用。當為 `false` 時，輸出為緊湊且不含縮排。

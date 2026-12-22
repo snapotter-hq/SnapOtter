@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: d1e21e81a2e4
 ---
 
-# JSON to XML {#json-to-xml}
+# JSON ke XML {#json-to-xml}
 
 Konversi antar format JSON dan XML dalam kedua arah. Unggah file JSON untuk mendapatkan XML, atau unggah file XML untuk mendapatkan JSON.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/json-xml`
 
 Menerima multipart form data berisi file JSON atau XML dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| pretty | boolean | No | `true` | Cetak-rapi output dengan indentasi |
+| pretty | boolean | Tidak | `true` | Cetak-rapi output dengan indentasi |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 JSON ke XML:
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
   -F 'settings={"pretty": true}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/json-xml \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Arah konversi terdeteksi otomatis dari ekstensi file input: `.json` menghasilkan `.xml`, dan `.xml` menghasilkan `.json`.
 - Parameter `pretty` berlaku untuk kedua arah. Ketika `false`, output menjadi kompak tanpa indentasi.

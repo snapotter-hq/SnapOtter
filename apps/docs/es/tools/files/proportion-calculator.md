@@ -2,7 +2,7 @@
 description: "Resuelve la regla de tres y halla X a partir de tres valores conocidos."
 i18n_source_hash: e0c21822bdae
 i18n_provenance: machine
-i18n_output_hash: 4712c25d1ca4
+i18n_output_hash: dcdbdc221b6b
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ Resuelve la regla de tres (multiplicación cruzada). Escribe tres valores, elige
 
 Este es el solucionador matemático de proporciones, no la cuadrícula de la regla de los tercios para componer fotos.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/proportion-calculator`
 

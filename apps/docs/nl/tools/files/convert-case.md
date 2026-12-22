@@ -2,7 +2,7 @@
 description: "Wijzig tekst naar HOOFDLETTERS, kleine letters, Titel, Zinsopbouw en meer."
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: 1a435e575f06
+i18n_output_hash: c3b8488c0a7c
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Plak tekst, kies een hoofdlettergebruik en kopieer het resultaat. De tekst gaat naar je eigen SnapOtter-server en nergens anders heen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 
@@ -38,7 +38,7 @@ Accepteert een JSON-body, geen multipart form data, en antwoordt met de geconver
 | `snake` | `The quick brown fox` | `the_quick_brown_fox` |
 | `kebab` | `The quick brown fox` | `the-quick-brown-fox` |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
   -d '{"text": "the lord of the rings", "mode": "title"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - `title` laat korte Engelse woorden (a, an, and, of, the, to en dergelijke) in kleine letters, tenzij ze het begin of het einde van de regel vormen. `capitalized` maakt van elk woord een hoofdletterwoord.
 - `sentence` begint een nieuwe zin aan het begin van de tekst, na een regeleinde en na `.`, `!`, `?` of `…` gevolgd door een spatie, dus de punt in `snapotter.com` of `3.5` telt niet mee.

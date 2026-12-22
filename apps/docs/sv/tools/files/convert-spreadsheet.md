@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 1c9f6f9769be
 ---
 
-# Convert Spreadsheet {#convert-spreadsheet}
+# Konvertera kalkylblad {#convert-spreadsheet}
 
 Konvertera kalkylblad mellan formaten Excel (XLSX), OpenDocument Spreadsheet (ODS) och CSV. Arbetsböcker med flera blad exporterar det första bladet vid konvertering till CSV.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-spreadsheet`
 
 Tar emot multipart-formulärdata med en Excel/ODS/CSV-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Utdataformat: `xlsx`, `ods`, `csv` |
+| format | string | Ja | - | Utdataformat: `xlsx`, `ods`, `csv` |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
   -F 'settings={"format": "csv"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 Returnerar `202 Accepted`. Följ förloppet via SSE på `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Returnerar `202 Accepted`. Följ förloppet via SSE på `/api/v1/jobs/{jobId}/pr
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkända indataformat: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Vid konvertering av en arbetsbok med flera blad till CSV exporteras endast det första bladet.

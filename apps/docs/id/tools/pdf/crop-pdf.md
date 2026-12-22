@@ -2,31 +2,31 @@
 description: "Pangkas semua halaman PDF dengan satu margin untuk setiap tepi, margin terpisah per tepi, atau ke sebuah area."
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: f47aaea2c784
+i18n_output_hash: 751d255da50f
 i18n_hash_version: 2
 ---
 
-# Crop PDF {#crop-pdf}
+# Potong PDF {#crop-pdf}
 
 Pangkas semua halaman PDF dengan satu margin untuk setiap tepi, margin terpisah per tepi, atau ke sebuah area seperti label pengiriman yang dicetak di salah satu sudut lembar.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
 Menerima data form multipart berisi file PDF dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `uniform` | `uniform`, `sides`, atau `region` |
-| margin | number | No | `20` | Mode `uniform`: margin pemangkasan untuk setiap tepi dalam poin (0-2000) |
-| top, right, bottom, left | number | No | `0` | Mode `sides`: margin pemangkasan untuk masing-masing tepi dalam poin (0-2000) |
-| x, y | number | No | `0` | Mode `region`: posisi area dari tepi kiri dan atas halaman dalam poin |
-| width, height | number | No | `288`, `432` | Mode `region`: ukuran area dalam poin (label 4x6 in) |
+| mode | string | Tidak | `uniform` | `uniform`, `sides`, atau `region` |
+| margin | number | Tidak | `20` | Mode `uniform`: margin pemangkasan untuk setiap tepi dalam poin (0-2000) |
+| top, right, bottom, left | number | Tidak | `0` | Mode `sides`: margin pemangkasan untuk masing-masing tepi dalam poin (0-2000) |
+| x, y | number | Tidak | `0` | Mode `region`: posisi area dari tepi kiri dan atas halaman dalam poin |
+| width, height | number | Tidak | `288`, `432` | Mode `region`: ukuran area dalam poin (label 4x6 in) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Semua nilai dinyatakan dalam poin PDF (1 poin = 1/72 inci). Halaman US Letter berukuran 612 x 792 poin.
 - Setiap mode hanya membaca field miliknya sendiri, sehingga permintaan yang hanya mengirim `margin` tetap berfungsi.

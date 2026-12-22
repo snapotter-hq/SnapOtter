@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 55115c756f5b
 ---
 
-# Convert Spreadsheet {#convert-spreadsheet}
+# Hesap Tablosu Dönüştür {#convert-spreadsheet}
 
 Hesap tablolarını Excel (XLSX), OpenDocument Spreadsheet (ODS) ve CSV formatları arasında dönüştürün. Çok sayfalı çalışma kitapları CSV'ye dönüştürülürken ilk sayfayı dışa aktarır.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-spreadsheet`
 
 Bir Excel/ODS/CSV dosyası ve JSON `settings` alanı içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Çıktı formatı: `xlsx`, `ods`, `csv` |
+| format | string | Evet | - | Çıktı formatı: `xlsx`, `ods`, `csv` |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
   -F 'settings={"format": "csv"}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 `202 Accepted` döndürür. İlerlemeyi `/api/v1/jobs/{jobId}/progress` adresinde SSE üzerinden izleyin.
 
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Kabul edilen giriş formatları: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Çok sayfalı bir çalışma kitabını CSV'ye dönüştürürken yalnızca ilk sayfa dışa aktarılır.

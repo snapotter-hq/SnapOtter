@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: eeff5b165108
 ---
 
-# Text Watermark {#text-watermark}
+# ลายน้ำข้อความ {#text-watermark}
 
 เพิ่มลายน้ำข้อความซ้อนทับลงบนภาพ รองรับการวางเดี่ยวที่มุม/กึ่งกลาง หรือการทำซ้ำแบบไทล์ทั่วทั้งภาพ พร้อมกำหนดขนาดฟอนต์ สี ความทึบ และการหมุนได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-text`
 
 รับ multipart form data พร้อมไฟล์ภาพและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | ข้อความลายน้ำ (1 ถึง 500 อักขระ) |
-| fontSize | number | No | `48` | ขนาดฟอนต์เป็นพิกเซล (8 ถึง 16383) |
-| color | string | No | `"#000000"` | สีข้อความในรูปแบบ hex (`#RRGGBB`) |
-| opacity | number | No | `50` | เปอร์เซ็นต์ความทึบของข้อความ (0 ถึง 100) |
-| position | string | No | `"center"` | ตำแหน่ง: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |
-| rotation | number | No | `0` | มุมการหมุนข้อความเป็นองศา (-360 ถึง 360) |
+| text | string | ใช่ | - | ข้อความลายน้ำ (1 ถึง 500 อักขระ) |
+| fontSize | number | ไม่ | `48` | ขนาดฟอนต์เป็นพิกเซล (8 ถึง 16383) |
+| color | string | ไม่ | `"#000000"` | สีข้อความในรูปแบบ hex (`#RRGGBB`) |
+| opacity | number | ไม่ | `50` | เปอร์เซ็นต์ความทึบของข้อความ (0 ถึง 100) |
+| position | string | ไม่ | `"center"` | ตำแหน่ง: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |
+| rotation | number | ไม่ | `0` | มุมการหมุนข้อความเป็นองศา (-360 ถึง 360) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
   -F 'settings={"text": "DRAFT", "fontSize": 36, "opacity": 20, "position": "tiled", "rotation": -45}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ลายน้ำถูกเรนเดอร์เป็นข้อความ SVG และซ้อนลงบนภาพ เพื่อรักษาคุณภาพผลลัพธ์
 - โหมดไทล์จะเว้นระยะองค์ประกอบข้อความตามขนาดฟอนต์ (ระยะแนวนอน 6 เท่า, แนวตั้ง 4 เท่า) จำกัดไว้ที่ 500 องค์ประกอบสูงสุด

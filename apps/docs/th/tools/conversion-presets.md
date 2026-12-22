@@ -2,21 +2,21 @@
 description: "เอนด์พอยต์พรีเซ็ตการแปลงเฉพาะทางที่สร้างจากแคตตาล็อกเครื่องมือ SnapOtter"
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: da2418c5f75e
+i18n_output_hash: 53a4ea2d9883
 i18n_hash_version: 2
 ---
 
-# Conversion Presets {#conversion-presets}
+# พรีเซ็ตการแปลง {#conversion-presets}
 
 SnapOtter เปิดเผยเอนด์พอยต์พรีเซ็ตการแปลงเฉพาะทาง 121 รายการ นอกเหนือจากเครื่องมือแปลงพื้นฐาน แต่ละพรีเซ็ตจะล็อกรูปแบบผลลัพธ์และมอบหมายให้กับไปป์ไลน์การประมวลผลพื้นฐาน ดังนั้นพฤติกรรม การตรวจสอบความถูกต้อง และสัญญาผลลัพธ์จึงตรงกับเครื่องมือพื้นฐานที่แสดงไว้ด้านล่าง
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## รูปแบบเอนด์พอยต์ API {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 ส่ง `multipart/form-data` พร้อมส่วน `file` และสตริง JSON `settings` ที่ไม่บังคับ พรีเซ็ตจะเป็นไปตามสัญญาการตอบสนองของเครื่องมือพื้นฐาน พรีเซ็ตแบบเร็วมักจะส่งคืน `200` พร้อม `downloadUrl` แต่สามารถส่งคืน `202` ได้หากเกินหน้าต่างการรอแบบซิงโครนัส พรีเซ็ตวิดีโอและพรีเซ็ตไฟล์/เอกสารที่ใช้เวลานานจะส่งคืน `202` และสตรีมความคืบหน้าจาก `/api/v1/jobs/<jobId>/progress` พรีเซ็ต PDF-to-image จะส่งคืน URL ดาวน์โหลดของหน้าพร้อม URL ของ ZIP
 
-## Image Presets {#image-presets}
+## พรีเซ็ตรูปภาพ {#image-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ SnapOtter เปิดเผยเอนด์พอยต์พรีเซ็�
 | `gif-to-pdf` | GIF to PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS to PDF | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## พรีเซ็ตวิดีโอ {#video-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ SnapOtter เปิดเผยเอนด์พอยต์พรีเซ็�
 | `ass-to-srt` | ASS to SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | none |
 | `srt-to-ass` | SRT to ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | none |
 
-## Audio Presets {#audio-presets}
+## พรีเซ็ตเสียง {#audio-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ SnapOtter เปิดเผยเอนด์พอยต์พรีเซ็�
 | `aiff-to-ogg` | AIFF to OGG | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | none |
 | `aiff-to-m4a` | AIFF to M4A | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | none |
 
-## PDF Presets {#pdf-presets}
+## พรีเซ็ต PDF {#pdf-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ SnapOtter เปิดเผยเอนด์พอยต์พรีเซ็�
 | `pdf-to-png` | PDF to PNG | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF to TIFF | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## พรีเซ็ตไฟล์ {#files-presets}
 
 | Preset ID | Converts | Route | Base tool | Accepted inputs | Optional settings |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ SnapOtter เปิดเผยเอนด์พอยต์พรีเซ็�
 | `woff2-to-ttf` | WOFF2 to TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | none |
 | `ttf-to-woff2` | TTF to WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | none |
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - พรีเซ็ตเป็นเอนด์พอยต์ API ระดับเฟิร์สคลาส และยังใช้ได้ในคำขอแบบ batch ที่รูตพื้นฐานของมันรองรับการประมวลผลแบบ batch
 - พรีเซ็ตที่ใช้การแปลงวิดีโอสามารถส่งคืน `202 Accepted` ได้ ให้เชื่อมต่อกับเอนด์พอยต์ SSE ความคืบหน้าของงานก่อนดาวน์โหลดผลลัพธ์

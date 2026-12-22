@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: cf6ca09da961
 ---
 
-# Audio Metadata {#audio-metadata}
+# ข้อมูลเมตาเสียง {#audio-metadata}
 
 ดู แก้ไข หรือลบแท็กเมทาดาทาของเสียง เช่น title, artist และ album (ID3 และรูปแบบแท็กที่คล้ายกัน)
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/audio-metadata`
 

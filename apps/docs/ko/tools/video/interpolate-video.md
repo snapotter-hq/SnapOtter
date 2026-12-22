@@ -2,7 +2,7 @@
 description: "새 중간 프레임을 생성해 동영상의 프레임 레이트를 높입니다."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 898db9233b23
+i18n_output_hash: 2b8aad77cdba
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 움직임 추정으로 새 중간 프레임을 생성해 프레임 레이트를 높입니다. 30 fps 클립은 각 프레임을 복제하는 대신 실제 60 fps가 됩니다. CPU를 많이 쓰며 [FPS 변경](/ko/tools/video/change-fps)보다 훨씬 느립니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 동영상 파일과 JSON `settings` 필드가 포함된 multipart 폼 데이터를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 | 매개변수 | 유형 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` 는 절대 목표 레이트를 지정합니다. `multiplier` 는 원본 레이트를 곱합니다 |
-| fps | number | No | `60` | 목표 프레임 레이트(1-240). `mode` 가 `fps` 일 때 사용합니다 |
-| multiplier | number | No | `2` | 원본 레이트 배율. `2` 또는 `4`. `mode` 가 `multiplier` 일 때 사용합니다 |
-| quality | string | No | `standard` | `standard` 또는 `high`. `high` 는 움직임 탐색을 넓히고 CPU를 훨씬 더 씁니다 |
+| mode | string | 아니요 | `fps` | `fps` 는 절대 목표 레이트를 지정합니다. `multiplier` 는 원본 레이트를 곱합니다 |
+| fps | number | 아니요 | `60` | 목표 프레임 레이트(1-240). `mode` 가 `fps` 일 때 사용합니다 |
+| multiplier | number | 아니요 | `2` | 원본 레이트 배율. `2` 또는 `4`. `mode` 가 `multiplier` 일 때 사용합니다 |
+| quality | string | 아니요 | `standard` | `standard` 또는 `high`. `high` 는 움직임 탐색을 넓히고 CPU를 훨씬 더 씁니다 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 출력은 원본의 컨테이너와 오디오를 유지합니다. 오디오 트랙을 복사하므로 길이와 동기화가 바뀌지 않습니다.
 - 움직임 추정은 가림과 급격한 장면 전환에서 약해 가장자리가 번질 수 있습니다. `high` 품질은 더 넓게 탐색하지만 이를 없애지는 않습니다.

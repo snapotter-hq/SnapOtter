@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 686f8a6eaf6c
 ---
 
-# Resize Video {#resize-video}
+# 调整视频尺寸 {#resize-video}
 
 使用自定义像素尺寸或标准预设将视频缩放到新的分辨率。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
 接受包含视频文件和 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | 目标宽度，单位为像素（16-7680） |
-| height | integer | No | - | 目标高度，单位为像素（16-4320） |
-| preset | string | No | `"custom"` | 分辨率预设：`custom`、`2160p`、`1440p`、`1080p`、`720p`、`480p`、`360p` |
+| width | integer | 否 | - | 目标宽度，单位为像素（16-7680） |
+| height | integer | 否 | - | 目标高度，单位为像素（16-4320） |
+| preset | string | 否 | `"custom"` | 分辨率预设：`custom`、`2160p`、`1440p`、`1080p`、`720p`、`480p`、`360p` |
 
 当 `preset` 为 `"custom"` 时，必须至少提供 `width` 或 `height` 之一。另一个维度会按比例缩放。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 预设值映射到标准高度（例如 `720p` = 1280x720，`1080p` = 1920x1080）。宽度会根据源宽高比按比例缩放。
 - 根据大多数视频编解码器的要求，尺寸会被舍入为偶数。

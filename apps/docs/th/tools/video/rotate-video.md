@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: be3d42db6f24
 ---
 
-# Rotate Video {#rotate-video}
+# หมุนวิดีโอ {#rotate-video}
 
 หมุนวิดีโอ 90, 180 หรือ 270 องศา หรือพลิกในแนวนอนหรือแนวตั้ง
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/rotate-video`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| transform | string | Yes | - | การแปลงที่จะใช้: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
+| transform | string | ใช่ | - | การแปลงที่จะใช้: `cw90`, `ccw90`, `180`, `hflip`, `vflip` |
 
-### Transform Values {#transform-values}
+### ค่าการแปลง {#transform-values}
 
 - **cw90** - หมุน 90 องศาตามเข็มนาฬิกา
 - **ccw90** - หมุน 90 องศาทวนเข็มนาฬิกา
@@ -29,7 +29,7 @@ i18n_output_hash: be3d42db6f24
 - **hflip** - พลิกแนวนอน (กระจก)
 - **vflip** - พลิกแนวตั้ง
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
   -F 'settings={"transform": "cw90"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/rotate-video \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - การหมุน 90 หรือ 270 องศาจะสลับความกว้างและความสูงของวิดีโอ
 - การพลิก (hflip, vflip) ไม่เปลี่ยนขนาดของวิดีโอ

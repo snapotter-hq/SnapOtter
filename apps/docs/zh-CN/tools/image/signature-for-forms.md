@@ -2,7 +2,7 @@
 description: "将签名裁剪到墨迹范围，设置精确的像素框大小，并把文件控制在 KB 上限以内。"
 i18n_source_hash: 5fefbe282325
 i18n_provenance: machine
-i18n_output_hash: 50cd39aa9573
+i18n_output_hash: 53a86ecc2561
 i18n_hash_version: 2
 ---
 
@@ -18,14 +18,14 @@ i18n_hash_version: 2
 
 ## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `140` | 签名框的宽度，单位为像素 |
-| height | integer | No | `60` | 签名框的高度，单位为像素 |
-| background | string | No | `"white"` | `white` 保留不透明的白色背景；`transparent` 只保留墨迹并强制输出 PNG |
-| format | string | No | `"png"` | `png` 或 `jpeg`。透明背景始终返回 PNG |
-| maxSizeKb | number | No | `10` | 工具可返回的最大文件大小，单位为 KB（1 KB = 1000 字节），最大 10240 |
-| threshold | integer | No | `180` | 1 到 254 之间的分界值。比它更暗的像素算作墨迹 |
+| width | integer | 否 | `140` | 签名框的宽度，单位为像素 |
+| height | integer | 否 | `60` | 签名框的高度，单位为像素 |
+| background | string | 否 | `"white"` | `white` 保留不透明的白色背景；`transparent` 只保留墨迹并强制输出 PNG |
+| format | string | 否 | `"png"` | `png` 或 `jpeg`。透明背景始终返回 PNG |
+| maxSizeKb | number | 否 | `10` | 工具可返回的最大文件大小，单位为 KB（1 KB = 1000 字节），最大 10240 |
+| threshold | integer | 否 | `180` | 1 到 254 之间的分界值。比它更暗的像素算作墨迹 |
 
 ### 工具的处理过程 {#what-the-tool-does}
 

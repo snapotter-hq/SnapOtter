@@ -2,7 +2,7 @@
 description: "Обріжте підпис по лініях туші, задайте точну рамку в пікселях і вкладіться в ліміт у КБ."
 i18n_source_hash: 5fefbe282325
 i18n_provenance: machine
-i18n_output_hash: c825aab95240
+i18n_output_hash: c37b9076c9e7
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Перетворіть фото або скан підпису на чисте зображення потрібного розміру для онлайн-форми. Інструмент розділяє скан на туш і папір за порогом, обрізає порожні поля, вписує підпис у вибрану вами рамку та стискає результат до заданого ліміту розміру.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/signature-for-forms`
 

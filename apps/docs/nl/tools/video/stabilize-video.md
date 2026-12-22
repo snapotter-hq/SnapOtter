@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 590cdb319b3c
 ---
 
-# Stabilize Video {#stabilize-video}
+# Video stabiliseren {#stabilize-video}
 
 Verminder camerabeweging in handheld-opnames met de tweevoudige vidstab-stabilisatie van FFmpeg.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
@@ -21,7 +21,7 @@ Accepteert multipart form data met een videobestand en een JSON-veld `settings`.
 |-----------|------|----------|---------|-------------|
 | smoothing | integer | Nee | `15` | Grootte van het smoothing-venster in frames (5-60). Hogere waarden leveren vloeiendere beweging op |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Stabilisatie is een tweevoudig proces: de eerste pass analyseert de camerabeweging en de tweede pass past de correctie toe. Dit duurt ongeveer twee keer zo lang als tools met één pass.
 - Hogere smoothing-waarden verwijderen meer trillingen, maar kunnen een lichte zoombijsnijding aan de randen veroorzaken.

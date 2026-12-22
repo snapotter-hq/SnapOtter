@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: e2676e8a04df
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown を Word に変換 {#markdown-to-word}
 
 Markdown ファイルを Word ドキュメント（DOCX）に変換し、見出し、リスト、コードブロック、その他の書式を保持します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 
 Markdown ファイルを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールには設定可能なパラメータはありません。Markdown ファイルをアップロードすると DOCX に変換されます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
   -F "file=@README.md"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.md`、`.markdown`。
 - これは結果を直接返す高速（同期）ツールです。

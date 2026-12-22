@@ -2,7 +2,7 @@
 description: "按你选择的顺序，将多个文本、Markdown 或邮件文件合并为一个。"
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: 3c26ecb414c4
+i18n_output_hash: 9846698ca44b
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 将多个文本、Markdown 或邮件文件合并为一个文件。文件按上传顺序拼接，因此如果顺序重要，请在运行前在文件列表中调整顺序。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-text`
 
 接受包含两个或更多文本文件以及可选 `settings` JSON 字符串的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 | 参数 | 类型 | 默认值 | 说明 |
 |-----------|------|---------|-------------|
 | `separator` | string | `"blank-line"` | 文件之间插入的内容：`"blank-line"`、`"rule"`（一行 `---`）或 `"filename-heading"`（以各文件名作为标题） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
   -F 'settings={"separator":"filename-heading"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受 `.txt`、`.md`、`.markdown`、`.csv`、`.log` 和 `.eml` 文件，每个请求 2 到 50 个。
 - 每个文本文件都必须是 UTF-8 文本。二进制文件或非 UTF-8 文本文件会被拒绝，错误信息中会包含其文件名。

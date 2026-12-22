@@ -9,19 +9,19 @@ i18n_output_hash: d8a167869ddb
 
 Reordena las páginas de un PDF especificando la secuencia de páginas deseada.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 Acepta datos de formulario multipart con un archivo PDF y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | order | string | Sí | - | Orden de páginas deseado en sintaxis qpdf, p. ej. `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Los rangos de páginas usan la sintaxis de qpdf: `3,1,2` reordena las tres primeras páginas y `5-z` añade las páginas 5 hasta la última.
 - Las páginas se pueden duplicar enumerándolas más de una vez (p. ej. `"1,1,2,3"` duplica la página 1).

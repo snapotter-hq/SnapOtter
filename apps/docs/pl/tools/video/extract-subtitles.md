@@ -2,29 +2,29 @@
 description: "Wyodrębnia ścieżkę napisów z wideo jako plik SRT, WebVTT lub ASS."
 i18n_source_hash: 5af4dad67936
 i18n_provenance: machine
-i18n_output_hash: fb36f0675acd
+i18n_output_hash: 1d5aa15368f7
 i18n_hash_version: 2
 ---
 
-# Extract Subtitles {#extract-subtitles}
+# Wyodrębnij napisy {#extract-subtitles}
 
 Wyodrębnia osadzoną ścieżkę napisów z kontenera wideo i pobiera ją jako plik SRT, WebVTT lub ASS.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/extract-subtitles`
 
 Przyjmuje dane formularza multipart z plikiem wideo i opcjonalnym ciągiem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Name | Type | Default | Description |
+| Nazwa | Typ | Domyślnie | Opis |
 |------|------|---------|-------------|
 | `format` | string | `"srt"` | Format wyjściowy: `srt`, `vtt` (WebVTT) lub `ass` |
 
 Wyodrębniana jest pierwsza ścieżka napisów znaleziona w kontenerze wideo.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
   -F 'settings={"format":"vtt"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/extract-subtitles \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Wideo musi zawierać osadzoną ścieżkę napisów. Jeśli nie znaleziono ścieżki napisów, żądanie zwraca błąd 400.
 - Jeśli wideo ma wiele ścieżek napisów, wyodrębniana jest pierwsza z nich.

@@ -2,7 +2,7 @@
 description: "Quita la protección de hoja y libro de archivos de Office, o descifra un archivo con una contraseña conocida."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 266a7c41e295
+i18n_output_hash: 735e1c604891
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Quita la protección de hoja y libro de un archivo de Excel, o descifra un archivo .xlsx, .docx o .pptx cuando conozcas su contraseña.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Acepta datos de formulario multipart con un archivo de Office y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | password | string | No | - | Contraseña para descifrar un archivo cifrado (1-256 caracteres) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - La protección de hoja y libro no es cifrado. Deja la contraseña vacía para quitarla sin contraseña.
 - Para un archivo cifrado con contraseña de apertura, indica esa contraseña en el campo de ajustes.

@@ -2,34 +2,34 @@
 description: "读取和写入 PDF 文档元数据。"
 i18n_source_hash: 11de4f7991e4
 i18n_provenance: machine
-i18n_output_hash: 754c97cfc42d
+i18n_output_hash: 235e4e8e14af
 i18n_hash_version: 2
 ---
 
-# PDF Metadata {#pdf-metadata}
+# PDF 元数据 {#pdf-metadata}
 
 读取和更新 PDF 文档的元数据字段，例如标题、作者、主题和关键字，或者彻底移除文档的元数据。当未提供任何设置时，将返回现有元数据而不做修改。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-metadata`
 
 接受包含一个 PDF 文件和一个可选的 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| title | string | No | - | 文档标题（最多 500 个字符） |
-| author | string | No | - | 文档作者（最多 500 个字符） |
-| subject | string | No | - | 文档主题（最多 500 个字符） |
-| keywords | string | No | - | 文档关键字（最多 500 个字符） |
-| stripAll | boolean | No | false | 移除整个 Info 字典（日期、Creator、Producer、自定义键）、所有 XMP 流（文档、页面、图像）以及全部 PieceInfo 应用数据，然后写入上面给出的字段 |
-| removeAttachments | boolean | No | false | 同时移除嵌入文件：文档的附件列表、文件附件注释和关联文件（`/AF`）。需要 `stripAll` |
+| title | string | 否 | - | 文档标题（最多 500 个字符） |
+| author | string | 否 | - | 文档作者（最多 500 个字符） |
+| subject | string | 否 | - | 文档主题（最多 500 个字符） |
+| keywords | string | 否 | - | 文档关键字（最多 500 个字符） |
+| stripAll | boolean | 否 | false | 移除整个 Info 字典（日期、Creator、Producer、自定义键）、所有 XMP 流（文档、页面、图像）以及全部 PieceInfo 应用数据，然后写入上面给出的字段 |
+| removeAttachments | boolean | 否 | false | 同时移除嵌入文件：文档的附件列表、文件附件注释和关联文件（`/AF`）。需要 `stripAll` |
 
 所有参数都是可选的。除非设置了 `stripAll`，否则省略的字段保持不变。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
   -F 'settings={"title": "Q2 Report", "author": "Finance Team"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-metadata \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.pdf`。
 - 这是一个快速（同步）工具，直接返回结果。

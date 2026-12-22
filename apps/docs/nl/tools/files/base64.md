@@ -2,7 +2,7 @@
 description: "Codeer tekst naar Base64 of decodeer Base64 terug naar tekst."
 i18n_source_hash: 0e26f17348d3
 i18n_provenance: machine
-i18n_output_hash: d1c1176e9608
+i18n_output_hash: 22e51872c857
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ Plak tekst om Base64 te krijgen, of plak Base64 om de tekst terug te krijgen, en
 
 Om een afbeelding naar Base64 om te zetten, gebruik je in plaats daarvan [Afbeelding naar Base64](/nl/tools/image/image-to-base64).
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/base64`
 
@@ -26,7 +26,7 @@ Accepteert een JSON-body, geen multipart form data, en antwoordt met de geconver
 | `mode` | string | (vereist) | `encode` of `decode`. |
 | `urlSafe` | boolean | `false` | Gebruik bij het coderen het URL-veilige alfabet (`-` en `_`) en laat de `=`-opvulling weg. Wordt genegeerd bij het decoderen. |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 Coderen:
 
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
   -d '{"text": "SGVsbG8sIFdvcmxkIQ==", "mode": "decode"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Tekst wordt als UTF-8 gecodeerd, dus letters met accenten, CJK en emoji komen ongeschonden door de heen-en-terugconversie.
 - Bij het decoderen worden spaties en regeleinden genegeerd, dus Base64 dat op 76 kolommen is afgebroken (e-mail, PEM-bodies) wordt gedecodeerd zoals het is geplakt.

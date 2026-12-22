@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 395f33828221
 ---
 
-# Image Enhancement {#image-enhancement}
+# इमेज एन्हांसमेंट {#image-enhancement}
 
 स्मार्ट विश्लेषण के साथ एक-क्लिक ऑटो-सुधार। छवि का विश्लेषण करता है और exposure, contrast, white balance, saturation, sharpness और denoising सुधार लागू करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/image-enhancement`
 
@@ -17,9 +17,9 @@ i18n_output_hash: 395f33828221
 
 **Model bundle:** बुनियादी एन्हांसमेंट के लिए कोई आवश्यक नहीं। `upscale-enhance` bundle (5-6 GB) का उपयोग केवल तब किया जाता है जब `deepEnhance` सक्षम हो (SCUNet के माध्यम से AI noise removal के लिए)।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
 | file | file | हाँ | - | Image फ़ाइल (multipart) |
 | mode | string | नहीं | `"auto"` | एन्हांसमेंट मोड: `auto`, `portrait`, `landscape`, `low-light`, `food`, `document` |
@@ -27,9 +27,9 @@ i18n_output_hash: 395f33828221
 | corrections | object | नहीं | सभी `true` | लागू करने के लिए चयनात्मक सुधार (नीचे देखें) |
 | deepEnhance | boolean | नहीं | `false` | AI-संचालित noise removal सक्षम करें (`noise-removal` टूल इंस्टॉल होना आवश्यक) |
 
-### Corrections Object {#corrections-object}
+### Corrections ऑब्जेक्ट {#corrections-object}
 
-| Field | Type | Default | Description |
+| फ़ील्ड | प्रकार | डिफ़ॉल्ट | विवरण |
 |-------|------|---------|-------------|
 | exposure | boolean | `true` | Exposure को स्वतः-सुधारें |
 | contrast | boolean | `true` | Contrast को स्वतः-सुधारें |
@@ -38,7 +38,7 @@ i18n_output_hash: 395f33828221
 | sharpness | boolean | `true` | स्वतः-शार्पन करें |
 | denoise | boolean | `true` | हल्का denoising |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement \
   -F 'settings={"mode":"portrait","intensity":70,"corrections":{"exposure":true,"contrast":true,"sharpness":false}}'
 ```
 
-## Response (200 OK) {#response-200-ok}
+## प्रतिक्रिया (200 OK) {#response-200-ok}
 
 ```json
 {
@@ -57,26 +57,26 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement \
 }
 ```
 
-## Analyze Endpoint {#analyze-endpoint}
+## विश्लेषण एंडपॉइंट {#analyze-endpoint}
 
 `POST /api/v1/tools/image/image-enhancement/analyze`
 
 किसी छवि का विश्लेषण करता है और उन्हें लागू किए बिना सुधार अनुशंसाएँ लौटाता है।
 
-### Parameters {#parameters-1}
+### पैरामीटर {#parameters-1}
 
-| Parameter | Type | Required | Description |
+| पैरामीटर | प्रकार | आवश्यक | विवरण |
 |-----------|------|----------|-------------|
 | file | file | हाँ | Image फ़ाइल (multipart) |
 
-### Example Request {#example-request-1}
+### उदाहरण अनुरोध {#example-request-1}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement/analyze \
   -F "file=@photo.jpg"
 ```
 
-### Response (200 OK) {#response-200-ok-1}
+### प्रतिक्रिया (200 OK) {#response-200-ok-1}
 
 ```json
 {
@@ -90,7 +90,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-enhancement/analyze 
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - यह टूल समकालिक `createToolRoute` factory का उपयोग करता है, इसलिए यह एक मानक प्रतिक्रिया लौटाता है (202 async नहीं)।
 - `mode` parameter समायोजित करता है कि सुधारों को कैसे भारित किया जाए (जैसे, portrait मोड त्वचा टोन पर अधिक कोमल होता है, landscape मोड saturation बढ़ाता है)।

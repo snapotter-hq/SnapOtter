@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: c752499f18db
 ---
 
-# Watermark Video {#watermark-video}
+# 影片浮水印 {#watermark-video}
 
 將文字浮水印燒錄到影片的每一個畫面上，並可設定位置、大小、不透明度和顏色。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/video/watermark-video`
 
 接受包含一個影片檔案和一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | 浮水印文字（1-200 個字元） |
-| position | string | No | `"br"` | 在畫面上的位置：`tl`、`tc`、`tr`、`l`、`c`、`r`、`bl`、`bc`、`br` |
-| fontSize | integer | No | `36` | 字型大小（以像素為單位，8-120） |
-| opacity | number | No | `0.5` | 浮水印不透明度（0.05-1） |
-| color | string | No | `"#ffffff"` | 文字的十六進位色碼（例如 `"#ffffff"`） |
+| text | string | 是 | - | 浮水印文字（1-200 個字元） |
+| position | string | 否 | `"br"` | 在畫面上的位置：`tl`、`tc`、`tr`、`l`、`c`、`r`、`bl`、`bc`、`br` |
+| fontSize | integer | 否 | `36` | 字型大小（以像素為單位，8-120） |
+| opacity | number | 否 | `0.5` | 浮水印不透明度（0.05-1） |
+| color | string | 否 | `"#ffffff"` | 文字的十六進位色碼（例如 `"#ffffff"`） |
 
-### Position Values {#position-values}
+### 位置值 {#position-values}
 
 - **tl** - 左上，**tc** - 上方置中，**tr** - 右上
 - **l** - 左方置中，**c** - 置中，**r** - 右方置中
 - **bl** - 左下，**bc** - 下方置中，**br** - 右下
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
   -F 'settings={"text": "PREVIEW", "position": "c", "fontSize": 48, "opacity": 0.3}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/watermark-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 浮水印會永久渲染到影片畫面中，處理後無法移除。
 - 浮水印使用 FFmpeg 內建的無襯線字型。

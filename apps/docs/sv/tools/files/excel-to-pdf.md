@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 9f5c976a7251
 ---
 
-# Excel to PDF {#excel-to-pdf}
+# Excel till PDF {#excel-to-pdf}
 
 Konvertera Excel-, OpenDocument- eller CSV-kalkylblad till PDF. Breda blad kan delas upp över flera sidor.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/excel-to-pdf`
 
 Tar emot multipart-formulärdata med en Excel/ODS/CSV-fil.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga konfigurerbara parametrar. Ladda upp ett kalkylblad så konverteras det till PDF.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/excel-to-pdf \
   -F "file=@budget.xlsx"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 Returnerar `202 Accepted`. Följ förloppet via SSE på `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Returnerar `202 Accepted`. Följ förloppet via SSE på `/api/v1/jobs/{jobId}/pr
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkända indataformat: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Breda blad kan delas upp över flera sidor i den resulterande PDF:en.

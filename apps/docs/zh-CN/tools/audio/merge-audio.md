@@ -17,9 +17,9 @@ i18n_output_hash: dec36c80bc5a
 
 ## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | 输出格式：`mp3`、`wav`、`flac`、`m4a` |
+| format | string | 否 | `"mp3"` | 输出格式：`mp3`、`wav`、`flac`、`m4a` |
 
 ## 请求示例 {#example-request}
 

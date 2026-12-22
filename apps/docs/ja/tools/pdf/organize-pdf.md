@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 7cbb59efd2d9
 ---
 
-# Organize PDF {#organize-pdf}
+# PDF 整理 {#organize-pdf}
 
 希望するページ順を指定して PDF のページを並べ替えます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 PDF ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| order | string | Yes | - | qpdf 構文で指定する希望のページ順。例: `"3,1,2,5-z"` |
+| order | string | はい | - | qpdf 構文で指定する希望のページ順。例: `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - ページ範囲には qpdf 構文を使用します: `3,1,2` は最初の 3 ページを並べ替え、`5-z` は 5 ページ目から最終ページまでを末尾に追加します。
 - ページを複数回列挙すると複製できます（例: `"1,1,2,3"` は 1 ページ目を複製します）。

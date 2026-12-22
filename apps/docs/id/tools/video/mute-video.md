@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 798031cf35ed
 ---
 
-# Mute Video {#mute-video}
+# Bisukan Video {#mute-video}
 
 Menghapus trek audio dari sebuah video, menyisakan hanya aliran visual.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 Menerima multipart form data dengan file video. Alat ini tidak memiliki pengaturan yang dapat dikonfigurasi.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter. Ia melepas trek audio dari video yang diunggah.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Aliran video disalin tanpa enkoding ulang, jadi tidak ada kehilangan kualitas.
 - Jika video masukan tidak memiliki trek audio, file dikembalikan tanpa perubahan.

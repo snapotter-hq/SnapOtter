@@ -2,7 +2,7 @@
 description: "Werkblad- en werkmapbeveiliging uit Office-bestanden verwijderen, of een bestand ontsleutelen met een bekend wachtwoord."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: f5557d588e53
+i18n_output_hash: 4f91c7ef05c1
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Verwijder werkblad- en werkmapbeveiliging uit een Excel-bestand, of ontsleutel een .xlsx-, .docx- of .pptx-bestand als je het wachtwoord kent.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
@@ -20,9 +20,9 @@ Accepteert multipart-formuliergegevens met een Office-bestand en een JSON-veld `
 
 | Parameter | Type | Verplicht | Standaard | Beschrijving |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | Wachtwoord om een versleuteld bestand te ontsleutelen (1-256 tekens) |
+| password | string | Nee | - | Wachtwoord om een versleuteld bestand te ontsleutelen (1-256 tekens) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Werkblad- en werkmapbeveiliging is geen versleuteling. Laat het wachtwoord leeg om de beveiliging zonder wachtwoord te verwijderen.
 - Voor een bestand dat met een openingswachtwoord is versleuteld, vul dat wachtwoord in bij de instellingen.

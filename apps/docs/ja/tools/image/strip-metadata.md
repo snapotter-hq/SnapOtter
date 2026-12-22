@@ -9,33 +9,33 @@ i18n_output_hash: 5d65887b5d1c
 
 画像からEXIF、GPS、ICCカラープロファイル、XMPメタデータを削除します。プライバシー保護（GPS座標やカメラ情報の除去）やファイルサイズの削減に役立ちます。
 
-## API Endpoints {#api-endpoints}
+## API エンドポイント {#api-endpoints}
 
-### Strip Metadata {#strip-metadata}
+### メタデータの削除 {#strip-metadata}
 
 `POST /api/v1/tools/image/strip-metadata`
 
 画像を処理し、選択したメタデータを削除したクリーンなバージョンを返します。
 
-### Inspect Metadata {#inspect-metadata}
+### メタデータ検査 {#inspect-metadata}
 
 `POST /api/v1/tools/image/strip-metadata/inspect`
 
 画像を変更せずに、解析済みメタデータをJSONで返します。削除前にどのメタデータが存在するかをプレビューするのに便利です。
 
-## Parameters (Strip) {#parameters-strip}
+## パラメータ（削除） {#parameters-strip}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| stripExif | boolean | No | `false` | EXIFデータ（カメラ設定、日付など）を削除します |
-| stripGps | boolean | No | `false` | GPS/位置情報のみを削除します |
-| stripIcc | boolean | No | `false` | ICCカラープロファイルを削除します |
-| stripXmp | boolean | No | `false` | XMPメタデータ（Adobe、IPTC）を削除します |
-| stripAll | boolean | No | `true` | すべてのメタデータを一括削除します |
+| stripExif | boolean | いいえ | `false` | EXIFデータ（カメラ設定、日付など）を削除します |
+| stripGps | boolean | いいえ | `false` | GPS/位置情報のみを削除します |
+| stripIcc | boolean | いいえ | `false` | ICCカラープロファイルを削除します |
+| stripXmp | boolean | いいえ | `false` | XMPメタデータ（Adobe、IPTC）を削除します |
+| stripAll | boolean | いいえ | `true` | すべてのメタデータを一括削除します |
 
 `stripAll`が`true`の場合、個別のフラグより優先され、すべてが削除されます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 すべてのメタデータを削除:
 
@@ -63,7 +63,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
   -F "file=@photo.jpg"
 ```
 
-## Example Response (Strip) {#example-response-strip}
+## レスポンス例（削除） {#example-response-strip}
 
 ```json
 {
@@ -74,7 +74,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
 }
 ```
 
-## Example Response (Inspect) {#example-response-inspect}
+## レスポンス例（確認） {#example-response-inspect}
 
 ```json
 {
@@ -105,7 +105,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 画像は削除後に元のフォーマットで再エンコードされます。JPEGは品質90のmozjpeg、PNGは圧縮レベル9、WebPは品質85を使用します。
 - 画像が非sRGBプロファイルでタグ付けされていた場合、ICCプロファイルの削除により微妙な色ずれが生じることがあります。色の正確さが重要な場合は`stripIcc: false`を使用してください。

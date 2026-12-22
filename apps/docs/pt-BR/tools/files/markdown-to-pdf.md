@@ -9,7 +9,7 @@ i18n_output_hash: 88367614b0e2
 
 Converta um arquivo Markdown em um documento PDF estilizado. Os recursos remotos ficam desativados por privacidade.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-pdf`
 

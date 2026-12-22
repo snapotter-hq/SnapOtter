@@ -2,7 +2,7 @@
 description: "Bir videoyu düz renkli çubuklar, bulanık dolgu veya kırpmayla sosyal bir en boy oranına sığdırın."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: 5154d4f8ab36
+i18n_output_hash: c62de9cfccc3
 i18n_hash_version: 2
 ---
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {

@@ -2,19 +2,19 @@
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
 i18n_source_hash: 512c56d91e2d
 i18n_provenance: human
-i18n_output_hash: 6374235f9b2d
+i18n_output_hash: b5d5728ed5a7
 i18n_hash_version: 2
 ---
 
-# Configuration {#configuration}
+# Konfigurasi {#configuration}
 
 Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya default yang masuk akal, sehingga SnapOtter langsung berfungsi tanpa mengatur satu pun.
 
-## Environment variables {#environment-variables}
+## Variabel lingkungan {#environment-variables}
 
 ### Server {#server}
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `PORT` | `1349` | Port tempat server mendengarkan. |
 | `HOST` | `0.0.0.0` | Alamat IP tempat server mendengarkan. Pada jaringan bridge (default untuk `docker run` dan Compose) pertahankan `0.0.0.0` (atau `::`), jika tidak, port yang dipublikasikan berhenti berfungsi. Pada instalasi native atau container di jaringan host, `127.0.0.1` menjauhkan API dari jaringan; pasang reverse proxy di depannya untuk akses jarak jauh. [Embedded mode](#embedded-mode) hanya berfungsi dengan `0.0.0.0`, `::` atau `127.0.0.1`, karena pemeriksaan startup-nya memanggil `127.0.0.1`. Dengan alamat lain apa pun, termasuk `::1`, container tidak pernah dianggap sudah berjalan, dan crash berikutnya menghentikannya alih-alih me-restart server. Apa pun yang bukan alamat IP, termasuk `localhost`, menghentikan server saat startup. |
@@ -27,11 +27,11 @@ Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya 
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Peer mana yang boleh mengatur IP klien lewat `X-Forwarded-For`. Defaultnya hanya memercayai peer jaringan privat, sehingga reverse proxy di jaringan Docker atau LAN dipercaya dan header palsu dari klien publik tidak. Atur `true` hanya jika proxy yang Anda kendalikan berada di depan pada alamat publik. |
 | `SNAPOTTER_ANALYTICS_DEFAULT` | `on` | Setel `off` untuk memulai instance baru dengan "Anonymous Product Analytics" dinonaktifkan, sehingga tidak mengirim apa pun sejak boot pertamanya. Variabel ini hanya mengisi setting tersebut selama belum ada yang memilih nilainya. Setelah setting disimpan, oleh admin atau oleh variabel ini, mengubah variabel tidak berpengaruh apa pun; admin tetap dapat mengaktifkan analytics di Settings > System > Privacy. |
 
-### Authentication {#authentication}
+### Autentikasi {#authentication}
 
 Boolean di bawah hanya menerima `true` dan `false`, kecuali `AUTH_ENABLED`, yang juga menerima `optional`, `sso`. Nilai lain apa pun, `1` atau `yes` atau `on`, gagal validasi dan server keluar sebelum mulai mendengarkan.
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali. Pengunjung lalu berjalan dengan peran anonim yang dikonfigurasi, defaultnya admin, jadi pertahankan default itu hanya di jaringan tepercaya. Atur ke `optional` agar aplikasi tetap terbuka tanpa login sementara entri login di bilah atas tetap memungkinkan admin masuk dan keluar. Padukan dengan `ANONYMOUS_ROLE` terbatas, seperti user, agar pengunjung anonim tidak dapat mengubah pengaturan instans.  Setel `sso` untuk menonaktifkan login kata sandi lokal dan mengarahkan halaman login langsung ke penyedia OIDC atau SAML yang dikonfigurasi; ini memerlukan `OIDC_ENABLED` atau `SAML_ENABLED` bernilai true, dan variabel akses darurat berbatas waktu di bawah adalah satu-satunya jalan masuk kembali jika penyedia bermasalah. |
 | `SSO_BREAK_GLASS_UNTIL` | (kosong) | Jendela pemulihan untuk `AUTH_ENABLED=sso`. Setel ke stempel waktu ISO 8601 di masa depan dengan zona waktu, misalnya `2026-12-31T18:00:00Z`, agar akun admin dapat masuk dengan kata sandi lokal sampai saat itu di `/login?local=1`. Akun non-admin tetap diblokir. Jendela berakhir sendiri, perlu restart untuk mengubah, dan mencatat peringatan saat boot serta setiap penggunaan, jadi tidak bisa menjadi jalan pintas permanen yang senyap. Biarkan kosong setelah penyedia berfungsi. |
@@ -45,9 +45,9 @@ Boolean di bawah hanya menerima `true` dan `false`, kecuali `AUTH_ENABLED`, yang
 | `LOGIN_THROTTLE_MAX_FAILURES` | `10` | Jumlah login password yang gagal untuk satu username dalam `LOGIN_THROTTLE_WINDOW_S` sebelum percobaan berikutnya untuknya mendapat `429`, dari IP mana pun asalnya. Percobaan diizinkan lagi saat kegagalan tertua keluar dari jendela waktu. Atur ke 0 untuk menonaktifkan throttle. |
 | `LOGIN_THROTTLE_WINDOW_S` | `900` | Panjang jendela waktu tersebut, dalam detik. Minimal 1; server menolak untuk mulai jika nilainya 0. |
 
-### Storage {#storage}
+### Penyimpanan {#storage}
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` atau `s3`. S3 dan MinIO memerlukan lisensi dengan fitur s3_storage plus variabel `S3_*` di bawah. |
 | `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Connection string PostgreSQL, dan koneksi yang melayani setiap permintaan. Pada 2.3.0 dan yang lebih baru, atur `DATABASE_MIGRATION_URL` juga dan ini menjadi role runtime dengan hak istimewa minimum, yang memegang DML pada tabel aplikasi dan tidak ada yang lain. Stack Compose mengarahkannya ke service `postgres`-nya; biarkan tidak diatur agar PostgreSQL di dalam container berjalan; `REDIS_URL` menentukan Redis secara terpisah. Untuk terhubung lewat unix socket, sebutkan direktori socket di `host`, seperti pada `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, lalu mount direktori itu ke dalam container. |
@@ -57,11 +57,11 @@ Boolean di bawah hanya menerima `true` dan `false`, kecuali `AUTH_ENABLED`, yang
 | `FILES_STORAGE_PATH` | `./data/files` | Direktori untuk file pengguna yang persisten (gambar yang diunggah, hasil yang disimpan). Image mengatur `/data/files`. |
 | `MAX_STORAGE_PER_USER_MB` | `5000` | Batas dalam megabyte untuk file yang disimpan setiap pengguna di library Files. Penyimpanan yang melampauinya ditolak dengan menyebutkan jumlah terpakai dan batasnya. Kuota yang diatur pada pengguna menimpanya. Atur ke 0 untuk tanpa batas. |
 
-### S3 object storage {#s3-object-storage}
+### Penyimpanan objek S3 {#s3-object-storage}
 
 Hanya dibaca saat `STORAGE_MODE=s3`. Jika salah satu dari tiga yang wajib tidak ada, startup gagal dengan menyebut nama variabel yang Anda lewatkan.
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `S3_BUCKET` | (kosong) | Bucket yang menyimpan unggahan dan output. Wajib. |
 | `S3_ACCESS_KEY_ID` | (kosong) | Access key. Wajib. Di dalam container Anda dapat me-mount-nya sebagai gantinya, lewat `S3_ACCESS_KEY_ID_FILE`. |
@@ -71,18 +71,18 @@ Hanya dibaca saat `STORAGE_MODE=s3`. Jika salah satu dari tiga yang wajib tidak 
 | `S3_FORCE_PATH_STYLE` | `false` | Atur ke `true` untuk MinIO dan apa pun yang menginginkan `endpoint/bucket/key` alih-alih pengalamatan virtual-host. |
 | `S3_PREFIX` | (kosong) | Prefix key, sehingga satu bucket dapat menampung beberapa instance. |
 
-### Encryption at rest {#encryption-at-rest}
+### Enkripsi data tersimpan {#encryption-at-rest}
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `DATA_ENCRYPTION_KEY` | (kosong) | 64 karakter hex (32 byte). Mengenkripsi setting sensitif yang disimpan di database. Apa pun yang bukan 64 karakter hex ditolak saat startup. |
 | `DATA_ENCRYPTION_KEY_PREVIOUS` | (kosong) | Key yang akan Anda tinggalkan, dengan format yang sama. Atur keduanya selama rotasi agar baris yang ada tetap dapat didekripsi, lalu hapus yang ini. |
 
-### Embedded mode {#embedded-mode}
+### Mode tertanam {#embedded-mode}
 
 Jalankan image tanpa `DATABASE_URL` dan tanpa `REDIS_URL` dan ia memulai PostgreSQL 17 dan Redis sendiri di dalam container, terikat ke loopback, dengan semua data di volume `/data`. Setiap service mengikuti variabelnya sendiri: arahkan `DATABASE_URL` ke PostgreSQL terkelola dan biarkan `REDIS_URL` tidak diatur agar hanya Redis yang berjalan di container, atau sebaliknya. Inilah bentuk yang dibutuhkan platform dengan volume SMB, seperti Azure Container Apps, tempat PostgreSQL tidak dapat menaruh direktori datanya tetapi Redis tidak punya batasan itu; boot menolak direktori data di SMB/CIFS dengan error yang menyebut `DATABASE_URL`. Ini mengembalikan pengalaman `docker run` satu perintah untuk quick start, homelab, dan upgrade dari 1.x. Ini adalah jalur kemudahan, bukan deployment produksi: untuk produksi, jalankan stack Compose 3 container dengan PostgreSQL dan Redis terpisah. Embedded mode mengharuskan container berjalan sebagai root dan tidak kompatibel dengan runtime UID sembarang (OpenShift, Kubernetes `runAsNonRoot`); gunakan Compose di sana.
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `EMBEDDED` | `auto` | Menjalankan database di dalam container yang URL-nya tidak diatur: tanpa keduanya, keduanya berjalan, dan dengan satu diatur, service lainnya tetap di sini. Atur ke `0` untuk menonaktifkannya (aplikasi lalu gagal cepat jika tidak ada `DATABASE_URL`/`REDIS_URL` eksternal yang diatur, alih-alih diam-diam memulai database di dalam container). |
 | `REDIS_MAXMEMORY` | `512mb` | Batas memori untuk Redis tertanam (hanya embedded mode). Turunkan pada host dengan memori terbatas seperti Raspberry Pi. |
@@ -96,9 +96,9 @@ Upgrade dari 1.x: letakkan `snapotter.db` lama Anda di `/data/snapotter.db` dala
 
 Catatan telemetri: embedded mode mewarisi default analytics dari image seperti konfigurasi lainnya. Image yang dipublikasikan dikirim dengan analytics aktif; untuk menonaktifkannya, bangun dengan `--build-arg SNAPOTTER_ANALYTICS=off`, atur `SNAPOTTER_ANALYTICS_DEFAULT=off` sebelum boot pertama, atau gunakan opt-out admin di dalam aplikasi.
 
-### Processing limits {#processing-limits}
+### Batas pemrosesan {#processing-limits}
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (tanpa batas) | Ukuran file maksimum per unggahan dalam megabyte. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
 | `MAX_BATCH_SIZE` | `0` (tanpa batas) | Jumlah file maksimum dalam satu permintaan batch. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
@@ -153,7 +153,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 
 Variabel ini dibaca oleh Python sidecar. Atur di environment container (atau di `.env` untuk file Compose yang dipublikasikan) lalu restart.
 
-| Variable | Default | Deskripsi |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `SNAPOTTER_GPU` | (kosong) | Atur ke `0`, `false`, atau `no` agar semua alat AI tetap berjalan di CPU meskipun ada GPU. Nilai lain, atau dibiarkan kosong, membuat SnapOtter memakai GPU yang terdeteksi. Pakai ini saat GPU kecil kehabisan memori di tengah pekerjaan, atau saat masalah driver membuat proses GPU gagal. Pengaruhnya lebih mungkin terasa di instalasi native dan LXC, yang kini memakai GPU bila pip cuDNN wheel tersedia. Proses di CPU lebih lambat, dan `MAX_CPU_UPSCALE_MP` berlaku untuk upscaling. |
 | `SD15_INPAINT_DIR` | `$MODELS_PATH/sd15-inpainting` | Folder berisi model inpainting Stable Diffusion 1.5 (layout diffusers) yang dipakai Hapus Objek dalam mode kualitas tinggi. Feature bundle `inpaint-hq` menaruhnya di sini, jadi ubah hanya jika Anda menyimpan model di tempat lain. `MODELS_PATH` diatur oleh SnapOtter ke `ai/models` di dalam direktori data. |
@@ -171,7 +171,7 @@ Server kecil, seperti NAS atau mini PC, dapat menyerahkan inferensi AI ke mesin 
 
 Atur variabel ini di server SnapOtter yang mengirim job ke worker:
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `AI_REMOTE_URL` | (kosong) | Alamat worker AI, misalnya `http://gpu-box.lan:13590`. Kosong menjalankan semua alat AI di server ini. Hanya URL http dan https tanpa kredensial, query string, atau fragmen yang diterima. Alat AI yang bundle-nya terpasang di worker tampil sebagai terpasang di sini, sehingga bundle tidak perlu dipasang juga di server ini. |
 | `AI_REMOTE_TOKEN` | (kosong) | Rahasia bersama yang dikirim ke worker bersama setiap permintaan. Wajib bila `AI_REMOTE_URL` mengarah ke alamat selain alamat loopback. Gunakan nilai yang sama dengan worker, misalnya dari `openssl rand -hex 32`. Juga diterima sebagai `AI_REMOTE_TOKEN_FILE` untuk secret Docker dan Kubernetes. |
@@ -180,7 +180,7 @@ Atur variabel ini di server SnapOtter yang mengirim job ke worker:
 
 Atur variabel ini di worker:
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `SNAPOTTER_ROLE` | (kosong) | Atur ke `ai-worker` untuk memulai container sebagai worker AI, bukan aplikasi SnapOtter. Worker melewati penyiapan database, tetap menerapkan `PUID` dan `PGID`, menyiapkan lingkungan AI, lalu memulai server worker. Nilai lain apa pun menghentikan container dengan galat. |
 | `AI_REMOTE_TOKEN` | (kosong) | Rahasia bersama yang sama seperti di server SnapOtter. Worker menolak mulai tanpanya, karena ia mendengarkan di semua antarmuka jaringan. |
@@ -206,11 +206,11 @@ Worker menggunakan HTTP tanpa enkripsi. Simpan di jaringan tepercaya atau VPN, a
 
 **Wake-on-LAN.** Worker yang tidur di antara job dapat dibangunkan oleh permintaan pertama. Aktifkan Wake-on-LAN di firmware dan sistem operasi worker, lalu biarkan router atau utilitas kecil mengirim magic packet saat ada lalu lintas ke alamat worker. SnapOtter menunggu jawaban worker hingga `AI_REMOTE_CONNECT_TIMEOUT_MS`. Naikkan nilainya bila mesin Anda butuh waktu lebih lama untuk bangun, dan biarkan `AI_REMOTE_FALLBACK` tetap `local` bila job harus tetap berjalan saat worker tidur atau mati.
 
-### Engines {#engines}
+### Mesin {#engines}
 
 SnapOtter mencari setiap binary pemrosesan di `$PATH` di dalam container, jadi variabel ini tetap kosong kecuali Anda me-mount build milik Anda sendiri.
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `FFMPEG_PATH` | (kosong) | Path ke binary `ffmpeg` di balik tool video dan audio. |
 | `FFPROBE_PATH` | (kosong) | Path ke `ffprobe`, yang membaca file media sebelum diproses. Arahkan ke build yang sama dengan `FFMPEG_PATH`. |
@@ -229,24 +229,24 @@ SnapOtter mencari setiap binary pemrosesan di `$PATH` di dalam container, jadi v
 
 File Compose yang dipublikasikan meneruskan semuanya dari `.env`, jadi mengaturnya di sana sudah cukup.
 
-### Cleanup {#cleanup}
+### Pembersihan {#cleanup}
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `FILE_MAX_AGE_HOURS` | `72` | Berapa lama hasil pemrosesan yang belum disimpan (unggahan mentah dan output tool) disimpan sebelum dihapus otomatis. File yang Anda simpan secara eksplisit ke library Files tidak terpengaruh dan bertahan sampai Anda menghapusnya. |
 | `CLEANUP_INTERVAL_MINUTES` | `60` | Seberapa sering job pembersihan berjalan. |
 | `JOBS_RETENTION_DAYS` | `30` | Jumlah hari catatan job yang selesai (completed, failed, atau canceled) disimpan sebelum penyapuan retensi, yang berjalan setiap 6 jam, menghapusnya. Admin dapat menimpanya di Settings > System. Pengguna dan tim dengan legal hold tetap menyimpannya. Atur ke 0 untuk menyimpannya selamanya. |
 | `AUDIT_RETENTION_DAYS` | `0` (selamanya) | Jumlah hari entri audit log disimpan. Aturan override dan legal hold sama. Tidak ada yang dihapus selama audit logging tahan manipulasi aktif. Atur ke 0 untuk menyimpannya selamanya. |
 
-### Enterprise license {#enterprise-license}
+### Lisensi Enterprise {#enterprise-license}
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `SNAPOTTER_LICENSE_KEY` | (kosong) | License key yang membuka fitur enterprise, seperti SAML, SCIM, dan penyimpanan S3. Dibaca saat startup, jadi restart setelah mengubahnya. Key yang tidak valid atau kedaluwarsa mencatat peringatan dan server berjalan tanpa fitur tersebut. Di container Anda dapat me-mount-nya, lewat `SNAPOTTER_LICENSE_KEY_FILE` (lihat [Docker secrets](/id/guide/security#docker-secrets)). |
 
-### Appearance {#appearance}
+### Tampilan {#appearance}
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `DEFAULT_THEME` | `light` | Tema default untuk sesi baru. `light`, `dark`, atau `system`. |
 | `DEFAULT_LOCALE` | `en` | Bahasa antarmuka default. |
@@ -254,14 +254,14 @@ File Compose yang dipublikasikan meneruskan semuanya dari `.env`, jadi mengaturn
 | `DISABLED_TOOLS` | (kosong) | ID alat yang dipisahkan koma untuk disembunyikan saat boot pertama, misalnya `resize,crop,convert`. Hanya menetapkan nilai Pengaturan > Alat saat boot pertama, jadi perubahan Administrator di kemudian hari tetap menang; kosong tidak menonaktifkan apa pun. ID yang tidak dikenal diabaikan dengan peringatan saat startup. Menonaktifkan alat dasar juga menonaktifkan preset konversi dan kompresinya. |
 | `DISABLE_AI_TOOLS` | `false` | Atur ke `true` untuk menyembunyikan setiap alat AI dari kisi dan pencarian, menolak rute API-nya, dan melewatinya di pipeline serta eksekusi batch. Dibaca saat startup, jadi mulai ulang setelah mengubahnya. Pengaturan > Fitur AI berhenti menawarkan pemasangan selama aktif; administrator tidak dapat menimpanya dari Pengaturan > Alat. |
 
-### Docker permissions {#docker-permissions}
+### Izin Docker {#docker-permissions}
 
-| Variable | Default | Description |
+| Variabel | Default | Deskripsi |
 |---|---|---|
 | `PUID` | `999` | Jalankan proses container sebagai UID ini. Atur agar sesuai dengan user host Anda untuk bind mount (`id -u`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). Jika ID tidak dapat diterapkan, container berhenti dengan error alih-alih dimulai sebagai 999. |
 | `PGID` | `999` | Jalankan proses container sebagai GID ini. Atur agar sesuai dengan grup host Anda untuk bind mount (`id -g`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). Jika ID tidak dapat diterapkan, container berhenti dengan error alih-alih dimulai sebagai 999. |
 
-## Docker example {#docker-example}
+## Contoh Docker {#docker-example}
 
 ```yaml
 services:
@@ -322,7 +322,7 @@ volumes:
   SnapOtter-redisdata:
 ```
 
-## Volumes {#volumes}
+## Volume {#volumes}
 
 Stack Docker Compose memakai empat volume:
 

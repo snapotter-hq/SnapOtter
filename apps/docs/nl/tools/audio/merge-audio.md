@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 883702b2df37
 ---
 
-# Merge Audio {#merge-audio}
+# Audio samenvoegen {#merge-audio}
 
 Combineer twee of meer audiobestanden tot één enkel sequentieel spoor, aaneengeschakeld in de volgorde waarin ze worden geüpload.
 

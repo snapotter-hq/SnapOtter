@@ -2,32 +2,32 @@
 description: "Eine Reihe von Bildern in ein Diashow-Video, ein animiertes GIF oder ein animiertes WebP verwandeln."
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: 0cf641ec86be
+i18n_output_hash: fcc90e3adabe
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# Bilder zu Video {#images-to-video}
 
 Eine Reihe von Bildern in ein Diashow-Video mit konfigurierbarer Anzeigedauer pro Bild, Auflösung und Bildrate verwandeln, oder in ein animiertes GIF oder WebP mit fester Zeit pro Frame und Anzahl der Wiederholungen.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 Nimmt Multipart-Formulardaten mit zwei oder mehr Bilddateien und einem JSON-Feld `settings` entgegen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | Ausgabeformat: `mp4`, `gif`, `webp` |
-| secondsPerImage | number | No | `2` | Nur MP4. Anzeigedauer pro Bild in Sekunden (0.5-10) |
-| resolution | string | No | `"720p"` | Nur MP4. Ausgabeauflösung: `1080p`, `720p`, `square` |
-| fps | integer | No | `30` | Nur MP4. Ausgabe-Bildrate (10-60) |
-| frameDelayMs | integer | No | `500` | Nur GIF und WebP. Zeit, die jedes Bild angezeigt wird, in Millisekunden (20-10000) |
-| loop | integer | No | `0` | Nur GIF und WebP. Wie oft die Animation abgespielt wird; `0` wiederholt endlos (0-100) |
+| outputFormat | string | Nein | `"mp4"` | Ausgabeformat: `mp4`, `gif`, `webp` |
+| secondsPerImage | number | Nein | `2` | Nur MP4. Anzeigedauer pro Bild in Sekunden (0.5-10) |
+| resolution | string | Nein | `"720p"` | Nur MP4. Ausgabeauflösung: `1080p`, `720p`, `square` |
+| fps | integer | Nein | `30` | Nur MP4. Ausgabe-Bildrate (10-60) |
+| frameDelayMs | integer | Nein | `500` | Nur GIF und WebP. Zeit, die jedes Bild angezeigt wird, in Millisekunden (20-10000) |
+| loop | integer | Nein | `0` | Nur GIF und WebP. Wie oft die Animation abgespielt wird; `0` wiederholt endlos (0-100) |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Akzeptiert 2-60 Bilddateien pro Anfrage. Die Bilder erscheinen im Video in der Reihenfolge des Uploads.
 - Bei MP4 werden Bilder skaliert und aufgefüllt, um in die Zielauflösung zu passen, wobei das Seitenverhältnis erhalten bleibt.

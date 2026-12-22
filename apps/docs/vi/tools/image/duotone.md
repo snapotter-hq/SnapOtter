@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 2f48047c757c
 ---
 
-# Duotone {#duotone}
+# Hai tông màu {#duotone}
 
 Áp dụng hiệu ứng duotone hai màu cho một ảnh. Ảnh được chuyển sang thang xám, rồi ánh xạ thành một dải chuyển sắc giữa màu vùng tối (tông tối) và màu vùng sáng (tông sáng).
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/duotone`
 

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: a49177d5fc06
 ---
 
-# Markdown to HTML {#markdown-to-html}
+# Markdown'dan HTML'e {#markdown-to-html}
 
 Bir Markdown dosyasını bağımsız bir HTML sayfasına dönüştürün. Kaynakta başvurulan uzak görüntüler çıktıda olduğu gibi bırakılır.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-html`
 
 Bir Markdown dosyası içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
 Bu aracın yapılandırılabilir parametresi yoktur. Bir Markdown dosyası yükleyin ve HTML'e dönüştürülecektir.
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
   -F "file=@notes.md"
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - Kabul edilen giriş formatları: `.md`, `.markdown`.
 - Bu, sonucu doğrudan döndüren hızlı (senkron) bir araçtır.

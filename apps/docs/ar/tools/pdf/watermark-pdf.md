@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: b5110c878e2d
 ---
 
-# Watermark PDF {#watermark-pdf}
+# علامة مائية PDF {#watermark-pdf}
 
 اختم علامة مائية نصية على كل صفحة في ملف PDF مع إمكانية تهيئة الموضع والحجم والشفافية والتدوير.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF وحقل `settings` بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | نص العلامة المائية (من 1 إلى 200 حرف) |
-| position | string | No | `"c"` | الموضع على الصفحة: `tl` أو `tc` أو `tr` أو `l` أو `c` أو `r` أو `bl` أو `bc` أو `br` |
-| fontSize | integer | No | `48` | حجم الخط بالنقاط (من 6 إلى 72) |
-| opacity | number | No | `0.3` | شفافية العلامة المائية (من 0.05 إلى 1) |
-| rotation | number | No | `45` | زاوية التدوير بالدرجات (من -180 إلى 180) |
+| text | string | نعم | - | نص العلامة المائية (من 1 إلى 200 حرف) |
+| position | string | لا | `"c"` | الموضع على الصفحة: `tl` أو `tc` أو `tr` أو `l` أو `c` أو `r` أو `bl` أو `bc` أو `br` |
+| fontSize | integer | لا | `48` | حجم الخط بالنقاط (من 6 إلى 72) |
+| opacity | number | لا | `0.3` | شفافية العلامة المائية (من 0.05 إلى 1) |
+| rotation | number | لا | `45` | زاوية التدوير بالدرجات (من -180 إلى 180) |
 
-### Position Values {#position-values}
+### قيم الموضع {#position-values}
 
 - `tl` أعلى اليسار، `tc` أعلى الوسط، `tr` أعلى اليمين
 - `l` وسط اليسار، `c` الوسط، `r` وسط اليمين
 - `bl` أسفل اليسار، `bc` أسفل الوسط، `br` أسفل اليمين
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - تُعرض العلامة المائية كطبقة نصية فوق كل صفحة.
 - يُطبَّق نص العلامة المائية نفسه وموضعها ونمطها بشكل موحّد على جميع الصفحات.

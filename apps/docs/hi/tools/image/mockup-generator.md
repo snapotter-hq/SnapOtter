@@ -2,38 +2,38 @@
 description: "पर्सपेक्टिव वार्प के साथ किसी डिज़ाइन को फ़ोन, लैपटॉप, पोस्टर, मग या टी-शर्ट टेम्पलेट पर, या अपनी टेम्पलेट इमेज पर रखें।"
 i18n_source_hash: fd56c74fd8d0
 i18n_provenance: machine
-i18n_output_hash: 8d692a25b44d
+i18n_output_hash: 22d81b699e01
 i18n_hash_version: 2
 ---
 
-# Mockup Generator {#mockup-generator}
+# मॉकअप जनरेटर {#mockup-generator}
 
 किसी डिज़ाइन को प्रोडक्ट टेम्पलेट पर रखें। डिज़ाइन को पर्सपेक्टिव ट्रांसफ़ॉर्म के साथ टेम्पलेट की स्क्रीन या प्रिंट एरिया पर वार्प किया जाता है, फिर वैकल्पिक छाया और पृष्ठभूमि के साथ संयोजित किया जाता है। बिल्ट-इन टेम्पलेट में फ़ोन, टैबलेट, लैपटॉप, एक मॉनिटर, पोस्टर, एक मग और एक टी-शर्ट शामिल हैं। कस्टम मोड आपकी अपनी टेम्पलेट इमेज और प्रिंट एरिया के चारों कोने लेता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/mockup-generator`
 
 एक इमेज फ़ाइल (डिज़ाइन) और JSON `settings` फ़ील्ड के साथ multipart फ़ॉर्म डेटा स्वीकार करता है। कस्टम मोड में दो इमेज फ़ाइलें भेजें: पहले डिज़ाइन, फिर आपकी टेम्पलेट इमेज।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|-----------|-----------|-----------|-----------|
-| template | string | No | `"iphone"` | बिल्ट-इन टेम्पलेट आईडी, या `"custom"` |
-| customCorners | array | No | 10% इनसेट आयत | चार `{x, y}` बिंदु, प्रत्येक 0-1, टेम्पलेट इमेज के अंशों के रूप में, ऊपर-बाएँ से घड़ी की दिशा में। केवल कस्टम मोड में |
-| fit | string | No | `"cover"` | डिज़ाइन प्रिंट एरिया को कैसे भरता है: `cover`, `contain` या `stretch` |
-| backgroundType | string | No | `"transparent"` | `transparent`, `solid`, `linear-gradient` या `radial-gradient` |
-| backgroundColor | string | No | `"#f3f4f6"` | ठोस पृष्ठभूमि के लिए Hex रंग |
-| gradientStops | array | No | बैंगनी ग्रेडिएंट | दो या अधिक `{color, position}` स्टॉप (position 0-100) |
-| gradientAngle | number | No | `135` | रैखिक ग्रेडिएंट कोण (0-360) |
-| padding | integer | No | `0` | मॉकअप के चारों ओर पिक्सेल में जगह (0-256) |
-| shadowPreset | string | No | `"none"` | `none`, `subtle`, `medium` या `dramatic` |
-| outputFormat | string | No | `"png"` | `png`, `jpeg` या `webp` |
+| template | string | नहीं | `"iphone"` | बिल्ट-इन टेम्पलेट आईडी, या `"custom"` |
+| customCorners | array | नहीं | 10% इनसेट आयत | चार `{x, y}` बिंदु, प्रत्येक 0-1, टेम्पलेट इमेज के अंशों के रूप में, ऊपर-बाएँ से घड़ी की दिशा में। केवल कस्टम मोड में |
+| fit | string | नहीं | `"cover"` | डिज़ाइन प्रिंट एरिया को कैसे भरता है: `cover`, `contain` या `stretch` |
+| backgroundType | string | नहीं | `"transparent"` | `transparent`, `solid`, `linear-gradient` या `radial-gradient` |
+| backgroundColor | string | नहीं | `"#f3f4f6"` | ठोस पृष्ठभूमि के लिए Hex रंग |
+| gradientStops | array | नहीं | बैंगनी ग्रेडिएंट | दो या अधिक `{color, position}` स्टॉप (position 0-100) |
+| gradientAngle | number | नहीं | `135` | रैखिक ग्रेडिएंट कोण (0-360) |
+| padding | integer | नहीं | `0` | मॉकअप के चारों ओर पिक्सेल में जगह (0-256) |
+| shadowPreset | string | नहीं | `"none"` | `none`, `subtle`, `medium` या `dramatic` |
+| outputFormat | string | नहीं | `"png"` | `png`, `jpeg` या `webp` |
 
-बिल्ट-इन टेम्पलेट आईडी: `iphone`, `iphone-dark`, `ipad`, `ipad-dark`, `macbook`, `macbook-dark`, `phone-tilted`, `monitor`, `poster-frame`, `poster-angled`, `mug`, `tshirt`.
+बिल्ट-इन टेम्पलेट आईडी: `iphone`, `iphone-dark`, `ipad`, `ipad-dark`, `macbook`, `macbook-dark`, `phone-tilted`, `monitor`, `poster-frame`, `poster-angled`, `mug`, `tshirt`।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
   -F 'settings={"template": "custom", "customCorners": [{"x":0.2,"y":0.25},{"x":0.78,"y":0.22},{"x":0.8,"y":0.7},{"x":0.19,"y":0.72}]}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `designCorners` पैडिंग और छाया लागू होने के बाद, आउटपुट में डिज़ाइन के चारों कोनों की पिक्सेल स्थिति देता है (ऊपर-बाएँ, ऊपर-दाएँ, नीचे-दाएँ, नीचे-बाएँ)।
 - चारों कस्टम कोने उसी क्रम में उत्तल आकार बनाने चाहिए। बो-टाई या अवतल आकार को 400 के साथ अस्वीकार कर दिया जाता है।

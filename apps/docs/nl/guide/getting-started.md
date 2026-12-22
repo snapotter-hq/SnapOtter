@@ -2,7 +2,7 @@
 description: "Installeer SnapOtter met Docker in één opdracht, log in en open uw eerste tool. Behandelt GPU-versnelling, kleine machines, Docker Compose en bouwen vanaf de broncode."
 i18n_source_hash: 64abe2ea3000
 i18n_provenance: human
-i18n_output_hash: 9a230afe4dc1
+i18n_output_hash: 05e8a57f2b25
 i18n_hash_version: 2
 ---
 
@@ -201,7 +201,7 @@ Stel [`AUTH_ENABLED=true`](/nl/guide/configuration#env-auth-enabled) in (of `fal
 
 De interface is beschikbaar in 21 talen, inclusief ondersteuning van rechts naar links voor Arabisch. Elke gebruiker kiest een taal in de instellingen, via de globuskiezer in de voettekst of op de inlogpagina. Beheerders stellen de standaard voor de hele instantie in onder Instellingen → Systeem. De vertaalgids somt alle ondersteunde talen op.
 
-### Platforms {#platforms}
+### Platformen {#platforms}
 
 De app-image draait native op x86-64 en arm64: Intel- en AMD-servers, Apple Silicon-Macs en 64-bits ARM-hosts. 32-bits ARM (armv7) wordt niet ondersteund. Controleer de hardwarevereisten in de implementatiegids voordat u een machine kiest.
 

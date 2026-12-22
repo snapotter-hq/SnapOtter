@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 2eedea784657
 ---
 
-# PDF to Image {#pdf-to-image}
+# PDFから画像 {#pdf-to-image}
 
 PDF のページを高品質なラスター画像に変換します。ページ選択、複数の出力形式、DPI 制御、カラーモードに対応しています。変換前に PDF を確認するための info および preview サブルートも含みます。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-image`
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"png"` | 出力形式: `png`、`jpg`、`webp`、`avif`、`tiff`、`gif`、`heic`、`heif`、`jxl` |
-| dpi | number | No | 150 | レンダリング解像度（36〜2400）。DPI が高いほど大きく詳細な画像になります。 |
-| quality | number | No | 85 | 非可逆形式の出力品質（1〜100） |
-| colorMode | string | No | `"color"` | カラーモード: `color`、`grayscale`、`bw`（白黒しきい値） |
-| pages | string | No | `"all"` | ページ選択: `all`、単一ページ（`3`）、範囲（`1-5`）、またはカンマ区切り（`1,3,5-8`） |
+| format | string | いいえ | `"png"` | 出力形式: `png`、`jpg`、`webp`、`avif`、`tiff`、`gif`、`heic`、`heif`、`jxl` |
+| dpi | number | いいえ | 150 | レンダリング解像度（36〜2400）。DPI が高いほど大きく詳細な画像になります。 |
+| quality | number | いいえ | 85 | 非可逆形式の出力品質（1〜100） |
+| colorMode | string | いいえ | `"color"` | カラーモード: `color`、`grayscale`、`bw`（白黒しきい値） |
+| pages | string | いいえ | `"all"` | ページ選択: `all`、単一ページ（`3`）、範囲（`1-5`）、またはカンマ区切り（`1,3,5-8`） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
   -F 'settings={"format":"png","dpi":300,"pages":"1-3","colorMode":"color"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -61,20 +61,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## Info サブルート {#info-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/info`
 
 ページをレンダリングせずに PDF のページ数を返します。
 
-### Info Request {#info-request}
+### Info リクエスト {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
   -F "file=@document.pdf"
 ```
 
-### Info Response {#info-response}
+### Info レスポンス {#info-response}
 
 ```json
 {
@@ -82,20 +82,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
 }
 ```
 
-## Preview Sub-Route {#preview-sub-route}
+## プレビューのサブルート {#preview-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/preview`
 
 すべてのページの低解像度 JPEG サムネイルを base64 データ URL として返します。ページ選択 UI の構築に便利です。
 
-### Preview Request {#preview-request}
+### プレビューのリクエスト {#preview-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
   -F "file=@document.pdf"
 ```
 
-### Preview Response {#preview-response}
+### プレビューのレスポンス {#preview-response}
 
 ```json
 {
@@ -117,7 +117,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - PDF レンダリングには MuPDF を使用し、正しいフォントレンダリングとベクターグラフィックを備えた高精度な出力を提供します。
 - パスワード保護された PDF はサポートされておらず、400 エラーを返します。

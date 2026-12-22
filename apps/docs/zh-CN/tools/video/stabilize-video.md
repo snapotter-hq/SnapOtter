@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 546a198fbb78
 ---
 
-# Stabilize Video {#stabilize-video}
+# 视频防抖 {#stabilize-video}
 
 使用 FFmpeg 的双通道 vidstab 稳定处理来减少手持拍摄画面中的抖动。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/video/stabilize-video`
 
 接受包含视频文件和 JSON `settings` 字段的 multipart 表单数据。这是一个异步端点：它会立即返回 `202 Accepted`，进度通过 SSE 在 `GET /api/v1/jobs/{jobId}/progress` 处流式传输。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| smoothing | integer | No | `15` | 平滑窗口大小，单位为帧（5-60）。数值越高，运动越平滑 |
+| smoothing | integer | 否 | `15` | 平滑窗口大小，单位为帧（5-60）。数值越高，运动越平滑 |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
   -F 'settings={"smoothing": 30}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/stabilize-video \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 稳定处理是双通道过程：第一通道分析画面运动，第二通道应用校正。这大约需要单通道工具两倍的时间。
 - 更高的平滑值可去除更多抖动，但可能在边缘引入轻微的缩放裁切。

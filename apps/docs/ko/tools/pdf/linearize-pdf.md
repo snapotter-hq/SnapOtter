@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 75591ae85017
 ---
 
-# Web-Optimize PDF {#web-optimize-pdf}
+# 웹 최적화 PDF {#web-optimize-pdf}
 
 PDF를 선형화하여 전체 파일을 기다리지 않고도 웹 브라우저에서 점진적으로 다운로드하고 표시할 수 있게 합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 PDF 파일이 포함된 multipart form data를 받습니다. `settings` 필드는 필요하지 않습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 설정 매개변수가 없습니다. PDF 파일을 직접 업로드하세요.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 선형화는 PDF의 내부 구조를 재배치하여 전체 파일이 다운로드되기 전에 첫 페이지가 렌더링될 수 있게 합니다.
 - 추가된 선형화 데이터로 인해 출력 파일이 입력보다 약간 커질 수 있습니다.

@@ -3,7 +3,7 @@ title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
 i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: 6bb05a4a668a
+i18n_output_hash: 6078e63bc0c7
 i18n_hash_version: 2
 ---
 
@@ -19,7 +19,7 @@ Setiap respons error JSON memiliki bentuk yang sama:
 }
 ```
 
-| Field | Selalu ada | Arti |
+| Bidang | Selalu ada | Arti |
 |-------|----------------|---------|
 | `error` | Ya | Pesan yang mudah dibaca manusia. Aman ditampilkan kepada pengguna. Jangan di-parse. |
 | `code` | Ya | Kode yang stabil dan dapat dibaca mesin. Gunakan ini untuk percabangan logika. |

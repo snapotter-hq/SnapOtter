@@ -2,7 +2,7 @@
 description: "Supprimez automatiquement les filigranes texte des images, à partir de zones fixes enregistrées dans un préréglage ou en détectant le texte par OCR, puis comblez le vide avec l'inpainting LaMa."
 i18n_source_hash: 3d32ce063caa
 i18n_provenance: human
-i18n_output_hash: efc27f4579b4
+i18n_output_hash: 5737c2e4c054
 i18n_hash_version: 2
 ---
 
@@ -15,7 +15,7 @@ Deux façons d'indiquer où se trouve le filigrane, qui peuvent se combiner :
 - **Zones fixes.** Un rectangle exprimé en fractions de l'image, par exemple le coin inférieur droit. La même zone s'adapte à toutes les tailles de photo, donc un seul préréglage enregistré convient à un fournisseur dont le filigrane est toujours au même endroit.
 - **Détection.** L'OCR repère le texte et seul ce texte est effacé. Quand des zones sont définies, la détection reste à l'intérieur, ce qui l'éloigne des étiquettes produit situées ailleurs dans l'image.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/remove-text-watermark`
 
@@ -23,7 +23,7 @@ Deux façons d'indiquer où se trouve le filigrane, qui peuvent se combiner :
 
 **Bundle de modèle :** `object-eraser-colorize` (1-2 Go), requis. Les détecteurs `balanced` et `best` ont aussi besoin du pack `ocr`. Le détecteur `fast` utilise le Tesseract fourni dans l'image.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ Deux façons d'indiquer où se trouve le filigrane, qui peuvent se combiner :
 | outputFormat | string | Non | `"png"` | `png`, `jpeg`, `webp` ou `avif` |
 | quality | integer | Non | `95` | Qualité de sortie pour `jpeg`, `webp` et `avif` (1-100). Le PNG est toujours sans perte |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 Un filigrane fixe dans le coin inférieur droit de chaque photo :
 
@@ -55,9 +55,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
   -F 'settings={"detect":true,"sensitivity":70,"regions":[{"x":0,"y":0.8,"width":1,"height":0.2}]}'
 ```
 
-## Response {#response}
+## Réponse {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Réponse initiale (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
 }
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Résultat final (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -85,7 +85,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
 
 Sur la page de l'outil, **Préréglages** enregistre les zones et tous les autres paramètres sous un nom. Comme les zones sont des fractions de l'image, un préréglage créé sur une photo convient à n'importe quelle autre taille. Ajoutez plusieurs fichiers pour les traiter en lot, ou appelez le point de terminaison une fois par fichier depuis un workflow tel que n8n.
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Nécessite le bundle de fonctionnalités **object-eraser-colorize**. Renvoie `409` avec le code `FEATURE_NOT_INSTALLED` s'il n'est pas installé. `balanced` et `best` renvoient `503` lorsque le pack OCR est absent.
 - Quand la détection ne trouve aucun texte, l'image est renvoyée inchangée avec un `warning` dans le résultat.

@@ -9,7 +9,7 @@ i18n_output_hash: 34b5b27685ee
 
 Converteer geanimeerde GIF-bestanden naar WebP en omgekeerd, met behoud van alle frames en de animatietiming. WebP-animaties zijn doorgaans 25-35% kleiner dan gelijkwaardige GIF's.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/gif-webp`
 

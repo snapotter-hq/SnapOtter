@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: f2ca0626bf35
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF إلى نص {#pdf-to-text}
 
 استخرج كل النص العادي القابل للقراءة من مستند PDF إلى ملف نصّي.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 ليس لهذه الأداة أي معاملات قابلة للتهيئة. ارفع ملف PDF وسيُستخرج محتواه النصّي.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - صيغة الإدخال المقبولة: `.pdf`.
 - هذه أداة سريعة (متزامنة) تُعيد النتيجة مباشرة.

@@ -2,7 +2,7 @@
 description: "Codifica texto en Base64 o decodifica Base64 a texto."
 i18n_source_hash: 0e26f17348d3
 i18n_provenance: machine
-i18n_output_hash: f7a051f87369
+i18n_output_hash: 61685905ceb7
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ Pega texto para obtener Base64, o pega Base64 para recuperar el texto, y luego c
 
 Para convertir una imagen a Base64, usa en su lugar [Image to Base64](/es/tools/image/image-to-base64).
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/files/base64`
 

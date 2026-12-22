@@ -2,7 +2,7 @@
 description: "Hapus watermark teks dari gambar secara otomatis, dari area tetap yang disimpan sebagai preset atau dengan mendeteksi teks memakai OCR, lalu isi celahnya dengan inpainting LaMa."
 i18n_source_hash: 3d32ce063caa
 i18n_provenance: human
-i18n_output_hash: cc80a95f3ff3
+i18n_output_hash: 5d71925a94a6
 i18n_hash_version: 2
 ---
 
@@ -15,7 +15,7 @@ Ada dua cara untuk menunjukkan letak watermark, dan keduanya bisa digabung:
 - **Area tetap.** Persegi panjang yang dinyatakan sebagai pecahan dari gambar, misalnya sudut kanan bawah. Area yang sama menyesuaikan ke semua ukuran foto, sehingga satu preset tersimpan cukup untuk pemasok yang watermark-nya selalu berada di tempat yang sama.
 - **Deteksi.** OCR menemukan teks dan hanya teks itu yang dihapus. Jika area ditentukan, deteksi tetap berada di dalamnya, sehingga label produk di bagian lain bingkai tidak tersentuh.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/remove-text-watermark`
 

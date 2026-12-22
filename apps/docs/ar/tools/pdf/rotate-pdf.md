@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 02e29f2aaa6d
 ---
 
-# Rotate PDF {#rotate-pdf}
+# تدوير PDF {#rotate-pdf}
 
 دوّر جميع الصفحات أو صفحات مختارة في ملف PDF بزاوية محدّدة.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/rotate-pdf`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF وحقل `settings` بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| angle | integer | No | `90` | زاوية التدوير: `90` أو `180` أو `270` |
-| range | string | No | `"1-z"` | نطاق الصفحات بصيغة qpdf، مثل `"1-5,8"` (`"1-z"` = جميع الصفحات) |
+| angle | integer | لا | `90` | زاوية التدوير: `90` أو `180` أو `270` |
+| range | string | لا | `"1-z"` | نطاق الصفحات بصيغة qpdf، مثل `"1-5,8"` (`"1-z"` = جميع الصفحات) |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
   -F 'settings={"angle": 90, "range": "1-3"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - التدوير في اتجاه عقارب الساعة.
 - تستخدم نطاقات الصفحات صيغة qpdf: `1-5` للصفحات من 1 إلى 5، و`z` للصفحة الأخيرة، والفواصل لدمج النطاقات.

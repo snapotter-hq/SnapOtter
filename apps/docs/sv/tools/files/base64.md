@@ -2,7 +2,7 @@
 description: "Koda text till Base64 eller avkoda Base64 tillbaka till text."
 i18n_source_hash: 0e26f17348d3
 i18n_provenance: machine
-i18n_output_hash: ca2f2d1cd688
+i18n_output_hash: 660c284ed5a6
 i18n_hash_version: 2
 ---
 
@@ -12,21 +12,21 @@ Klistra in text för att få Base64, eller klistra in Base64 för att få tillba
 
 Om du vill göra om en bild till Base64, använd [Bild till Base64](/sv/tools/image/image-to-base64) i stället.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/base64`
 
 Tar emot en JSON-kropp, inte multipart-formulärdata, och svarar med den konverterade texten i stället för en fil att ladda ner.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Name | Type | Default | Description |
+| Namn | Typ | Standard | Beskrivning |
 |------|------|---------|-------------|
 | `text` | string | (obligatorisk) | Text att koda, eller Base64 att avkoda. Upp till 1 000 000 tecken. |
 | `mode` | string | (obligatorisk) | `encode` eller `decode`. |
 | `urlSafe` | boolean | `false` | Vid kodning används det URL-säkra alfabetet (`-` och `_`) och utfyllnaden `=` utelämnas. Ignoreras vid avkodning. |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 Koda:
 
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
   -d '{"text": "SGVsbG8sIFdvcmxkIQ==", "mode": "decode"}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Text kodas som UTF-8, så bokstäver med accent, CJK och emoji överlever kodning och avkodning intakta.
 - Avkodning ignorerar blanksteg och radbrytningar, så Base64 som är radbrutet vid 76 kolumner (e-post, PEM-innehåll) avkodas som det klistrades in.

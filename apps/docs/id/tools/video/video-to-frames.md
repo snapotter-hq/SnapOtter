@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 9c215f505e55
 ---
 
-# Video to Frames {#video-to-frames}
+# Video ke Frame {#video-to-frames}
 
 Mengekstrak frame individual dari sebuah video dan mengunduhnya sebagai arsip ZIP berisi gambar PNG atau JPG.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 Menerima multipart form data dengan file video dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | Mode ekstraksi: `all`, `nth`, `timestamps` |
-| n | integer | No | `10` | Ekstrak setiap frame ke-N (2-1000). Hanya digunakan ketika mode adalah `"nth"` |
-| timestamps | string | No | `""` | Stempel waktu dalam detik yang dipisahkan koma. Diperlukan ketika mode adalah `"timestamps"` |
-| format | string | No | `"png"` | Format gambar untuk frame yang diekstrak: `png`, `jpg` |
+| mode | string | Tidak | `"all"` | Mode ekstraksi: `all`, `nth`, `timestamps` |
+| n | integer | Tidak | `10` | Ekstrak setiap frame ke-N (2-1000). Hanya digunakan ketika mode adalah `"nth"` |
+| timestamps | string | Tidak | `""` | Stempel waktu dalam detik yang dipisahkan koma. Diperlukan ketika mode adalah `"timestamps"` |
+| format | string | Tidak | `"png"` | Format gambar untuk frame yang diekstrak: `png`, `jpg` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Ekstrak setiap frame ke-30 sebagai JPG:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Mode `all` mengekstrak setiap frame dan dapat menghasilkan file ZIP yang sangat besar untuk video panjang. Gunakan mode `nth` atau `timestamps` untuk ekstraksi selektif.
 - PNG mempertahankan kualitas penuh tetapi menghasilkan file lebih besar. JPG lebih kecil tetapi lossy.

@@ -2,21 +2,21 @@
 description: "Speciale conversiepreset-endpoints gegenereerd uit de SnapOtter-toolcatalogus."
 i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: e6af4e3649b2
+i18n_output_hash: 6c603eca0b06
 i18n_hash_version: 2
 ---
 
-# Conversion Presets {#conversion-presets}
+# Conversiepresets {#conversion-presets}
 
 SnapOtter biedt naast de basisconvertertools 121 speciale conversiepreset-endpoints. Elke preset vergrendelt het uitvoerformaat en delegeert naar de bijbehorende basisverwerkingspijplijn, zodat het gedrag, de validatie en het uitvoercontract overeenkomen met de hieronder vermelde basistool.
 
-## API Endpoint Pattern {#api-endpoint-pattern}
+## Patroon van API-eindpunten {#api-endpoint-pattern}
 
 `POST /api/v1/tools/<section>/<presetId>`
 
 Stuur `multipart/form-data` met een `file`-deel en een optionele `settings` JSON-string. Presets volgen het antwoordcontract van de basistool. Snelle presets retourneren meestal `200` met een `downloadUrl`, maar kunnen `202` retourneren als ze het synchrone wachtvenster overschrijden. Videopresets en langlopende bestands-/documentpresets retourneren `202` en voortgangsstreams van `/api/v1/jobs/<jobId>/progress`. PDF-naar-afbeeldingpresets retourneren download-URL's per pagina plus een ZIP-URL.
 
-## Image Presets {#image-presets}
+## Afbeeldingspresets {#image-presets}
 
 | Preset-ID | Converteert | Route | Basistool | Geaccepteerde invoer | Optionele instellingen |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -62,7 +62,7 @@ Stuur `multipart/form-data` met een `file`-deel en een optionele `settings` JSON
 | `gif-to-pdf` | GIF naar PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
 | `eps-to-pdf` | EPS naar PDF | `/api/v1/tools/image/eps-to-pdf` | `image-to-pdf` | `.eps` | pageSize, orientation, margin, targetSize, collate |
 
-## Video Presets {#video-presets}
+## Videopresets {#video-presets}
 
 | Preset-ID | Converteert | Route | Basistool | Geaccepteerde invoer | Optionele instellingen |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -99,7 +99,7 @@ Stuur `multipart/form-data` met een `file`-deel en een optionele `settings` JSON
 | `ass-to-srt` | ASS naar SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | geen |
 | `srt-to-ass` | SRT naar ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | geen |
 
-## Audio Presets {#audio-presets}
+## Audiopresets {#audio-presets}
 
 | Preset-ID | Converteert | Route | Basistool | Geaccepteerde invoer | Optionele instellingen |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -144,7 +144,7 @@ Stuur `multipart/form-data` met een `file`-deel en een optionele `settings` JSON
 | `aiff-to-ogg` | AIFF naar OGG | `/api/v1/tools/audio/aiff-to-ogg` | `convert-audio` | `.aiff` | geen |
 | `aiff-to-m4a` | AIFF naar M4A | `/api/v1/tools/audio/aiff-to-m4a` | `convert-audio` | `.aiff` | geen |
 
-## PDF Presets {#pdf-presets}
+## PDF-presets {#pdf-presets}
 
 | Preset-ID | Converteert | Route | Basistool | Geaccepteerde invoer | Optionele instellingen |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -152,7 +152,7 @@ Stuur `multipart/form-data` met een `file`-deel en een optionele `settings` JSON
 | `pdf-to-png` | PDF naar PNG | `/api/v1/tools/pdf/pdf-to-png` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 | `pdf-to-tiff` | PDF naar TIFF | `/api/v1/tools/pdf/pdf-to-tiff` | `pdf-to-image` | `.pdf` | dpi, quality, colorMode, pages |
 
-## Files Presets {#files-presets}
+## Bestandspresets {#files-presets}
 
 | Preset-ID | Converteert | Route | Basistool | Geaccepteerde invoer | Optionele instellingen |
 |-----------|----------|-------|-----------|-----------------|-------------------|
@@ -162,7 +162,7 @@ Stuur `multipart/form-data` met een `file`-deel en een optionele `settings` JSON
 | `woff2-to-ttf` | WOFF2 naar TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | geen |
 | `ttf-to-woff2` | TTF naar WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | geen |
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Presets zijn eersteklas API-endpoints en zijn ook geldig in batchverzoeken waar hun basisroute batchverwerking ondersteunt.
 - Presets die videoconversie gebruiken, kunnen `202 Accepted` retourneren; maak verbinding met het SSE-endpoint voor taakvoortgang voordat je het resultaat downloadt.

@@ -2,15 +2,15 @@
 description: "Konversi audio antara format MP3, WAV, OGG, FLAC, dan M4A, atau ke ukuran file target."
 i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: bc4f6b2b4e27
+i18n_output_hash: 7ef0e3fdf92e
 i18n_hash_version: 2
 ---
 
-# Convert Audio {#convert-audio}
+# Konversi Audio {#convert-audio}
 
 Konversi file audio antara format umum termasuk MP3, WAV, OGG, FLAC, dan M4A, dengan bitrate dan laju sampel keluaran yang dapat diatur, atau kompres ke ukuran file target agar hasilnya muat dalam batas unggahan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/convert-audio`
 

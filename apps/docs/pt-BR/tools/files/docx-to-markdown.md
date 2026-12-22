@@ -2,7 +2,7 @@
 description: "Converta um documento Word em Markdown, com as imagens guardadas numa pasta media."
 i18n_source_hash: 5914acfdd8cd
 i18n_provenance: human
-i18n_output_hash: 015f1284c781
+i18n_output_hash: 061f8fafa1df
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 Transforme um documento Word (DOCX) em Markdown para guardar numa wiki, num site de documentação ou num repositório Git.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/files/docx-to-markdown`
 
 Aceita dados de formulário multipart com um arquivo `.docx`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 Esta ferramenta não tem parâmetros configuráveis. Envie um documento Word e receba Markdown.
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ Um documento sem imagens volta como um único arquivo `.md`. Um documento com im
 
 Títulos, listas, negrito, itálico, links, blocos de código e tabelas viram Markdown. A conversão roda no servidor no Pandoc.
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Formato de entrada aceito: `.docx`.
 - Um DOCX corrompido ou ilegível é recusado com `400` e o código `DOCUMENT_UNREADABLE` em vez de devolver um arquivo vazio.

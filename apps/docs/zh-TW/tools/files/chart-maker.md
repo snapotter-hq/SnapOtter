@@ -2,7 +2,7 @@
 description: "從 CSV 或 JSON 資料建立長條圖、折線圖或圓餅圖。"
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: 39e6c1335885
+i18n_output_hash: 2ab1b4633219
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 從 CSV 或 JSON 資料建立長條圖、折線圖或圓餅圖。回傳所繪製圖表的 PNG 影像。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 接受包含一個 CSV 或 JSON 檔案以及一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| kind | string | No | `"bar"` | 圖表類型：`bar`、`line`、`pie` |
-| title | string | No | - | 圖表標題（最多 120 個字元） |
-| width | integer | No | `960` | 圖表寬度（像素）（320-2048） |
-| height | integer | No | `540` | 圖表高度（像素）（240-1536） |
+| kind | string | 否 | `"bar"` | 圖表類型：`bar`、`line`、`pie` |
+| title | string | 否 | - | 圖表標題（最多 120 個字元） |
+| width | integer | 否 | `960` | 圖表寬度（像素）（320-2048） |
+| height | integer | 否 | `540` | 圖表高度（像素）（240-1536） |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 上傳 `.csv` 或 `.json` 檔案。資料格式會從檔案內容讀取，因此名為 `.json` 的 CSV 檔案仍會被解析。
 - 數值欄是列中超過一半含有數字的最右側欄。最右側的欄若含負值會被略過，因為圖表值不能為負。

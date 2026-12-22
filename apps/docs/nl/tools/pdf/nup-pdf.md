@@ -2,7 +2,7 @@
 description: "Rangschik meerdere PDF-pagina's per vel (2-up, 4-up, enz.)."
 i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: e0dd1bdd4e21
+i18n_output_hash: 9ab8fb60610b
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Rangschik meerdere pagina's per vel om papier te besparen bij het afdrukken, zoals 2-up- of 4-up-indelingen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/nup-pdf`
 
@@ -24,7 +24,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand en een JSON-veld `set
 | border | boolean | Nee | `true` | Tekent een kader rond elke pagina. Zet op `false` om af te drukken zonder de lijnen tussen pagina's |
 | margin | number | Nee | `0` | Ruimte rond elke gerangschikte pagina, in punten (0-72). `0` behoudt de standaardindeling |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
   -F 'settings={"perSheet": 4}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Pagina's worden in leesvolgorde gerangschikt (van links naar rechts, van boven naar beneden).
 - De uitvoerpaginagrootte komt overeen met het origineel; individuele pagina's worden verkleind om in het raster te passen.

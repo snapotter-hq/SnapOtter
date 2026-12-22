@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 4e4146e412ef
 ---
 
-# Video to Frames {#video-to-frames}
+# 動画をフレームに変換 {#video-to-frames}
 
 動画から個々のフレームを抽出し、PNG または JPG 画像の ZIP アーカイブとしてダウンロードします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | 抽出モード: `all`、`nth`、`timestamps` |
-| n | integer | No | `10` | N フレームごとに抽出します（2-1000）。mode が `"nth"` の場合にのみ使用されます |
-| timestamps | string | No | `""` | カンマ区切りのタイムスタンプ（秒単位）。mode が `"timestamps"` の場合に必須です |
-| format | string | No | `"png"` | 抽出するフレームの画像フォーマット: `png`、`jpg` |
+| mode | string | いいえ | `"all"` | 抽出モード: `all`、`nth`、`timestamps` |
+| n | integer | いいえ | `10` | N フレームごとに抽出します（2-1000）。mode が `"nth"` の場合にのみ使用されます |
+| timestamps | string | いいえ | `""` | カンマ区切りのタイムスタンプ（秒単位）。mode が `"timestamps"` の場合に必須です |
+| format | string | いいえ | `"png"` | 抽出するフレームの画像フォーマット: `png`、`jpg` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 30 フレームごとに JPG として抽出:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `all` モードはすべてのフレームを抽出し、長い動画では非常に大きな ZIP ファイルを生成する場合があります。選択的な抽出には `nth` または `timestamps` モードを使用してください。
 - PNG は完全な品質を保ちますが、ファイルは大きくなります。JPG は小さくなりますが非可逆です。

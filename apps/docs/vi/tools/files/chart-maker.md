@@ -2,30 +2,30 @@
 description: "Tạo biểu đồ cột, đường hoặc tròn từ dữ liệu CSV hoặc JSON."
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: 52ed0acbda02
+i18n_output_hash: 9d5a19d7598b
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# Tạo biểu đồ {#chart-maker}
 
 Tạo biểu đồ cột, đường hoặc tròn từ dữ liệu CSV hoặc JSON. Trả về một ảnh PNG của biểu đồ đã kết xuất.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 Nhận dữ liệu multipart form với một tệp CSV hoặc JSON và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| kind | string | No | `"bar"` | Loại biểu đồ: `bar`, `line`, `pie` |
-| title | string | No | - | Tiêu đề biểu đồ (tối đa 120 ký tự) |
-| width | integer | No | `960` | Chiều rộng biểu đồ tính bằng pixel (320-2048) |
-| height | integer | No | `540` | Chiều cao biểu đồ tính bằng pixel (240-1536) |
+| kind | string | Không | `"bar"` | Loại biểu đồ: `bar`, `line`, `pie` |
+| title | string | Không | - | Tiêu đề biểu đồ (tối đa 120 ký tự) |
+| width | integer | Không | `960` | Chiều rộng biểu đồ tính bằng pixel (320-2048) |
+| height | integer | Không | `540` | Chiều cao biểu đồ tính bằng pixel (240-1536) |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Tải lên tệp `.csv` hoặc `.json`. Định dạng dữ liệu được đọc từ nội dung tệp, nên tệp CSV có tên `.json` vẫn được xử lý.
 - Cột giá trị là cột ngoài cùng bên phải có số trong hơn một nửa số hàng. Cột ngoài cùng bên phải chứa giá trị âm sẽ bị bỏ qua, vì giá trị biểu đồ không thể âm.

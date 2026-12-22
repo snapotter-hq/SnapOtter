@@ -2,7 +2,7 @@
 description: "Atur atau periksa resolusi cetak (DPI) sebuah gambar."
 i18n_source_hash: 4c0dd13b499a
 i18n_provenance: machine
-i18n_output_hash: 67871a8b0ec7
+i18n_output_hash: cb2fd427edb6
 i18n_hash_version: 2
 ---
 
@@ -10,20 +10,20 @@ i18n_hash_version: 2
 
 Atur resolusi cetak yang tersimpan di dalam gambar, atau resampel pikselnya agar ukuran fisiknya tetap sama pada resolusi baru. Respons juga melaporkan densitas yang dimiliki file sebelum perubahan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/image-dpi`
 
 Menerima multipart form data dengan file gambar dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| dpi | integer | No | `300` | Resolusi cetak dalam dot per inci (1-2400) |
-| mode | string | No | `"metadataOnly"` | `metadataOnly` hanya mengubah tag; `resample` menskalakan piksel agar ukuran cetak tetap sama |
+| dpi | integer | Tidak | `300` | Resolusi cetak dalam dot per inci (1-2400) |
+| mode | string | Tidak | `"metadataOnly"` | `metadataOnly` hanya mengubah tag; `resample` menskalakan piksel agar ukuran cetak tetap sama |
 
-### Modes {#modes}
+### Mode {#modes}
 
 - `metadataOnly` menulis tag densitas baru dan tidak menyentuh piksel apa pun. Ukuran cetak berubah, jumlah piksel tidak.
 - `resample` menskalakan piksel untuk mempertahankan ukuran fisik pada resolusi baru. Jika input tidak memiliki densitas, tidak ada ukuran fisik untuk dipertahankan, sehingga alat ini menulis tag tanpa melakukan resampling.
@@ -36,7 +36,7 @@ TIFF multi-halaman mempertahankan setiap halaman dalam mode `metadataOnly`. `res
 
 APNG beranimasi ditolak karena mengubah densitasnya akan meratakan animasi menjadi satu frame. Konversikan dulu ke PNG statis.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Atur tag ke 300 DPI tanpa menyentuh piksel:
 
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-dpi \
   -F 'settings={"dpi": 300, "mode": "metadataOnly"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -68,7 +68,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-dpi \
 - `inputDpi` bernilai `null` ketika input tidak membawa densitas.
 - `resampled` bernilai `true` hanya ketika `mode` adalah `resample` dan piksel diskalakan.
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - `metadataOnly` adalah default yang aman: tidak pernah mengubah piksel dan tidak pernah mengompres ulang gambar.
 - Resampling juga mematuhi batas 16,383 piksel per sisi dan batas piksel output, dan gagal dengan `RESULT_TOO_LARGE` ketika gambar hasil penskalaan akan melewati salah satunya.

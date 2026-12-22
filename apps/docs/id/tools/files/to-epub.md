@@ -9,7 +9,7 @@ i18n_output_hash: fa7e6db41fb7
 
 Konversi dokumen Word, Markdown, HTML, atau berkas teks biasa menjadi format e-book EPUB.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/to-epub`
 

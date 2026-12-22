@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 650faf06b8aa
 ---
 
-# Video to WebP {#video-to-webp}
+# Video zu WebP {#video-to-webp}
 
 Einen Videoclip in ein animiertes WebP-Bild mit konfigurierbarer Bildrate, Breite und Qualität konvertieren.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` entgegen.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | Ausgabe-Bildrate (1-30) |
-| width | integer | No | `480` | Ausgabebreite in Pixeln (16-1920). Die Höhe skaliert proportional |
-| quality | integer | No | `75` | WebP-Kompressionsqualität (1-100) |
-| loop | boolean | No | `true` | Die Animation in Schleife abspielen |
+| fps | integer | Nein | `12` | Ausgabe-Bildrate (1-30) |
+| width | integer | Nein | `480` | Ausgabebreite in Pixeln (16-1920). Die Höhe skaliert proportional |
+| quality | integer | Nein | `75` | WebP-Kompressionsqualität (1-100) |
+| loop | boolean | Nein | `true` | Die Animation in Schleife abspielen |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Animiertes WebP erzeugt kleinere Dateien als GIF mit besserer Farbunterstützung (24 Bit gegenüber 8-Bit-Palette).
 - Niedrigere Werte für `quality` erzeugen kleinere Dateien auf Kosten der visuellen Wiedergabetreue.

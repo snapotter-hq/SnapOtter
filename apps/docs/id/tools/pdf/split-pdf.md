@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 505e8e86e7c4
 ---
 
-# Split PDF {#split-pdf}
+# Pisah PDF {#split-pdf}
 
 Ekstrak rentang halaman ke dalam PDF baru, atau pisah dokumen menjadi potongan berisi N halaman.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/split-pdf`
 
 Menerima data form multipart berisi file PDF dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"range"` | Mode pemisahan: `range` atau `every` |
+| mode | string | Tidak | `"range"` | Mode pemisahan: `range` atau `every` |
 | range | string | Ketika mode adalah `range` | - | Rentang halaman dalam sintaks qpdf, mis. `"1-5,8,10-z"` |
 | everyN | integer | Ketika mode adalah `every` | - | Pisah menjadi potongan berisi N halaman (1-500) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Ekstrak halaman tertentu:
 
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
   -F 'settings={"mode": "every", "everyN": 10}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/split-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Dalam mode `range`, sebuah PDF tunggal berisi halaman yang dipilih dikembalikan.
 - Dalam mode `every`, hasilnya adalah arsip ZIP berisi masing-masing bagian.

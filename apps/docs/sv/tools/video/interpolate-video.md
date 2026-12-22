@@ -2,7 +2,7 @@
 description: "Höjer bildfrekvensen i en video genom att skapa nya mellanbilder."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 234f970be771
+i18n_output_hash: bd6cfed6afe6
 i18n_hash_version: 2
 ---
 
@@ -10,22 +10,22 @@ i18n_hash_version: 2
 
 Höjer bildfrekvensen i en video genom att skapa mellanbilder med rörelseuppskattning. Ett klipp på 30 fps blir äkta 60 fps i stället för att varje bild dupliceras. Det kräver mycket CPU och är betydligt långsammare än [Ändra FPS](/sv/tools/video/change-fps).
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 Tar emot multipart-data med en videofil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Krävs | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `fps` | `fps` anger en absolut målbildfrekvens. `multiplier` multiplicerar källans bildfrekvens |
-| fps | number | No | `60` | Målbildfrekvens (1-240), används när `mode` är `fps` |
-| multiplier | number | No | `2` | Multiplikator för källans bildfrekvens, `2` eller `4`, används när `mode` är `multiplier` |
-| quality | string | No | `standard` | `standard` eller `high`. `high` vidgar rörelsesökningen och kostar betydligt mer CPU |
+| mode | string | Nej | `fps` | `fps` anger en absolut målbildfrekvens. `multiplier` multiplicerar källans bildfrekvens |
+| fps | number | Nej | `60` | Målbildfrekvens (1-240), används när `mode` är `fps` |
+| multiplier | number | Nej | `2` | Multiplikator för källans bildfrekvens, `2` eller `4`, används när `mode` är `multiplier` |
+| quality | string | Nej | `standard` | `standard` eller `high`. `high` vidgar rörelsesökningen och kostar betydligt mer CPU |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Utdata behåller källans container och ljud. Ljudspåret kopieras, så dess längd och synk ändras inte.
 - Rörelseuppskattning har svårt med ocklusion och hårda klipp, vilket kan sudda kanter. `high` söker bredare men tar inte bort det.

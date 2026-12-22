@@ -17,9 +17,9 @@ i18n_output_hash: 97072baf3d73
 
 ## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| strength | string | No | `"medium"` | 降噪强度：`light`、`medium`、`strong` |
+| strength | string | 否 | `"medium"` | 降噪强度：`light`、`medium`、`strong` |
 
 ## 请求示例 {#example-request}
 

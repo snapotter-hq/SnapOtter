@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 26494a9cbb1f
 ---
 
-# Resize Video {#resize-video}
+# 動画リサイズ {#resize-video}
 
 カスタムのピクセル寸法または標準プリセットを使用して、動画を新しい解像度にスケーリングします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/resize-video`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | 目標の幅（ピクセル単位、16-7680） |
-| height | integer | No | - | 目標の高さ（ピクセル単位、16-4320） |
-| preset | string | No | `"custom"` | 解像度プリセット: `custom`、`2160p`、`1440p`、`1080p`、`720p`、`480p`、`360p` |
+| width | integer | いいえ | - | 目標の幅（ピクセル単位、16-7680） |
+| height | integer | いいえ | - | 目標の高さ（ピクセル単位、16-4320） |
+| preset | string | いいえ | `"custom"` | 解像度プリセット: `custom`、`2160p`、`1440p`、`1080p`、`720p`、`480p`、`360p` |
 
 `preset` が `"custom"` の場合、`width` または `height` の少なくとも一方を指定する必要があります。もう一方の寸法は比例してスケーリングされます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
   -F 'settings={"width": 1280, "height": 720}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/resize-video \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - プリセット値は標準的な高さに対応します（例: `720p` = 1280x720、`1080p` = 1920x1080）。幅はソースのアスペクト比から比例してスケーリングされます。
 - 寸法は、ほとんどの動画コーデックが要求するとおり偶数に丸められます。

@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: d417bfb81fba
 ---
 
-# Video to Frames {#video-to-frames}
+# วิดีโอเป็นเฟรม {#video-to-frames}
 
 ดึงเฟรมแต่ละเฟรมออกจากวิดีโอและดาวน์โหลดเป็นไฟล์ ZIP ของรูปภาพ PNG หรือ JPG
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"all"` | โหมดการดึง: `all`, `nth`, `timestamps` |
-| n | integer | No | `10` | ดึงทุกเฟรมที่ N (2-1000) ใช้เฉพาะเมื่อ mode เป็น `"nth"` |
-| timestamps | string | No | `""` | เวลาประทับคั่นด้วยจุลภาคเป็นวินาที จำเป็นเมื่อ mode เป็น `"timestamps"` |
-| format | string | No | `"png"` | รูปแบบรูปภาพสำหรับเฟรมที่ดึง: `png`, `jpg` |
+| mode | string | ไม่ | `"all"` | โหมดการดึง: `all`, `nth`, `timestamps` |
+| n | integer | ไม่ | `10` | ดึงทุกเฟรมที่ N (2-1000) ใช้เฉพาะเมื่อ mode เป็น `"nth"` |
+| timestamps | string | ไม่ | `""` | เวลาประทับคั่นด้วยจุลภาคเป็นวินาที จำเป็นเมื่อ mode เป็น `"timestamps"` |
+| format | string | ไม่ | `"png"` | รูปแบบรูปภาพสำหรับเฟรมที่ดึง: `png`, `jpg` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ดึงทุกเฟรมที่ 30 เป็น JPG:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - โหมด `all` จะดึงทุกเฟรมและอาจสร้างไฟล์ ZIP ที่ใหญ่มากสำหรับวิดีโอยาว ใช้โหมด `nth` หรือ `timestamps` สำหรับการดึงแบบเลือก
 - PNG คงคุณภาพเต็มแต่สร้างไฟล์ใหญ่กว่า JPG เล็กกว่าแต่เป็นแบบ lossy

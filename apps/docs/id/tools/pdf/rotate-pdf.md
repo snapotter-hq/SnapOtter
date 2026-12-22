@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: e1d10c33b072
 ---
 
-# Rotate PDF {#rotate-pdf}
+# Putar PDF {#rotate-pdf}
 
 Putar semua atau halaman yang dipilih dalam PDF sebesar sudut yang ditentukan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/rotate-pdf`
 
 Menerima data form multipart berisi file PDF dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| angle | integer | No | `90` | Sudut rotasi: `90`, `180`, atau `270` |
-| range | string | No | `"1-z"` | Rentang halaman dalam sintaks qpdf, mis. `"1-5,8"` (`"1-z"` = semua halaman) |
+| angle | integer | Tidak | `90` | Sudut rotasi: `90`, `180`, atau `270` |
+| range | string | Tidak | `"1-z"` | Rentang halaman dalam sintaks qpdf, mis. `"1-5,8"` (`"1-z"` = semua halaman) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
   -F 'settings={"angle": 90, "range": "1-3"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Rotasi searah jarum jam.
 - Rentang halaman menggunakan sintaks qpdf: `1-5` untuk halaman 1 sampai 5, `z` untuk halaman terakhir, dan koma untuk menggabungkan rentang.

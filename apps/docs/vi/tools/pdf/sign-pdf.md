@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 11eaf0d4b6aa
 ---
 
-# Sign PDF {#sign-pdf}
+# Ký PDF {#sign-pdf}
 
 Đóng dấu một hoặc nhiều hình ảnh chữ ký PNG được tải lên lên bất kỳ trang nào của một PDF. Tuyến này dùng một hợp đồng multipart tùy chỉnh vì nó cần PDF, một hoặc nhiều hình ảnh chữ ký, và tọa độ vị trí.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 Chấp nhận dữ liệu biểu mẫu multipart. PDF được gửi dưới dạng `file`; chữ ký được gửi dưới dạng `sig0`, `sig1`, và cứ thế; vị trí được gửi trong một trường JSON `placements`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Chấp nhận dữ liệu biểu mẫu multipart. PDF được gửi dưới d�
 | clientJobId | string | Không | - | UUID tùy chọn để theo dõi tiến độ qua SSE |
 | fileId | string | Không | - | ID thư viện tệp tùy chọn để lưu kết quả đã ký thành một phiên bản mới |
 
-## Placement Coordinates {#placement-coordinates}
+## Tọa độ đặt {#placement-coordinates}
 
 | Trường | Kiểu | Mô tả |
 |-------|------|-------------|
@@ -38,7 +38,7 @@ Chấp nhận dữ liệu biểu mẫu multipart. PDF được gửi dưới d�
 
 Tọa độ dùng gốc trên-trái. Các giá trị có thể tràn nhẹ ra ngoài mép trang; trình kết xuất PDF cắt con dấu cuối cùng theo trang.
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ Nếu yêu cầu không thể hoàn thành trong cửa sổ chờ đồng bộ, 
 
 Kết nối tới `/api/v1/jobs/<jobId>/progress` và tải xuống kết quả khi công việc hoàn thành.
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Định dạng đầu vào PDF được chấp nhận: `.pdf`.
 - Hình ảnh chữ ký phải là các tệp hình ảnh hợp lệ, thường là PNG có độ trong suốt.

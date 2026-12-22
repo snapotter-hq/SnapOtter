@@ -2,7 +2,7 @@
 description: "Convierte imágenes ráster a SVG con vectorización en blanco y negro (potrace) y a todo color en varias capas."
 i18n_source_hash: 223bec15e889
 i18n_provenance: machine
-i18n_output_hash: 0fe95fa9c72b
+i18n_output_hash: be29fb71d447
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Vectoriza imágenes ráster en SVG usando algoritmos de trazado. Admite el trazado en blanco y negro (potrace) y la vectorización a todo color en varias capas.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/vectorize`
 

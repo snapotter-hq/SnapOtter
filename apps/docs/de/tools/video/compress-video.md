@@ -2,30 +2,30 @@
 description: "Videodateigröße mit Qualitätssteuerung oder auf eine Zieldateigröße verringern."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 5188bf30a07f
+i18n_output_hash: c3e383bbbdef
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# Video komprimieren {#compress-video}
 
 Videodateien mit konfigurierbarer Kompressionsstärke und optionaler Auflösungsreduzierung verkleinern oder auf eine Zieldateigröße komprimieren, damit das Ergebnis in ein Upload-Limit passt.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 Nimmt Multipart-Formulardaten mit einer Videodatei und einem JSON-Feld `settings` entgegen. Dies ist ein asynchroner Endpunkt: Er gibt sofort `202 Accepted` zurück, und der Fortschritt wird per SSE unter `GET /api/v1/jobs/{jobId}/progress` gestreamt.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | Kompressionsmodus: `quality` oder `targetSize` |
-| quality | string | No | `"balanced"` | Kompressionsstärke: `light`, `balanced`, `strong`. Wird verwendet, wenn der Modus `quality` ist |
-| resolution | string | No | `"original"` | Ausgabeauflösung: `original`, `1080p`, `720p`, `480p` |
-| targetSizeKb | number | No | - | Zieldateigröße in KB (1 KB = 1000 Bytes). Erforderlich, wenn der Modus `targetSize` ist |
+| mode | string | Nein | `"quality"` | Kompressionsmodus: `quality` oder `targetSize` |
+| quality | string | Nein | `"balanced"` | Kompressionsstärke: `light`, `balanced`, `strong`. Wird verwendet, wenn der Modus `quality` ist |
+| resolution | string | Nein | `"original"` | Ausgabeauflösung: `original`, `1080p`, `720p`, `480p` |
+| targetSizeKb | number | Nein | - | Zieldateigröße in KB (1 KB = 1000 Bytes). Erforderlich, wenn der Modus `targetSize` ist |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 Mit Qualitätsstufe und Auflösung komprimieren:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Die Voreinstellung `light` bewahrt eine nahezu originalgetreue Qualität. Die Voreinstellung `strong` verringert die Dateigröße aggressiv auf Kosten der visuellen Wiedergabetreue.
 - Die Auflösungsreduzierung (z. B. von 4K auf 720p) verstärkt sich zusammen mit der Kompression für eine deutliche Größenreduzierung.

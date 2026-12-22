@@ -9,7 +9,7 @@ i18n_output_hash: 77fd40598bca
 
 Repareer nep-transparante PNG's met één klik. Gebruikt AI-matting (BiRefNet HR Matting-model) om echte alfatransparantie te produceren, met defringe-nabewerking om randen op te schonen.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/transparency-fixer`
 

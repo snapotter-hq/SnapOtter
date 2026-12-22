@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: 64397dfa435a
 ---
 
-# Pixelate {#pixelate}
+# Pikselasi {#pixelate}
 
 Terapkan efek pikselasi ke seluruh gambar atau area persegi panjang tertentu. Berguna untuk mengaburkan konten sensitif seperti wajah, pelat nomor, atau informasi pribadi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/pixelate`
 
 Menerima multipart form data dengan berkas gambar dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| blockSize | integer | No | `12` | Ukuran blok piksel (2-128); nilai lebih besar menghasilkan pikselasi lebih kasar |
-| region | object | No | - | Batasi pikselasi ke sebuah persegi panjang (lihat di bawah) |
+| blockSize | integer | Tidak | `12` | Ukuran blok piksel (2-128); nilai lebih besar menghasilkan pikselasi lebih kasar |
+| region | object | Tidak | - | Batasi pikselasi ke sebuah persegi panjang (lihat di bawah) |
 
-### Region Object {#region-object}
+### Objek Area {#region-object}
 
-| Field | Type | Required | Description |
+| Bidang | Tipe | Wajib | Deskripsi |
 |-------|------|----------|-------------|
-| left | integer | Yes | Offset kiri dalam piksel (>= 0) |
-| top | integer | Yes | Offset atas dalam piksel (>= 0) |
-| width | integer | Yes | Lebar area dalam piksel (>= 1) |
-| height | integer | Yes | Tinggi area dalam piksel (>= 1) |
+| left | integer | Ya | Offset kiri dalam piksel (>= 0) |
+| top | integer | Ya | Offset atas dalam piksel (>= 0) |
+| width | integer | Ya | Lebar area dalam piksel (>= 1) |
+| height | integer | Ya | Tinggi area dalam piksel (>= 1) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 Pikselasikan seluruh gambar:
 
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
   -F 'settings={"blockSize": 16, "region": {"left": 100, "top": 50, "width": 200, "height": 150}}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -62,7 +62,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Saat `region` dihilangkan, seluruh gambar dipikselasi.
 - Koordinat area dalam piksel relatif terhadap sudut kiri atas gambar. Area harus berada dalam batas gambar.

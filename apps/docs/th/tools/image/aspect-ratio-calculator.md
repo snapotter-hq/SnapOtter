@@ -2,7 +2,7 @@
 description: "คำนวณความกว้างหรือความสูงที่ขาดไปเพื่อรักษาอัตราส่วนภาพ และย่ออัตราส่วนให้เป็นรูปแบบที่ง่ายที่สุด"
 i18n_source_hash: 2f975049563e
 i18n_provenance: machine
-i18n_output_hash: 5425e932862e
+i18n_output_hash: d57deb047bad
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 ป้อนความกว้างและความสูงเดิม จากนั้นป้อนความกว้างใหม่หรือความสูงใหม่ แล้วระบบจะคืนค่าด้านที่เหลือเพื่อให้สัดส่วนคงเดิม อัตราส่วนจะถูกคืนในรูปแบบที่ง่ายที่สุด ดังนั้น 1920 × 1080 คือ 16:9 ในเว็บแอปคุณสามารถเริ่มจากอัตราส่วนทั่วไป (16:9, 4:3, 3:2, 1:1, 21:9, 9:16, 4:5) และสลับระหว่างแนวนอนกับแนวตั้งได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/aspect-ratio-calculator`
 
 รับเนื้อหา JSON (ไม่ใช่ multipart) และตอบกลับเป็นตัวเลขแทนไฟล์ที่ให้ดาวน์โหลด
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Name | Type | Default | Description |
+| ชื่อ | ชนิด | ค่าเริ่มต้น | คำอธิบาย |
 |------|------|---------|-------------|
 | `width` | number | (จำเป็น) | ความกว้างเดิม |
 | `height` | number | (จำเป็น) | ความสูงเดิม |
@@ -28,7 +28,7 @@ i18n_hash_version: 2
 
 ทุกมิติต้องอยู่ระหว่าง `0.0001` ถึง `1000000` ส่ง `newWidth` หรือ `newHeight` อย่างใดอย่างหนึ่ง ไม่ใช่ทั้งสองอย่าง หากไม่ส่งทั้งสองค่า จะได้เฉพาะอัตราส่วนที่ย่อแล้ว
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/aspect-ratio-calculator \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/aspect-ratio-calculator \
   -d '{"width": 1920, "height": 1080, "newWidth": 1280}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/aspect-ratio-calculator \
 
 `newWidth` และ `newHeight` จะเป็น `null` เมื่อคำขอไม่ได้ส่งค่าทั้งสองนี้
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ขนาดที่เป็นเศษส่วนจะถูกลดเป็นอัตราส่วนจำนวนเต็มโดยใช้ทศนิยมสูงสุดสี่ตำแหน่ง ดังนั้น `8.5` × `11` จะได้ `17:22`
 - `ratioDecimal` คือความกว้างหารด้วยความสูง ปัดเป็นทศนิยมสี่ตำแหน่ง

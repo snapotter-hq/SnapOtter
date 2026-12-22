@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 254ea06cb5ec
 ---
 
-# Remove Pages {#remove-pages}
+# पेज हटाएँ {#remove-pages}
 
 एक PDF से विशिष्ट पृष्ठ हटाएं, बाकी सभी पृष्ठों को अक्षुण्ण रखते हुए।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/remove-pages`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| pages | string | Yes | - | qpdf सिंटैक्स में हटाने के लिए पृष्ठ रेंज, उदा. `"3,5-7"` |
+| pages | string | हाँ | - | qpdf सिंटैक्स में हटाने के लिए पृष्ठ रेंज, उदा. `"3,5-7"` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
   -F 'settings={"pages": "3,5-7"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - आप किसी दस्तावेज़ से हर पृष्ठ नहीं हटा सकते; कम से कम एक पृष्ठ बचा रहना चाहिए।
 - पृष्ठ रेंज qpdf सिंटैक्स का उपयोग करती हैं: एकल पृष्ठ के लिए `3`, रेंज के लिए `5-7`, और संयोजित करने के लिए कॉमा (उदा. `1,3,5-7`)।

@@ -2,7 +2,7 @@
 description: "Размещение нескольких страниц PDF на одном листе (2-up, 4-up и т. д.)."
 i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: 9d7c892adba5
+i18n_output_hash: e9b3536fe186
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Разместите несколько страниц на одном листе, чтобы экономить бумагу при печати, например в раскладках 2-up или 4-up.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/nup-pdf`
 
 Принимает данные multipart form с PDF-файлом и JSON-полем `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ i18n_hash_version: 2
 | border | boolean | Нет | `true` | Рисует рамку вокруг каждой страницы. Установите `false`, чтобы печатать без линий между страницами |
 | margin | number | Нет | `0` | Отступ вокруг каждой размещённой страницы в пунктах (0-72). `0` сохраняет раскладку по умолчанию |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
   -F 'settings={"perSheet": 4}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Страницы располагаются в порядке чтения (слева направо, сверху вниз).
 - Размер выходной страницы совпадает с исходным; отдельные страницы масштабируются для размещения в сетке.

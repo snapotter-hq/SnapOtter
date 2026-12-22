@@ -9,13 +9,13 @@ i18n_output_hash: 8b27258ccd52
 
 Añade números de página con el formato «Página N de M» a todas las páginas de un PDF.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 Acepta datos de formulario multipart con un archivo PDF y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
@@ -27,7 +27,7 @@ Acepta datos de formulario multipart con un archivo PDF y un campo JSON `setting
 - `tl` arriba a la izquierda, `tc` arriba al centro, `tr` arriba a la derecha
 - `bl` abajo a la izquierda, `bc` abajo al centro, `br` abajo a la derecha
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Los números de página se muestran con el formato «Página 1 de 10».
 - Los números se añaden a todas las páginas, incluidas las páginas de título o portada existentes.

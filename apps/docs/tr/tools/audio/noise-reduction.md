@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 1a57429f8c46
 ---
 
-# Noise Reduction {#noise-reduction}
+# Gürültü Azaltma {#noise-reduction}
 
 Seçilebilir güçle FFT tabanlı gürültü giderme kullanarak bir ses dosyasındaki arka plan gürültüsünü azaltın.
 

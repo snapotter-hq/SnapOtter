@@ -2,38 +2,38 @@
 description: "パースペクティブ変形でデザインをスマートフォン、ノートパソコン、ポスター、マグカップ、Tシャツのテンプレート、または独自のテンプレート画像に配置します。"
 i18n_source_hash: fd56c74fd8d0
 i18n_provenance: machine
-i18n_output_hash: 4cca77e060ca
+i18n_output_hash: 250aaa7dcabd
 i18n_hash_version: 2
 ---
 
-# Mockup Generator {#mockup-generator}
+# モックアップ生成 {#mockup-generator}
 
 デザインを製品テンプレートに配置します。デザインはパースペクティブ変換でテンプレートの画面または印刷領域に合わせて変形され、オプションのシャドウと背景とともに合成されます。組み込みテンプレートには、スマートフォン、タブレット、ノートパソコン、モニター、ポスター、マグカップ、Tシャツがあります。custom モードでは、独自のテンプレート画像と印刷領域の 4 つの角を指定します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/mockup-generator`
 
 画像ファイル 1 つ (デザイン) と JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。custom モードでは、画像ファイルを 2 つ送信します。最初にデザイン、次にテンプレート画像です。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| template | string | No | `"iphone"` | 組み込みテンプレート id、または `"custom"` |
-| customCorners | array | No | 10% インセットの長方形 | `{x, y}` の点 4 つ。各 0-1 で、テンプレート画像に対する比率。左上から時計回り。custom モードのみ |
-| fit | string | No | `"cover"` | デザインが印刷領域を埋める方法: `cover`、`contain`、または`stretch` |
-| backgroundType | string | No | `"transparent"` | `transparent`、`solid`、`linear-gradient`、または`radial-gradient` |
-| backgroundColor | string | No | `"#f3f4f6"` | 単色背景の 16 進カラー |
-| gradientStops | array | No | 紫のグラデーション | `{color, position}` ストップ (2 つ以上、位置 0-100) |
-| gradientAngle | number | No | `135` | 線形グラデーションの角度 (0-360) |
-| padding | integer | No | `0` | モックアップの周囲の余白 (ピクセル、0-256) |
-| shadowPreset | string | No | `"none"` | `none`、`subtle`、`medium`、または`dramatic` |
-| outputFormat | string | No | `"png"` | `png`、`jpeg`、または`webp` |
+| template | string | いいえ | `"iphone"` | 組み込みテンプレート id、または `"custom"` |
+| customCorners | array | いいえ | 10% インセットの長方形 | `{x, y}` の点 4 つ。各 0-1 で、テンプレート画像に対する比率。左上から時計回り。custom モードのみ |
+| fit | string | いいえ | `"cover"` | デザインが印刷領域を埋める方法: `cover`、`contain`、または`stretch` |
+| backgroundType | string | いいえ | `"transparent"` | `transparent`、`solid`、`linear-gradient`、または`radial-gradient` |
+| backgroundColor | string | いいえ | `"#f3f4f6"` | 単色背景の 16 進カラー |
+| gradientStops | array | いいえ | 紫のグラデーション | `{color, position}` ストップ (2 つ以上、位置 0-100) |
+| gradientAngle | number | いいえ | `135` | 線形グラデーションの角度 (0-360) |
+| padding | integer | いいえ | `0` | モックアップの周囲の余白 (ピクセル、0-256) |
+| shadowPreset | string | いいえ | `"none"` | `none`、`subtle`、`medium`、または`dramatic` |
+| outputFormat | string | いいえ | `"png"` | `png`、`jpeg`、または`webp` |
 
 組み込みテンプレート id: `iphone`, `iphone-dark`, `ipad`, `ipad-dark`, `macbook`, `macbook-dark`, `phone-tilted`, `monitor`, `poster-frame`, `poster-angled`, `mug`, `tshirt`.
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
   -F 'settings={"template": "custom", "customCorners": [{"x":0.2,"y":0.25},{"x":0.78,"y":0.22},{"x":0.8,"y":0.7},{"x":0.19,"y":0.72}]}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -72,7 +72,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/mockup-generator \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `designCorners` は、パディングとシャドウを適用した後の、デザインの 4 つの角 (左上、右上、右下、左下) の出力ピクセル位置を示します。
 - custom の 4 つの角は、この順序で凸形になる必要があります。蝶ネクタイ型や凹形は 400 で拒否されます。

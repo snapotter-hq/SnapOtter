@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 474eeae6471f
 ---
 
-# Merge CSVs {#merge-csvs}
+# 合并 CSV {#merge-csvs}
 
 将多个 CSV 或 TSV 文件合并为单个文件。所有输入文件必须具有相同的列标题。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-csvs`
 
 接受包含两个或更多 CSV 文件的 multipart 表单数据。无需 settings 字段。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置的参数。上传 2 到 20 个列标题一致的 CSV 或 TSV 文件。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
   -F "file=@march.csv"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-csvs \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 需要 2 到 20 个输入文件。
 - 所有文件必须共享相同的列标题。如果列不匹配，合并将失败。

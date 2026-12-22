@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: a95eac37937c
 ---
 
-# Video to Frames {#video-to-frames}
+# Vídeo para Quadros {#video-to-frames}
 
 Extrai quadros individuais de um vídeo e os baixa como um arquivo ZIP de imagens PNG ou JPG.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-frames`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `
 | timestamps | string | Não | `""` | Carimbos de tempo em segundos separados por vírgula. Obrigatório quando o modo é `"timestamps"` |
 | format | string | Não | `"png"` | Formato de imagem para os quadros extraídos: `png`, `jpg` |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 Extrair a cada 30º quadro como JPG:
 
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
   -F 'settings={"mode": "timestamps", "timestamps": "1.5,5,12.3"}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-frames \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - O modo `all` extrai cada quadro e pode produzir arquivos ZIP muito grandes para vídeos longos. Use o modo `nth` ou `timestamps` para extração seletiva.
 - PNG preserva a qualidade total, mas produz arquivos maiores. JPG é menor, mas tem perdas.

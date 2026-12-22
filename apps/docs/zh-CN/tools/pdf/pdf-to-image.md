@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: 72d79f12822f
 ---
 
-# PDF to Image {#pdf-to-image}
+# PDF 转图片 {#pdf-to-image}
 
 将 PDF 页面转换为高质量的栅格图像。支持页面选择、多种输出格式、DPI 控制和色彩模式。包含用于在转换前检查 PDF 的 info 和 preview 子路由。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-image`
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"png"` | 输出格式：`png`、`jpg`、`webp`、`avif`、`tiff`、`gif`、`heic`、`heif`、`jxl` |
-| dpi | number | No | 150 | 渲染分辨率（36 到 2400）。DPI 越高，生成的图像越大、越精细。 |
-| quality | number | No | 85 | 有损格式的输出质量（1 到 100） |
-| colorMode | string | No | `"color"` | 色彩模式：`color`、`grayscale`、`bw`（黑白阈值） |
-| pages | string | No | `"all"` | 页面选择：`all`、单页（`3`）、范围（`1-5`）或逗号分隔（`1,3,5-8`） |
+| format | string | 否 | `"png"` | 输出格式：`png`、`jpg`、`webp`、`avif`、`tiff`、`gif`、`heic`、`heif`、`jxl` |
+| dpi | number | 否 | 150 | 渲染分辨率（36 到 2400）。DPI 越高，生成的图像越大、越精细。 |
+| quality | number | 否 | 85 | 有损格式的输出质量（1 到 100） |
+| colorMode | string | 否 | `"color"` | 色彩模式：`color`、`grayscale`、`bw`（黑白阈值） |
+| pages | string | 否 | `"all"` | 页面选择：`all`、单页（`3`）、范围（`1-5`）或逗号分隔（`1,3,5-8`） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
   -F 'settings={"format":"png","dpi":300,"pages":"1-3","colorMode":"color"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -61,20 +61,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## Info 子路由 {#info-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/info`
 
 返回 PDF 的页数，而不渲染任何页面。
 
-### Info Request {#info-request}
+### Info 请求 {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
   -F "file=@document.pdf"
 ```
 
-### Info Response {#info-response}
+### Info 响应 {#info-response}
 
 ```json
 {
@@ -82,20 +82,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
 }
 ```
 
-## Preview Sub-Route {#preview-sub-route}
+## 预览子路由 {#preview-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/preview`
 
 以 base64 数据 URL 的形式返回所有页面的低分辨率 JPEG 缩略图。适用于构建页面选择 UI。
 
-### Preview Request {#preview-request}
+### 预览请求 {#preview-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
   -F "file=@document.pdf"
 ```
 
-### Preview Response {#preview-response}
+### 预览响应 {#preview-response}
 
 ```json
 {
@@ -117,7 +117,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 使用 MuPDF 进行 PDF 渲染，提供高保真输出，具备正确的字体渲染和矢量图形。
 - 不支持受密码保护的 PDF，会返回 400 错误。

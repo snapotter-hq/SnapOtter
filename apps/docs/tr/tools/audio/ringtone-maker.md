@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: d45c381ebf34
 ---
 
-# Ringtone Maker {#ringtone-maker}
+# Zil Sesi Oluşturucu {#ringtone-maker}
 
 Bir başlangıç zamanı ve süre seçerek herhangi bir ses dosyasından bir zil sesi klibi (.m4r) oluşturun.
 

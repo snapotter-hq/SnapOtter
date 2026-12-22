@@ -9,13 +9,13 @@ i18n_output_hash: ed5e5472f3a5
 
 Fügen Sie zwei oder mehr PDF-Dateien zu einem einzigen Dokument zusammen, wobei die Seitenreihenfolge jeder Eingabedatei erhalten bleibt.
 
-## API Endpoint {#api-endpoint}
+## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/merge-pdf`
 
 Akzeptiert Multipart-Formulardaten mit zwei oder mehr PDF-Dateien. Es ist kein Feld `settings` erforderlich.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Dieses Tool hat keine Einstellungsparameter. Laden Sie einfach zwei oder mehr PDF-Dateien hoch.
 
@@ -24,7 +24,7 @@ Dieses Tool hat keine Einstellungsparameter. Laden Sie einfach zwei oder mehr PD
 | Mindestanzahl Dateien | 2 |
 | Maximale Anzahl Dateien | 20 |
 
-## Example Request {#example-request}
+## Beispielanfrage {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
   -F "file=@document3.pdf"
 ```
 
-## Example Response {#example-response}
+## Beispielantwort {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/merge-pdf \
 }
 ```
 
-## Notes {#notes}
+## Hinweise {#notes}
 
 - Dateien werden in der Reihenfolge zusammengeführt, in der sie hochgeladen werden.
 - Es sind mindestens zwei PDF-Dateien erforderlich; die Anfrage schlägt mit einem 400-Fehler fehl, wenn weniger angegeben werden.

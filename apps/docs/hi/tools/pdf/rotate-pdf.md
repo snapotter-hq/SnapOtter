@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: ad586f0187ab
 ---
 
-# Rotate PDF {#rotate-pdf}
+# PDF रोटेट {#rotate-pdf}
 
 एक निर्दिष्ट कोण पर एक PDF में सभी या चयनित पृष्ठों को घुमाएं।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/rotate-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| angle | integer | No | `90` | घूर्णन कोण: `90`, `180`, या `270` |
-| range | string | No | `"1-z"` | qpdf सिंटैक्स में पृष्ठ रेंज, उदा. `"1-5,8"` (`"1-z"` = सभी पृष्ठ) |
+| angle | integer | नहीं | `90` | घूर्णन कोण: `90`, `180`, या `270` |
+| range | string | नहीं | `"1-z"` | qpdf सिंटैक्स में पृष्ठ रेंज, उदा. `"1-5,8"` (`"1-z"` = सभी पृष्ठ) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
   -F 'settings={"angle": 90, "range": "1-3"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/rotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - घूर्णन दक्षिणावर्त होता है।
 - पृष्ठ रेंज qpdf सिंटैक्स का उपयोग करती हैं: पृष्ठ 1 से 5 तक के लिए `1-5`, अंतिम पृष्ठ के लिए `z`, और रेंज संयोजित करने के लिए कॉमा।

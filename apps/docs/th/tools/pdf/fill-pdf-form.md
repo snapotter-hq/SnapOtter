@@ -2,7 +2,7 @@
 description: "กรอกฟิลด์ฟอร์มของ PDF และทำให้ผลลัพธ์แบน"
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: 7517b8a84480
+i18n_output_hash: a95bfa15900d
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 พิมพ์ค่าลงในฟิลด์ AcroForm ของ PDF และโดยค่าเริ่มต้นจะฝังค่าลงในหน้า เพื่อให้ไฟล์ที่ดาวน์โหลดไม่ใช่ฟอร์มที่แก้ไขได้อีก
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 รับข้อมูลฟอร์มแบบ multipart พร้อมไฟล์ PDF และฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 | พารามิเตอร์ | ประเภท | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ i18n_hash_version: 2
 
 เว็บแอปอ่านชื่อเดียวกันเมื่อคุณอัปโหลด PDF โดยแสดงทุกฟิลด์ ปล่อยฟิลด์อ่านอย่างเดียวไว้ในสถานะปิดใช้งาน ข้ามลายเซ็น และส่งค่าที่แก้ไขได้เป็น `fields`
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รูปแบบอินพุตที่รับ: `.pdf`
 - นี่เป็นเครื่องมือที่เร็ว (ซิงโครนัส) และคืนผลลัพธ์โดยตรง

@@ -2,7 +2,7 @@
 description: "计算保持宽高比所缺的宽度或高度，并化简比例。"
 i18n_source_hash: 2f975049563e
 i18n_provenance: machine
-i18n_output_hash: bd85f4dcd495
+i18n_output_hash: ec1faec3832f
 i18n_hash_version: 2
 ---
 
@@ -10,15 +10,15 @@ i18n_hash_version: 2
 
 输入原始宽度和高度，再输入新的宽度或新的高度，即可得到另一边的值，使比例保持不变。比例会以最简形式返回，因此 1920 × 1080 即 16:9。在网页应用中，你可以从常用比例（16:9、4:3、3:2、1:1、21:9、9:16、4:5）开始，并在横向和纵向之间切换。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/image/aspect-ratio-calculator`
 
 接受 JSON 请求体而非 multipart 表单数据，返回的是数字而不是可下载的文件。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Name | Type | Default | Description |
+| 名称 | 类型 | 默认值 | 说明 |
 |------|------|---------|-------------|
 | `width` | number | （必填） | 原始宽度。 |
 | `height` | number | （必填） | 原始高度。 |
@@ -28,7 +28,7 @@ i18n_hash_version: 2
 
 每个尺寸都必须介于 `0.0001` 和 `1000000` 之间。请发送 `newWidth` 或 `newHeight`，不要同时发送。两者都省略时，只返回化简后的比例。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/aspect-ratio-calculator \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/aspect-ratio-calculator \
   -d '{"width": 1920, "height": 1080, "newWidth": 1280}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/aspect-ratio-calculator \
 
 当请求两者都未发送时，`newWidth` 和 `newHeight` 为 `null`。
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 小数尺寸会按最多四位小数化为整数比例，因此 `8.5` × `11` 返回为 `17:22`。
 - `ratioDecimal` 是宽度除以高度，四舍五入到四位小数。

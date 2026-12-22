@@ -2,7 +2,7 @@
 description: "SnapOtter को Docker के साथ एक ही कमांड में इंस्टॉल करें, साइन इन करें और अपना पहला tool खोलें। इसमें GPU acceleration, छोटी मशीनें, Docker Compose और source से build शामिल हैं।"
 i18n_source_hash: 64abe2ea3000
 i18n_provenance: human
-i18n_output_hash: 3095fea379bd
+i18n_output_hash: 0c7cd85a1ed2
 i18n_hash_version: 2
 ---
 
@@ -12,7 +12,7 @@ i18n_hash_version: 2
 [demo.snapotter.com](https://demo.snapotter.com) पर पूरा UI देखें, किसी signup या इंस्टॉलेशन की ज़रूरत नहीं।
 :::
 
-## Quick Start {#quick-start}
+## झटपट शुरुआत {#quick-start}
 
 एक कमांड चलाएँ:
 
@@ -43,7 +43,7 @@ Error monitoring [Sentry](https://sentry.io) द्वारा संचाल�
 क्या एकत्र किया जाता है, इसकी जानकारी के लिए [SnapOtter क्या एकत्र करता है](/hi/guide/telemetry) देखें।
 :::
 
-## GPU Acceleration {#gpu-acceleration}
+## GPU एक्सेलेरेशन {#gpu-acceleration}
 
 NVIDIA GPU भारी AI tools को काफ़ी तेज़ कर देता है: upscaling (लगभग 47 गुना), face enhancement (लगभग 12 गुना), transcription, और background removal (हर एक लगभग 4 गुना)। OCR, face detection, और photo restoration CPU-आधारित ही रहते हैं, इसलिए GPU से उन्हें मदद नहीं मिलती। दोनों के लिए वही image काम करती है; `--gpus all` जोड़ें:
 
@@ -91,7 +91,7 @@ volumes:
 
 SELinux वाले Podman के लिए [Podman और SELinux](/hi/guide/deployment#podman-selinux) देखें।
 
-### Docker Compose (production) {#docker-compose}
+### Docker Compose (प्रोडक्शन) {#docker-compose}
 
 इस पेज से संक्षिप्त Compose उदाहरण कॉपी करने के बजाय, हर release के साथ बनाए रखी और परखी गई production फ़ाइल का उपयोग करें:
 
@@ -155,7 +155,7 @@ pnpm dev
 | **PDF और दस्तावेज़** | 41 | Merge, Split, Compress, OCR, Watermark, Redact, Rotate, Protect, Repair |
 | **अन्य फ़ाइलें** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel से SQL, Word to PDF, Excel to PDF, format presets |
 
-### Pipelines {#pipelines}
+### पाइपलाइन {#pipelines}
 
 Tools को बहु-चरणीय workflows में जोड़ें और उन्हें एक image या पूरे batch पर लागू करें:
 
@@ -166,7 +166,7 @@ Tools को बहु-चरणीय workflows में जोड़ें �
 
 Pipelines में डिफ़ॉल्ट रूप से 20 steps की अनुमति है। सीमा हटाने के लिए [`MAX_PIPELINE_STEPS=0`](/hi/guide/configuration#env-max-pipeline-steps) सेट करें।
 
-### File Library {#file-library}
+### फ़ाइल लाइब्रेरी {#file-library}
 
 आपकी प्रोसेस की गई हर फ़ाइल आपकी **Files** library में सेव की जा सकती है। SnapOtter पूरा version history रखता है, ताकि आप मूल upload से अंतिम output तक हर प्रोसेसिंग step का पता लगा सकें।
 

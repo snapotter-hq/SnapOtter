@@ -9,7 +9,7 @@ i18n_output_hash: 7e306027290b
 
 Genera una visualización de la forma de onda como imagen PNG a partir de un archivo de audio, con dimensiones y color configurables.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 

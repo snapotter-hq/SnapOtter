@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: c41c0a34a46d
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# PDF 页码 {#pdf-page-numbers}
 
 为 PDF 的每一页添加“Page N of M”页码。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 接受包含一个 PDF 文件和一个 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bc"` | 页码位置：`bl`、`bc`、`br`、`tl`、`tc`、`tr` |
-| fontSize | integer | No | `10` | 以点为单位的字号（6-24） |
+| position | string | 否 | `"bc"` | 页码位置：`bl`、`bc`、`br`、`tl`、`tc`、`tr` |
+| fontSize | integer | 否 | `10` | 以点为单位的字号（6-24） |
 
-### Position Values {#position-values}
+### 位置取值 {#position-values}
 
 - `tl` 左上，`tc` 顶部居中，`tr` 右上
 - `bl` 左下，`bc` 底部居中，`br` 右下
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 页码以“Page 1 of 10”的格式渲染。
 - 页码会添加到每一页，包括任何现有的标题页或封面页。

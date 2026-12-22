@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: f6cc8e883fb7
 ---
 
-# Optimize for Web {#optimize-for-web}
+# 웹 최적화 {#optimize-for-web}
 
 단일 단계로 웹 전송에 맞게 이미지를 최적화합니다. 형식 변환, 품질 조정, 선택적 크기 조정, 프로그레시브 인코딩, 메타데이터 제거를 결합합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/image/optimize-for-web`
 
@@ -17,18 +17,18 @@ i18n_output_hash: f6cc8e883fb7
 
 실시간 매개변수 조정을 위해 처리된 이미지를 바이너리로 직접 반환하는(작업 공간 생성 없음) 라이브 미리 보기 엔드포인트도 `POST /api/v1/tools/image/optimize-for-web/preview`에서 사용할 수 있습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"webp"` | 출력 형식: `webp`, `jpeg`, `avif`, `png`, `jxl` |
-| quality | number | No | `80` | 출력 품질(1~100) |
-| maxWidth | number | No | - | 최대 너비(픽셀). 이미지가 더 넓으면 축소됩니다. |
-| maxHeight | number | No | - | 최대 높이(픽셀). 이미지가 더 크면 축소됩니다. |
-| progressive | boolean | No | `true` | 프로그레시브/인터레이스 인코딩 활성화 |
-| stripMetadata | boolean | No | `true` | EXIF, GPS, ICC, XMP 메타데이터 제거 |
+| format | string | 아니요 | `"webp"` | 출력 형식: `webp`, `jpeg`, `avif`, `png`, `jxl` |
+| quality | number | 아니요 | `80` | 출력 품질(1~100) |
+| maxWidth | number | 아니요 | - | 최대 너비(픽셀). 이미지가 더 넓으면 축소됩니다. |
+| maxHeight | number | 아니요 | - | 최대 높이(픽셀). 이미지가 더 크면 축소됩니다. |
+| progressive | boolean | 아니요 | `true` | 프로그레시브/인터레이스 인코딩 활성화 |
+| stripMetadata | boolean | 아니요 | `true` | EXIF, GPS, ICC, XMP 메타데이터 제거 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
   -F 'settings={"format": "avif", "quality": 50, "maxWidth": 1200, "maxHeight": 800}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
 }
 ```
 
-### Preview Endpoint Response {#preview-endpoint-response}
+### 미리보기 엔드포인트 응답 {#preview-endpoint-response}
 
 미리 보기 엔드포인트(`/api/v1/tools/image/optimize-for-web/preview`)는 정보 헤더와 함께 바이너리 이미지를 직접 반환합니다:
 
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
 - `X-Processed-Size` - 처리된 파일 크기(바이트)
 - `X-Output-Filename` - URL 인코딩된 출력 파일 이름
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 이 도구는 웹 자산을 위한 원스톱 최적화 파이프라인으로 설계되었습니다. 형식 변환, 품질 조정, 최대 치수 제한, 메타데이터 제거를 단일 패스로 처리합니다.
 - 출력 파일 이름 확장자는 선택한 형식과 일치하도록 업데이트됩니다.

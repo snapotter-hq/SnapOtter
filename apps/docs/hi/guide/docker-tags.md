@@ -2,15 +2,15 @@
 description: "SnapOtter Docker image के tags, GPU benchmarks, version pinning, और AMD64 व ARM64 के लिए multi-platform सपोर्ट।"
 i18n_source_hash: a5871d76250c
 i18n_provenance: machine
-i18n_output_hash: 384a68a19498
+i18n_output_hash: 431e8cc9f2de
 i18n_hash_version: 2
 ---
 
-# Docker Image {#docker-image}
+# Docker इमेज {#docker-image}
 
 SnapOtter एक ही Docker image के रूप में आता है। इसे अकेले चलाने पर यह loopback interface पर एक embedded PostgreSQL 17 और Redis शुरू कर देता है (embedded मोड); production के लिए इसे Compose के साथ अलग PostgreSQL 17 और Redis 8 containers के साथ चलाएँ। यह app image सभी platforms पर काम करती है।
 
-## Quick start {#quick-start}
+## झटपट शुरुआत {#quick-start}
 
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
@@ -18,7 +18,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 `DATABASE_URL` सेट न होने पर यह embedded मोड में चलता है: PostgreSQL और Redis container के अंदर loopback पर शुरू होते हैं, और सारा डेटा `SnapOtter-data` volume में रहता है। बाहरी सेवाओं का उपयोग करने के लिए `DATABASE_URL` और `REDIS_URL` सेट करें ([Compose](#docker-compose) stack यही करता है)। देखें [Configuration](/hi/guide/configuration#embedded-mode)।
 
-## NVIDIA CUDA acceleration {#nvidia-cuda-acceleration}
+## NVIDIA CUDA एक्सेलेरेशन {#nvidia-cuda-acceleration}
 
 इस image में amd64 पर NVIDIA CUDA सपोर्ट शामिल है। यदि आपके पास NVIDIA GPU है और [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) इंस्टॉल है, तो `--gpus all` जोड़ें:
 
@@ -30,11 +30,11 @@ Image runtime पर CUDA का अपने आप पता लगा ले�
 
 VA-API, Quick Sync, या OpenCL के ज़रिए Intel/AMD iGPU acceleration फ़िलहाल SnapOtter AI inference के लिए समर्थित नहीं है। `/dev/dri` को container में map करने से render device दिख सकता है, लेकिन CUDA उपलब्ध न होने पर AI runtime फिर भी CPU का ही उपयोग करेगा।
 
-### Benchmarks {#benchmarks}
+### बेंचमार्क {#benchmarks}
 
 NVIDIA RTX 4070 (12 GB VRAM) पर 572x1024 JPEG portrait के साथ परीक्षण किया गया।
 
-#### Warm performance {#warm-performance}
+#### वार्म स्थिति में प्रदर्शन {#warm-performance}
 
 | Tool | CPU | GPU | Speedup |
 |------|-----|-----|---------|
@@ -53,7 +53,7 @@ NVIDIA RTX 4070 (12 GB VRAM) पर 572x1024 JPEG portrait के साथ प�
 
 OCR को CUDA तुलना में शामिल नहीं किया गया है। built-in Tesseract tier और वैकल्पिक RapidOCR/ONNX tiers दोनों CPU का उपयोग करते हैं, भले ही container के पास NVIDIA GPU का एक्सेस हो।
 
-### CUDA health check {#cuda-health-check}
+### CUDA की जाँच {#cuda-health-check}
 
 पहले AI request के बाद, admin health endpoint CUDA GPU की स्थिति बताता है:
 
@@ -138,7 +138,7 @@ Docker Compose के ज़रिए NVIDIA CUDA acceleration के लिए,
               capabilities: [gpu]
 ```
 
-## Version pinning {#version-pinning}
+## वर्शन पिन करना {#version-pinning}
 
 | Tag | विवरण |
 |-----|------------|
@@ -147,7 +147,7 @@ Docker Compose के ज़रिए NVIDIA CUDA acceleration के लिए,
 | `2.2` | 2.2.x में नवीनतम patch |
 | `2` | 2.x में नवीनतम minor |
 
-## Platforms {#platforms}
+## प्लेटफ़ॉर्म {#platforms}
 
 | Architecture | GPU सपोर्ट | नोट्स |
 |---|---|---|

@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: c049ab379e54
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# PDF 페이지 번호 {#pdf-page-numbers}
 
 PDF의 모든 페이지에 "Page N of M" 페이지 번호를 추가합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 PDF 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bc"` | 페이지 번호 위치: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
-| fontSize | integer | No | `10` | 글꼴 크기(포인트, 6-24) |
+| position | string | 아니요 | `"bc"` | 페이지 번호 위치: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
+| fontSize | integer | 아니요 | `10` | 글꼴 크기(포인트, 6-24) |
 
-### Position Values {#position-values}
+### 위치 값 {#position-values}
 
 - `tl` 왼쪽 위, `tc` 가운데 위, `tr` 오른쪽 위
 - `bl` 왼쪽 아래, `bc` 가운데 아래, `br` 오른쪽 아래
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 페이지 번호는 "Page 1 of 10" 형식으로 렌더링됩니다.
 - 기존의 제목 페이지나 표지 페이지를 포함해 모든 페이지에 번호가 추가됩니다.

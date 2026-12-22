@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 04e2a826e325
 ---
 
-# Extract ZIP {#extract-zip}
+# ZIP 展開 {#extract-zip}
 
 ZIP アーカイブから安全にファイルを展開します。単一ファイルのアーカイブは含まれるファイルを直接返し、複数ファイルのアーカイブは展開された内容をフラットな ZIP で返します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/extract-zip`
 
 ZIP ファイルを含む multipart フォームデータを受け付けます。settings フィールドは不要です。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールには設定可能なパラメータはありません。展開する `.zip` ファイルをアップロードします。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
   -F "file=@archive.zip"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/extract-zip \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 入力として受け付けるのは `.zip` ファイルのみです。
 - アーカイブに単一のファイルが含まれる場合、そのファイルは直接返されます（ZIP でラップされません）。

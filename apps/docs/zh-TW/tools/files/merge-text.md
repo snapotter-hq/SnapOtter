@@ -2,7 +2,7 @@
 description: "依你選擇的順序，將多個文字、Markdown 或郵件檔案合併為一個。"
 i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: 8fe95bfe498e
+i18n_output_hash: 6b0ea12bc60d
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 將多個文字、Markdown 或郵件檔案合併為一個檔案。檔案依上傳順序串接，因此若順序重要，請在執行前於檔案清單中調整順序。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/merge-text`
 
 接受包含兩個或更多文字檔案以及選用 `settings` JSON 字串的 multipart 表單資料。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
 | 參數 | 類型 | 預設值 | 說明 |
 |-----------|------|---------|-------------|
 | `separator` | string | `"blank-line"` | 檔案之間插入的內容：`"blank-line"`、`"rule"`（一行 `---`）或 `"filename-heading"`（以各檔名作為標題） |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
   -F 'settings={"separator":"filename-heading"}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 接受 `.txt`、`.md`、`.markdown`、`.csv`、`.log` 和 `.eml` 檔案，每個請求 2 到 50 個。
 - 每個文字檔案都必須是 UTF-8 文字。二進位檔案或非 UTF-8 文字檔案會被拒絕，錯誤訊息中會包含其檔名。

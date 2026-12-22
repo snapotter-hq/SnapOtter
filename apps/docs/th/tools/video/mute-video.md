@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 26ff9775dcf7
 ---
 
-# Mute Video {#mute-video}
+# ปิดเสียงวิดีโอ {#mute-video}
 
 ลบแทร็กเสียงออกจากวิดีโอ เหลือไว้เพียงสตรีมภาพ
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอ เครื่องมือนี้ไม่มีการตั้งค่าที่กำหนดค่าได้
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
 เครื่องมือนี้ไม่มีพารามิเตอร์ โดยจะตัดแทร็กเสียงออกจากวิดีโอที่อัปโหลด
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - สตรีมวิดีโอจะถูกคัดลอกโดยไม่เข้ารหัสใหม่ จึงไม่มีการสูญเสียคุณภาพ
 - หากวิดีโออินพุตไม่มีแทร็กเสียง ไฟล์จะถูกคืนค่ากลับมาโดยไม่เปลี่ยนแปลง

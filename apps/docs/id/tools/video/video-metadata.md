@@ -2,25 +2,25 @@
 description: "Menghapus metadata dari sebuah video dan melaporkan apa yang ditemukan."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: fb515da5b6ba
+i18n_output_hash: 59b9ec9f15ad
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# Bersihkan Metadata Video {#clean-video-metadata}
 
 Menghapus metadata (tanggal pembuatan, koordinat GPS, model kamera, tag perangkat lunak, dll.) dari sebuah video dan melaporkan apa yang dihapus.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 Menerima multipart form data dengan file video. Alat ini tidak memiliki pengaturan yang dapat dikonfigurasi.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 Alat ini tidak memiliki parameter. Ia menghapus semua metadata dari kontainer video.
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - `metadata.removed` mencantumkan nama tag kontainer yang dihapus. Nilainya tidak dikembalikan. Array kosong berarti tidak ada yang dihapus.
 - Metadata yang dihapus mencakup stempel waktu pembuatan, data GPS/lokasi, info kamera/perangkat, dan tag perangkat lunak.

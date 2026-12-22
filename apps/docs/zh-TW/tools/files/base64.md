@@ -2,31 +2,31 @@
 description: "將文字編碼為 Base64，或將 Base64 解碼還原為文字。"
 i18n_source_hash: 0e26f17348d3
 i18n_provenance: machine
-i18n_output_hash: 1bebe4184462
+i18n_output_hash: bd7a157bb7c8
 i18n_hash_version: 2
 ---
 
-# Base64 Encode / Decode {#base64}
+# Base64 編碼 / 解碼 {#base64}
 
 貼上文字即可得到 Base64，貼上 Base64 即可還原為文字，然後複製結果。文字只會傳送到您自己的 SnapOtter 伺服器，不會傳送到其他任何地方。
 
 若要將圖片轉換為 Base64，請改用 [Image to Base64](/zh-TW/tools/image/image-to-base64)。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/files/base64`
 
 接受 JSON 請求本文而非 multipart 表單資料，並回傳轉換後的文字，而不是可下載的檔案。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Name | Type | Default | Description |
+| 名稱 | 型別 | 預設值 | 說明 |
 |------|------|---------|-------------|
 | `text` | string | （必填） | 要編碼的文字，或要解碼的 Base64。最多 1,000,000 個字元。 |
 | `mode` | string | （必填） | `encode` 或 `decode`。 |
 | `urlSafe` | boolean | `false` | 編碼時使用 URL 安全字元集（`-` 與 `_`），並省略 `=` 填補字元。解碼時會忽略。 |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 編碼：
 
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
   -d '{"text": "SGVsbG8sIFdvcmxkIQ==", "mode": "decode"}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/base64 \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 文字會以 UTF-8 編碼，因此帶重音的字母、中日韓文字與表情符號都能完整往返。
 - 解碼會忽略空格與換行，因此以 76 欄換行的 Base64（電子郵件、PEM 內容）可直接貼上解碼。

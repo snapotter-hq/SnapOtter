@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 3e82deedb790
 ---
 
-# Video to WebP {#video-to-webp}
+# Video in WebP {#video-to-webp}
 
 Converti una clip video in un'immagine WebP animata con frequenza dei fotogrammi, larghezza e qualità configurabili.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 Accetta dati form multipart con un file video e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | fps | integer | No | `12` | Frequenza dei fotogrammi di output (1-30) |
 | width | integer | No | `480` | Larghezza di output in pixel (16-1920). L'altezza scala in modo proporzionale |
 | quality | integer | No | `75` | Qualità di compressione WebP (1-100) |
 | loop | boolean | No | `true` | Ripeti l'animazione in loop |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Il WebP animato produce file più piccoli rispetto alla GIF con un supporto colore migliore (24 bit contro palette a 8 bit).
 - Valori più bassi di `quality` producono file più piccoli a scapito della fedeltà visiva.

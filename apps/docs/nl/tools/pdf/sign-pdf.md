@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: fe5d034c05b2
 ---
 
-# Sign PDF {#sign-pdf}
+# PDF ondertekenen {#sign-pdf}
 
 Stempel een of meer geüploade handtekening-PNG-afbeeldingen op een willekeurige pagina van een PDF. Deze route gebruikt een aangepast multipart-contract omdat het de PDF, een of meer handtekeningafbeeldingen en plaatsingscoördinaten nodig heeft.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
@@ -25,7 +25,7 @@ Accepteert multipart-formuliergegevens. De PDF wordt verzonden als `file`; handt
 | clientJobId | string | Nee | - | Optionele UUID voor voortgangstracering via SSE |
 | fileId | string | Nee | - | Optionele bestandsbibliotheek-ID om het ondertekende resultaat als een nieuwe versie op te slaan |
 
-## Placement Coordinates {#placement-coordinates}
+## Plaatsingscoördinaten {#placement-coordinates}
 
 | Veld | Type | Beschrijving |
 |-------|------|-------------|
@@ -38,7 +38,7 @@ Accepteert multipart-formuliergegevens. De PDF wordt verzonden als `file`; handt
 
 Coördinaten gebruiken een oorsprong linksboven. Waarden mogen iets buiten de paginarand uitlopen; de PDF-renderer knipt de uiteindelijke stempel bij op de pagina.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ Als het verzoek niet binnen het synchrone wachtvenster kan worden afgerond, geef
 
 Maak verbinding met `/api/v1/jobs/<jobId>/progress` en download het resultaat wanneer de taak is voltooid.
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd PDF-invoerformaat: `.pdf`.
 - Handtekeningafbeeldingen moeten geldige afbeeldingsbestanden zijn, doorgaans PNG met transparantie.

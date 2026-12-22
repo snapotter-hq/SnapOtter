@@ -2,30 +2,30 @@
 description: "ठोस-रंग की पट्टियों, धुंधली फ़िल या क्रॉप के साथ वीडियो को सोशल आस्पेक्ट रेशियो में फिट करें।"
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: 1e1552bbaf19
+i18n_output_hash: 75c4ea0d35a3
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# आस्पेक्ट पैड {#aspect-pad}
 
 किसी वीडियो को लक्षित आस्पेक्ट रेशियो में फिट करें। टूल ठोस-रंग की पट्टियां जोड़ सकता है, अतिरिक्त जगह को वीडियो की धुंधली प्रति से भर सकता है, या फ़्रेम को लक्ष्य आकार में क्रॉप कर सकता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
 एक वीडियो फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"9:16"` | लक्षित आस्पेक्ट रेशियो: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` या `custom` |
-| ratioW | integer | No | `1` | कस्टम अनुपात की चौड़ाई (1-100), तब उपयोग होती है जब `target` `custom` हो |
-| ratioH | integer | No | `1` | कस्टम अनुपात की ऊंचाई (1-100), तब उपयोग होती है जब `target` `custom` हो |
-| fill | string | No | `"pad"` | लक्षित अनुपात तक पहुंचने का तरीका: `pad`, `blur` या `crop` |
-| color | string | No | `"#000000"` | पट्टियों के लिए हेक्स रंग, जब `fill` `pad` हो (उदा. काले के लिए `"#000000"`) |
-| blur | number | No | `20` | पृष्ठभूमि के लिए गाऊसी ब्लर सिग्मा, जब `fill` `blur` हो (2-50) |
+| target | string | नहीं | `"9:16"` | लक्षित आस्पेक्ट रेशियो: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` या `custom` |
+| ratioW | integer | नहीं | `1` | कस्टम अनुपात की चौड़ाई (1-100), तब उपयोग होती है जब `target` `custom` हो |
+| ratioH | integer | नहीं | `1` | कस्टम अनुपात की ऊंचाई (1-100), तब उपयोग होती है जब `target` `custom` हो |
+| fill | string | नहीं | `"pad"` | लक्षित अनुपात तक पहुंचने का तरीका: `pad`, `blur` या `crop` |
+| color | string | नहीं | `"#000000"` | पट्टियों के लिए हेक्स रंग, जब `fill` `pad` हो (उदा. काले के लिए `"#000000"`) |
+| blur | number | नहीं | `20` | पृष्ठभूमि के लिए गाऊसी ब्लर सिग्मा, जब `fill` `blur` हो (2-50) |
 
 ## प्रीसेट और फ़िल मोड {#presets-and-fill-modes}
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - यदि स्रोत पहले से ही लक्षित अनुपात से मेल खाता है, तो जोड़ने के लिए कोई पट्टी नहीं है और आउटपुट स्रोत के आयाम बनाए रखता है।
 - वर्टिकल/पोर्ट्रेट सोशल मीडिया फ़ॉर्मेट (TikTok, Reels, Shorts) के लिए `9:16` और Instagram फ़ीड पोस्ट के लिए `4:5` का उपयोग करें, जो पूरे Reel की ऊंचाई के बिना 1:1 से अधिक लंबवत जगह दिखाते हैं।

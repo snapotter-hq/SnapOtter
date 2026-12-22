@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 98aa1f0e4c2f
 ---
 
-# Replace Audio {#replace-audio}
+# Audio vervangen {#replace-audio}
 
 Vervang het audiospoor van een video door een audiobestand. Upload zowel een video als een audiobestand.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
@@ -19,7 +19,7 @@ Accepteert multipart form data met precies twee bestanden: een videobestand gevo
 
 Deze tool heeft geen instellingsparameters. Upload een videobestand en een audiobestand als twee `file`-delen.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Er moeten precies twee bestanden worden geüpload: het eerste moet een video zijn, het tweede moet een audiobestand zijn.
 - Als het audiobestand langer is dan de video, wordt het ingekort tot de duur van de video. Is het korter, dan speelt de rest van de video in stilte af.

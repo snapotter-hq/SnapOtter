@@ -2,15 +2,15 @@
 description: "การปรับขนาดแบบ seam-carving ที่เพิ่มหรือลบพิกเซลตามเส้นทางที่มีความสำคัญต่ำ เพื่อรักษาเนื้อหาหลักและใบหน้าเอาไว้"
 i18n_source_hash: 80f3a367ed3a
 i18n_provenance: machine
-i18n_output_hash: fc4dc2f511df
+i18n_output_hash: 8e54556cfbd5
 i18n_hash_version: 2
 ---
 
-# Content-Aware Resize {#content-aware-resize}
+# ปรับขนาดแบบรับรู้เนื้อหา {#content-aware-resize}
 
 การปรับขนาดแบบ seam carving ที่ลบหรือเพิ่มพิกเซลอย่างชาญฉลาดตามเส้นทางที่มีความสำคัญเชิงสายตาน้อยที่สุด รักษาเนื้อหาสำคัญและปกป้องใบหน้าเป็นทางเลือก
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/content-aware-resize`
 
@@ -18,21 +18,21 @@ i18n_hash_version: 2
 
 **ชุดโมเดล:** ไม่จำเป็นสำหรับการทำงานพื้นฐาน การปกป้องใบหน้าใช้ชุด `face-detection` (30-60 MB) หากเปิดใช้งาน
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์ภาพ (multipart) |
-| width | number | No | - | ความกว้างเป้าหมายเป็นพิกเซล |
-| height | number | No | - | ความสูงเป้าหมายเป็นพิกเซล |
-| protectFaces | boolean | No | `false` | ตรวจจับและปกป้องใบหน้าจากการลบ seam |
-| blurRadius | number | No | `4` | รัศมีเบลอก่อนประมวลผลสำหรับการคำนวณพลังงาน (0-20) |
-| sobelThreshold | number | No | `2` | ค่าเทรชโฮลด์การตรวจจับขอบแบบ Sobel (1-20) ค่าที่สูงกว่าจะทำให้อัลกอริทึมทำงานเชิงรุกมากขึ้น |
-| square | boolean | No | `false` | ปรับขนาดให้เป็นสี่เหลี่ยมจัตุรัส (ใช้ด้านที่เล็กกว่า) |
+| file | file | ใช่ | - | ไฟล์ภาพ (multipart) |
+| width | number | ไม่ | - | ความกว้างเป้าหมายเป็นพิกเซล |
+| height | number | ไม่ | - | ความสูงเป้าหมายเป็นพิกเซล |
+| protectFaces | boolean | ไม่ | `false` | ตรวจจับและปกป้องใบหน้าจากการลบ seam |
+| blurRadius | number | ไม่ | `4` | รัศมีเบลอก่อนประมวลผลสำหรับการคำนวณพลังงาน (0-20) |
+| sobelThreshold | number | ไม่ | `2` | ค่าเทรชโฮลด์การตรวจจับขอบแบบ Sobel (1-20) ค่าที่สูงกว่าจะทำให้อัลกอริทึมทำงานเชิงรุกมากขึ้น |
+| square | boolean | ไม่ | `false` | ปรับขนาดให้เป็นสี่เหลี่ยมจัตุรัส (ใช้ด้านที่เล็กกว่า) |
 
 ต้องระบุอย่างน้อยหนึ่งค่าจาก `width`, `height` หรือ `square`
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/content-aware-resize \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/content-aware-resize \
   -F 'settings={"width":800,"protectFaces":true}'
 ```
 
-## Response {#response}
+## การตอบกลับ {#response}
 
 ### การตอบกลับเริ่มต้น (202 Accepted) {#initial-response-202-accepted}
 
@@ -70,7 +70,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/content-aware-resize \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ใช้ไลบรารี seam carving `caire` สำหรับการปรับขนาดแบบคำนึงถึงเนื้อหา
 - ย่อขนาดด้วยการลบ seam หรือขยายด้วยการแทรก seam แต่ละด้านขยายได้สูงสุด 2 เท่าของขนาดต้นฉบับ

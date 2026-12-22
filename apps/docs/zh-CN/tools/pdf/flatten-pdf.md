@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 16ebbe40d5eb
 ---
 
-# Flatten PDF {#flatten-pdf}
+# 扁平化 PDF {#flatten-pdf}
 
 将交互式表单字段和注释固化到页面内容中，生成一个在任何地方看起来都一致的静态 PDF。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/flatten-pdf`
 
 接受包含一个 PDF 文件的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置参数。上传 PDF，所有表单和注释都会被扁平化。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
   -F "file=@form.pdf"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/flatten-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.pdf`。
 - 这是一个快速（同步）工具，直接返回结果。

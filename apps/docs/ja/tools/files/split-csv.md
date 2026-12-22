@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: 097ab6d5414b
 ---
 
-# Split CSV {#split-csv}
+# CSV 分割 {#split-csv}
 
 大きな CSV または TSV ファイルを行数で小さなファイルに分割します。分割されたパートを含む ZIP アーカイブを返します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/split-csv`
 
 CSV ファイルと JSON の `settings` フィールドを含むマルチパートフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| rowsPerFile | integer | No | `1000` | 出力ファイルごとのデータ行数 (1 ～ 1,000,000) |
-| keepHeader | boolean | No | `true` | 各出力ファイルにヘッダー行を繰り返すかどうか |
+| rowsPerFile | integer | いいえ | `1000` | 出力ファイルごとのデータ行数 (1 ～ 1,000,000) |
+| keepHeader | boolean | いいえ | `true` | 各出力ファイルにヘッダー行を繰り返すかどうか |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
   -F 'settings={"rowsPerFile": 500, "keepHeader": true}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/split-csv \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 出力は常に、分割された CSV パートを含む ZIP アーカイブで、連番で命名されます (例: `part-1.csv`、`part-2.csv`)。
 - `keepHeader` が `true` の場合、各パートに元のヘッダー行が含まれるため、各ファイルを個別に使用できます。

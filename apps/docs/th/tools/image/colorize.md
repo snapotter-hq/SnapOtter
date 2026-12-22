@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 0eec48f71b2c
 ---
 
-# AI Colorization {#ai-colorization}
+# ลงสี AI {#ai-colorization}
 
 แปลงภาพขาวดำหรือภาพโทนสีเทาให้เป็นภาพสีเต็มรูปแบบด้วย AI (โมเดล DDColor พร้อมตัวสำรอง OpenCV DNN)
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/colorize`
 
@@ -17,15 +17,15 @@ i18n_output_hash: 0eec48f71b2c
 
 **ชุดโมเดล:** `object-eraser-colorize` (1-2 GB)
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | ไฟล์ภาพ (multipart) |
-| intensity | number | No | `1.0` | ความเข้มของสี (0-1) ค่าที่ต่ำกว่าจะให้การลงสีที่นุ่มนวลกว่า |
-| model | string | No | `"auto"` | โมเดลที่จะใช้: `auto`, `ddcolor`, `opencv` |
+| file | file | ใช่ | - | ไฟล์ภาพ (multipart) |
+| intensity | number | ไม่ | `1.0` | ความเข้มของสี (0-1) ค่าที่ต่ำกว่าจะให้การลงสีที่นุ่มนวลกว่า |
+| model | string | ไม่ | `"auto"` | โมเดลที่จะใช้: `auto`, `ddcolor`, `opencv` |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
@@ -33,9 +33,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
   -F 'settings={"intensity":0.9,"model":"auto"}'
 ```
 
-## Response {#response}
+## การตอบกลับ {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### การตอบกลับเริ่มต้น (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -44,14 +44,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/colorize \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### ความคืบหน้า (SSE ที่ `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Colorizing...","percent":55}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### ผลลัพธ์สุดท้าย (ผ่าน SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -70,7 +70,7 @@ data: {"phase":"processing","stage":"Colorizing...","percent":55}
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ต้องติดตั้งชุดโมเดล `object-eraser-colorize` ก่อน (1-2 GB)
 - DDColor ให้ผลลัพธ์คุณภาพสูงกว่าแต่ช้ากว่า ส่วน OpenCV DNN เร็วกว่าโดยมีคุณภาพต่ำกว่าเล็กน้อย `auto` ใช้ DDColor เมื่อพร้อมใช้งานพร้อมตัวสำรอง OpenCV

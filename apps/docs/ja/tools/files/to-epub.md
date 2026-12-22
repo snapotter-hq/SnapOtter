@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: aa0fde2c528f
 ---
 
-# Convert to EPUB {#convert-to-epub}
+# EPUB に変換 {#convert-to-epub}
 
 Word ドキュメント、Markdown、HTML、またはプレーンテキストファイルを EPUB 電子書籍形式に変換します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/to-epub`
 
 Word/Markdown/HTML/TXT ファイルを含むマルチパートフォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
 このツールに設定可能なパラメータはありません。ドキュメントをアップロードすると EPUB に変換されます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
   -F "file=@manuscript.docx"
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 `202 Accepted` を返します。進捗は `/api/v1/jobs/{jobId}/progress` の SSE で追跡できます。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.docx`、`.md`、`.html`、`.txt`。
 - EPUB 出力は EPUB 3 仕様に準拠します。

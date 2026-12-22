@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 25ba233eff25
 ---
 
-# Ringtone Maker {#ringtone-maker}
+# Pembuat Nada Dering {#ringtone-maker}
 
 Buat klip nada dering (.m4r) dari file audio apa pun dengan memilih waktu mulai dan durasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/ringtone-maker`
 

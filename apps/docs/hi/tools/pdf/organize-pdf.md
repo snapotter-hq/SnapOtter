@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 022dbf667140
 ---
 
-# Organize PDF {#organize-pdf}
+# PDF व्यवस्थित करें {#organize-pdf}
 
 वांछित पृष्ठ अनुक्रम निर्दिष्ट करके PDF में पृष्ठों को पुनर्व्यवस्थित करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 एक PDF फ़ाइल और एक JSON `settings` फ़ील्ड के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| order | string | Yes | - | qpdf सिंटैक्स में वांछित पृष्ठ क्रम, उदा. `"3,1,2,5-z"` |
+| order | string | हाँ | - | qpdf सिंटैक्स में वांछित पृष्ठ क्रम, उदा. `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - पृष्ठ रेंज qpdf सिंटैक्स का उपयोग करती हैं: `3,1,2` पहले तीन पृष्ठों को पुनर्व्यवस्थित करता है, और `5-z` पृष्ठ 5 से अंतिम पृष्ठ तक जोड़ता है।
 - पृष्ठों को एक से अधिक बार सूचीबद्ध करके डुप्लिकेट किया जा सकता है (उदा. `"1,1,2,3"` पृष्ठ 1 को डुप्लिकेट करता है)।

@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: c056ac167026
 ---
 
-# GIF/WebP Converter {#gif-webp-converter}
+# Konverter GIF/WebP {#gif-webp-converter}
 
 Konversi file GIF beranimasi ke WebP dan sebaliknya, mempertahankan semua frame dan timing animasi. Animasi WebP umumnya 25-35% lebih kecil daripada GIF yang setara.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/gif-webp`
 
 Menerima multipart form data dengan file GIF atau WebP dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| quality | integer | No | `80` | Kualitas output untuk encoding WebP (1-100) |
-| lossless | boolean | No | `false` | Gunakan kompresi WebP lossless |
-| resizePercent | integer | No | `100` | Skala output berdasarkan persentase (10-100) |
+| quality | integer | Tidak | `80` | Kualitas output untuk encoding WebP (1-100) |
+| lossless | boolean | Tidak | `false` | Gunakan kompresi WebP lossless |
+| resizePercent | integer | Tidak | `100` | Skala output berdasarkan persentase (10-100) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/gif-webp \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-webp \
   -F 'settings={"quality": 85, "resizePercent": 50}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/gif-webp \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Hanya file `.gif` dan `.webp` yang diterima. Format gambar lain tidak didukung oleh alat ini.
 - Arah konversi bersifat otomatis: input GIF menghasilkan output WebP, dan input WebP menghasilkan output GIF.

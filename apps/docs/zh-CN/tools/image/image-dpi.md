@@ -2,7 +2,7 @@
 description: "设置或查看图片的打印分辨率（DPI）。"
 i18n_source_hash: 4c0dd13b499a
 i18n_provenance: machine
-i18n_output_hash: 67eafa635597
+i18n_output_hash: 244f59fefe20
 i18n_hash_version: 2
 ---
 
@@ -18,10 +18,10 @@ i18n_hash_version: 2
 
 ## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| dpi | integer | No | `300` | 打印分辨率，单位为每英寸点数（1-2400） |
-| mode | string | No | `"metadataOnly"` | `metadataOnly` 只更改标签；`resample` 会缩放像素，使打印尺寸保持不变 |
+| dpi | integer | 否 | `300` | 打印分辨率，单位为每英寸点数（1-2400） |
+| mode | string | 否 | `"metadataOnly"` | `metadataOnly` 只更改标签；`resample` 会缩放像素，使打印尺寸保持不变 |
 
 ### 模式 {#modes}
 

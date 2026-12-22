@@ -9,19 +9,19 @@ i18n_output_hash: 95773bf0e5cc
 
 Rimuovi la protezione con password da un PDF crittografato fornendo la password corretta.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/unlock-pdf`
 
 Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| password | string | Yes | - | Password per decrittografare il PDF (1-256 caratteri) |
+| password | string | Sì | - | Password per decrittografare il PDF (1-256 caratteri) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
   -F 'settings={"password": "s3cret"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/unlock-pdf \
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Deve essere fornita la password corretta; una password errata restituisce un errore 400.
 - Per la decrittografia funziona sia la password utente sia la password del proprietario.

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 374abee091f2
 ---
 
-# Reverse Audio {#reverse-audio}
+# 오디오 역재생 {#reverse-audio}
 
 오디오 파일을 뒤집어 거꾸로 재생되게 합니다.
 

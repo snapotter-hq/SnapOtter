@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: cca6afef565a
 ---
 
-# Convert to EPUB {#convert-to-epub}
+# EPUB में कन्वर्ट {#convert-to-epub}
 
 Word दस्तावेज़, Markdown, HTML, या सादा टेक्स्ट फ़ाइलों को EPUB ई-बुक प्रारूप में बदलें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/files/to-epub`
 
 एक Word/Markdown/HTML/TXT फ़ाइल के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं है। एक दस्तावेज़ अपलोड करें और इसे EPUB में बदल दिया जाएगा।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
   -F "file=@manuscript.docx"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 `202 Accepted` लौटाता है। `/api/v1/jobs/{jobId}/progress` पर SSE के ज़रिए प्रगति ट्रैक करें।
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/to-epub \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट प्रारूप: `.docx`, `.md`, `.html`, `.txt`।
 - EPUB आउटपुट EPUB 3 विनिर्देश का पालन करता है।

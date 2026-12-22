@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 3dcf7034debd
 ---
 
-# Silence Removal {#silence-removal}
+# Stilte verwijderen {#silence-removal}
 
 Detecteer en verwijder stille secties uit een audiobestand op basis van een instelbare drempelwaarde en minimale duur.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/audio/silence-removal`
 
@@ -22,7 +22,7 @@ Accepteert multipart-formulierdata met een audiobestand en een JSON-veld `settin
 | thresholdDb | number | Nee | `-50` | Stiltedrempel in dB (-80 tot -20). Audio onder dit niveau wordt als stil beschouwd. |
 | minSilenceS | number | Nee | `0.5` | Minimale stilteduur in seconden om te verwijderen (0.1 tot 5) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
   -F 'settings={"thresholdDb": -45, "minSilenceS": 1}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/silence-removal \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Een hogere (minder negatieve) drempel is agressiever en verwijdert ook stillere passages naast echte stilte.
 - Verhoog `minSilenceS` om alleen langere pauzes weg te knippen en korte natuurlijke pauzes te behouden.

@@ -9,13 +9,13 @@ i18n_output_hash: 922e2da126f7
 
 Superposez une image de recouvrement au-dessus d'une image de base avec une position, une opacité et un mode de fusion configurables. Utile pour composer des logos, des graphiques ou combiner plusieurs images.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/image/compose`
 
 Accepte des données de formulaire multipart avec **deux** fichiers image et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Accepte des données de formulaire multipart avec **deux** fichiers image et un 
 | opacity | number | Non | `100` | Pourcentage d'opacité du recouvrement (0 à 100) |
 | blendMode | string | Non | `"over"` | Mode de fusion de composition |
 
-### Blend Modes {#blend-modes}
+### Modes de fusion {#blend-modes}
 
 | Valeur | Description |
 |-------|-------------|
@@ -39,14 +39,14 @@ Accepte des données de formulaire multipart avec **deux** fichiers image et un 
 | `difference` | Différence absolue entre les calques |
 | `exclusion` | Similaire à difference mais avec un contraste plus faible |
 
-### File Fields {#file-fields}
+### Champs de fichier {#file-fields}
 
 | Nom du champ | Requis | Description |
 |------------|----------|-------------|
 | file | Oui | L'image de base/d'arrière-plan |
 | overlay | Oui | L'image de recouvrement/de premier plan |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/compose \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compose \
   -F 'settings={"x": 0, "y": 0, "opacity": 50, "blendMode": "multiply"}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compose \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Les deux images sont validées et décodées (HEIC, RAW, PSD, SVG pris en charge) avant la composition.
 - Le recouvrement est placé aux coordonnées exactes en pixels spécifiées par `x` et `y`. Il n'est pas redimensionné pour s'ajuster.

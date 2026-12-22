@@ -2,25 +2,25 @@
 description: "Usuń metadane z wideo i zgłoś, co zostało znalezione."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: 7e802cea1a0c
+i18n_output_hash: 4f79a2284b5f
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# Wyczyść metadane wideo {#clean-video-metadata}
 
 Usuwa metadane (datę utworzenia, współrzędne GPS, model kamery, znaczniki oprogramowania itp.) z wideo i raportuje, co zostało usunięte.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 Przyjmuje dane formularza multipart z plikiem wideo. To narzędzie nie ma konfigurowalnych ustawień.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma parametrów. Usuwa wszystkie metadane z kontenera wideo.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - `metadata.removed` wymienia nazwy usuniętych znaczników kontenera. Wartości nie są zwracane. Pusta tablica oznacza, że nic nie usunięto.
 - Usuwane metadane obejmują znaczniki czasu utworzenia, dane GPS/lokalizacji, informacje o kamerze/urządzeniu oraz znaczniki oprogramowania.

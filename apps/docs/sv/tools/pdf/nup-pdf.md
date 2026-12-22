@@ -2,7 +2,7 @@
 description: "Placera flera PDF-sidor per ark (2-up, 4-up osv.)."
 i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: faa45b350ce8
+i18n_output_hash: bbe98271ef02
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Placera flera sidor per ark för att spara papper vid utskrift, till exempel 2-up- eller 4-up-layouter.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/pdf/nup-pdf`
 
 Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Tar emot multipart-formulärdata med en PDF-fil och ett JSON-fält `settings`.
 | border | boolean | Nej | `true` | Ritar en ram runt varje sida. Ställ in på `false` för att skriva ut utan linjerna mellan sidorna |
 | margin | number | Nej | `0` | Utrymme runt varje placerad sida, i punkter (0-72). `0` behåller standardlayouten |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
   -F 'settings={"perSheet": 4}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Sidorna placeras i läsordning (från vänster till höger, uppifrån och ned).
 - Utdatasidans storlek matchar originalet; enskilda sidor skalas ned för att passa i rutnätet.

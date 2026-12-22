@@ -17,9 +17,9 @@ i18n_output_hash: 99cee53788cd
 
 ## パラメータ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| semitones | integer | No | `3` | シフトするセミトーン数（-12〜12）。0 以外である必要があります。 |
+| semitones | integer | いいえ | `3` | シフトするセミトーン数（-12〜12）。0 以外である必要があります。 |
 
 ## リクエスト例 {#example-request}
 

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 5d3bd018e6d3
 ---
 
-# PDF to Text {#pdf-to-text}
+# PDF 转文本 {#pdf-to-text}
 
 将 PDF 文档中所有可读的纯文本提取到一个文本文件中。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-text`
 
 接受包含一个 PDF 文件的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
 此工具没有可配置参数。上传 PDF，其文本内容将被提取。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-text \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.pdf`。
 - 这是一个快速（同步）工具，直接返回结果。

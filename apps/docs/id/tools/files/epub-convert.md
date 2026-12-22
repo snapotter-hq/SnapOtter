@@ -9,19 +9,19 @@ i18n_output_hash: cf8d4169cf9e
 
 Konversi e-book EPUB ke PDF, Word (DOCX), HTML, atau Markdown. Sumber daya jarak jauh di dalam buku tidak diambil.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/epub-convert`
 
 Menerima multipart form data berisi file EPUB dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Format output: `pdf`, `docx`, `html`, `md` |
+| format | string | Ya | - | Format output: `pdf`, `docx`, `html`, `md` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/epub-convert \
   -F 'settings={"format": "pdf"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Mengembalikan `202 Accepted`. Lacak progres melalui SSE di `/api/v1/jobs/{jobId}
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Format input yang diterima: `.epub`.
 - Sumber daya jarak jauh yang tersemat dalam EPUB (gambar eksternal, font) tidak diambil demi keamanan.

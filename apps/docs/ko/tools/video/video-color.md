@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 4185aaf9fd57
 ---
 
-# Video Color {#video-color}
+# 동영상 색상 {#video-color}
 
 비디오의 밝기, 대비, 채도, 감마 보정을 조정합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 비디오 파일과 JSON `settings` 필드가 담긴 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| brightness | number | No | `0` | 밝기 조정(-1에서 1) |
-| contrast | number | No | `1` | 대비 배율(0-4) |
-| saturation | number | No | `1` | 채도 배율(0-3). 흑백은 0으로 설정 |
-| gamma | number | No | `1` | 감마 보정(0.1-10) |
+| brightness | number | 아니요 | `0` | 밝기 조정(-1에서 1) |
+| contrast | number | 아니요 | `1` | 대비 배율(0-4) |
+| saturation | number | 아니요 | `1` | 채도 배율(0-3). 흑백은 0으로 설정 |
+| gamma | number | 아니요 | `1` | 감마 보정(0.1-10) |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 모든 값이 기본값(밝기 0, 대비 1, 채도 1, 감마 1)일 때는 변화가 없습니다.
 - 채도를 `0`으로 설정하면 비디오가 흑백으로 변환됩니다.

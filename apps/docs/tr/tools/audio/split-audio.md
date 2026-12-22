@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: 587c89692229
 ---
 
-# Split Audio {#split-audio}
+# Ses Böl {#split-audio}
 
 Bir ses dosyasını sabit zaman aralıklarına, eşit parçalara veya otomatik sessizlik algılamaya göre segmentlere bölün. Segmentleri içeren bir ZIP arşivi döndürür.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 Bir ses dosyası ve JSON `settings` alanı içeren multipart form verisi kabul eder.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"time"` | Bölme stratejisi: `time`, `parts`, `silence` |
-| segmentS | number | No | `60` | Saniye cinsinden segment uzunluğu, 1 ile 3600 arası (mod `time` olduğunda kullanılır) |
-| parts | integer | No | `2` | Eşit parça sayısı, 2 ile 20 arası (mod `parts` olduğunda kullanılır) |
-| thresholdDb | number | No | `-40` | dB cinsinden sessizlik eşiği, -80 ile -20 arası (mod `silence` olduğunda kullanılır) |
-| minSilenceS | number | No | `0.3` | Saniye cinsinden minimum sessizlik boşluğu, 0.1 ile 10 arası (mod `silence` olduğunda kullanılır) |
+| mode | string | Hayır | `"time"` | Bölme stratejisi: `time`, `parts`, `silence` |
+| segmentS | number | Hayır | `60` | Saniye cinsinden segment uzunluğu, 1 ile 3600 arası (mod `time` olduğunda kullanılır) |
+| parts | integer | Hayır | `2` | Eşit parça sayısı, 2 ile 20 arası (mod `parts` olduğunda kullanılır) |
+| thresholdDb | number | Hayır | `-40` | dB cinsinden sessizlik eşiği, -80 ile -20 arası (mod `silence` olduğunda kullanılır) |
+| minSilenceS | number | Hayır | `0.3` | Saniye cinsinden minimum sessizlik boşluğu, 0.1 ile 10 arası (mod `silence` olduğunda kullanılır) |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 30 saniyelik segmentlere böl:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - `downloadUrl` tüm segmentleri içeren bir ZIP arşivine işaret eder.
 - Yalnızca seçilen `mode` ile ilgili parametreler kullanılır; diğerleri yok sayılır.

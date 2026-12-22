@@ -19,12 +19,12 @@ i18n_output_hash: e827c186510a
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | QR コードにエンコードする内容（1～7089 文字） |
-| size | number | No | `400` | 出力画像の幅／高さ（ピクセル、100～10000） |
-| errorCorrection | string | No | `"M"` | 誤り訂正レベル: `L`（7%）, `M`（15%）, `Q`（25%）, `H`（30%） |
-| foreground | string | No | `"#000000"` | QR コードの前景／モジュール色（16 進、`#RRGGBB`） |
-| background | string | No | `"#FFFFFF"` | QR コードの背景色（16 進、`#RRGGBB`） |
-| logoDataUri | string | No | - | データ URI としてのロゴ画像（`data:image/png;base64,...` または `data:image/jpeg;base64,...`、最大 700 KB）。QR コードの中央に QR サイズの 22% で配置されます。誤り訂正を `H` に強制します |
+| text | string | はい | - | QR コードにエンコードする内容（1～7089 文字） |
+| size | number | いいえ | `400` | 出力画像の幅／高さ（ピクセル、100～10000） |
+| errorCorrection | string | いいえ | `"M"` | 誤り訂正レベル: `L`（7%）, `M`（15%）, `Q`（25%）, `H`（30%） |
+| foreground | string | いいえ | `"#000000"` | QR コードの前景／モジュール色（16 進、`#RRGGBB`） |
+| background | string | いいえ | `"#FFFFFF"` | QR コードの背景色（16 進、`#RRGGBB`） |
+| logoDataUri | string | いいえ | - | データ URI としてのロゴ画像（`data:image/png;base64,...` または `data:image/jpeg;base64,...`、最大 700 KB）。QR コードの中央に QR サイズの 22% で配置されます。誤り訂正を `H` に強制します |
 
 ### 誤り訂正レベル {#error-correction-levels}
 

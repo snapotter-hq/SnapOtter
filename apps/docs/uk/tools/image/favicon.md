@@ -2,7 +2,7 @@
 description: "Генерує всі стандартні розміри favicon та іконок застосунку з вихідного зображення."
 i18n_source_hash: 3a6451a94b7a
 i18n_provenance: human
-i18n_output_hash: 68de6896ced6
+i18n_output_hash: 70bb7b9854e4
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Створює повний набір файлів favicon та іконок застосунку з вихідного зображення. Генерує всі стандартні розміри, потрібні для браузерів, пристроїв Apple та Android, разом із вебманіфестом і фрагментом HTML.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/favicon`
 

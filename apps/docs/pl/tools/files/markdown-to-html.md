@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 8e2575f6b60b
 ---
 
-# Markdown to HTML {#markdown-to-html}
+# Markdown na HTML {#markdown-to-html}
 
 Konwertuje plik Markdown na samodzielną stronę HTML. Zdalne obrazy wskazywane w źródle pozostają w wyniku bez zmian.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-html`
 
 Przyjmuje dane formularza multipart z plikiem Markdown.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
 To narzędzie nie ma konfigurowalnych parametrów. Prześlij plik Markdown, a zostanie on przekonwertowany na HTML.
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
   -F "file=@notes.md"
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Akceptowane formaty wejściowe: `.md`, `.markdown`.
 - To szybkie (synchroniczne) narzędzie, które zwraca wynik bezpośrednio.

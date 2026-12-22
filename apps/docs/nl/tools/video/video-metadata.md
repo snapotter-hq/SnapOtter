@@ -2,15 +2,15 @@
 description: "Metadata uit een video verwijderen en rapporteren wat er is gevonden."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: 315e0018852b
+i18n_output_hash: b4232a6d93eb
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# Videometadata opschonen {#clean-video-metadata}
 
 Verwijder metadata (aanmaakdatum, GPS-coördinaten, cameramodel, softwaretags, enz.) uit een video en rapporteer wat er is verwijderd.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
@@ -20,7 +20,7 @@ Accepteert multipart form data met een videobestand. Deze tool heeft geen instel
 
 Deze tool heeft geen parameters. Het verwijdert alle metadata uit de videocontainer.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - `metadata.removed` geeft de namen van de containertags die zijn verwijderd. Waarden worden niet teruggegeven. Een lege array betekent dat er niets is verwijderd.
 - Verwijderde metadata omvat aanmaaktijdstempels, GPS-/locatiegegevens, camera-/apparaatinfo en softwaretags.

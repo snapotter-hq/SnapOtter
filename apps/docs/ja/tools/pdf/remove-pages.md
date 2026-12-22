@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 4ac0e482ec3d
 ---
 
-# Remove Pages {#remove-pages}
+# ページ削除 {#remove-pages}
 
 残りのページをすべてそのままに保ちながら、PDF から特定のページを削除します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/remove-pages`
 
 PDF ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| pages | string | Yes | - | qpdf 構文で削除するページ範囲。例: `"3,5-7"` |
+| pages | string | はい | - | qpdf 構文で削除するページ範囲。例: `"3,5-7"` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
   -F 'settings={"pages": "3,5-7"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/remove-pages \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - ドキュメントからすべてのページを削除することはできません。少なくとも 1 ページは残る必要があります。
 - ページ範囲には qpdf 構文を使用します: 単一ページには `3`、範囲には `5-7`、まとめるにはカンマを使います（例: `1,3,5-7`）。

@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: c5f9238bb1dd
 ---
 
-# Fade Audio {#fade-audio}
+# Ses Geçişi {#fade-audio}
 
 Bir ses dosyasının başına ve sonuna içeri solma (fade-in) ve dışarı solma (fade-out) efektleri ekleyin.
 

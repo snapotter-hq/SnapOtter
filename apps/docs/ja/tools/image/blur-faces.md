@@ -2,7 +2,7 @@
 description: "AI 顔検出で画像内の顔を自動検出してぼかし、プライバシー保護と GDPR に準拠した匿名化を行います。"
 i18n_source_hash: b20c3adb62e6
 i18n_provenance: machine
-i18n_output_hash: 4d4760ff69fa
+i18n_output_hash: 225da64aafdc
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 AI 対応の顔検出 (MediaPipe) を使用して、画像内の顔を自動検出してぼかします。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-faces`
 
@@ -18,15 +18,15 @@ AI 対応の顔検出 (MediaPipe) を使用して、画像内の顔を自動検�
 
 **モデルバンドル:** `face-detection` (30 ～ 60 MB)
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 画像ファイル (マルチパート) |
-| blurRadius | number | No | `30` | 検出された顔に適用するぼかし半径 (1 ～ 100) |
-| sensitivity | number | No | `0.5` | 顔検出の感度 (0 ～ 1)。値が低いほど、より高い信頼度で検出する顔が少なくなります |
+| file | file | はい | - | 画像ファイル (マルチパート) |
+| blurRadius | number | いいえ | `30` | 検出された顔に適用するぼかし半径 (1 ～ 100) |
+| sensitivity | number | いいえ | `0.5` | 顔検出の感度 (0 ～ 1)。値が低いほど、より高い信頼度で検出する顔が少なくなります |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
@@ -34,9 +34,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
   -F 'settings={"blurRadius":40,"sensitivity":0.3}'
 ```
 
-## Response {#response}
+## レスポンス {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### 初期レスポンス（202 Accepted） {#initial-response-202-accepted}
 
 ```json
 {
@@ -45,14 +45,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-faces \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### 進捗（`/api/v1/jobs/{jobId}/progress` の SSE） {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### 最終結果（SSE 経由） {#final-result-via-sse}
 
 ```json
 {
@@ -73,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 }
 ```
 
-### No Faces Detected {#no-faces-detected}
+### 顔が検出されない場合 {#no-faces-detected}
 
 顔が見つからない場合、結果に警告が含まれます:
 
@@ -88,7 +88,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `face-detection` モデルバンドルのインストールが必要です (30 ～ 60 MB)。
 - 出力形式は入力形式に自動的に一致します。

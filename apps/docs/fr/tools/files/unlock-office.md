@@ -2,7 +2,7 @@
 description: "Retirer la protection de feuille et de classeur des fichiers Office, ou déchiffrer un fichier avec un mot de passe connu."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: cc2e0fa6adfb
+i18n_output_hash: 56bce859736d
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Retirez la protection de feuille et de classeur d'un fichier Excel, ou déchiffrez un fichier .xlsx, .docx ou .pptx lorsque vous connaissez son mot de passe.
 
-## API Endpoint {#api-endpoint}
+## Point de terminaison de l'API {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Accepte des données de formulaire multipart avec un fichier Office et un champ JSON `settings`.
 
-## Parameters {#parameters}
+## Paramètres {#parameters}
 
 | Paramètre | Type | Obligatoire | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | Mot de passe pour déchiffrer un fichier chiffré (1 à 256 caractères) |
+| password | string | Non | - | Mot de passe pour déchiffrer un fichier chiffré (1 à 256 caractères) |
 
-## Example Request {#example-request}
+## Exemple de requête {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Exemple de réponse {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - La protection de feuille et de classeur n'est pas un chiffrement. Laissez le mot de passe vide pour la retirer sans mot de passe.
 - Pour un fichier chiffré avec un mot de passe d'ouverture, indiquez ce mot de passe dans le champ des réglages.

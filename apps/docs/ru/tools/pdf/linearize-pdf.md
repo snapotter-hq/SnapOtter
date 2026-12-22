@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: 045906a6c1a3
 ---
 
-# Web-Optimize PDF {#web-optimize-pdf}
+# Оптимизация PDF для веба {#web-optimize-pdf}
 
 Линеаризуйте PDF, чтобы он мог прогрессивно загружаться и отображаться в веб-браузерах, не дожидаясь полного файла.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/linearize-pdf`
 
 Принимает данные multipart form с PDF-файлом. Поле `settings` не требуется.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 У этого инструмента нет параметров настроек. Загрузите PDF-файл напрямую.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
   -F "file=@document.pdf"
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/linearize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Линеаризация перестраивает внутреннюю структуру PDF так, чтобы первая страница отображалась до полной загрузки файла.
 - Выходной файл может быть немного больше исходного из-за добавленных данных линеаризации.

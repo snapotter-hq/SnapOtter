@@ -17,9 +17,9 @@ i18n_output_hash: fec1f5513985
 
 ## パラメータ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| factor | number | No | `1.5` | 速度倍率（0.25〜4）。1 未満で減速、1 を超えると加速します。 |
+| factor | number | いいえ | `1.5` | 速度倍率（0.25〜4）。1 未満で減速、1 を超えると加速します。 |
 
 ## リクエスト例 {#example-request}
 

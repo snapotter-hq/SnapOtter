@@ -2,7 +2,7 @@
 description: "Aumenta la tasa de fotogramas de un vídeo generando fotogramas intermedios nuevos."
 i18n_source_hash: 2c574cf3a950
 i18n_provenance: machine
-i18n_output_hash: 0ded3c2d57e6
+i18n_output_hash: a1823efa4267
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Aumenta la tasa de fotogramas de un vídeo generando fotogramas intermedios con estimación de movimiento. Un clip de 30 fps pasa a 60 fps reales en vez de duplicar cada fotograma. Consume mucha CPU y es mucho más lento que [Cambiar FPS](/es/tools/video/change-fps).
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/interpolate-video`
 
 Acepta datos multipart con un archivo de vídeo y un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Acepta datos multipart con un archivo de vídeo y un campo JSON `settings`.
 | multiplier | number | No | `2` | Multiplicador de la tasa de origen, `2` o `4`, se usa cuando `mode` es `multiplier` |
 | quality | string | No | `standard` | `standard` o `high`. `high` amplía la búsqueda de movimiento y cuesta bastante más CPU |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
   -F 'settings={"mode": "multiplier", "multiplier": 2}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/interpolate-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - La salida conserva el contenedor y el audio del origen. La pista de audio se copia, así que su duración y sincronía no cambian.
 - La estimación de movimiento sufre en oclusiones y cortes bruscos, lo que puede emborronar los bordes. La calidad `high` busca más pero no lo elimina.

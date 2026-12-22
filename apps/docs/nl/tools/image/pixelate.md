@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 07b6715bb818
 ---
 
-# Pixelate {#pixelate}
+# Pixeleren {#pixelate}
 
 Pas een pixelatie-effect toe op een volledige afbeelding of een specifiek rechthoekig gebied. Handig om gevoelige inhoud onherkenbaar te maken, zoals gezichten, kentekenplaten of persoonlijke informatie.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/pixelate`
 
@@ -22,7 +22,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON `settings`
 | blockSize | integer | Nee | `12` | Grootte van het pixelblok (2-128); grotere waarden geven een grovere pixelatie |
 | region | object | Nee | - | Beperk de pixelatie tot een rechthoek (zie hieronder) |
 
-### Region Object {#region-object}
+### Gebiedsobject {#region-object}
 
 | Veld | Type | Vereist | Beschrijving |
 |-------|------|----------|-------------|
@@ -31,7 +31,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON `settings`
 | width | integer | Ja | Breedte van het gebied in pixels (>= 1) |
 | height | integer | Ja | Hoogte van het gebied in pixels (>= 1) |
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 Pixelateer de volledige afbeelding:
 
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
   -F 'settings={"blockSize": 16, "region": {"left": 100, "top": 50, "width": 200, "height": 150}}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -62,7 +62,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/pixelate \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Wanneer `region` wordt weggelaten, wordt de hele afbeelding gepixelateerd.
 - De coördinaten van het gebied zijn in pixels ten opzichte van de linkerbovenhoek van de afbeelding. Het gebied moet binnen de grenzen van de afbeelding vallen.

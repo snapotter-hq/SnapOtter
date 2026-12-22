@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 49c525644c13
 ---
 
-# Audio Metadata {#audio-metadata}
+# Audiometadata {#audio-metadata}
 
 Bekijk, bewerk of verwijder audio-metadatatags zoals titel, artiest en album (ID3 en vergelijkbare tagformaten).
 

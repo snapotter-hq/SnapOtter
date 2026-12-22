@@ -2,7 +2,7 @@
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
 i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: 0d32251d32a8
+i18n_output_hash: df69baf7b842
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Kunci diberi awalan `si_` dan disimpan sebagai hash scrypt - kunci mentah ditamp
 
 Ketika MFA diaktifkan untuk seorang pengguna, `POST /api/auth/login` mengembalikan `{"requiresMfa":true,"mfaToken":"..."}` alih-alih token sesi. Kirim `mfaToken` tersebut ditambah kode TOTP atau kode pemulihan ke `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
+`GET /api/v1/config/auth` mengembalikan `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled`, dan `ssoEnforced` di setiap instans. `authMode` bernilai `required`, `optional`, `disabled`, atau `sso`, dan `breakGlassActive` menunjukkan apakah jendela pemulihan lokal berbatas waktu pada instans khusus SSO sedang terbuka. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, dan `toolPresetsEnabled` bernilai false pada instans tanpa login yang peran anonim terbatasnya menahan pustaka file bersama, pipeline tersimpan, kunci API, riwayat dan pembatalan pekerjaan, atau preset alat. `authOptional` bernilai true ketika aplikasi tetap terbuka tanpa login dan masih menampilkan opsi masuk. OIDC menambahkan `oidcEnabled`, `oidcProviderName` (null jika tidak diatur), dan `oidcLoginUrl` hanya saat OIDC diaktifkan. SAML menambahkan `samlEnabled`, `samlProviderName`, dan `samlLoginUrl` hanya saat SAML diaktifkan dan berlisensi. `defaultCredentialsActive` hanya ada saat autentikasi diaktifkan. Saat autentikasi dinonaktifkan, atau saat autentikasi opsional dan belum ada yang masuk, `anonymousRole` dan `anonymousPermissions` menjelaskan pengguna sintetis. `ssoEnforced` tetap false kecuali instans berlisensi untuk mewajibkan SSO.
 
 ### Izin {#permissions}
 
@@ -230,7 +230,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `blur-background` | Blur Background | rembg (BiRefNet) | `intensity` (1-100), `feather` (0-20), `format` (png/webp) |
 | `ai-canvas-expand` | AI Canvas Expand | LaMa (outpainting) | `extendTop`, `extendRight`, `extendBottom`, `extendLeft` (px), `tier` (fast/balanced/high), `format`, `quality` |
 
-### Watermark & Overlay {#watermark-overlay}
+### Tanda Air & Overlay {#watermark-overlay}
 
 | ID Tool | Nama | Pengaturan utama |
 |---------|------|-------------|
@@ -426,7 +426,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `create-zip` | Create ZIP | - (multi-file, 2-50 file) |
 | `extract-zip` | Extract ZIP | - (terlindungi dari bomb) |
 
-### HTML to Image {#html-to-image}
+### HTML ke Gambar {#html-to-image}
 
 Tangkap halaman web sebagai gambar. Tidak seperti tool lain, endpoint ini menerima `application/json` alih-alih data formulir multipart (tidak perlu unggah file).
 
@@ -572,7 +572,7 @@ Anda dapat meminta pembatalan untuk job yang diantrekan atau sedang berjalan den
 
 `GET /api/v1/jobs/:jobId` mengembalikan status job yang tersimpan tanpa membiarkan koneksi tetap terbuka. Poll setelah respons `202`, atau gunakan sebagai cadangan saat aliran terputus. Aturan aksesnya sama dengan aliran progres.
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+Pada instans tanpa login yang dibatasi, riwayat pekerjaan (`GET /api/v1/jobs`), status pekerjaan, pembatalan, pemulihan, unduhan input, dan stream progres (`GET /api/v1/jobs/:jobId/progress`) mengembalikan `403` dengan kode `JOB_CONTROL_DISABLED`. Respons `202` membawa token per pekerjaan di `progressUrl`; mengikuti URL itu membuat pengunjung tetap menerima stream pekerjaannya sendiri tanpa membuka pekerjaan pengunjung lain. Unduhan output (`GET /api/v1/download/:jobId/:filename`) tetap terbuka karena ID pekerjaannya tidak dapat ditebak.
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \

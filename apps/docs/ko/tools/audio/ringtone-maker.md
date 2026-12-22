@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 55f7c1cd1173
 ---
 
-# Ringtone Maker {#ringtone-maker}
+# 벨소리 만들기 {#ringtone-maker}
 
 시작 시간과 길이를 선택해 어떤 오디오 파일에서든 벨소리 클립(.m4r)을 만듭니다.
 
@@ -17,10 +17,10 @@ i18n_output_hash: 55f7c1cd1173
 
 ## 파라미터 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| startS | number | No | `0` | 시작 시간(초 단위, 최소 0) |
-| durationS | number | No | `30` | 클립 길이(초 단위, 1 ~ 30) |
+| startS | number | 아니요 | `0` | 시작 시간(초 단위, 최소 0) |
+| durationS | number | 아니요 | `30` | 클립 길이(초 단위, 1 ~ 30) |
 
 ## 요청 예시 {#example-request}
 

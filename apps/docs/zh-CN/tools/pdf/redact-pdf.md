@@ -2,32 +2,32 @@
 description: "从 PDF 中永久移除指定文本或你绘制的任意区域（经验证的真正涂黑）。"
 i18n_source_hash: 786c1fd9f36e
 i18n_provenance: machine
-i18n_output_hash: 4092104a2489
+i18n_output_hash: 48ef27231a30
 i18n_hash_version: 2
 ---
 
-# Redact PDF {#redact-pdf}
+# PDF 涂黑 {#redact-pdf}
 
 使用经验证的真正涂黑从 PDF 中永久移除指定的文本，或你标记的页面上的任意区域。被涂黑的内容会从文件中彻底移除，而不仅仅是被黑框覆盖。
 
 在应用中，点击 **Draw areas** 打开页面，并在所有需要移除的内容上拖出方框：文本、图片、扫描内容、签名。拖动方框可移动它，拖动其角可调整大小。标记的区域一次只作用于一个文件。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/redact-pdf`
 
 接受包含一个 PDF 文件和一个 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | terms | string[] | 二选一：`terms` 或 `areas` | `[]` | 要涂黑的文本字符串（最多 50 个词条，每个最多 200 个字符） |
 | areas | object[] | 二选一：`terms` 或 `areas` | `[]` | 要涂黑的区域，最多 200 个。每个区域为 `{page, x, y, w, h}`：`page` 从 0 开始，`x`、`y`、`w`、`h` 是按页面显示效果计算的比例（原点在左上角，已应用页面旋转和裁剪框） |
-| fill | string | No | `"black"` | 留下的方框颜色：`black` 或 `white` |
-| caseSensitive | boolean | No | `false` | 匹配是否区分大小写 |
+| fill | string | 否 | `"black"` | 留下的方框颜色：`black` 或 `white` |
+| caseSensitive | boolean | 否 | `false` | 匹配是否区分大小写 |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
   -F 'settings={"areas": [{"page": 0, "x": 0.1, "y": 0.08, "w": 0.35, "h": 0.04}], "fill": "black"}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/redact-pdf \
 }
 ```
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的输入格式：`.pdf`。
 - 这是一个快速（同步）工具，直接返回结果。

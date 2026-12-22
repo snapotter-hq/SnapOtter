@@ -9,33 +9,33 @@ i18n_output_hash: 58afe13510ea
 
 ลบเมทาดาทา EXIF, GPS, โปรไฟล์สี ICC และ XMP ออกจากภาพ มีประโยชน์สำหรับความเป็นส่วนตัว (ลบพิกัด GPS, ข้อมูลกล้อง) และลดขนาดไฟล์
 
-## API Endpoints {#api-endpoints}
+## เอนด์พอยต์ API {#api-endpoints}
 
-### Strip Metadata {#strip-metadata}
+### ลบข้อมูลเมตา {#strip-metadata}
 
 `POST /api/v1/tools/image/strip-metadata`
 
 ประมวลผลภาพและคืนค่าเวอร์ชันที่ล้างแล้วโดยลบเมทาดาทาที่เลือกออก
 
-### Inspect Metadata {#inspect-metadata}
+### ตรวจสอบข้อมูลเมตา {#inspect-metadata}
 
 `POST /api/v1/tools/image/strip-metadata/inspect`
 
 คืนค่าเมทาดาทาที่แยกวิเคราะห์แล้วเป็น JSON โดยไม่แก้ไขภาพ มีประโยชน์สำหรับดูตัวอย่างว่ามีเมทาดาทาใดอยู่ก่อนที่จะลบ
 
-## Parameters (Strip) {#parameters-strip}
+## พารามิเตอร์ (ลบ) {#parameters-strip}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| stripExif | boolean | No | `false` | ลบข้อมูล EXIF (การตั้งค่ากล้อง วันที่ ฯลฯ) |
-| stripGps | boolean | No | `false` | ลบข้อมูล GPS/ตำแหน่งเท่านั้น |
-| stripIcc | boolean | No | `false` | ลบโปรไฟล์สี ICC |
-| stripXmp | boolean | No | `false` | ลบเมทาดาทา XMP (Adobe, IPTC) |
-| stripAll | boolean | No | `true` | ลบเมทาดาทาทั้งหมดพร้อมกัน |
+| stripExif | boolean | ไม่ | `false` | ลบข้อมูล EXIF (การตั้งค่ากล้อง วันที่ ฯลฯ) |
+| stripGps | boolean | ไม่ | `false` | ลบข้อมูล GPS/ตำแหน่งเท่านั้น |
+| stripIcc | boolean | ไม่ | `false` | ลบโปรไฟล์สี ICC |
+| stripXmp | boolean | ไม่ | `false` | ลบเมทาดาทา XMP (Adobe, IPTC) |
+| stripAll | boolean | ไม่ | `true` | ลบเมทาดาทาทั้งหมดพร้อมกัน |
 
 เมื่อ `stripAll` เป็น `true` ค่านี้จะแทนที่แฟล็กแต่ละตัวและลบทุกอย่างออก
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ลบเมทาดาทาทั้งหมด:
 
@@ -63,7 +63,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
   -F "file=@photo.jpg"
 ```
 
-## Example Response (Strip) {#example-response-strip}
+## ตัวอย่างการตอบกลับ (ลบ) {#example-response-strip}
 
 ```json
 {
@@ -74,7 +74,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
 }
 ```
 
-## Example Response (Inspect) {#example-response-inspect}
+## ตัวอย่างการตอบกลับ (ตรวจสอบ) {#example-response-inspect}
 
 ```json
 {
@@ -105,7 +105,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/strip-metadata/inspect \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ภาพจะถูกเข้ารหัสใหม่ในรูปแบบเดิมหลังจากลบเมทาดาทา JPEG ใช้ mozjpeg ที่คุณภาพ 90, PNG ใช้ระดับการบีบอัด 9, WebP ใช้คุณภาพ 85
 - การลบโปรไฟล์ ICC อาจทำให้สีเปลี่ยนเล็กน้อยหากภาพถูกแท็กด้วยโปรไฟล์ที่ไม่ใช่ sRGB ใช้ `stripIcc: false` หากความแม่นยำของสีมีความสำคัญ

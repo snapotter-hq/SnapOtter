@@ -2,7 +2,7 @@
 description: "한 장에 여러 PDF 페이지를 배열합니다(2-up, 4-up 등)."
 i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: 74a3bc54f13f
+i18n_output_hash: 5152bdbb5216
 i18n_hash_version: 2
 ---
 
@@ -10,21 +10,21 @@ i18n_hash_version: 2
 
 2-up 또는 4-up 레이아웃처럼 한 장에 여러 페이지를 배열하여 인쇄 시 종이를 절약합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/nup-pdf`
 
 PDF 파일과 JSON `settings` 필드가 포함된 multipart form data를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| perSheet | integer | No | `2` | 장당 페이지 수: `2`, `3`, `4`, `8`, `9`, `12` 또는 `16` |
-| border | boolean | No | `true` | 각 페이지 주위에 테두리를 그립니다. 페이지 사이의 선 없이 인쇄하려면 `false`로 설정하세요 |
-| margin | number | No | `0` | 배치된 각 페이지 주위의 여백(포인트 단위, 0-72). `0`이면 기본 레이아웃을 유지합니다 |
+| perSheet | integer | 아니요 | `2` | 장당 페이지 수: `2`, `3`, `4`, `8`, `9`, `12` 또는 `16` |
+| border | boolean | 아니요 | `true` | 각 페이지 주위에 테두리를 그립니다. 페이지 사이의 선 없이 인쇄하려면 `false`로 설정하세요 |
+| margin | number | 아니요 | `0` | 배치된 각 페이지 주위의 여백(포인트 단위, 0-72). `0`이면 기본 레이아웃을 유지합니다 |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
   -F 'settings={"perSheet": 4}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 페이지는 읽기 순서(왼쪽에서 오른쪽, 위에서 아래)로 배열됩니다.
 - 출력 페이지 크기는 원본과 동일하며, 개별 페이지가 그리드에 맞게 축소됩니다.

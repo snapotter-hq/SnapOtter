@@ -2,7 +2,7 @@
 description: "Añade bordes, relleno, esquinas redondeadas y sombras paralelas a las imágenes en un orden predecible y controlable."
 i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 0990c84ea732
+i18n_output_hash: 9f5b31d9bddc
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 Añade bordes, relleno, esquinas redondeadas y sombras paralelas a las imágenes. La herramienta aplica los efectos en orden: relleno, borde, radio de esquina y luego sombra.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/border`
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | borderWidth | number | No | 10 | Grosor del borde en píxeles (0 a 16383). La salida también está limitada por el límite de píxeles de salida. |
 | borderColor | string | No | `"#000000"` | Color del borde en hex (por ejemplo, `#FF0000`) |
@@ -30,7 +30,7 @@ Añade bordes, relleno, esquinas redondeadas y sombras paralelas a las imágenes
 | shadowColor | string | No | `"#000000"` | Color de la sombra en hex |
 | shadowOpacity | number | No | 40 | Porcentaje de opacidad de la sombra (0 a 100) |
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/border \
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
   -F 'settings={"borderWidth":20,"borderColor":"#333333","cornerRadius":16,"shadow":true,"shadowBlur":25,"shadowOpacity":50}'
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Usa la fábrica estándar `createToolRoute`. Acepta un único archivo de imagen mediante subida multipart.
 - Admite los formatos de entrada HEIC, RAW, PSD y SVG (se decodifican automáticamente).

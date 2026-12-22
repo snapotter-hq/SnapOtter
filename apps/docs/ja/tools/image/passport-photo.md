@@ -2,7 +2,7 @@
 description: "顔検出、背景除去、印刷シートの並べ配置を備えた AI パスポート・証明写真ジェネレーター。"
 i18n_source_hash: 95ef3e208b62
 i18n_provenance: machine
-i18n_output_hash: 11e4c934e8e8
+i18n_output_hash: 6c760e13620e
 i18n_hash_version: 2
 ---
 
@@ -28,8 +28,8 @@ AI によるパスポート・証明写真ジェネレーター。2 フェーズ
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 画像ファイル（マルチパート） |
-| clientJobId | string | No | - | SSE 経由での進捗追跡用の任意のジョブ ID |
+| file | file | はい | - | 画像ファイル（マルチパート） |
+| clientJobId | string | いいえ | - | SSE 経由での進捗追跡用の任意のジョブ ID |
 
 #### リクエスト例 {#example-request}
 
@@ -89,23 +89,23 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| jobId | string | Yes | - | フェーズ 1 のジョブ ID |
-| filename | string | Yes | - | フェーズ 1 の元のファイル名 |
-| countryCode | string | Yes | - | パスポート仕様の国コード（例: `US`, `GB`, `IN`） |
-| documentType | string | No | `"passport"` | 書類タイプ（国別仕様による） |
-| bgColor | string | No | `"#FFFFFF"` | 背景色（16 進） |
-| printLayout | string | No | `"none"` | 印刷用紙のレイアウト: `none`, `4x6`, `a4` |
-| maxFileSizeKb | number | No | `0` | 最大ファイルサイズ（KB、1 KB = 1000 バイト、0 = 制限なし） |
-| dpi | number | No | `300` | 出力 DPI（72～1200） |
-| customWidthMm | number | No | - | カスタム写真幅（mm、国別仕様を上書き） |
-| customHeightMm | number | No | - | カスタム写真高さ（mm、国別仕様を上書き） |
-| zoom | number | No | `1` | ズーム倍率（0.5～3）。1 より大きい値でより狭く切り抜く |
-| adjustX | number | No | `0` | 水平方向の位置調整 |
-| adjustY | number | No | `0` | 垂直方向の位置調整 |
-| landmarks | object | Yes | - | フェーズ 1 レスポンスのランドマークオブジェクト |
-| imageWidth | number | Yes | - | フェーズ 1 レスポンスの画像幅 |
-| imageHeight | number | Yes | - | フェーズ 1 レスポンスの画像高さ |
-| clientJobId | string | No | （自動生成） | 独自のジョブ ID。レスポンスが返る前に進捗ストリームを開けるようにします |
+| jobId | string | はい | - | フェーズ 1 のジョブ ID |
+| filename | string | はい | - | フェーズ 1 の元のファイル名 |
+| countryCode | string | はい | - | パスポート仕様の国コード（例: `US`, `GB`, `IN`） |
+| documentType | string | いいえ | `"passport"` | 書類タイプ（国別仕様による） |
+| bgColor | string | いいえ | `"#FFFFFF"` | 背景色（16 進） |
+| printLayout | string | いいえ | `"none"` | 印刷用紙のレイアウト: `none`, `4x6`, `a4` |
+| maxFileSizeKb | number | いいえ | `0` | 最大ファイルサイズ（KB、1 KB = 1000 バイト、0 = 制限なし） |
+| dpi | number | いいえ | `300` | 出力 DPI（72～1200） |
+| customWidthMm | number | いいえ | - | カスタム写真幅（mm、国別仕様を上書き） |
+| customHeightMm | number | いいえ | - | カスタム写真高さ（mm、国別仕様を上書き） |
+| zoom | number | いいえ | `1` | ズーム倍率（0.5～3）。1 より大きい値でより狭く切り抜く |
+| adjustX | number | いいえ | `0` | 水平方向の位置調整 |
+| adjustY | number | いいえ | `0` | 垂直方向の位置調整 |
+| landmarks | object | はい | - | フェーズ 1 レスポンスのランドマークオブジェクト |
+| imageWidth | number | はい | - | フェーズ 1 レスポンスの画像幅 |
+| imageHeight | number | はい | - | フェーズ 1 レスポンスの画像高さ |
+| clientJobId | string | いいえ | （自動生成） | 独自のジョブ ID。レスポンスが返る前に進捗ストリームを開けるようにします |
 
 #### リクエスト例 {#example-request-1}
 

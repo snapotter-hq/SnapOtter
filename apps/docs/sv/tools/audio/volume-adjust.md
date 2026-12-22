@@ -9,19 +9,19 @@ i18n_output_hash: 45d6cfb545cc
 
 Öka eller minska volymen på en ljudfil genom att tillämpa en fast förstärkning i decibel.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/audio/volume-adjust`
 
 Tar emot multipart-formulärdata med en ljudfil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| gainDb | number | No | `3` | Volymjustering i decibel (-30 till 30) |
+| gainDb | number | Nej | `3` | Volymjustering i decibel (-30 till 30) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
   -F 'settings={"gainDb": 6}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/volume-adjust \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Positiva värden ökar volymen; negativa värden minskar den.
 - Stora positiva förstärkningar kan orsaka klippning. Använd normalize-audio för nivåjustering som är säker för ljudstyrkan.

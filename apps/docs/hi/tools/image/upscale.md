@@ -2,15 +2,15 @@
 description: "बारीक विवरण को संरक्षित करते हुए Real-ESRGAN AI सुपर-रिज़ॉल्यूशन के साथ छवियों को 2x से 4x तक अपस्केल करें।"
 i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: aba7ecb3b391
+i18n_output_hash: 7792eb9bd73d
 i18n_hash_version: 2
 ---
 
-# Image Upscaling {#image-upscaling}
+# इमेज अपस्केलिंग {#image-upscaling}
 
 Real-ESRGAN का उपयोग करके AI सुपर-रिज़ॉल्यूशन संवर्धन। विवरण को संरक्षित करते हुए छवियों को 2x-4x तक अपस्केल करता है।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/image/upscale`
 
@@ -18,19 +18,19 @@ Real-ESRGAN का उपयोग करके AI सुपर-रिज़ॉ�
 
 **Model bundle:** `upscale-enhance` (5-6 GB)
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| पैरामीटर | प्रकार | आवश्यक | डिफ़ॉल्ट | विवरण |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | Image फ़ाइल (multipart) |
-| scale | number | No | `2` | अपस्केल फ़ैक्टर (उदा., 2, 3, 4) |
-| model | string | No | `"auto"` | उपयोग करने के लिए मॉडल (उदा., `auto`, विशिष्ट मॉडल नाम) |
-| faceEnhance | boolean | No | `false` | अपस्केलिंग के दौरान फ़ेस एन्हांसमेंट लागू करें |
-| denoise | number | No | `0` | डीनॉइज़िंग स्ट्रेंथ (0 = बंद) |
-| format | string | No | `"auto"` | आउटपुट फ़ॉर्मेट: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | number | No | `95` | आउटपुट गुणवत्ता (1-100) |
+| file | file | हाँ | - | Image फ़ाइल (multipart) |
+| scale | number | नहीं | `2` | अपस्केल फ़ैक्टर (उदा., 2, 3, 4) |
+| model | string | नहीं | `"auto"` | उपयोग करने के लिए मॉडल (उदा., `auto`, विशिष्ट मॉडल नाम) |
+| faceEnhance | boolean | नहीं | `false` | अपस्केलिंग के दौरान फ़ेस एन्हांसमेंट लागू करें |
+| denoise | number | नहीं | `0` | डीनॉइज़िंग स्ट्रेंथ (0 = बंद) |
+| format | string | नहीं | `"auto"` | आउटपुट फ़ॉर्मेट: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | number | नहीं | `95` | आउटपुट गुणवत्ता (1-100) |
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
   -F 'settings={"scale":4,"model":"auto","faceEnhance":true,"format":"png"}'
 ```
 
-## Response {#response}
+## प्रतिक्रिया {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### प्रारंभिक प्रतिक्रिया (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,14 +49,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### प्रगति (`/api/v1/jobs/{jobId}/progress` पर SSE) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Upscaling...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### अंतिम परिणाम (SSE के माध्यम से) {#final-result-via-sse}
 
 ```json
 {
@@ -75,7 +75,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - `upscale-enhance` मॉडल बंडल (5-6 GB) इंस्टॉल होना आवश्यक है।
 - उपलब्ध होने पर Real-ESRGAN का उपयोग करता है; यदि AI मॉडल अनुपलब्ध है तो Lanczos इंटरपोलेशन पर वापस चला जाता है।

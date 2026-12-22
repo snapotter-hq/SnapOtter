@@ -2,15 +2,15 @@
 description: "얼굴 감지, 배경 제거, 인쇄 시트 타일링을 갖춘 AI 기반 여권 및 신분증 사진 생성기."
 i18n_source_hash: 95ef3e208b62
 i18n_provenance: machine
-i18n_output_hash: 8165707e775b
+i18n_output_hash: da1175e48ee4
 i18n_hash_version: 2
 ---
 
-# Passport Photo {#passport-photo}
+# 증명사진 {#passport-photo}
 
 AI 기반 여권 및 신분증 사진 생성기. 2단계 워크플로: 분석(얼굴 감지 + 배경 제거) 후 생성(크롭, 크기 조정, 인쇄용 타일링).
 
-## API Endpoints {#api-endpoints}
+## API 엔드포인트 {#api-endpoints}
 
 이 도구는 분석과 생성을 위한 별도의 엔드포인트를 사용하는 2단계 흐름을 사용합니다.
 
@@ -18,27 +18,27 @@ AI 기반 여권 및 신분증 사진 생성기. 2단계 워크플로: 분석(�
 
 ---
 
-### Phase 1: Analyze {#phase-1-analyze}
+### 1단계: 분석 {#phase-1-analyze}
 
 `POST /api/v1/tools/image/passport-photo/analyze`
 
 얼굴 랜드마크를 감지하고 배경을 제거합니다. 프런트엔드가 크롭 미리 보기를 표시할 수 있도록 랜드마크 데이터와 미리 보기를 반환합니다.
 
-#### Parameters {#parameters}
+#### 매개변수 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 이미지 파일(multipart) |
-| clientJobId | string | No | - | SSE를 통한 진행 상황 추적을 위한 선택적 작업 ID |
+| file | file | 예 | - | 이미지 파일(multipart) |
+| clientJobId | string | 아니요 | - | SSE를 통한 진행 상황 추적을 위한 선택적 작업 ID |
 
-#### Example Request {#example-request}
+#### 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
   -F "file=@headshot.jpg"
 ```
 
-#### Response (200 OK) {#response-200-ok}
+#### 응답(200 OK) {#response-200-ok}
 
 ```json
 {
@@ -62,11 +62,11 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 }
 ```
 
-#### Progress (SSE, optional) {#progress-sse-optional}
+#### 진행 상황 (SSE, 선택 사항) {#progress-sse-optional}
 
 `clientJobId`가 제공되면 진행 상황이 스트리밍됩니다(얼굴 감지 0~30%, 배경 제거 30~95%).
 
-#### Error: No Face Detected (422) {#error-no-face-detected-422}
+#### 오류: 얼굴이 감지되지 않음 (422) {#error-no-face-detected-422}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 
 ---
 
-### Phase 2: Generate {#phase-2-generate}
+### 2단계: 생성 {#phase-2-generate}
 
 `POST /api/v1/tools/image/passport-photo/generate`
 
@@ -85,29 +85,29 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/analyze \
 
 크롭은 대기열에 등록된 작업으로 실행됩니다. 동기 대기 시간 안에 끝나면 아래 결과를 `200`과 함께 받습니다. 더 오래 걸리면 `{"jobId":"...","async":true}`와 함께 `202`을 반환하고, 결과는 해당 작업의 진행 상황 스트림으로 전달됩니다. [Progress Tracking](/ko/api/rest#progress-tracking)에 설명된 대로 스트림을 따라가세요. 작업은 `POST /api/v1/jobs/{jobId}/cancel`으로 취소할 수 있습니다. 2.3.0까지 이 엔드포인트는 항상 끝까지 대기한 뒤 `200`을 반환했으므로, `200`만 처리하는 스크립트는 `202`도 처리해야 합니다.
 
-#### Parameters (JSON body) {#parameters-json-body}
+#### 매개변수 (JSON 본문) {#parameters-json-body}
 
-| Parameter | Type | Required | Default | Description |
+| 매개변수 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| jobId | string | Yes | - | Phase 1의 작업 ID |
-| filename | string | Yes | - | Phase 1의 원본 파일 이름 |
-| countryCode | string | Yes | - | 여권 사양을 위한 국가 코드(예: `US`, `GB`, `IN`) |
-| documentType | string | No | `"passport"` | 문서 유형(국가 사양 기준) |
-| bgColor | string | No | `"#FFFFFF"` | 배경 색상 hex |
-| printLayout | string | No | `"none"` | 인쇄 용지 레이아웃: `none`, `4x6`, `a4` |
-| maxFileSizeKb | number | No | `0` | 최대 파일 크기 제한(KB, 1 KB = 1000바이트, 0 = 제한 없음) |
-| dpi | number | No | `300` | 출력 DPI(72~1200) |
-| customWidthMm | number | No | - | 사용자 지정 사진 너비(mm, 국가 사양 재정의) |
-| customHeightMm | number | No | - | 사용자 지정 사진 높이(mm, 국가 사양 재정의) |
-| zoom | number | No | `1` | 확대 계수(0.5~3). 1보다 큰 값은 더 타이트하게 크롭합니다 |
-| adjustX | number | No | `0` | 가로 위치 조정 |
-| adjustY | number | No | `0` | 세로 위치 조정 |
-| landmarks | object | Yes | - | Phase 1 응답의 랜드마크 객체 |
-| imageWidth | number | Yes | - | Phase 1 응답의 이미지 너비 |
-| imageHeight | number | Yes | - | Phase 1 응답의 이미지 높이 |
-| clientJobId | string | No | (generated) | 응답이 도착하기 전에 진행 상황 스트림을 열 수 있도록 직접 지정하는 작업 ID |
+| jobId | string | 예 | - | Phase 1의 작업 ID |
+| filename | string | 예 | - | Phase 1의 원본 파일 이름 |
+| countryCode | string | 예 | - | 여권 사양을 위한 국가 코드(예: `US`, `GB`, `IN`) |
+| documentType | string | 아니요 | `"passport"` | 문서 유형(국가 사양 기준) |
+| bgColor | string | 아니요 | `"#FFFFFF"` | 배경 색상 hex |
+| printLayout | string | 아니요 | `"none"` | 인쇄 용지 레이아웃: `none`, `4x6`, `a4` |
+| maxFileSizeKb | number | 아니요 | `0` | 최대 파일 크기 제한(KB, 1 KB = 1000바이트, 0 = 제한 없음) |
+| dpi | number | 아니요 | `300` | 출력 DPI(72~1200) |
+| customWidthMm | number | 아니요 | - | 사용자 지정 사진 너비(mm, 국가 사양 재정의) |
+| customHeightMm | number | 아니요 | - | 사용자 지정 사진 높이(mm, 국가 사양 재정의) |
+| zoom | number | 아니요 | `1` | 확대 계수(0.5~3). 1보다 큰 값은 더 타이트하게 크롭합니다 |
+| adjustX | number | 아니요 | `0` | 가로 위치 조정 |
+| adjustY | number | 아니요 | `0` | 세로 위치 조정 |
+| landmarks | object | 예 | - | Phase 1 응답의 랜드마크 객체 |
+| imageWidth | number | 예 | - | Phase 1 응답의 이미지 너비 |
+| imageHeight | number | 예 | - | Phase 1 응답의 이미지 높이 |
+| clientJobId | string | 아니요 | (generated) | 응답이 도착하기 전에 진행 상황 스트림을 열 수 있도록 직접 지정하는 작업 ID |
 
-#### Example Request {#example-request-1}
+#### 요청 예시 {#example-request-1}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
@@ -129,7 +129,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
   }'
 ```
 
-#### Response (200 OK) {#response-200-ok-1}
+#### 응답(200 OK) {#response-200-ok-1}
 
 ```json
 {
@@ -154,7 +154,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/passport-photo/generate \
 }
 ```
 
-#### Error: Analysis Expired (410) {#error-analysis-expired-410}
+#### 오류: 분석 만료 (410) {#error-analysis-expired-410}
 
 Generate는 analyze가 `jobId`에 대해 저장해 둔 배경 제거 이미지로 동작합니다. 저장된 출력은 일정 시간이 지나면 정리되므로, 두 호출 사이에 시간이 너무 많이 흐르면 그 이미지는 사라집니다. 같은 사진으로 analyze를 다시 호출하고, 그때 반환된 `jobId`를 사용하세요.
 
@@ -169,7 +169,7 @@ Generate는 analyze가 `jobId`에 대해 저장해 둔 배경 제거 이미지�
 
 ---
 
-### Base Route {#base-route}
+### 기본 경로 {#base-route}
 
 `POST /api/v1/tools/image/passport-photo`
 
@@ -181,7 +181,7 @@ Generate는 analyze가 `jobId`에 대해 저장해 둔 배경 제거 이미지�
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `background-removal` 및 `face-detection` 모델 번들이 설치되어 있어야 합니다.
 - Phase 1은 AI(얼굴 랜드마크 + 배경 제거)를 실행하고 결과를 캐시합니다. Phase 2는 순수한 Sharp 이미지 조작입니다(빠르며 AI가 필요 없음).

@@ -2,31 +2,31 @@
 description: "اقتصاص جميع صفحات ملف PDF بالهوامش أو إلى منطقة محددة."
 i18n_source_hash: 338ff7bb64e5
 i18n_provenance: machine
-i18n_output_hash: 32bcc6814bc5
+i18n_output_hash: 2989593c1dcb
 i18n_hash_version: 2
 ---
 
-# Crop PDF {#crop-pdf}
+# اقتصاص PDF {#crop-pdf}
 
 اقتصّ جميع صفحات ملف PDF بهامش واحد على كل حافة، أو بهامش منفصل لكل حافة، أو إلى منطقة محددة مثل ملصق شحن مطبوع في إحدى زوايا الورقة.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/crop-pdf`
 
 يقبل بيانات نموذج multipart تحتوي على ملف PDF وحقل `settings` بصيغة JSON.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `uniform` | `uniform` أو `sides` أو `region` |
-| margin | number | No | `20` | الوضع `uniform`: هامش الاقتصاص لكل حافة بالنقاط (من 0 إلى 2000) |
-| top, right, bottom, left | number | No | `0` | الوضع `sides`: هامش الاقتصاص لكل حافة على حدة بالنقاط (من 0 إلى 2000) |
-| x, y | number | No | `0` | الوضع `region`: إزاحة المنطقة عن الحافتين اليسرى والعلوية للصفحة بالنقاط |
-| width, height | number | No | `288`, `432` | الوضع `region`: حجم المنطقة بالنقاط (ملصق بمقاس 4x6 in) |
+| mode | string | لا | `uniform` | `uniform` أو `sides` أو `region` |
+| margin | number | لا | `20` | الوضع `uniform`: هامش الاقتصاص لكل حافة بالنقاط (من 0 إلى 2000) |
+| top, right, bottom, left | number | لا | `0` | الوضع `sides`: هامش الاقتصاص لكل حافة على حدة بالنقاط (من 0 إلى 2000) |
+| x, y | number | لا | `0` | الوضع `region`: إزاحة المنطقة عن الحافتين اليسرى والعلوية للصفحة بالنقاط |
+| width, height | number | لا | `288`, `432` | الوضع `region`: حجم المنطقة بالنقاط (ملصق بمقاس 4x6 in) |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
   -F 'settings={"mode": "region", "x": 0, "y": 0, "width": 288, "height": 432}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/crop-pdf \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - جميع القيم بنقاط PDF (نقطة واحدة = 1/72 بوصة). صفحة US Letter مقاسها 612 x 792 نقطة.
 - يقرأ كل وضع حقوله فقط، لذا يستمر عمل الطلب الذي يرسل `margin` وحده.

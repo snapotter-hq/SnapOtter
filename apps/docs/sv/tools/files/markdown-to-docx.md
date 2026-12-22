@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: bf458a81c00e
 ---
 
-# Markdown to Word {#markdown-to-word}
+# Markdown till Word {#markdown-to-word}
 
 Konvertera en Markdown-fil till ett Word-dokument (DOCX) och bevara rubriker, listor, kodblock och annan formatering.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-docx`
 
 Tar emot multipart-formulärdata med en Markdown-fil.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
 Detta verktyg har inga konfigurerbara parametrar. Ladda upp en Markdown-fil så konverteras den till DOCX.
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
   -F "file=@README.md"
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-docx \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Godkända indataformat: `.md`, `.markdown`.
 - Detta är ett snabbt (synkront) verktyg som returnerar resultatet direkt.

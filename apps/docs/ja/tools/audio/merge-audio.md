@@ -17,9 +17,9 @@ i18n_output_hash: 1f52fbf69f94
 
 ## パラメータ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"mp3"` | 出力形式: `mp3`、`wav`、`flac`、`m4a` |
+| format | string | いいえ | `"mp3"` | 出力形式: `mp3`、`wav`、`flac`、`m4a` |
 
 ## リクエスト例 {#example-request}
 

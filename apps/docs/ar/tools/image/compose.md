@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: af43c04df024
 ---
 
-# Image Composition {#image-composition}
+# تركيب الصور {#image-composition}
 
 ضع صورة متراكبة فوق صورة أساسية مع موضع وشفافية ووضع مزج قابل للتهيئة. مفيد لتركيب الشعارات أو الرسومات أو دمج عدة صور.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/compose`
 
 يقبل بيانات نموذج multipart تحتوي على ملفَّي صورة **اثنين** وحقل JSON باسم `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| x | number | No | `0` | الإزاحة الأفقية للطبقة المتراكبة من الزاوية العلوية اليسرى بالبكسل (الحد الأدنى 0) |
-| y | number | No | `0` | الإزاحة العمودية للطبقة المتراكبة من الزاوية العلوية اليسرى بالبكسل (الحد الأدنى 0) |
-| opacity | number | No | `100` | نسبة شفافية الطبقة المتراكبة (0 إلى 100) |
-| blendMode | string | No | `"over"` | وضع مزج التركيب |
+| x | number | لا | `0` | الإزاحة الأفقية للطبقة المتراكبة من الزاوية العلوية اليسرى بالبكسل (الحد الأدنى 0) |
+| y | number | لا | `0` | الإزاحة العمودية للطبقة المتراكبة من الزاوية العلوية اليسرى بالبكسل (الحد الأدنى 0) |
+| opacity | number | لا | `100` | نسبة شفافية الطبقة المتراكبة (0 إلى 100) |
+| blendMode | string | لا | `"over"` | وضع مزج التركيب |
 
-### Blend Modes {#blend-modes}
+### أوضاع المزج {#blend-modes}
 
-| Value | Description |
+| القيمة | الوصف |
 |-------|-------------|
 | `over` | تراكب عادي (افتراضي) |
 | `multiply` | تعتيم بضرب قيم البكسل |
@@ -39,14 +39,14 @@ i18n_output_hash: af43c04df024
 | `difference` | الفرق المطلق بين الطبقتين |
 | `exclusion` | مشابه للفرق لكن بتباين أقل |
 
-### File Fields {#file-fields}
+### حقول الملفات {#file-fields}
 
-| Field Name | Required | Description |
+| Field Name | مطلوب | الوصف |
 |------------|----------|-------------|
-| file | Yes | الصورة الأساسية/الخلفية |
-| overlay | Yes | الصورة المتراكبة/الأمامية |
+| file | نعم | الصورة الأساسية/الخلفية |
+| overlay | نعم | الصورة المتراكبة/الأمامية |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/compose \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compose \
   -F 'settings={"x": 0, "y": 0, "opacity": 50, "blendMode": "multiply"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compose \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - تُتحقَّق كلتا الصورتين وتُفَكّ شفرتهما (HEIC وRAW وPSD وSVG مدعومة) قبل التركيب.
 - تُوضَع الطبقة المتراكبة عند إحداثيات البكسل المحددة بالضبط بواسطة `x` و`y`. ولا يُعاد تحجيمها لتلائم.

@@ -2,11 +2,11 @@
 description: "Sesi MP3, WAV, OGG, FLAC ve M4A formatları arasında veya hedef dosya boyutuna dönüştürün."
 i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 31913a0a2228
+i18n_output_hash: cbf3027c3e54
 i18n_hash_version: 2
 ---
 
-# Convert Audio {#convert-audio}
+# Ses Dönüştür {#convert-audio}
 
 Ses dosyalarını MP3, WAV, OGG, FLAC ve M4A dahil yaygın formatlar arasında, yapılandırılabilir çıktı bit hızı ve örnekleme hızıyla dönüştürün veya sonuç bir yükleme sınırına sığsın diye hedef dosya boyutuna sıkıştırın.
 

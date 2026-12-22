@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 584487cec750
 ---
 
-# Reverse Audio {#reverse-audio}
+# Vänd ljud {#reverse-audio}
 
 Vänd en ljudfil så att den spelas baklänges.
 

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: feec52d679a5
 ---
 
-# Pitch Shift {#pitch-shift}
+# ปรับพิทช์ {#pitch-shift}
 
 เพิ่มหรือลดระดับเสียงของไฟล์เสียงเป็นจำนวนเซมิโทนโดยไม่เปลี่ยนความเร็วในการเล่น
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/audio/pitch-shift`
 

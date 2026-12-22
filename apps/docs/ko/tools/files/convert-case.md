@@ -2,23 +2,23 @@
 description: "텍스트를 대문자, 소문자, 제목 형식, 문장 형식 등으로 바꿉니다."
 i18n_source_hash: e15ff31ec4d6
 i18n_provenance: machine
-i18n_output_hash: 90dc6d69a419
+i18n_output_hash: 9452c6b43daf
 i18n_hash_version: 2
 ---
 
-# Convert Case {#convert-case}
+# 대소문자 변환 {#convert-case}
 
 텍스트를 붙여넣고 대소문자 형식을 고른 뒤 결과를 복사합니다. 텍스트는 사용자의 SnapOtter 서버로만 전송되고 다른 곳으로는 전송되지 않습니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-case`
 
 multipart form data가 아닌 JSON 본문을 받으며, 다운로드할 파일 대신 변환된 텍스트로 응답합니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
-| Name | Type | Default | Description |
+| 이름 | 타입 | 기본값 | 설명 |
 |------|------|---------|-------------|
 | `text` | string | (필수) | 변환할 텍스트. 최대 1,000,000자. |
 | `mode` | string | (필수) | 아래 모드 중 하나. |
@@ -38,7 +38,7 @@ multipart form data가 아닌 JSON 본문을 받으며, 다운로드할 파일 �
 | `snake` | `The quick brown fox` | `the_quick_brown_fox` |
 | `kebab` | `The quick brown fox` | `the-quick-brown-fox` |
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
   -d '{"text": "the lord of the rings", "mode": "title"}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-case \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - `title`은(는) 짧은 영어 단어(a, an, and, of, the, to 등)를 줄의 처음이나 끝에 오지 않는 한 소문자로 유지합니다. `capitalized`은(는) 모든 단어의 첫 글자를 대문자로 바꿉니다.
 - `sentence`은(는) 텍스트의 시작, 줄 바꿈 뒤, 그리고 `.`, `!`, `?`, `…` 뒤에 공백이 오는 위치에서 새 문장을 시작하므로, `snapotter.com`이나 `3.5`의 점은 계산되지 않습니다.

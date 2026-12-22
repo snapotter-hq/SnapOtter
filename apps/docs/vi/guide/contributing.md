@@ -107,7 +107,7 @@ pnpm test          # Vitest unit + integration tests
 
 Đóng góp của bạn sẽ được đưa vào bản phát hành tiếp theo và được ghi công trong changelog.
 
-## Good first issues {#good-first-issues}
+## Issue phù hợp cho người mới {#good-first-issues}
 
 Đang tìm việc gì đó để làm? Hãy xem [good first issues](https://github.com/snapotter-hq/snapotter/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) của chúng tôi để tìm các nhiệm vụ thân thiện với người mới, hoặc [help wanted](https://github.com/snapotter-hq/snapotter/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) cho những hạng mục lớn hơn nơi chúng tôi rất mong nhận được sự trợ giúp của cộng đồng.
 

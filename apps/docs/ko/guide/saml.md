@@ -14,14 +14,14 @@ SnapOtter는 싱글 사인온을 위해 SAML 2.0을 지원합니다. 사용자�
 SAML SSO에는 `saml_sso` 기능을 포함하는 **team** 또는 **enterprise** 라이선스가 필요합니다. 유효한 라이선스 없이 `SAML_ENABLED=true`가 설정되면, SAML 라우트가 조용히 건너뛰어지고 경고가 로깅됩니다.
 :::
 
-## Prerequisites {#prerequisites}
+## 사전 요구사항 {#prerequisites}
 
 - 공개 URL로 접근할 수 있는 실행 중인 SnapOtter 인스턴스
 - 해당 공개 URL로 설정된 `EXTERNAL_URL`(예: `https://photos.example.com`)
 - `saml_sso` 기능이 포함된 team 또는 enterprise 라이선스 키
 - SAML ID 공급자에 대한 관리자 접근 권한
 
-## Quick start {#quick-start}
+## 빠른 시작 {#quick-start}
 
 `docker-compose.yml`에 다음 환경 변수를 추가하세요:
 
@@ -42,9 +42,9 @@ services:
 
 컨테이너를 재시작하세요. 로그인 페이지에 "Sign in with SAML" 버튼(또는 `SAML_PROVIDER_NAME`로 설정한 레이블)이 나타납니다.
 
-## Configuration reference {#configuration-reference}
+## 설정 참조 {#configuration-reference}
 
-| Variable | Default | Description |
+| 변수 | 기본값 | 설명 |
 |---|---|---|
 | `SAML_ENABLED` | `false` | SAML 로그인을 활성화합니다. |
 | `SAML_IDP_SSO_URL` | | IdP의 SSO 엔드포인트 URL. SAML이 활성화되면 **필수**. |
@@ -67,11 +67,11 @@ services:
 SP-initiated 로그인만 지원됩니다. SnapOtter는 IdP-initiated(요청하지 않은) 로그인이나 Single Logout(SLO)을 지원하지 않습니다. SnapOtter에서 로그아웃해도 IdP에서 사용자가 로그아웃되지는 않습니다.
 :::
 
-## SP metadata and URLs {#sp-metadata-and-urls}
+## SP 메타데이터 및 URL {#sp-metadata-and-urls}
 
 IdP는 SnapOtter로부터 세 가지 값이 필요합니다:
 
-| Field | Value |
+| 필드 | 값 |
 |---|---|
 | **ACS URL** (Assertion Consumer Service) | `${EXTERNAL_URL}/api/auth/saml/callback` |
 | **Entity ID** / **Audience URI** | `${EXTERNAL_URL}/api/auth/saml/metadata` |
@@ -85,7 +85,7 @@ IdP는 SnapOtter로부터 세 가지 값이 필요합니다:
 
 일부 IdP는 SP metadata URL을 직접 가져올 수 있으며, 이는 ACS URL과 Entity ID를 자동으로 채웁니다.
 
-## Provider setup {#provider-setup}
+## 제공업체 설정 {#provider-setup}
 
 ### Okta {#okta}
 
@@ -133,7 +133,7 @@ Entra ID와 함께 사용하는 SAML에는 엔터프라이즈 라이선스가 �
 6. 조직 단위에 대해 앱을 **ON**으로 전환합니다.
 7. `SAML_IDP_SSO_URL`을 3단계의 SSO URL로, `SAML_IDP_CERTIFICATE`을 다운로드한 인증서 내용으로 설정합니다.
 
-### Generic SAML 2.0 IdP {#generic-saml-2-0-idp}
+### 일반 SAML 2.0 IdP {#generic-saml-2-0-idp}
 
 모든 SAML 2.0 호환 ID 공급자에 대해:
 
@@ -143,9 +143,9 @@ Entra ID와 함께 사용하는 SAML에는 엔터프라이즈 라이선스가 �
 4. `email`이라는 속성으로 사용자의 이메일을 보내도록 IdP를 구성합니다(또는 IdP의 속성 이름과 일치하도록 `SAML_EMAIL_ATTRIBUTE`를 설정).
 5. **IdP SSO URL**과 **signing certificate**를 `SAML_IDP_SSO_URL`과 `SAML_IDP_CERTIFICATE`에 복사합니다.
 
-## User provisioning {#user-provisioning}
+## 사용자 프로비저닝 {#user-provisioning}
 
-### Auto-create {#auto-create}
+### 자동 생성 {#auto-create}
 
 `SAML_AUTO_CREATE_USERS`가 `true`일 때(기본값), 누군가 SAML로 처음 로그인하면 로컬 사용자 계정이 생성됩니다. 역할은 `SAML_DEFAULT_ROLE`로 설정됩니다.
 
@@ -157,7 +157,7 @@ Entra ID와 함께 사용하는 SAML에는 엔터프라이즈 라이선스가 �
 
 사용자 이름 충돌이 발생하면 숫자 접미사가 추가됩니다(예: `jane`이 `jane_2`이 됨).
 
-### Auto-link {#auto-link}
+### 자동 연결 {#auto-link}
 
 `SAML_AUTO_LINK_USERS`가 `true`일 때, SnapOtter는 이메일 주소가 일치하면 SAML ID를 기존 로컬 계정에 연결합니다. 사용자 계정을 미리 생성해 두고, 데이터를 잃지 않으면서 SSO를 사용하기 시작하도록 하려는 경우에 유용합니다.
 
@@ -165,7 +165,7 @@ Entra ID와 함께 사용하는 SAML에는 엔터프라이즈 라이선스가 �
 SAML IdP가 이메일 주소를 검증한다고 신뢰하는 경우에만 auto-link를 활성화하세요. 잘못 구성된 IdP의 검증되지 않은 이메일은 누군가가 다른 사용자의 계정을 탈취하도록 허용할 수 있습니다.
 :::
 
-### Attribute mapping {#attribute-mapping}
+### 속성 매핑 {#attribute-mapping}
 
 | SnapOtter field | Source | Configuration |
 |---|---|---|
@@ -173,7 +173,7 @@ SAML IdP가 이메일 주소를 검증한다고 신뢰하는 경우에만 auto-l
 | Username | Assertion attribute, email, or NameID | `SAML_USERNAME_ATTRIBUTE` (위의 결정 순서 참고) |
 | External ID | NameID | 항상 SAML NameID, 구성 불가 |
 
-## SSO enforcement {#sso-enforcement}
+## SSO 강제 적용 {#sso-enforcement}
 
 모든 사용자가 SAML(또는 OIDC)을 통해 로그인하도록 요구하고 로컬 비밀번호 로그인을 차단하려면 SSO enforcement를 활성화하세요:
 
@@ -187,15 +187,15 @@ SSO enforcement가 활성화되면 break-glass 사용자만 로컬 비밀번호�
 SSO enforcement를 활성화하기 전에 항상 break-glass username을 구성하세요. 그렇지 않으면 IdP가 다운될 경우 SnapOtter에서 잠길 수 있습니다.
 :::
 
-## Using SAML alongside OIDC {#using-saml-alongside-oidc}
+## SAML과 OIDC 함께 사용하기 {#using-saml-alongside-oidc}
 
 SAML과 OIDC를 동시에 활성화할 수 있습니다. 둘 다 활성화되면, 로그인 페이지에 각 공급자에 대한 별도의 버튼이 표시됩니다(`SAML_PROVIDER_NAME`과 `OIDC_PROVIDER_NAME`로 레이블 지정됨). 사용자는 어느 방식으로든 로그인할 수 있습니다.
 
 두 공급자는 auto-create, auto-link, SSO enforcement 설정을 각각 독립적으로 공유합니다: 각각 고유한 `*_AUTO_CREATE_USERS`, `*_AUTO_LINK_USERS`, `*_DEFAULT_ROLE` 변수를 가집니다.
 
-## Troubleshooting {#troubleshooting}
+## 문제 해결 {#troubleshooting}
 
-### Assertion validation failed {#assertion-validation-failed}
+### Assertion 검증 실패 {#assertion-validation-failed}
 
 SAML 응답 서명 또는 assertion 서명을 검증할 수 없습니다. 다음을 확인하세요:
 
@@ -204,7 +204,7 @@ SAML 응답 서명 또는 assertion 서명을 검증할 수 없습니다. 다음
 - 인증서가 파일 경로가 아니라 전체 텍스트인지
 - IdP에 구성된 ACS URL과 Entity ID가 SnapOtter의 값과 정확히 일치하는지(스킴, 호스트, 포트, 경로)
 
-### Missing attributes {#missing-attributes}
+### 누락된 속성 {#missing-attributes}
 
 로그인 후 사용자 이름이나 이메일이 비어 있다면, IdP가 기대하는 속성을 보내지 않을 수 있습니다. 다음을 확인하세요:
 
@@ -212,7 +212,7 @@ SAML 응답 서명 또는 assertion 서명을 검증할 수 없습니다. 다음
 - `SAML_USERNAME_ATTRIBUTE`을 사용하는 경우, 해당 속성이 assertion에 포함되어 있는지 확인
 - 일부 IdP는 클레임을 릴리스하기 전에 명시적인 속성 매핑 구성이 필요합니다
 
-### Clock skew {#clock-skew}
+### 시계 오차 {#clock-skew}
 
 SAML assertion에는 타임스탬프 조건(`NotBefore`, `NotOnOrAfter`)이 포함됩니다. 서버 시계와 IdP 시계가 동기화되지 않으면 assertion 검증이 실패합니다. 시계를 맞추기 위해 두 머신 모두에서 NTP를 실행하세요.
 
@@ -220,7 +220,7 @@ SAML assertion에는 타임스탬프 조건(`NotBefore`, `NotOnOrAfter`)이 포�
 
 이 경고는 `SAML_ENABLED=true`이지만 라이선스에 `saml_sso` 기능이 포함되지 않은 경우 서버 로그에 나타납니다. 라이선스 키와 플랜을 확인하세요. `saml_sso` 기능은 team 및 enterprise 플랜에서 사용할 수 있습니다.
 
-### Login redirects back with error {#login-redirects-back-with-error}
+### 로그인 후 오류와 함께 되돌아옴 {#login-redirects-back-with-error}
 
 SAML 로그인 버튼을 클릭하면 오류와 함께 로그인 페이지로 다시 리디렉션되는 경우, 자세한 내용은 서버 로그를 확인하세요. 흔한 원인은 다음과 같습니다:
 

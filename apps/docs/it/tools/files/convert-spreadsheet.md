@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 7b99ca90cd84
 ---
 
-# Convert Spreadsheet {#convert-spreadsheet}
+# Converti Foglio di Calcolo {#convert-spreadsheet}
 
 Converte i fogli di calcolo tra i formati Excel (XLSX), OpenDocument Spreadsheet (ODS) e CSV. Le cartelle di lavoro multi-foglio esportano il primo foglio quando si converte in CSV.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/convert-spreadsheet`
 
 Accetta dati form multipart con un file Excel/ODS/CSV e un campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| format | string | Yes | - | Formato di output: `xlsx`, `ods`, `csv` |
+| format | string | Sì | - | Formato di output: `xlsx`, `ods`, `csv` |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/convert-spreadsheet \
   -F 'settings={"format": "csv"}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/{jobId}/progress`.
 
@@ -41,7 +41,7 @@ Restituisce `202 Accepted`. Monitora l'avanzamento tramite SSE su `/api/v1/jobs/
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Formati di input accettati: `.xlsx`, `.xls`, `.ods`, `.csv`.
 - Quando si converte una cartella di lavoro multi-foglio in CSV, viene esportato solo il primo foglio.

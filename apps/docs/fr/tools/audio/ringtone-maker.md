@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/ringtone-maker \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - La sortie est toujours au format M4R, compatible avec les sonneries iPhone.
 - La durée maximale d'une sonnerie est de 30 secondes (limite Apple).

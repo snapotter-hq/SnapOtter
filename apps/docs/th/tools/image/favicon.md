@@ -5,31 +5,31 @@ i18n_provenance: human
 i18n_output_hash: a8fe9ee39cb7
 ---
 
-# Favicon Generator {#favicon-generator}
+# สร้าง Favicon {#favicon-generator}
 
 สร้างชุดไฟล์ favicon และไอคอนแอปที่ครบถ้วนจากภาพต้นฉบับ ผลิตทุกขนาดมาตรฐานที่จำเป็นสำหรับเบราว์เซอร์ อุปกรณ์ Apple และ Android พร้อมกับ web manifest และ HTML snippet
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/image/favicon`
 
 รับข้อมูลแบบ multipart form data ที่มีไฟล์ภาพหนึ่งไฟล์หรือมากกว่า และฟิลด์ JSON `settings` ที่เป็นทางเลือก
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| background | string | No | - | สีพื้นหลังแบบ hex (เช่น `"#ffffff"`) เมื่อกำหนดค่า ไอคอนจะถูกทำให้เรียบลงบนสีนี้ |
-| padding | integer | No | `0` | เปอร์เซ็นต์ระยะขอบรอบเนื้อหาไอคอน (0 ถึง 40) |
-| radius | integer | No | `0` | เปอร์เซ็นต์รัศมีมุมสำหรับไอคอนมุมโค้ง (0 ถึง 50) |
-| sizes | integer[] | No | - | จำกัดผลลัพธ์ให้อยู่ในขนาดพิกเซลที่ระบุ (เช่น `[16, 32, 180]`) ละไว้เพื่อสร้างทุกขนาดมาตรฐาน |
-| themeColor | string | No | `"#ffffff"` | สีธีมแบบ hex สำหรับ web manifest |
+| background | string | ไม่ | - | สีพื้นหลังแบบ hex (เช่น `"#ffffff"`) เมื่อกำหนดค่า ไอคอนจะถูกทำให้เรียบลงบนสีนี้ |
+| padding | integer | ไม่ | `0` | เปอร์เซ็นต์ระยะขอบรอบเนื้อหาไอคอน (0 ถึง 40) |
+| radius | integer | ไม่ | `0` | เปอร์เซ็นต์รัศมีมุมสำหรับไอคอนมุมโค้ง (0 ถึง 50) |
+| sizes | integer[] | ไม่ | - | จำกัดผลลัพธ์ให้อยู่ในขนาดพิกเซลที่ระบุ (เช่น `[16, 32, 180]`) ละไว้เพื่อสร้างทุกขนาดมาตรฐาน |
+| themeColor | string | ไม่ | `"#ffffff"` | สีธีมแบบ hex สำหรับ web manifest |
 
-## Generated Files {#generated-files}
+## ไฟล์ที่สร้างขึ้น {#generated-files}
 
 สำหรับภาพนำเข้าแต่ละภาพ จะผลิตไฟล์ต่อไปนี้:
 
-| File | Size | Purpose |
+| File | Size | วัตถุประสงค์ |
 |------|------|---------|
 | `favicon-16x16.png` | 16x16 | ไอคอนแท็บเบราว์เซอร์ |
 | `favicon-32x32.png` | 32x32 | ไอคอนแท็บเบราว์เซอร์ (HiDPI) |
@@ -41,7 +41,7 @@ i18n_output_hash: a8fe9ee39cb7
 | `manifest.json` | - | Web app manifest พร้อมการอ้างอิงไอคอน |
 | `favicon-snippet.html` | - | แท็ก HTML link ที่พร้อมใช้งาน |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ภาพต้นฉบับเดียวที่มีมุมโค้งและระยะขอบ:
 
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/favicon \
   -F "file=@logo-dark.png"
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 การตอบกลับเป็นไฟล์ ZIP ที่สตรีมมาโดยตรง ส่วนหัวของการตอบกลับคือ:
 
@@ -70,7 +70,7 @@ Content-Type: application/zip
 Content-Disposition: attachment; filename="favicons-a1b2c3d4.zip"
 ```
 
-## HTML Snippet Included {#html-snippet-included}
+## โค้ด HTML ที่ให้มาด้วย {#html-snippet-included}
 
 ไฟล์ ZIP มีไฟล์ `favicon-snippet.html` ที่คุณสามารถวางลงในส่วน `<head>` ของ HTML ได้:
 
@@ -83,7 +83,7 @@ Content-Disposition: attachment; filename="favicons-a1b2c3d4.zip"
 <link rel="manifest" href="/manifest.json">
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - ภาพต้นฉบับจะถูกปรับขนาดโดยใช้โหมด fit แบบ `cover` ซึ่งหมายความว่าจะถูกครอบตัดให้เต็มแต่ละขนาดสี่เหลี่ยมจัตุรัส เพื่อผลลัพธ์ที่ดีที่สุด ให้ใช้ภาพต้นฉบับที่เป็นสี่เหลี่ยมจัตุรัส
 - เมื่ออัปโหลดหลายไฟล์ แต่ละไฟล์จะได้โฟลเดอร์ย่อยของตัวเองใน ZIP (ตั้งชื่อตามไฟล์ต้นฉบับ)

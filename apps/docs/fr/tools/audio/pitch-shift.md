@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/pitch-shift \
 }
 ```
 
-## Notes {#notes}
+## Remarques {#notes}
 
 - Les valeurs positives montent la hauteur ; les valeurs négatives la baissent.
 - Un décalage de 12 demi-tons équivaut à une octave vers le haut ; -12 équivaut à une octave vers le bas.

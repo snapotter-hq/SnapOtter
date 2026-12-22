@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: ac094aea5382
 ---
 
-# Mute Video {#mute-video}
+# كتم صوت الفيديو {#mute-video}
 
 إزالة مسار الصوت من الفيديو، مع الإبقاء على التدفق المرئي فقط.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو. لا توجد إعدادات قابلة للتهيئة لهذه الأداة.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 لا توجد معلمات لهذه الأداة. تزيل مسار الصوت من الفيديو المرفوع.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يُنسَخ تدفق الفيديو دون إعادة ترميز، لذا لا يوجد فقد في الجودة.
 - إذا لم يكن للفيديو المُدخَل مسار صوتي، يُرجَع الملف دون تغيير.

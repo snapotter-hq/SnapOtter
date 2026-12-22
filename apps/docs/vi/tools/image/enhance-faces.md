@@ -2,7 +2,7 @@
 description: "Phục hồi và làm sắc nét các khuôn mặt mờ hoặc chất lượng thấp trong ảnh bằng các mô hình AI GFPGAN và CodeFormer."
 i18n_source_hash: f31067aa7ad7
 i18n_provenance: machine
-i18n_output_hash: 35f0ebacc841
+i18n_output_hash: cf7ea602ce7a
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Phục hồi và tăng cường khuôn mặt trong ảnh bằng các mô hình AI (GFPGAN/CodeFormer).
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/enhance-faces`
 

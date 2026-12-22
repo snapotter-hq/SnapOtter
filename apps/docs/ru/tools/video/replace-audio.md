@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: d68201e31a7b
 ---
 
-# Replace Audio {#replace-audio}
+# Замена звука {#replace-audio}
 
 Замена аудиодорожки видео аудиофайлом. Загрузите и видео, и аудиофайл.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 Принимает multipart form data ровно с двумя файлами: файл видео, за которым следует аудиофайл.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
 У этого инструмента нет параметров настройки. Загрузите файл видео и аудиофайл в виде двух частей `file`.
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Должно быть загружено ровно два файла: первым должно быть видео, вторым - аудиофайл.
 - Если аудиофайл длиннее видео, он обрезается по длительности видео. Если короче, оставшаяся часть видео воспроизводится без звука.

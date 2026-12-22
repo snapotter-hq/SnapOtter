@@ -9,21 +9,21 @@ i18n_output_hash: c3b9a8688acb
 
 從音訊檔案產生波形視覺化的 PNG 影像，並可設定尺寸與顏色。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/audio/waveform-image`
 
 接受包含一個音訊檔案以及一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `1024` | 影像寬度（像素）（256 至 3840） |
-| height | integer | No | `256` | 影像高度（像素）（64 至 1080） |
-| color | string | No | `"#4f46e5"` | 波形十六進位顏色（例如 `"#4f46e5"`） |
+| width | integer | 否 | `1024` | 影像寬度（像素）（256 至 3840） |
+| height | integer | 否 | `256` | 影像高度（像素）（64 至 1080） |
+| color | string | 否 | `"#4f46e5"` | 波形十六進位顏色（例如 `"#4f46e5"`） |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
@@ -32,7 +32,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
   -F 'settings={"width": 1920, "height": 400, "color": "#e07832"}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -43,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/waveform-image \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 無論輸入音訊格式為何，輸出一律為 PNG 影像。
 - 波形會繪製在透明背景上。

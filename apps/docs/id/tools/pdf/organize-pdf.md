@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 8a9ff6eba248
 ---
 
-# Organize PDF {#organize-pdf}
+# Atur PDF {#organize-pdf}
 
 Susun ulang halaman dalam PDF dengan menentukan urutan halaman yang diinginkan.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 Menerima data form multipart berisi file PDF dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| order | string | Yes | - | Urutan halaman yang diinginkan dalam sintaks qpdf, mis. `"3,1,2,5-z"` |
+| order | string | Ya | - | Urutan halaman yang diinginkan dalam sintaks qpdf, mis. `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Rentang halaman menggunakan sintaks qpdf: `3,1,2` menyusun ulang tiga halaman pertama, dan `5-z` menambahkan halaman 5 sampai halaman terakhir.
 - Halaman dapat diduplikasi dengan menuliskannya lebih dari sekali (mis. `"1,1,2,3"` menduplikasi halaman 1).

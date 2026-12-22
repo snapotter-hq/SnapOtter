@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: d0799de1e901
 ---
 
-# Sign PDF {#sign-pdf}
+# PDF 签名 {#sign-pdf}
 
 将一个或多个上传的签名 PNG 图像盖印到 PDF 的任意页面上。此路由使用自定义的 multipart 契约，因为它需要 PDF、一个或多个签名图像以及放置坐标。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 接受 multipart 表单数据。PDF 以 `file` 发送；签名以 `sig0`、`sig1` 等发送；放置坐标以 `placements` JSON 字段发送。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 要签名的 PDF 文件 |
-| sig0 | file | Yes | - | 第一个签名图像。其他图像使用 `sig1`、`sig2` 等 |
-| placements | JSON string | Yes | - | 放置对象数组：`{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
-| clientJobId | string | No | - | 用于通过 SSE 跟踪进度的可选 UUID |
-| fileId | string | No | - | 可选的文件库 ID，用于将签名后的结果保存为新版本 |
+| file | file | 是 | - | 要签名的 PDF 文件 |
+| sig0 | file | 是 | - | 第一个签名图像。其他图像使用 `sig1`、`sig2` 等 |
+| placements | JSON string | 是 | - | 放置对象数组：`{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
+| clientJobId | string | 否 | - | 用于通过 SSE 跟踪进度的可选 UUID |
+| fileId | string | 否 | - | 可选的文件库 ID，用于将签名后的结果保存为新版本 |
 
-## Placement Coordinates {#placement-coordinates}
+## 放置坐标 {#placement-coordinates}
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |-------|------|-------------|
 | sig | integer | 签名图像索引。`0` 映射到 `sig0` |
 | page | integer | 从零开始的 PDF 页面索引 |
@@ -38,7 +38,7 @@ i18n_output_hash: d0799de1e901
 
 坐标使用左上角为原点。数值可能会略微超出页面边缘；PDF 渲染器会将最终盖印裁剪到页面范围内。
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
 
 连接到 `/api/v1/jobs/<jobId>/progress`，并在作业完成时下载结果。
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 接受的 PDF 输入格式：`.pdf`。
 - 签名图像必须是有效的图像文件，通常是带透明度的 PNG。

@@ -9,23 +9,23 @@ i18n_output_hash: d403cc905b48
 
 依固定時間區間、等份或自動靜音偵測，將音訊檔案分割成多個片段。回傳一個包含所有片段的 ZIP 壓縮檔。
 
-## API Endpoint {#api-endpoint}
+## API 端點 {#api-endpoint}
 
 `POST /api/v1/tools/audio/split-audio`
 
 接受包含一個音訊檔案以及一個 JSON `settings` 欄位的 multipart form data。
 
-## Parameters {#parameters}
+## 參數 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"time"` | 分割策略：`time`、`parts`、`silence` |
-| segmentS | number | No | `60` | 片段長度（秒），1 至 3600（當 mode 為 `time` 時使用） |
-| parts | integer | No | `2` | 等份數量，2 至 20（當 mode 為 `parts` 時使用） |
-| thresholdDb | number | No | `-40` | 以 dB 為單位的靜音門檻值，-80 至 -20（當 mode 為 `silence` 時使用） |
-| minSilenceS | number | No | `0.3` | 最短靜音間隔（秒），0.1 至 10（當 mode 為 `silence` 時使用） |
+| mode | string | 否 | `"time"` | 分割策略：`time`、`parts`、`silence` |
+| segmentS | number | 否 | `60` | 片段長度（秒），1 至 3600（當 mode 為 `time` 時使用） |
+| parts | integer | 否 | `2` | 等份數量，2 至 20（當 mode 為 `parts` 時使用） |
+| thresholdDb | number | 否 | `-40` | 以 dB 為單位的靜音門檻值，-80 至 -20（當 mode 為 `silence` 時使用） |
+| minSilenceS | number | 否 | `0.3` | 最短靜音間隔（秒），0.1 至 10（當 mode 為 `silence` 時使用） |
 
-## Example Request {#example-request}
+## 範例請求 {#example-request}
 
 分割成 30 秒的片段：
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
   -F 'settings={"mode": "silence", "thresholdDb": -35, "minSilenceS": 0.5}'
 ```
 
-## Example Response {#example-response}
+## 範例回應 {#example-response}
 
 ```json
 {
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/split-audio \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `downloadUrl` 會指向一個包含所有片段的 ZIP 壓縮檔。
 - 只會使用與所選 `mode` 相關的參數，其餘會被忽略。

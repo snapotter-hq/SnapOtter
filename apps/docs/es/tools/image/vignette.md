@@ -9,7 +9,7 @@ i18n_output_hash: 9bb2db4b168f
 
 Añade un efecto de viñeta que oscurece o tiñe los bordes de una imagen. Admite intensidad, color, radio, suavidad, redondez y posición del centro ajustables.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/image/vignette`
 

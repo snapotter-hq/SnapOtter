@@ -2,7 +2,7 @@
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
 i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: 08660612e08b
+i18n_output_hash: 95b0f36a9ec9
 i18n_hash_version: 2
 ---
 
@@ -23,7 +23,7 @@ i18n_hash_version: 2
 
 除非 `AUTH_ENABLED=false`，所有端點都需要驗證。
 
-### Session Token {#session-token}
+### 工作階段權杖 {#session-token}
 
 全新安裝後，必須先變更預設 `admin` 帳戶的密碼，下方的工具呼叫才能正常運作。請參閱[首次登入](#first-login)。
 
@@ -56,7 +56,7 @@ curl -X POST http://localhost:1349/api/auth/change-password \
 
 送出該請求的工作階段仍然有效。該帳戶的其他所有工作階段都會被登出，其所有 API 金鑰都會被撤銷。設定 `SKIP_MUST_CHANGE_PASSWORD=true` 可關閉這項要求，它用於 CI 與開發環境。
 
-### API Keys {#api-keys}
+### API 金鑰 {#api-keys}
 
 ```bash
 # Create a key (returns key once - store it)
@@ -77,7 +77,7 @@ Key 以 `si_` 為前綴並以 scrypt 雜湊儲存，原始 key 只會顯示一�
 
 ### 驗證端點 {#auth-endpoints}
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `POST` | `/api/auth/login` | Public | 登入，取得 session token |
 | `POST` | `/api/auth/logout` | Auth | 銷毀目前的 session |
@@ -102,7 +102,7 @@ Key 以 `si_` 為前綴並以 scrypt 雜湊儲存，原始 key 只會顯示一�
 
 當使用者啟用 MFA 時，`POST /api/auth/login` 會回傳 `{"requiresMfa":true,"mfaToken":"..."}` 而非 session token。將該 `mfaToken` 加上 TOTP 或復原代碼送至 `/api/auth/mfa/complete`。
 
-`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
+`GET /api/v1/config/auth` 在每個執行個體上都會回傳 `authEnabled`、`authMode`、`libraryEnabled`、`pipelinesEnabled`、`apiKeysEnabled`、`jobHistoryEnabled`、`toolPresetsEnabled` 和 `ssoEnforced`。`authMode` 的值為 `required`、`optional`、`disabled` 或 `sso`，`breakGlassActive` 表示僅限 SSO 的執行個體是否開啟了限時的本機復原視窗。在免登入的執行個體上，如果受限的匿名角色不提供共用檔案庫、已儲存的流程、API 金鑰、工作記錄與取消或工具預設集，則 `libraryEnabled`、`pipelinesEnabled`、`apiKeysEnabled`、`jobHistoryEnabled` 和 `toolPresetsEnabled` 為 false。當應用程式無需登入即可使用但仍顯示登入入口時，`authOptional` 為 true。只有啟用 OIDC 時，才會加入 `oidcEnabled`、`oidcProviderName`（未設定時為 null）和 `oidcLoginUrl`。只有啟用 SAML 且具備授權時，才會加入 `samlEnabled`、`samlProviderName` 和 `samlLoginUrl`。`defaultCredentialsActive` 只在啟用驗證時存在。當驗證已停用，或驗證為選用且無人登入時，`anonymousRole` 和 `anonymousPermissions` 描述該虛擬使用者。除非執行個體具備強制 SSO 的授權，否則 `ssoEnforced` 一律為 false。
 
 ### 權限 {#permissions}
 
@@ -117,7 +117,7 @@ Key 以 `si_` 為前綴並以 scrypt 雜湊儲存，原始 key 只會顯示一�
 
 ## 健康檢查 {#health-check}
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/health` | Public | 基本健康檢查。健康時回傳 `{"status":"healthy","version":"..."}` 與 200；若資料庫無法連線則回傳 `{"status":"unhealthy"}` 與 503。 |
 | `GET` | `/api/v1/readyz` | Public | 就緒探測。檢查 PostgreSQL、Redis、磁碟空間，以及設定後的 S3。當該執行個體不應接收流量時回傳 503。 |
@@ -471,7 +471,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 某些工具在標準的 `POST /api/v1/tools/<section>/<toolId>` 之外還提供額外端點：
 
-| Method | Path | 說明 |
+| Method | 路徑 | 說明 |
 |--------|------|-------------|
 | `GET` | `/api/v1/tools/popular` | 回傳熱門工具 ID；當使用資料稀少時退回到精選的預設清單 |
 | `POST` | `/api/v1/tools/image/remove-background/effects` | 套用背景效果（color/gradient/blur/shadow）而不重新執行 AI。使用初次移除時快取的遮罩。 |
@@ -536,7 +536,7 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 
 ### 儲存與管理管線 {#save-and-manage-pipelines}
 
-| Method | Path | 說明 |
+| Method | 路徑 | 說明 |
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | 儲存具名管線（`name`、`description`、`steps[]`） |
 | `GET` | `/api/v1/pipeline/list` | 列出已儲存的管線（管理員看全部；使用者看自己的） |
@@ -572,7 +572,7 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 `GET /api/v1/jobs/:jobId` 會回傳工作已儲存的狀態，不需保持連線開啟。可在收到 `202` 回應後輪詢，或在串流中斷時作為備援。其存取規則與進度串流相同。
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+在受限的免登入執行個體上，工作記錄（`GET /api/v1/jobs`）、工作狀態、取消、還原、輸入下載以及進度串流（`GET /api/v1/jobs/:jobId/progress`）會回傳 `403`，代碼為 `JOB_CONTROL_DISABLED`。`202` 回應的 `progressUrl` 中帶有每個工作專屬的權杖；訪客透過該 URL 可繼續接收自己工作的進度串流，而不會洩露其他訪客的工作。輸出下載（`GET /api/v1/download/:jobId/:filename`）憑藉無法猜測的工作 ID 保持開放。
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
@@ -586,7 +586,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `sign-pdf` 工具可以從手機取得簽章。為簽署作業建立移交工作階段，將 `/sign/<token>` 渲染成 QR 碼，並持續檢查，直到手機上傳 PNG。桌面路由需要工作階段權杖；兩個公開路由只使用移交權杖。
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | 以 `jobId` 建立工作階段。以 `201` 回傳工作階段 ID、權杖、行動路徑與到期時間。 |
 | `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | 檢查工作階段。回傳 pending 狀態，或附帶簽章的 ready。只有檢查同一作業的建立者可以讀取。 |
@@ -615,7 +615,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 具版本歷史的持久性檔案儲存。
 
-| Method | Path | 說明 |
+| Method | 路徑 | 說明 |
 |--------|------|-------------|
 | `POST` | `/api/v1/upload` | 將檔案上傳至工作區（暫時處理） |
 | `POST` | `/api/v1/files/upload` | 將檔案上傳至持久性檔案庫 |
@@ -639,7 +639,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 完成的工具成果可以透過公開連結分享。連結會開啟 `/s/<token>` 頁面，該頁面沒有應用程式外殼，也不需要帳號：URL 中的權杖就是唯一憑證。權杖是 43 個字元的 base64url 值，建立時只回傳一次，並以 SHA-256 摘要儲存，因此讀取資料庫也無法重播連結。
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/result-shares` | Auth | 為使用者擁有的一個已完成輸出建立連結。內容為 `{jobId,filename,expiresIn,password?}`；`201` 回傳 `{id,token,path,expiresAt,passwordProtected,clamped}` |
 | `DELETE` | `/api/v1/result-shares/:id` | Auth | 撤銷連結。撤銷後立即停止解析 |
@@ -657,7 +657,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 ## API Key 管理 {#api-key-management}
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/api-keys` | Auth | 產生新 key，僅顯示一次 |
 | `GET` | `/api/v1/api-keys` | Auth | 列出 key（name、id、lastUsedAt，非原始 key） |
@@ -665,7 +665,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 ## 團隊 {#teams}
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/teams` | Admin（`teams:manage`） | 列出團隊 |
 | `POST` | `/api/v1/teams` | Admin（`teams:manage`） | 建立團隊 |
@@ -676,7 +676,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 執行階段設定僅使用一組封閉的已識別 key。讀取需要 `settings:read`，寫入需要 `settings:write`；安全性和合規性 key 還分別需要 `security:manage` 或 `compliance:manage`。機密設定需要完整管理員權限，而由專用端點管理的憑證與狀態在此處為唯讀。系統會先驗證整批更新，再寫入任何值。
 
-| Method | Path | 說明 |
+| Method | 路徑 | 說明 |
 |--------|------|-------------|
 | `GET` | `/api/v1/settings` | 取得所有設定 |
 | `PUT` | `/api/v1/settings` | 批次更新設定（帶有鍵值對的 JSON 主體） |
@@ -688,7 +688,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 各使用者的偏好設定與執行個體設定分開。任何已驗證使用者都可讀取並更新自己的偏好設定對應表。
 
-| Method | Path | 說明 |
+| Method | 路徑 | 說明 |
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | 以 `{ "preferences": { ... } }` 取得目前使用者的偏好設定 |
 | `PUT` | `/api/v1/preferences` | 為目前使用者新增或更新一個以上的偏好設定 key |
@@ -697,7 +697,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 預設是某個工具的一組具名設定物件，範圍比照檔案庫：使用者可以查看並修改自己的資料列，而 `files:all` 可以觸及所有擁有者。工具頁面會儲存目前的設定，並載入回同一個表單，因此 `settings` 就是工具請求所接受的 JSON 物件。大小上限為 16 KB。
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | 列出使用者對某個工具的預設，最新的在前 |
 | `POST` | `/api/v1/tool-presets` | Auth | 儲存 `{toolId,name,settings}`，以 `201` 回傳 `{preset}` |
@@ -713,7 +713,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 角色的建立與修改受權限包含規則約束：所提議或目前的角色在層級上不得高於操作者、不得超出操作者的有效權限，也不得擴大操作者的工具範圍。API 金鑰的權限範圍也會參與此檢查。刪除自訂角色還需要具備為其成員指派內建後備角色 `user` 的權限。
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/roles` | Admin（`audit:read`） | 列出所有角色及其使用者數 |
 | `POST` | `/api/v1/roles` | Admin（`security:manage`） | 建立自訂角色（`name`、`description`、`permissions`） |
@@ -726,7 +726,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 僅限管理員的端點，用於檢視與安全相關的動作。
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/audit-log` | Admin（`audit:read`） | 分頁的稽核日誌，含選用篩選條件 |
 
@@ -743,7 +743,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 ## 分析 {#analytics}
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/config/analytics` | Public | 取得有效的分析設定（PostHog key、Sentry DSN、取樣率）。當分析關閉時（無論來自編譯時的烘焙或執行個體的 `analyticsEnabled` 設定），key、DSN 與執行個體 ID 皆為空白。 |
 | `POST` | `/api/v1/feedback` | Auth | 將明確的使用者意見回饋提交至設定的 PostHog 專案，作為 `feedback_submitted`。此路由遵守分析開關、對提交做速率限制，除非 `contactOk` 為 true 否則移除聯絡欄位，且永不接受檔案內容、檔名、上傳路徑或原始的私密錯誤文字。當分析停用時，回傳 `{ "ok": true, "accepted": false }`。 |
@@ -755,7 +755,7 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 
 OCR 是可選增強功能而不是硬依賴項。 其 `fast` Tesseract 層無需包裝即可運作； `POST /api/v1/admin/features/ocr/install` 安裝簽名的 RapidOCR 打包 `balanced` 和 `best` 在 Linux  amd64 或者 arm64。 準確的 OCR 運行時在僅 CPU 和 NVIDIA 主機上使用 CPU，並且需要至少 4 GiB 的有效記憶體（配置的容器 cgroup 限制，否則主機記憶體）。 SnapOtter 報告 `requiredMemoryBytes`、`effectiveMemoryBytes` 和 `insufficient-memory` 相容性原因，並在下載前拒絕不相容的安裝。 此記憶體需求不適用於 `fast`。 該包大約需要下載 208-234 MiB 和安裝 409-488 MiB，具體取決於目標； 簽章索引綁定安裝期間強制執行的確切大小。
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/features` | Auth | 列出所有功能 bundle 及其安裝狀態 |
 | `POST` | `/api/v1/admin/features/:bundleId/install` | Admin（`features:manage`） | 安裝功能 bundle（非同步，回傳 `jobId` 以追蹤進度） |
@@ -779,7 +779,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
 
 用於可觀測性、支援、使用量報告與備份狀態的維運端點。
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/admin/log-level` | Admin（`settings:write`） | 讀取目前執行時的日誌層級 |
 | `POST` | `/api/v1/admin/log-level` | Admin（`settings:write`） | 變更執行時的日誌層級（`fatal`、`error`、`warn`、`info`、`debug`、`trace` 或 `silent`） |
@@ -795,7 +795,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
 
 **擁有完整權限的內建管理員**是指已驗證的主體具有 `admin` 角色以及完整的有效管理員權限集。若 API 金鑰的權限範圍缺少任何管理員權限，則不符合此要求。
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/enterprise/audit/export` | Admin（`audit:read`） | 以 JSON 或 CSV 匯出稽核項目，可加篩選 |
 | `GET` | `/api/v1/enterprise/config/export` | 擁有完整權限的內建管理員 | 匯出已遮蔽的執行個體設定、自訂角色與團隊 |
@@ -825,7 +825,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
 
 SCIM 探索端點為公開。使用者與群組端點需要上方產生的 SCIM bearer token。舊版無版本號的 token 無效，必須由擁有完整權限的內建管理員重新核發為 `so_scim_v2_...` token。
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/scim/v2/ServiceProviderConfig` | Public | SCIM 伺服器能力 |
 | `GET` | `/api/v1/scim/v2/Schemas` | Public | SCIM schema 探索 |
@@ -845,7 +845,7 @@ SCIM 探索端點為公開。使用者與群組端點需要上方產生的 SCIM 
 
 支援迷因產生器工具的 API。
 
-| Method | Path | 存取權限 | 說明 |
+| Method | 路徑 | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `GET` | `/api/v1/meme-templates` | Auth | 列出所有可用的迷因範本及文字方塊位置 |
 | `GET` | `/api/v1/meme-templates/full/:filename` | Auth | 提供全尺寸範本圖片 |

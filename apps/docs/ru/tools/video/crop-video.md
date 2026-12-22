@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 95162960a525
 ---
 
-# Crop Video {#crop-video}
+# Кадрирование видео {#crop-video}
 
 Обрезка прямоугольной области из видео путём указания размера и положения области.
 
-## API Endpoint {#api-endpoint}
+## Конечная точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/crop-video`
 
 Принимает multipart form data с файлом видео и полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметры {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
-| width | integer | Yes | - | Ширина области обрезки в пикселях (минимум 16) |
-| height | integer | Yes | - | Высота области обрезки в пикселях (минимум 16) |
-| x | integer | No | `0` | Горизонтальное смещение от левого верхнего угла |
-| y | integer | No | `0` | Вертикальное смещение от левого верхнего угла |
+| width | integer | Да | - | Ширина области обрезки в пикселях (минимум 16) |
+| height | integer | Да | - | Высота области обрезки в пикселях (минимум 16) |
+| x | integer | Нет | `0` | Горизонтальное смещение от левого верхнего угла |
+| y | integer | Нет | `0` | Вертикальное смещение от левого верхнего угла |
 
-## Example Request {#example-request}
+## Пример запроса {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
   -F 'settings={"width": 640, "height": 480, "x": 100, "y": 50}'
 ```
 
-## Example Response {#example-response}
+## Пример ответа {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/crop-video \
 }
 ```
 
-## Notes {#notes}
+## Примечания {#notes}
 
 - Область обрезки должна помещаться в пределах размеров видео. Если `x + width` или `y + height` превышает размер исходника, запрос возвращает ошибку 400.
 - Минимальный размер обрезки - 16x16 пикселей.

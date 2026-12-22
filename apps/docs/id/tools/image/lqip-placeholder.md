@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: b64493b73d7c
 ---
 
-# LQIP Placeholder {#lqip-placeholder}
+# Placeholder LQIP {#lqip-placeholder}
 
 Hasilkan placeholder gambar berkualitas rendah (LQIP) berukuran mungil dari gambar sumber. Mengembalikan file placeholder kecil beserta data URI base64, tag `<img>` HTML siap pakai, dan cuplikan `background-image` CSS untuk penyematan langsung.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/lqip-placeholder`
 
 Menerima multipart form data dengan file gambar dan sebuah field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `16` | Lebar target dalam piksel (4-16383). Keluaran juga dibatasi oleh batas piksel keluaran. |
-| blur | number | No | `2` | Radius blur untuk strategi blur (0-20) |
-| strategy | string | No | `"blur"` | Strategi placeholder: `blur`, `pixelate`, atau `solid` |
-| format | string | No | `"webp"` | Format output: `webp`, `png`, atau `jpeg` |
-| quality | integer | No | `50` | Kualitas output (1-100) |
+| width | integer | Tidak | `16` | Lebar target dalam piksel (4-16383). Keluaran juga dibatasi oleh batas piksel keluaran. |
+| blur | number | Tidak | `2` | Radius blur untuk strategi blur (0-20) |
+| strategy | string | Tidak | `"blur"` | Strategi placeholder: `blur`, `pixelate`, atau `solid` |
+| format | string | Tidak | `"webp"` | Format output: `webp`, `png`, atau `jpeg` |
+| quality | integer | Tidak | `50` | Kualitas output (1-100) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/lqip-placeholder \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/lqip-placeholder \
   -F 'settings={"width": 20, "strategy": "blur", "format": "webp"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -52,7 +52,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/lqip-placeholder \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Field `dataUri` berisi data URI lengkap, siap digunakan pada atribut `src` atau CSS tanpa permintaan tambahan.
 - Field `html` dan `css` menyediakan cuplikan salin-tempel untuk kasus penggunaan umum.

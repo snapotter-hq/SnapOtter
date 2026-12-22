@@ -5,24 +5,24 @@ i18n_provenance: human
 i18n_output_hash: bb9674f0c7fa
 ---
 
-# Color Palette {#color-palette}
+# لوحة الألوان {#color-palette}
 
 استخرج الألوان السائدة من صورة وأعِدها كقيم ألوان hex. يستخدم تحليل التردد المُكمّم لتحديد الألوان الأكثر بروزًا وتمايزًا بصريًا.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/image/color-palette`
 
 يقبل بيانات نموذج multipart تحتوي على ملف صورة وحقل JSON اختياري باسم `settings`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| count | integer | No | `8` | عدد الألوان المراد استخراجها (2-16) |
-| format | string | No | `"hex"` | صيغة اللون: `hex`، `rgb`، `hsl` |
+| count | integer | لا | `8` | عدد الألوان المراد استخراجها (2-16) |
+| format | string | لا | `"hex"` | صيغة اللون: `hex`، `rgb`، `hsl` |
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
   -F 'settings={"count": 6, "format": "hex"}'
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -56,16 +56,16 @@ curl -X POST http://localhost:1349/api/v1/tools/image/color-palette \
 }
 ```
 
-## Response Fields {#response-fields}
+## حقول الاستجابة {#response-fields}
 
-| Field | Type | Description |
+| الحقل | النوع | الوصف |
 |-------|------|-------------|
 | filename | string | اسم الملف المُنقّى |
 | colors | array | مصفوفة سلاسل الألوان بالصيغة المطلوبة، مرتّبة حسب الهيمنة (الأكثر تكرارًا أولًا) |
 | hex | array | مصفوفة سلاسل ألوان hex (دائمًا hex بغض النظر عن إعداد `format`) |
 | count | number | عدد الألوان المستخرَجة |
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - يُعيد حتى `count` لونًا سائدًا (الافتراضي 8، المدى 2-16)، مرتّبة حسب التردد (الأكثر شيوعًا أولًا).
 - يُعاد تحجيم الصورة داخليًا إلى 100x100 بكسل للتحليل، لذا تمثّل اللوحة توزيع الألوان العام بدلًا من التفاصيل الصغيرة.

@@ -2,21 +2,21 @@
 description: "Reduza o tamanho do arquivo de vídeo com controle de qualidade ou para um tamanho de arquivo alvo."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: dbe854ac3926
+i18n_output_hash: ad3176f3b5ff
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# Comprimir Vídeo {#compress-video}
 
 Reduza o tamanho de arquivos de vídeo com força de compressão configurável e redução opcional de resolução, ou comprima para um tamanho de arquivo alvo para caber em um limite de upload.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`. Este é um endpoint assíncrono - ele retorna `202 Accepted` imediatamente e o progresso é transmitido via SSE em `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -25,7 +25,7 @@ Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `
 | resolution | string | Não | `"original"` | Resolução de saída: `original`, `1080p`, `720p`, `480p` |
 | targetSizeKb | number | Não | - | Tamanho de arquivo alvo em KB (1 KB = 1000 bytes). Obrigatório quando o modo é `targetSize` |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 Comprimir com um nível de qualidade e uma resolução:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - O preset `light` preserva a qualidade quase original. O preset `strong` reduz o tamanho do arquivo de forma agressiva à custa da fidelidade visual.
 - Reduzir a resolução (por exemplo, de 4K para 720p) se soma à compressão para uma redução significativa de tamanho.

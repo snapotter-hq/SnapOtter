@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Генеруйте крихітний низькоякісний плейсхолдер зображення (LQIP) із вихідного зображення. Повертає невеликий файл плейсхолдера разом із data URI у форматі base64, готовим до використання тегом HTML `<img>` та фрагментом CSS `background-image` для негайного вбудовування.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/image/lqip-placeholder`
 

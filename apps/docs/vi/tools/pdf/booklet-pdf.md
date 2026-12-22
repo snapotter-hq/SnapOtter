@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: cbc44eec6d90
 ---
 
-# Booklet PDF {#booklet-pdf}
+# PDF sách nhỏ {#booklet-pdf}
 
 Bố trí các trang để in hai mặt sao cho các tờ in ra có thể gấp thành một cuốn sách nhỏ.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/booklet-pdf`
 

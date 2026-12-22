@@ -2,30 +2,30 @@
 description: "CSV または JSON データから棒グラフ、折れ線グラフ、円グラフを作成します。"
 i18n_source_hash: 91941b1e86f7
 i18n_provenance: machine
-i18n_output_hash: 95d9edd637af
+i18n_output_hash: d3c7c3069d19
 i18n_hash_version: 2
 ---
 
-# Chart Maker {#chart-maker}
+# チャート作成 {#chart-maker}
 
 CSV または JSON データから棒グラフ、折れ線グラフ、円グラフを作成します。描画されたグラフの PNG 画像を返します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/files/chart-maker`
 
 CSV または JSON ファイルと JSON `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| kind | string | No | `"bar"` | グラフの種類: `bar`、`line`、`pie` |
-| title | string | No | - | グラフのタイトル（最大 120 文字） |
-| width | integer | No | `960` | グラフの幅（ピクセル、320〜2048） |
-| height | integer | No | `540` | グラフの高さ（ピクセル、240〜1536） |
+| kind | string | いいえ | `"bar"` | グラフの種類: `bar`、`line`、`pie` |
+| title | string | いいえ | - | グラフのタイトル（最大 120 文字） |
+| width | integer | いいえ | `960` | グラフの幅（ピクセル、320〜2048） |
+| height | integer | いいえ | `540` | グラフの高さ（ピクセル、240〜1536） |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
@@ -34,7 +34,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
   -F 'settings={"kind": "line", "title": "Monthly Sales", "width": 960, "height": 540}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - `.csv` または `.json` ファイルをアップロードします。データ形式はファイルの内容から読み取られるため、`.json` という名前の CSV ファイルも読み込まれます。
 - 値の列は、行の半数以上に数値が含まれる最も右の列です。右端の列に負の値がある場合はスキップされます。グラフの値は負にできないためです。

@@ -5,17 +5,17 @@ i18n_provenance: human
 i18n_output_hash: 51a76e6634a6
 ---
 
-# Video Color {#video-color}
+# Cor do Vídeo {#video-color}
 
 Ajusta o brilho, contraste, saturação e correção de gama em um vídeo.
 
-## API Endpoint {#api-endpoint}
+## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-color`
 
 Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `settings`.
 
-## Parameters {#parameters}
+## Parâmetros {#parameters}
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
@@ -24,7 +24,7 @@ Aceita dados de formulário multipart com um arquivo de vídeo e um campo JSON `
 | saturation | number | Não | `1` | Multiplicador de saturação (0-3). Defina como 0 para escala de cinza |
 | gamma | number | Não | `1` | Correção de gama (0.1-10) |
 
-## Example Request {#example-request}
+## Exemplo de Requisição {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
   -F 'settings={"brightness": 0.1, "contrast": 1.2, "saturation": 1.5}'
 ```
 
-## Example Response {#example-response}
+## Exemplo de Resposta {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-color \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Todos os valores nos seus padrões (brilho 0, contraste 1, saturação 1, gama 1) não produzem nenhuma alteração.
 - Definir a saturação como `0` converte o vídeo para escala de cinza.

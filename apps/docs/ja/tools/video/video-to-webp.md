@@ -5,26 +5,26 @@ i18n_provenance: human
 i18n_output_hash: 456da871ddd6
 ---
 
-# Video to WebP {#video-to-webp}
+# 動画を WebP に変換 {#video-to-webp}
 
 動画クリップを、フレームレート、幅、品質を設定できるアニメーション WebP 画像に変換します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-webp`
 
 動画ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | 出力フレームレート（1-30） |
-| width | integer | No | `480` | 出力の幅（ピクセル単位、16-1920）。高さは比例してスケーリングされます |
-| quality | integer | No | `75` | WebP 圧縮品質（1-100） |
-| loop | boolean | No | `true` | アニメーションをループします |
+| fps | integer | いいえ | `12` | 出力フレームレート（1-30） |
+| width | integer | いいえ | `480` | 出力の幅（ピクセル単位、16-1920）。高さは比例してスケーリングされます |
+| quality | integer | いいえ | `75` | WebP 圧縮品質（1-100） |
+| loop | boolean | いいえ | `true` | アニメーションをループします |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
@@ -33,7 +33,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
   -F 'settings={"fps": 15, "width": 640, "quality": 80}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-webp \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - アニメーション WebP は、より優れた色サポート（24 ビット対 8 ビットパレット）で GIF より小さいファイルを生成します。
 - `quality` の値を低くすると、視覚的な忠実度を犠牲にファイルが小さくなります。

@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 4bf44240d58d
 ---
 
-# PDF Page Numbers {#pdf-page-numbers}
+# Numeracja stron PDF {#pdf-page-numbers}
 
 Dodaj numery stron w formacie „Page N of M” do każdej strony pliku PDF.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-page-numbers`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| position | string | No | `"bc"` | Umieszczenie numeru strony: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
-| fontSize | integer | No | `10` | Rozmiar czcionki w punktach (6-24) |
+| position | string | Nie | `"bc"` | Umieszczenie numeru strony: `bl`, `bc`, `br`, `tl`, `tc`, `tr` |
+| fontSize | integer | Nie | `10` | Rozmiar czcionki w punktach (6-24) |
 
-### Position Values {#position-values}
+### Wartości położenia {#position-values}
 
 - `tl` lewy górny, `tc` górny środek, `tr` prawy górny
 - `bl` lewy dolny, `bc` dolny środek, `br` prawy dolny
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
   -F 'settings={"position": "bc", "fontSize": 12}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-page-numbers \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Numery stron są renderowane w formacie „Page 1 of 10”.
 - Numery są dodawane do każdej strony, w tym do istniejących stron tytułowych lub okładek.

@@ -2,33 +2,33 @@
 description: "Potong sebuah bagian dari file audio dengan menentukan waktu mulai dan waktu akhir."
 i18n_source_hash: f8d0b6a84592
 i18n_provenance: machine
-i18n_output_hash: 418a53b28d38
+i18n_output_hash: 5c2705145284
 i18n_hash_version: 2
 ---
 
-# Trim Audio {#trim-audio}
+# Potong Audio {#trim-audio}
 
 Potong sebuah bagian dari file audio. Anda bisa mempertahankan bagian di antara waktu mulai dan waktu akhir, atau memotong sejumlah tetap dari awal dan akhir.
 
 Di aplikasi, kolom waktu menerima detik biasa (`90`), `MM:SS` (`1:30`), atau `HH:MM:SS` (`1:02:03.5`). API menerima detik.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/audio/trim-audio`
 
 Menerima multipart form data berisi file audio dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` mempertahankan `startS` sampai `endS`. `ends` menghapus `cutStartS` dari awal dan `cutEndS` dari akhir |
-| startS | number | No | `0` | Mode range: waktu mulai dalam detik (minimum 0) |
+| mode | string | Tidak | `range` | `range` mempertahankan `startS` sampai `endS`. `ends` menghapus `cutStartS` dari awal dan `cutEndS` dari akhir |
+| startS | number | Tidak | `0` | Mode range: waktu mulai dalam detik (minimum 0) |
 | endS | number | Range mode | - | Mode range: waktu akhir dalam detik (harus setelah waktu mulai) |
-| cutStartS | number | No | `0` | Mode ends: detik yang dihapus dari awal |
-| cutEndS | number | No | `0` | Mode ends: detik yang dihapus dari akhir |
+| cutStartS | number | Tidak | `0` | Mode ends: detik yang dihapus dari awal |
+| cutEndS | number | Tidak | `0` | Mode ends: detik yang dihapus dari akhir |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
   -F 'settings={"mode": "ends", "cutStartS": 2, "cutEndS": 3}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/trim-audio \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Waktu ditentukan dalam detik dan dapat mencakup desimal (mis. `10.5`).
 - Dalam mode range, `endS` harus lebih besar dari `startS`. Jika `endS` melebihi durasi audio, file dipangkas hingga akhir.

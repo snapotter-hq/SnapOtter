@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: e9aa31fe8111
 ---
 
-# PDF to Word {#pdf-to-word}
+# PDF से Word {#pdf-to-word}
 
 एक टेक्स्ट-आधारित PDF को Word दस्तावेज़ (DOCX) में बदलें। चयन योग्य टेक्स्ट वाली PDF के लिए सबसे उपयुक्त; स्कैन किए गए पृष्ठों को पहले OCR की आवश्यकता होगी।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-word`
 
 एक PDF फ़ाइल के साथ multipart form data स्वीकार करता है।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई कॉन्फ़िगर करने योग्य पैरामीटर नहीं हैं। एक PDF अपलोड करें और इसे DOCX में बदल दिया जाएगा।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 `202 Accepted` लौटाता है। `/api/v1/jobs/{jobId}/progress` पर SSE के माध्यम से प्रगति ट्रैक करें।
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-word \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - स्वीकृत इनपुट फ़ॉर्मेट: `.pdf`।
 - टेक्स्ट-आधारित PDF के साथ सबसे अच्छा काम करता है। स्कैन किए गए या केवल-इमेज पृष्ठ खाली या न्यूनतम आउटपुट देंगे; पहले एक टेक्स्ट लेयर जोड़ने के लिए [PDF OCR](./ocr-pdf) का उपयोग करें।

@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: e51ee0a4dfc9
 ---
 
-# Replace Audio {#replace-audio}
+# ऑडियो बदलें {#replace-audio}
 
 किसी वीडियो के ऑडियो ट्रैक को एक ऑडियो फ़ाइल से बदलें। एक वीडियो और एक ऑडियो फ़ाइल दोनों अपलोड करें।
 
-## API Endpoint {#api-endpoint}
+## API एंडपॉइंट {#api-endpoint}
 
 `POST /api/v1/tools/video/replace-audio`
 
 ठीक दो फ़ाइलों के साथ multipart form data स्वीकार करता है: एक वीडियो फ़ाइल के बाद एक ऑडियो फ़ाइल।
 
-## Parameters {#parameters}
+## पैरामीटर {#parameters}
 
 इस टूल में कोई सेटिंग पैरामीटर नहीं है। एक वीडियो फ़ाइल और एक ऑडियो फ़ाइल दो `file` पार्ट्स के रूप में अपलोड करें।
 
-## Example Request {#example-request}
+## उदाहरण अनुरोध {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
   -F "file=@voiceover.mp3"
 ```
 
-## Example Response {#example-response}
+## उदाहरण प्रतिक्रिया {#example-response}
 
 ```json
 {
@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/replace-audio \
 }
 ```
 
-## Notes {#notes}
+## नोट्स {#notes}
 
 - ठीक दो फ़ाइलें अपलोड की जानी चाहिए: पहली एक वीडियो होनी चाहिए, दूसरी एक ऑडियो फ़ाइल होनी चाहिए।
 - यदि ऑडियो फ़ाइल वीडियो से लंबी है, तो उसे वीडियो अवधि से मेल खाने के लिए ट्रिम किया जाता है। यदि छोटी है, तो शेष वीडियो शांति में चलता है।

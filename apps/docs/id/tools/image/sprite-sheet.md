@@ -5,27 +5,27 @@ i18n_provenance: human
 i18n_output_hash: f84631451fea
 ---
 
-# Sprite Sheet {#sprite-sheet}
+# Lembar Sprite {#sprite-sheet}
 
 Menggabungkan beberapa gambar menjadi satu grid sprite sheet. Setiap gambar diubah ukurannya agar sesuai dengan dimensi gambar pertama dan ditempatkan ke dalam grid. Mengembalikan gambar sprite sheet beserta metadata koordinat per frame.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/sprite-sheet`
 
 Menerima data formulir multipart dengan dua atau lebih file gambar dan field JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| columns | integer | No | `4` | Jumlah kolom dalam grid (1-16) |
-| padding | integer | No | `0` | Padding antar sel dalam piksel (0-64) |
-| background | string | No | `"#ffffff"` | Warna latar belakang hex |
-| format | string | No | `"png"` | Format keluaran: `png`, `webp`, atau `jpeg` |
-| quality | integer | No | `90` | Kualitas keluaran (1-100) |
+| columns | integer | Tidak | `4` | Jumlah kolom dalam grid (1-16) |
+| padding | integer | Tidak | `0` | Padding antar sel dalam piksel (0-64) |
+| background | string | Tidak | `"#ffffff"` | Warna latar belakang hex |
+| format | string | Tidak | `"png"` | Format keluaran: `png`, `webp`, atau `jpeg` |
+| quality | integer | Tidak | `90` | Kualitas keluaran (1-100) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
@@ -37,7 +37,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
   -F 'settings={"columns": 2, "padding": 4, "format": "png"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/sprite-sheet \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Menerima 2 hingga 64 gambar. Semua gambar diubah ukurannya agar sesuai dengan dimensi gambar pertama yang diunggah.
 - Array `frames` memberikan koordinat piksel yang tepat dari setiap frame dalam keluaran, cocok untuk definisi sprite CSS atau peta frame game engine.

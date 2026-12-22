@@ -2,15 +2,15 @@
 description: "Onderwerp-, gezichts- en entropiebewust bijsnijden dat afbeeldingen slim kadreert met Sharp en AI-gezichtsherkenning."
 i18n_source_hash: 7982e2c0ccf6
 i18n_provenance: machine
-i18n_output_hash: a1a2fb6e4305
+i18n_output_hash: 6fe38209a3aa
 i18n_hash_version: 2
 ---
 
-# Smart Crop {#smart-crop}
+# Slim bijsnijden {#smart-crop}
 
 Slim bijsnijden op basis van onderwerp, gezicht of trim. Gebruikt de attention/entropy-strategieën van Sharp en AI-gezichtsherkenning voor intelligente kadrering.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/smart-crop`
 

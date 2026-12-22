@@ -2,7 +2,7 @@
 description: "PDF의 양식 필드를 채우고 결과를 평탄화합니다."
 i18n_source_hash: 09c02da16165
 i18n_provenance: machine
-i18n_output_hash: 2dbef8adfab9
+i18n_output_hash: 11330e1e859a
 i18n_hash_version: 2
 ---
 
@@ -10,13 +10,13 @@ i18n_hash_version: 2
 
 PDF의 AcroForm 필드에 값을 입력하고 기본적으로 페이지에 구워 넣어 다운로드한 파일이 더 이상 편집 가능한 양식이 아니게 합니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/pdf/fill-pdf-form`
 
 PDF 파일과 JSON `settings` 필드가 포함된 multipart 양식 데이터를 받습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 | 매개변수 | 유형 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
@@ -37,7 +37,7 @@ PDF 파일과 JSON `settings` 필드가 포함된 multipart 양식 데이터를 
 
 웹 앱은 PDF를 업로드할 때 같은 이름을 읽습니다. 모든 필드를 표시하고, 읽기 전용 필드는 비활성 상태로 두고, 서명은 건너뛰며, 편집 가능한 값을 `fields`로 보냅니다.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
   -F 'settings={"fields":{"full_name":"Jane Doe","subscribed":true,"plan":"Pro","color_pick":"Yes"},"flatten":true}'
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -60,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/fill-pdf-form \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 허용되는 입력 형식: `.pdf`.
 - 이것은 결과를 바로 반환하는 빠른(동기) 도구입니다.

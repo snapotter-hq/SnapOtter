@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: 9f7eabfc482b
 ---
 
-# Organize PDF {#organize-pdf}
+# Organizuj PDF {#organize-pdf}
 
 Zmień kolejność stron w pliku PDF, podając żądaną sekwencję stron.
 
-## API Endpoint {#api-endpoint}
+## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/organize-pdf`
 
 Przyjmuje dane formularza multipart z plikiem PDF oraz polem JSON `settings`.
 
-## Parameters {#parameters}
+## Parametry {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| order | string | Yes | - | Żądana kolejność stron w składni qpdf, np. `"3,1,2,5-z"` |
+| order | string | Tak | - | Żądana kolejność stron w składni qpdf, np. `"3,1,2,5-z"` |
 
-## Example Request {#example-request}
+## Przykładowe żądanie {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
   -F 'settings={"order": "3,1,2,5-z"}'
 ```
 
-## Example Response {#example-response}
+## Przykładowa odpowiedź {#example-response}
 
 ```json
 {
@@ -41,7 +41,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/organize-pdf \
 }
 ```
 
-## Notes {#notes}
+## Uwagi {#notes}
 
 - Zakresy stron używają składni qpdf: `3,1,2` zmienia kolejność pierwszych trzech stron, a `5-z` dołącza strony od 5 do ostatniej.
 - Strony można powielać, wymieniając je więcej niż raz (np. `"1,1,2,3"` powiela stronę 1).

@@ -2,7 +2,7 @@
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
 i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: 95a87d051945
+i18n_output_hash: aa52c88d924c
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 عند تفعيل MFA لمستخدم، يُرجع `POST /api/auth/login` القيمة `{"requiresMfa":true,"mfaToken":"..."}` بدلًا من رمز الجلسة. أرسل ذلك `mfaToken` إضافةً إلى رمز TOTP أو رمز استرداد إلى `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
+يُرجع `GET /api/v1/config/auth` الحقول `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` و`ssoEnforced` في كل مثيل. تكون قيمة `authMode` إحدى القيم `required`, `optional`, `disabled` أو `sso`، ويوضح `breakGlassActive` ما إذا كانت نافذة الاستعادة المحلية المحدودة زمنيًا مفتوحة في مثيل يقتصر على SSO. تكون `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` و`toolPresetsEnabled` بقيمة false في مثيل بلا تسجيل دخول عندما يحجب دور المجهول المقيَّد مكتبة الملفات المشتركة أو مسارات العمل المحفوظة أو مفاتيح API أو سجل المهام وإلغاءها أو إعدادات الأدوات المسبقة. تكون `authOptional` بقيمة true عندما يبقى التطبيق مفتوحًا دون تسجيل دخول مع إظهار خيار لتسجيل الدخول. يضيف OIDC الحقول `oidcEnabled` و`oidcProviderName` (قيمته null إذا لم يُضبط) و`oidcLoginUrl` فقط عند تفعيل OIDC. ويضيف SAML الحقول `samlEnabled` و`samlProviderName` و`samlLoginUrl` فقط عند تفعيل SAML ووجود ترخيص له. لا يظهر `defaultCredentialsActive` إلا عند تفعيل المصادقة. وعندما تكون المصادقة معطلة، أو اختيارية ولم يسجّل أحد الدخول، يصف `anonymousRole` و`anonymousPermissions` المستخدم الافتراضي المجهول. تبقى `ssoEnforced` بقيمة false ما لم يكن المثيل مرخَّصًا لفرض SSO.
 
 ### الأذونات {#permissions}
 
@@ -572,7 +572,7 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 تُرجع `GET /api/v1/jobs/:jobId` الحالة المخزنة للمهمة دون إبقاء اتصال مفتوح. استعلم عنها بعد استجابة `202`، أو ارجع إليها عند انقطاع التدفق. وتخضع لقواعد الوصول نفسها المطبقة على تدفق التقدم.
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+في مثيل مقيَّد بلا تسجيل دخول، يُرجع سجل المهام (`GET /api/v1/jobs`) وحالة المهمة والإلغاء والاستعادة وتنزيل المدخلات وبث التقدم (`GET /api/v1/jobs/:jobId/progress`) الرمز `403` مع الرمز `JOB_CONTROL_DISABLED`. تحمل استجابة `202` رمزًا مميزًا خاصًا بكل مهمة في `progressUrl`؛ ويتيح اتباع هذا العنوان للزائر متابعة بث مهمته دون كشف مهمة زائر آخر. يبقى تنزيل المخرجات (`GET /api/v1/download/:jobId/:filename`) متاحًا اعتمادًا على معرّف المهمة الذي يتعذر تخمينه.
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: d3bf467dd4f1
 ---
 
-# HTML to PDF {#html-to-pdf}
+# HTML naar PDF {#html-to-pdf}
 
 Converteer een HTML-bestand naar een opgemaakt PDF-document. Externe bronnen (externe afbeeldingen, stylesheets, scripts) zijn uitgeschakeld voor privacy.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/html-to-pdf`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formulierdata met een HTML-bestand.
 
 Deze tool heeft geen instelbare parameters. Upload een HTML-bestand en het wordt naar PDF geconverteerd.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/html-to-pdf \
   -F "file=@page.html"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/progress`.
 
@@ -38,7 +38,7 @@ Retourneert `202 Accepted`. Volg de voortgang via SSE op `/api/v1/jobs/{jobId}/p
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerde invoerformaten: `.html`, `.htm`.
 - Externe bronnen (afbeeldingen, stylesheets, scripts waarnaar via URL's wordt verwezen) worden om privacy- en veiligheidsredenen niet opgehaald.

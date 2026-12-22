@@ -2,25 +2,25 @@
 description: "إزالة البيانات الوصفية من الفيديو والإبلاغ عما عُثر عليه."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: 790b3723ca6d
+i18n_output_hash: 0e165fc57764
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# تنظيف بيانات الفيديو الوصفية {#clean-video-metadata}
 
 إزالة البيانات الوصفية (تاريخ الإنشاء، إحداثيات GPS، طراز الكاميرا، وسوم البرامج، إلخ) من الفيديو والإبلاغ عما أُزيل.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 يقبل بيانات نموذج متعدد الأجزاء تحتوي على ملف فيديو. لا توجد إعدادات قابلة للتهيئة لهذه الأداة.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 لا توجد معلمات لهذه الأداة. تزيل جميع البيانات الوصفية من حاوية الفيديو.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - `metadata.removed` يسرد أسماء وسوم الحاوية التي أُزيلت. لا تُعاد القيم. المصفوفة الفارغة تعني أنه لم يُزَل شيء.
 - تشمل البيانات الوصفية المُزالة طوابع وقت الإنشاء، وبيانات GPS/الموقع، ومعلومات الكاميرا/الجهاز، ووسوم البرامج.

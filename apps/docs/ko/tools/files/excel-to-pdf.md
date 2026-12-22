@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: b37f293df4d6
 ---
 
-# Excel to PDF {#excel-to-pdf}
+# Excel을 PDF로 {#excel-to-pdf}
 
 Excel, OpenDocument, 또는 CSV 스프레드시트를 PDF로 변환합니다. 넓은 시트는 여러 페이지에 걸쳐 분할될 수 있습니다.
 

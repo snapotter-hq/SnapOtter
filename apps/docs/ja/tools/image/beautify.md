@@ -5,39 +5,39 @@ i18n_provenance: human
 i18n_output_hash: 6b0a1b465ae7
 ---
 
-# Beautify Screenshot {#beautify-screenshot}
+# スクリーンショット美化 {#beautify-screenshot}
 
 スクリーンショットにグラデーション背景、デバイスフレーム、シャドウ、ウォーターマーク、SNS 向けサイズを追加します。プロダクトマーケティング、SNS、ドキュメント向けに洗練された画像を作成するのに最適です。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/image/beautify`
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| backgroundType | string | No | `"linear-gradient"` | 背景の種類: `solid`、`linear-gradient`、`radial-gradient`、`image`、`transparent` |
-| backgroundColor | string | No | `"#667eea"` | 単色の背景色 (`backgroundType` が `solid` の場合に使用) |
-| gradientStops | array | No | `[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}]` | グラデーションのカラーストップ (最小 2)。各ストップは `color` (16 進) と `position` (0 ～ 100) を持ちます。 |
-| gradientAngle | number | No | 135 | グラデーションの角度 (度) (0 ～ 360) |
-| padding | number | No | 64 | 画像周辺のパディング (ピクセル) (0 ～ 256) |
-| borderRadius | number | No | 12 | スクリーンショットの角の丸み (0 ～ 64) |
-| shadowPreset | string | No | `"subtle"` | シャドウプリセット: `none`、`subtle`、`medium`、`dramatic`、`custom` |
-| shadowBlur | number | No | 20 | カスタムシャドウのぼかし半径 (0 ～ 100、`shadowPreset` が `custom` の場合に使用) |
-| shadowOffsetX | number | No | 0 | カスタムシャドウの水平オフセット (-50 ～ 50) |
-| shadowOffsetY | number | No | 10 | カスタムシャドウの垂直オフセット (-50 ～ 50) |
-| shadowColor | string | No | `"#000000"` | カスタムシャドウの色 (16 進) |
-| shadowOpacity | number | No | 30 | カスタムシャドウの不透明度 (0 ～ 100) |
-| frame | string | No | `"none"` | デバイスまたはウィンドウのフレーム: `none`、`macos-light`、`macos-dark`、`windows-light`、`windows-dark`、`browser-light`、`browser-dark`、`iphone`、`iphone-dark`、`macbook`、`macbook-dark`、`ipad`、`ipad-dark` |
-| frameTitle | string | No | - | ウィンドウフレームのタイトルバーに表示されるタイトルテキスト |
-| socialPreset | string | No | `"none"` | SNS 向けサイズにリサイズ: `none`、`twitter`、`linkedin`、`instagram-square`、`instagram-story`、`facebook`、`producthunt` |
-| watermarkText | string | No | - | 任意のウォーターマークテキストオーバーレイ |
-| watermarkPosition | string | No | `"bottom-right"` | ウォーターマークの位置: `top-left`、`top-right`、`bottom-left`、`bottom-right`、`center` |
-| watermarkOpacity | number | No | 50 | ウォーターマークの不透明度 (0 ～ 100) |
-| outputFormat | string | No | `"png"` | 出力形式: `png`、`jpeg`、`webp` |
+| backgroundType | string | いいえ | `"linear-gradient"` | 背景の種類: `solid`、`linear-gradient`、`radial-gradient`、`image`、`transparent` |
+| backgroundColor | string | いいえ | `"#667eea"` | 単色の背景色 (`backgroundType` が `solid` の場合に使用) |
+| gradientStops | array | いいえ | `[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}]` | グラデーションのカラーストップ (最小 2)。各ストップは `color` (16 進) と `position` (0 ～ 100) を持ちます。 |
+| gradientAngle | number | いいえ | 135 | グラデーションの角度 (度) (0 ～ 360) |
+| padding | number | いいえ | 64 | 画像周辺のパディング (ピクセル) (0 ～ 256) |
+| borderRadius | number | いいえ | 12 | スクリーンショットの角の丸み (0 ～ 64) |
+| shadowPreset | string | いいえ | `"subtle"` | シャドウプリセット: `none`、`subtle`、`medium`、`dramatic`、`custom` |
+| shadowBlur | number | いいえ | 20 | カスタムシャドウのぼかし半径 (0 ～ 100、`shadowPreset` が `custom` の場合に使用) |
+| shadowOffsetX | number | いいえ | 0 | カスタムシャドウの水平オフセット (-50 ～ 50) |
+| shadowOffsetY | number | いいえ | 10 | カスタムシャドウの垂直オフセット (-50 ～ 50) |
+| shadowColor | string | いいえ | `"#000000"` | カスタムシャドウの色 (16 進) |
+| shadowOpacity | number | いいえ | 30 | カスタムシャドウの不透明度 (0 ～ 100) |
+| frame | string | いいえ | `"none"` | デバイスまたはウィンドウのフレーム: `none`、`macos-light`、`macos-dark`、`windows-light`、`windows-dark`、`browser-light`、`browser-dark`、`iphone`、`iphone-dark`、`macbook`、`macbook-dark`、`ipad`、`ipad-dark` |
+| frameTitle | string | いいえ | - | ウィンドウフレームのタイトルバーに表示されるタイトルテキスト |
+| socialPreset | string | いいえ | `"none"` | SNS 向けサイズにリサイズ: `none`、`twitter`、`linkedin`、`instagram-square`、`instagram-story`、`facebook`、`producthunt` |
+| watermarkText | string | いいえ | - | 任意のウォーターマークテキストオーバーレイ |
+| watermarkPosition | string | いいえ | `"bottom-right"` | ウォーターマークの位置: `top-left`、`top-right`、`bottom-left`、`bottom-right`、`center` |
+| watermarkOpacity | number | いいえ | 50 | ウォーターマークの不透明度 (0 ～ 100) |
+| outputFormat | string | いいえ | `"png"` | 出力形式: `png`、`jpeg`、`webp` |
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
   -F 'settings={"backgroundType":"linear-gradient","gradientStops":[{"color":"#667eea","position":0},{"color":"#764ba2","position":100}],"gradientAngle":135,"padding":64,"borderRadius":12,"shadowPreset":"medium","frame":"macos-dark","socialPreset":"twitter"}'
 ```
 
-### With Background Image {#with-background-image}
+### 背景画像を使う場合 {#with-background-image}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
   -F 'settings={"backgroundType":"image","padding":80,"borderRadius":16,"shadowPreset":"dramatic"}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -65,7 +65,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/beautify \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 2 つのファイルフィールドを受け付けます: `file` (必須、メインのスクリーンショット) と `backgroundImage` (任意、`backgroundType` が `image` の場合に使用)。
 - HEIC、RAW、PSD、SVG の入力形式をサポートします (自動的にデコードされます)。

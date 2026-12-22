@@ -5,7 +5,7 @@ i18n_provenance: human
 i18n_output_hash: 26a4972c53e9
 ---
 
-# Duotone {#duotone}
+# Duoton {#duotone}
 
 Applicera en tvåfärgad duotone-effekt på en bild. Bilden konverteras till gråskala och mappas sedan till en gradient mellan skuggfärgen (mörka toner) och högdagerfärgen (ljusa toner).
 

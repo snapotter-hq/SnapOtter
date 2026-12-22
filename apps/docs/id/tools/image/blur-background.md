@@ -2,7 +2,7 @@
 description: "Buramkan latar belakang sambil menjaga subjek tetap tajam menggunakan AI."
 i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 5a27f67dfc48
+i18n_output_hash: aadbe445f851
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Buramkan latar belakang gambar sambil menjaga subjek tetap tajam. Model AI mengisolasi subjek, menerapkan blur pada latar belakang asli, dan menggabungkan subjek tajam di atasnya.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/blur-background`
 

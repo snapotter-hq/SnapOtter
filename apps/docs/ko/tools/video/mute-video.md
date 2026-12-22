@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: d9aaf7709d76
 ---
 
-# Mute Video {#mute-video}
+# 동영상 음소거 {#mute-video}
 
 비디오에서 오디오 트랙을 제거하여 시각적 스트림만 남깁니다.
 
-## API Endpoint {#api-endpoint}
+## API 엔드포인트 {#api-endpoint}
 
 `POST /api/v1/tools/video/mute-video`
 
 비디오 파일이 담긴 multipart form data를 받습니다. 이 도구에는 구성 가능한 설정이 없습니다.
 
-## Parameters {#parameters}
+## 매개변수 {#parameters}
 
 이 도구에는 매개변수가 없습니다. 업로드된 비디오에서 오디오 트랙을 제거합니다.
 
-## Example Request {#example-request}
+## 요청 예시 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## 응답 예시 {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/mute-video \
 }
 ```
 
-## Notes {#notes}
+## 참고 사항 {#notes}
 
 - 비디오 스트림은 재인코딩 없이 복사되므로 품질 손실이 없습니다.
 - 입력 비디오에 오디오 트랙이 없으면 파일이 변경 없이 반환됩니다.

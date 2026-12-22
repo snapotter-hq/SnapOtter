@@ -2,7 +2,7 @@
 description: "Hapus proteksi sheet dan workbook dari file Office, atau dekripsi file dengan kata sandi yang diketahui."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 994524277c42
+i18n_output_hash: 6064925e7fc9
 i18n_hash_version: 2
 ---
 
@@ -10,19 +10,19 @@ i18n_hash_version: 2
 
 Hapus proteksi sheet dan workbook dari file Excel, atau dekripsi file .xlsx, .docx, atau .pptx saat Anda mengetahui kata sandinya.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/unlock-office`
 
 Menerima data formulir multipart dengan file Office dan kolom JSON `settings`.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
 | Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| password | string | No | - | Kata sandi untuk mendekripsi file terenkripsi (1-256 karakter) |
+| password | string | Tidak | - | Kata sandi untuk mendekripsi file terenkripsi (1-256 karakter) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
   -F 'settings={}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -42,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/unlock-office \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Proteksi sheet dan workbook bukan enkripsi. Biarkan kata sandi kosong untuk menghapusnya tanpa kata sandi.
 - Untuk file yang dienkripsi dengan kata sandi buka, masukkan kata sandi itu di kolom pengaturan.

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 4e01a6965381
 ---
 
-# Optimize for Web {#optimize-for-web}
+# Ottimizza per il web {#optimize-for-web}
 
 Ottimizza le immagini per la distribuzione sul web in un solo passaggio. Combina conversione di formato, regolazione della qualità, ridimensionamento opzionale, codifica progressiva e rimozione dei metadati.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/optimize-for-web`
 
@@ -17,9 +17,9 @@ Accetta dati form multipart con un file immagine e un campo JSON `settings`.
 
 È disponibile anche un endpoint di anteprima in tempo reale su `POST /api/v1/tools/image/optimize-for-web/preview`, che restituisce l'immagine elaborata direttamente in formato binario (senza creare un workspace) per la regolazione dei parametri in tempo reale.
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | format | string | No | `"webp"` | Formato di output: `webp`, `jpeg`, `avif`, `png`, `jxl` |
 | quality | number | No | `80` | Qualità dell'output (1-100) |
@@ -28,7 +28,7 @@ Accetta dati form multipart con un file immagine e un campo JSON `settings`.
 | progressive | boolean | No | `true` | Abilita la codifica progressiva/interlacciata |
 | stripMetadata | boolean | No | `true` | Rimuovi i metadati EXIF, GPS, ICC e XMP |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
   -F 'settings={"format": "avif", "quality": 50, "maxWidth": 1200, "maxHeight": 800}'
 ```
 
-## Example Response {#example-response}
+## Esempio di risposta {#example-response}
 
 ```json
 {
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/optimize-for-web \
 }
 ```
 
-### Preview Endpoint Response {#preview-endpoint-response}
+### Risposta dell'endpoint di anteprima {#preview-endpoint-response}
 
 L'endpoint di anteprima (`/api/v1/tools/image/optimize-for-web/preview`) restituisce l'immagine binaria direttamente con header informativi:
 
@@ -65,7 +65,7 @@ L'endpoint di anteprima (`/api/v1/tools/image/optimize-for-web/preview`) restitu
 - `X-Processed-Size` - Dimensione del file elaborato in byte
 - `X-Output-Filename` - Nome file di output codificato in URL
 
-## Notes {#notes}
+## Note {#notes}
 
 - Questo strumento è progettato come una pipeline di ottimizzazione all-in-one per le risorse web. Gestisce conversione di formato, regolazione della qualità, limitazione delle dimensioni massime e rimozione dei metadati in un unico passaggio.
 - L'estensione del nome file di output viene aggiornata per corrispondere al formato scelto.

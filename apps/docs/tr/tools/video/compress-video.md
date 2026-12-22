@@ -2,30 +2,30 @@
 description: "Video dosya boyutunu kalite kontrolüyle veya hedef dosya boyutuna göre küçültün."
 i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 62ccb357e4b5
+i18n_output_hash: 0951729f64a2
 i18n_hash_version: 2
 ---
 
-# Compress Video {#compress-video}
+# Video Sıkıştır {#compress-video}
 
 Video dosyalarını yapılandırılabilir sıkıştırma gücü ve isteğe bağlı çözünürlük küçültmeyle azaltın veya sonuç bir yükleme sınırına sığsın diye hedef dosya boyutuna sıkıştırın.
 
-## API Endpoint {#api-endpoint}
+## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/video/compress-video`
 
 Bir video dosyası ve bir JSON `settings` alanı içeren multipart form data kabul eder. Bu asenkron bir uç noktadır; hemen `202 Accepted` döndürür ve ilerleme `GET /api/v1/jobs/{jobId}/progress` adresinde SSE ile aktarılır.
 
-## Parameters {#parameters}
+## Parametreler {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | Sıkıştırma modu: `quality` veya `targetSize` |
-| quality | string | No | `"balanced"` | Sıkıştırma gücü: `light`, `balanced`, `strong`. Mod `quality` olduğunda kullanılır |
-| resolution | string | No | `"original"` | Çıktı çözünürlüğü: `original`, `1080p`, `720p`, `480p` |
-| targetSizeKb | number | No | - | KB cinsinden hedef dosya boyutu (1 KB = 1000 bayt). Mod `targetSize` olduğunda gerekli |
+| mode | string | Hayır | `"quality"` | Sıkıştırma modu: `quality` veya `targetSize` |
+| quality | string | Hayır | `"balanced"` | Sıkıştırma gücü: `light`, `balanced`, `strong`. Mod `quality` olduğunda kullanılır |
+| resolution | string | Hayır | `"original"` | Çıktı çözünürlüğü: `original`, `1080p`, `720p`, `480p` |
+| targetSizeKb | number | Hayır | - | KB cinsinden hedef dosya boyutu (1 KB = 1000 bayt). Mod `targetSize` olduğunda gerekli |
 
-## Example Request {#example-request}
+## Örnek İstek {#example-request}
 
 Kalite düzeyi ve çözünürlükle sıkıştır:
 
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
-## Example Response {#example-response}
+## Örnek Yanıt {#example-response}
 
 ```json
 {
@@ -54,7 +54,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 }
 ```
 
-## Notes {#notes}
+## Notlar {#notes}
 
 - `light` ön ayarı neredeyse orijinal kaliteyi korur. `strong` ön ayarı ise görsel doğruluk pahasına dosya boyutunu agresif şekilde azaltır.
 - Çözünürlüğü küçültmek (örneğin 4K'dan 720p'ye) sıkıştırmayla birleşerek belirgin bir boyut azalması sağlar.

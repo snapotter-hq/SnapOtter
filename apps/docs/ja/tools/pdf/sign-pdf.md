@@ -5,29 +5,29 @@ i18n_provenance: human
 i18n_output_hash: 8d6a9400d5ed
 ---
 
-# Sign PDF {#sign-pdf}
+# PDF 署名 {#sign-pdf}
 
 アップロードした 1 つ以上の署名 PNG 画像を、PDF の任意のページにスタンプします。このルートは、PDF、1 つ以上の署名画像、配置座標を必要とするため、カスタム multipart コントラクトを使用します。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/sign-pdf`
 
 multipart フォームデータを受け付けます。PDF は `file` として送信し、署名は `sig0`、`sig1` のように送信し、配置は `placements` JSON フィールドで送信します。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | 署名する PDF ファイル |
-| sig0 | file | Yes | - | 最初の署名画像。追加の画像は `sig1`、`sig2` のように使用します |
-| placements | JSON string | Yes | - | 配置オブジェクトの配列: `{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
-| clientJobId | string | No | - | SSE による進捗追跡用の任意の UUID |
-| fileId | string | No | - | 署名済みの結果を新しいバージョンとして保存する任意のファイルライブラリ ID |
+| file | file | はい | - | 署名する PDF ファイル |
+| sig0 | file | はい | - | 最初の署名画像。追加の画像は `sig1`、`sig2` のように使用します |
+| placements | JSON string | はい | - | 配置オブジェクトの配列: `{ "sig": 0, "page": 0, "x": 0.2, "y": 0.7, "w": 0.25, "h": 0.08 }` |
+| clientJobId | string | いいえ | - | SSE による進捗追跡用の任意の UUID |
+| fileId | string | いいえ | - | 署名済みの結果を新しいバージョンとして保存する任意のファイルライブラリ ID |
 
-## Placement Coordinates {#placement-coordinates}
+## 配置座標 {#placement-coordinates}
 
-| Field | Type | Description |
+| フィールド | 型 | 説明 |
 |-------|------|-------------|
 | sig | integer | 署名画像のインデックス。`0` は `sig0` に対応します |
 | page | integer | 0 始まりの PDF ページインデックス |
@@ -38,7 +38,7 @@ multipart フォームデータを受け付けます。PDF は `file` として�
 
 座標は左上を原点とします。値はページの端をわずかにはみ出しても構いません。PDF レンダラーが最終的なスタンプをページにクリップします。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
@@ -48,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
   -F 'placements=[{"sig":0,"page":0,"x":0.64,"y":0.82,"w":0.22,"h":0.08}]'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf \
 
 `/api/v1/jobs/<jobId>/progress` に接続し、ジョブが完了したら結果をダウンロードしてください。
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける PDF 入力形式: `.pdf`。
 - 署名画像は有効な画像ファイルである必要があり、通常は透過付きの PNG です。

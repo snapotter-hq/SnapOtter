@@ -2,7 +2,7 @@
 description: "Zet een PDF om naar Markdown, met behoud van koppen, lijsten en tabellen waar de PDF die heeft."
 i18n_source_hash: 93a7fdc45eae
 i18n_provenance: machine
-i18n_output_hash: 877ef57bf35a
+i18n_output_hash: 2d5923fa6ece
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Zet een PDF om in een Markdown-bestand dat je in een wiki, een statische site of een LLM-pipeline kunt gebruiken.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-markdown`
 
@@ -20,7 +20,7 @@ Accepteert multipart-formuliergegevens met een PDF-bestand.
 
 Deze tool heeft geen configureerbare parameters. Upload een PDF en je krijgt een `.md`-bestand terug.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-markdown \
   -F "file=@report.pdf"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -53,7 +53,7 @@ Een PDF bevat gepositioneerde tekst, geen structuur, dus de converter leidt die 
 
 Afbeeldingen worden weggelaten. Layouts met meerdere kolommen en ongebruikelijke paginaontwerpen worden naar beste kunnen verwerkt, controleer de uitvoer dus voordat je erop vertrouwt.
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerd invoerformaat: `.pdf`.
 - Het veld `chars` in het antwoord is de lengte van de Markdown-uitvoer.

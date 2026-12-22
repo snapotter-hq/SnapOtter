@@ -9,24 +9,24 @@ i18n_output_hash: 55fc2bbf30bd
 
 Lägg till ett textvattenstämpelöverlägg på bilder. Stöder enkel placering i hörn/mitt eller plattlagd upprepning över hela bilden, med konfigurerbar teckenstorlek, färg, opacitet och rotation.
 
-## API Endpoint {#api-endpoint}
+## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/watermark-text`
 
 Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 
-## Parameters {#parameters}
+## Parametrar {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Vattenstämpeltext (1 till 500 tecken) |
-| fontSize | number | No | `48` | Teckenstorlek i pixlar (8 till 16383) |
-| color | string | No | `"#000000"` | Textfärg i hex-format (`#RRGGBB`) |
-| opacity | number | No | `50` | Textopacitet i procent (0 till 100) |
-| position | string | No | `"center"` | Placering: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |
-| rotation | number | No | `0` | Textrotationsvinkel i grader (-360 till 360) |
+| text | string | Ja | - | Vattenstämpeltext (1 till 500 tecken) |
+| fontSize | number | Nej | `48` | Teckenstorlek i pixlar (8 till 16383) |
+| color | string | Nej | `"#000000"` | Textfärg i hex-format (`#RRGGBB`) |
+| opacity | number | Nej | `50` | Textopacitet i procent (0 till 100) |
+| position | string | Nej | `"center"` | Placering: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |
+| rotation | number | Nej | `0` | Textrotationsvinkel i grader (-360 till 360) |
 
-## Example Request {#example-request}
+## Exempelbegäran {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
@@ -44,7 +44,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
   -F 'settings={"text": "DRAFT", "fontSize": 36, "opacity": 20, "position": "tiled", "rotation": -45}'
 ```
 
-## Example Response {#example-response}
+## Exempelsvar {#example-response}
 
 ```json
 {
@@ -55,7 +55,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/watermark-text \
 }
 ```
 
-## Notes {#notes}
+## Anteckningar {#notes}
 
 - Vattenstämpeln renderas som SVG-text och komponeras på bilden, vilket bevarar utdatakvaliteten.
 - Plattlagt läge fördelar textelement baserat på teckenstorlek (6x horisontellt, 4x vertikalt mellanrum), begränsat till maximalt 500 element.

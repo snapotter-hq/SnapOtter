@@ -2,31 +2,31 @@
 description: "PDF 上の任意の場所にテキストボックス、長方形、線を追加します。"
 i18n_source_hash: 0bce56abc159
 i18n_provenance: machine
-i18n_output_hash: 0f51ab5ebfb2
+i18n_output_hash: 66e0f399ecc4
 i18n_hash_version: 2
 ---
 
-# Annotate PDF {#annotate-pdf}
+# PDF 注釈 {#annotate-pdf}
 
 PDF のページに新しいテキスト、長方形、線を追加します。アプリで **Add text and shapes** をクリックし、ツールを選んでページ上をドラッグします。項目を選択すると、テキスト、フォント、サイズ、色、塗りつぶし、線の太さを変更できます。
 
 このツールは新しい内容の追加のみを行います。PDF にすでにあるテキストの編集には対応していません。既存のテキストを削除するには [Redact PDF](/ja/tools/pdf/redact-pdf) を使用してください。
 
-## API Endpoint {#api-endpoint}
+## API エンドポイント {#api-endpoint}
 
 `POST /api/v1/tools/pdf/annotate-pdf`
 
 PDF ファイルと JSON の `settings` フィールドを含む multipart フォームデータを受け付けます。
 
-## Parameters {#parameters}
+## パラメーター {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| items | object[] | Yes | - | 描画する 1〜200 件の項目。各項目は `kind` に `text`、`rect`、`line` のいずれかを持ち、さらに以下の配置フィールドを持ちます |
+| items | object[] | はい | - | 描画する 1〜200 件の項目。各項目は `kind` に `text`、`rect`、`line` のいずれかを持ち、さらに以下の配置フィールドを持ちます |
 
 すべての項目は配置情報を持ち、[Sign PDF](/ja/tools/pdf/sign-pdf) と同じページに対する割合を使用します:
 
-| Field | Type | Description |
+| フィールド | 型 | 説明 |
 |-------|------|-------------|
 | page | integer | 0 始まりの PDF ページインデックス |
 | x, y | number | 表示されたページ（ページの回転とクロップボックスを適用済み）に対する割合で表した左上隅 |
@@ -34,7 +34,7 @@ PDF ファイルと JSON の `settings` フィールドを含む multipart フ�
 
 テキスト項目 (`kind: "text"`):
 
-| Field | Type | Default | Description |
+| フィールド | 型 | デフォルト | 説明 |
 |-------|------|---------|-------------|
 | text | string | - | 最大 2000 文字。ラテン文字、数字、一般的な句読点のみ |
 | fontSize | number | `12` | ポイント単位のサイズ、4-144。ボックスからあふれるテキストは収まるまで縮小されます |
@@ -46,7 +46,7 @@ PDF ファイルと JSON の `settings` フィールドを含む multipart フ�
 
 線項目 (`kind: "line"`): `color`、`strokeWidth` (ポイント、0.25-24、デフォルトは `2`)、`flip`。線はボックスの左上隅から右下隅へ引かれます。`flip: true` を指定すると左下から右上へ引かれます。
 
-## Example Request {#example-request}
+## リクエスト例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
@@ -59,7 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
   ]}'
 ```
 
-## Example Response {#example-response}
+## レスポンス例 {#example-response}
 
 ```json
 {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/annotate-pdf \
 }
 ```
 
-## Notes {#notes}
+## 注意事項 {#notes}
 
 - 受け付ける入力形式: `.pdf`。
 - これは結果を直接返す高速（同期）ツールです。

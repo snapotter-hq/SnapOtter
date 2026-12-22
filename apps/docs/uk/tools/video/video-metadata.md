@@ -2,25 +2,25 @@
 description: "Видаляє метадані з відео та повідомляє, що було знайдено."
 i18n_source_hash: 9c0af022032a
 i18n_provenance: machine
-i18n_output_hash: ae9694f5ec95
+i18n_output_hash: d1da3d4f8c1d
 i18n_hash_version: 2
 ---
 
-# Clean Video Metadata {#clean-video-metadata}
+# Очищення метаданих відео {#clean-video-metadata}
 
 Видаляє метадані (дата створення, GPS-координати, модель камери, теги програмного забезпечення тощо) з відео та повідомляє, що було видалено.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-metadata`
 
 Приймає дані форми multipart із відеофайлом. Цей інструмент не має налаштувань.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має параметрів. Він видаляє всі метадані з відеоконтейнера.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
   -F "file=@clip.mp4"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-metadata \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - `metadata.removed` перелічує назви тегів контейнера, які було видалено. Значення не повертаються. Порожній масив означає, що нічого не видалено.
 - Видалені метадані включають мітки часу створення, дані GPS/розташування, інформацію про камеру/пристрій і теги програмного забезпечення.

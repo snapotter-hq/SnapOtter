@@ -2,32 +2,32 @@
 description: "Конвертує відеокліп в анімоване зображення AVIF."
 i18n_source_hash: 824c23e5d184
 i18n_provenance: machine
-i18n_output_hash: 7a6862b8b572
+i18n_output_hash: 989563aeb5e2
 i18n_hash_version: 2
 ---
 
-# Video to AVIF {#video-to-avif}
+# Відео у AVIF {#video-to-avif}
 
 Конвертує відеокліп в анімоване зображення AVIF з налаштовуваною частотою кадрів, шириною, якістю та фрагментом кліпу.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/video/video-to-avif`
 
 Приймає дані форми multipart із відеофайлом і полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| fps | integer | No | `12` | Вихідна частота кадрів (1-30) |
-| width | integer | No | `480` | Вихідна ширина в пікселях (64-1280). Висота масштабується пропорційно |
-| startS | number | No | `0` | Початок фрагмента в секундах |
-| durationS | number | No | `5` | Довжина фрагмента в секундах (до 60) |
-| quality | integer | No | `50` | Якість AVIF (1-100) |
-| loop | boolean | No | `true` | Зациклити анімацію |
+| fps | integer | Ні | `12` | Вихідна частота кадрів (1-30) |
+| width | integer | Ні | `480` | Вихідна ширина в пікселях (64-1280). Висота масштабується пропорційно |
+| startS | number | Ні | `0` | Початок фрагмента в секундах |
+| durationS | number | Ні | `5` | Довжина фрагмента в секундах (до 60) |
+| quality | integer | Ні | `50` | Якість AVIF (1-100) |
+| loop | boolean | Ні | `true` | Зациклити анімацію |
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
@@ -36,7 +36,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
   -F 'settings={"fps": 15, "width": 640, "durationS": 4}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 Кодування AV1 повільніше за GIF чи WebP, тому інструмент зазвичай відповідає `202` і повертає завдання, за яким можна стежити через SSE за адресою `/api/v1/jobs/{jobId}/progress`. Короткий кліп може вкластися у вікно синхронного очікування й одразу повернути результат:
 
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-to-avif \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Анімований AVIF не потребує ліцензійних відрахувань і за тієї ж візуальної якості зазвичай менший за анімований WebP чи GIF.
 - Сучасні браузери відтворюють анімований AVIF. Деякі програми перегляду зображень для комп'ютера показують лише перший кадр.

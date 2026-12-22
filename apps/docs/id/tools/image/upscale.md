@@ -2,15 +2,15 @@
 description: "Memperbesar gambar 2x hingga 4x dengan super-resolusi AI Real-ESRGAN sambil mempertahankan detail halus."
 i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: f9664fde88ca
+i18n_output_hash: fb1693c841e8
 i18n_hash_version: 2
 ---
 
-# Image Upscaling {#image-upscaling}
+# Perbesar Gambar {#image-upscaling}
 
 Peningkatan super-resolusi AI menggunakan Real-ESRGAN. Memperbesar gambar 2x-4x sambil mempertahankan detail.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/upscale`
 
@@ -18,19 +18,19 @@ Peningkatan super-resolusi AI menggunakan Real-ESRGAN. Memperbesar gambar 2x-4x 
 
 **Model bundle:** `upscale-enhance` (5-6 GB)
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | File gambar (multipart) |
-| scale | number | No | `2` | Faktor pembesaran (mis., 2, 3, 4) |
-| model | string | No | `"auto"` | Model yang digunakan (mis., `auto`, nama model tertentu) |
-| faceEnhance | boolean | No | `false` | Menerapkan peningkatan wajah selama pembesaran |
-| denoise | number | No | `0` | Kekuatan denoising (0 = nonaktif) |
-| format | string | No | `"auto"` | Format keluaran: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
-| quality | number | No | `95` | Kualitas keluaran (1-100) |
+| file | file | Ya | - | File gambar (multipart) |
+| scale | number | Tidak | `2` | Faktor pembesaran (mis., 2, 3, 4) |
+| model | string | Tidak | `"auto"` | Model yang digunakan (mis., `auto`, nama model tertentu) |
+| faceEnhance | boolean | Tidak | `false` | Menerapkan peningkatan wajah selama pembesaran |
+| denoise | number | Tidak | `0` | Kekuatan denoising (0 = nonaktif) |
+| format | string | Tidak | `"auto"` | Format keluaran: `auto`, `png`, `jpg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
+| quality | number | Tidak | `95` | Kualitas keluaran (1-100) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
   -F 'settings={"scale":4,"model":"auto","faceEnhance":true,"format":"png"}'
 ```
 
-## Response {#response}
+## Respons {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Respons Awal (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,14 +49,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/upscale \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Progres (SSE di `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
 data: {"phase":"processing","stage":"Upscaling...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Hasil Akhir (via SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -75,7 +75,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Memerlukan model bundle `upscale-enhance` untuk diinstal (5-6 GB).
 - Menggunakan Real-ESRGAN jika tersedia; kembali ke interpolasi Lanczos jika model AI tidak tersedia.

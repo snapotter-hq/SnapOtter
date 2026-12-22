@@ -2,7 +2,7 @@
 description: "Giảm kích thước tệp ảnh theo mức chất lượng hoặc theo kích thước tệp mục tiêu."
 i18n_source_hash: 78419f49d52c
 i18n_provenance: human
-i18n_output_hash: 4295d3899491
+i18n_output_hash: 4379dc1547d2
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Kích thước mục tiêu tính 1 KB bằng 1000 byte, giống như các biểu
 
 Chế độ kích thước tối thiểu hoạt động theo chiều ngược lại. Một số biểu mẫu tải lên từ chối tệp quá nhỏ. Đặt `mode` thành `minSize` và `minSizeKb` thành mức tối thiểu: công cụ giữ nguyên tệp đã đạt mức đó, sau đó tăng chất lượng, rồi phóng to trong giới hạn kích thước, và cuối cùng chèn một đoạn chú thích vào JPEG để bù dung lượng. Phản hồi báo `minSizeAlreadyAbove` khi đầu vào đã đủ lớn, `minSizeUpscaledTo` khi đã phóng to, và `minSizePadded` khi đã bù dung lượng.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`
 

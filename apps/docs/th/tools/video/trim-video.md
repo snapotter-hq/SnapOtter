@@ -2,34 +2,34 @@
 description: "ตัดคลิปออกจากวิดีโอโดยระบุเวลาเริ่มต้นและสิ้นสุด"
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: eca267e4027b
+i18n_output_hash: 98ba72bc323d
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# ตัดวิดีโอ {#trim-video}
 
 ตัดคลิปออกจากวิดีโอ จะเก็บส่วนที่อยู่ระหว่างเวลาเริ่มต้นและเวลาสิ้นสุด หรือจะตัดช่วงคงที่ออกจากต้นและท้ายก็ได้ มีตัวเลือกสำหรับการตัดที่แม่นยำระดับเฟรมด้วย
 
 ในแอป ช่องเวลารับเป็นวินาทีล้วน (`90`), `MM:SS` (`1:30`) หรือ `HH:MM:SS` (`1:02:03.5`) ส่วน API รับเป็นวินาที
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์วิดีโอและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` เก็บช่วง `startS` ถึง `endS` ส่วน `ends` ลบ `cutStartS` จากต้นและ `cutEndS` จากท้าย |
-| startS | number | No | `0` | โหมด range: เวลาเริ่มต้นเป็นวินาที (ต้อง >= 0) |
+| mode | string | ไม่ | `range` | `range` เก็บช่วง `startS` ถึง `endS` ส่วน `ends` ลบ `cutStartS` จากต้นและ `cutEndS` จากท้าย |
+| startS | number | ไม่ | `0` | โหมด range: เวลาเริ่มต้นเป็นวินาที (ต้อง >= 0) |
 | endS | number | Range mode | - | โหมด range: เวลาสิ้นสุดเป็นวินาที (ต้องอยู่หลัง startS) |
-| cutStartS | number | No | `0` | โหมด ends: จำนวนวินาทีที่ลบจากต้น |
-| cutEndS | number | No | `0` | โหมด ends: จำนวนวินาทีที่ลบจากท้าย |
-| precise | boolean | No | `false` | เข้ารหัสใหม่ทั้งช่วงเพื่อให้เฟรมเริ่มต้นและสิ้นสุดแม่นยำ แทนการคัดลอกจาก keyframe ถัดไป |
+| cutStartS | number | ไม่ | `0` | โหมด ends: จำนวนวินาทีที่ลบจากต้น |
+| cutEndS | number | ไม่ | `0` | โหมด ends: จำนวนวินาทีที่ลบจากท้าย |
+| precise | boolean | ไม่ | `false` | เข้ารหัสใหม่ทั้งช่วงเพื่อให้เฟรมเริ่มต้นและสิ้นสุดแม่นยำ แทนการคัดลอกจาก keyframe ถัดไป |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
   -F 'settings={"mode": "ends", "cutStartS": 5, "cutEndS": 10}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - เมื่อ `precise` เป็น `false` (ค่าเริ่มต้น) คลิปจะเริ่มที่เฟรมที่ร้องขอพอดี เฉพาะเฟรมตั้งแต่จุดเริ่มต้นนั้นถึง keyframe ถัดไปเท่านั้นที่ถูกเข้ารหัสใหม่ ส่วนที่เหลือจะถูกคัดลอก จึงยังคงเร็ว ส่วนท้ายอาจยาวเกินไปประมาณหนึ่งเฟรม เพราะสตรีมที่คัดลอกจะเก็บเฟรมที่เฟรมก่อนหน้าต้องพึ่งพาไว้ แหล่งที่ต่อไม่ได้อย่างปลอดภัย (H.264 แบบ 10 บิตหรือแบบ interlaced, โคเดกอื่นที่ต้องเข้ารหัสส่วนเริ่มต้นใหม่ หรือไฟล์ AVI, FLV, MPEG และ TS) จะถูกเข้ารหัสใหม่ทั้งหมดแทน
 - การตั้ง `precise` เป็น `true` จะเข้ารหัสใหม่ทั้งช่วงเสมอ ทำให้ทั้งสองปลายแม่นยำ แต่ใช้เวลานานกว่า

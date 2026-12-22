@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: 5026512ebf7b
 ---
 
-# Markdown to HTML {#markdown-to-html}
+# Markdown naar HTML {#markdown-to-html}
 
 Converteer een Markdown-bestand naar een op zichzelf staande HTML-pagina. Externe afbeeldingen waarnaar in de bron wordt verwezen, blijven ongewijzigd in de uitvoer.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-html`
 
@@ -19,7 +19,7 @@ Accepteert multipart-formulierdata met een Markdown-bestand.
 
 Deze tool heeft geen instelbare parameters. Upload een Markdown-bestand en het wordt naar HTML geconverteerd.
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
   -F "file=@notes.md"
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/markdown-to-html \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Geaccepteerde invoerformaten: `.md`, `.markdown`.
 - Dit is een snelle (synchrone) tool die het resultaat rechtstreeks retourneert.

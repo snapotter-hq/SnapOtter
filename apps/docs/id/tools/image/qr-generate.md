@@ -5,28 +5,28 @@ i18n_provenance: human
 i18n_output_hash: f2de527b0127
 ---
 
-# QR Code Generator {#qr-code-generator}
+# Generator Kode QR {#qr-code-generator}
 
 Buat gambar kode QR dari teks atau URL dengan ukuran, tingkat koreksi kesalahan, dan warna latar depan/latar belakang kustom yang dapat dikonfigurasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/qr-generate`
 
 Menerima **JSON body** (bukan multipart). Tidak perlu unggah berkas.
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Konten yang di-encode dalam kode QR (1 hingga 7089 karakter) |
-| size | number | No | `400` | Lebar/tinggi gambar output dalam piksel (100 hingga 10000) |
-| errorCorrection | string | No | `"M"` | Tingkat koreksi kesalahan: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
-| foreground | string | No | `"#000000"` | Warna latar depan/modul kode QR dalam hex (`#RRGGBB`) |
-| background | string | No | `"#FFFFFF"` | Warna latar belakang kode QR dalam hex (`#RRGGBB`) |
-| logoDataUri | string | No | - | Gambar logo sebagai data URI (`data:image/png;base64,...` atau `data:image/jpeg;base64,...`, maks 700 KB). Diposisikan di tengah kode QR pada 22% dari ukuran QR. Memaksa koreksi kesalahan ke `H` |
+| text | string | Ya | - | Konten yang di-encode dalam kode QR (1 hingga 7089 karakter) |
+| size | number | Tidak | `400` | Lebar/tinggi gambar output dalam piksel (100 hingga 10000) |
+| errorCorrection | string | Tidak | `"M"` | Tingkat koreksi kesalahan: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
+| foreground | string | Tidak | `"#000000"` | Warna latar depan/modul kode QR dalam hex (`#RRGGBB`) |
+| background | string | Tidak | `"#FFFFFF"` | Warna latar belakang kode QR dalam hex (`#RRGGBB`) |
+| logoDataUri | string | Tidak | - | Gambar logo sebagai data URI (`data:image/png;base64,...` atau `data:image/jpeg;base64,...`, maks 700 KB). Diposisikan di tengah kode QR pada 22% dari ukuran QR. Memaksa koreksi kesalahan ke `H` |
 
-### Error Correction Levels {#error-correction-levels}
+### Tingkat Koreksi Kesalahan {#error-correction-levels}
 
 | Level | Recovery | Use Case |
 |-------|----------|----------|
@@ -35,7 +35,7 @@ Menerima **JSON body** (bukan multipart). Tidak perlu unggah berkas.
 | `Q` | ~25% | Baik untuk kode cetak |
 | `H` | ~30% | Terbaik untuk kode dengan overlay logo |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
@@ -53,7 +53,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
   -d '{"text": "Hello World", "size": 300, "foreground": "#1a365d", "background": "#f7fafc"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -64,7 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Endpoint ini menerima JSON, bukan multipart form data, karena tidak perlu unggah gambar.
 - Output selalu berupa gambar PNG.

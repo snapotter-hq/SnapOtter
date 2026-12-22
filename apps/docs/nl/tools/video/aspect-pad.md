@@ -2,15 +2,15 @@
 description: "Pas een video aan een sociale beeldverhouding aan met effen balken, een vervaagde vulling of een uitsnede."
 i18n_source_hash: 85ecab94a80b
 i18n_provenance: machine
-i18n_output_hash: 7d16ff24b748
+i18n_output_hash: 219e2bbb524d
 i18n_hash_version: 2
 ---
 
-# Aspect Pad {#aspect-pad}
+# Beeldverhouding opvullen {#aspect-pad}
 
 Pas een video in een doelbeeldverhouding. De tool kan effen balken toevoegen, de extra ruimte vullen met een vervaagde kopie van de video of het beeld bijsnijden tot de doelvorm.
 
-## API Endpoint {#api-endpoint}
+## API-endpoint {#api-endpoint}
 
 `POST /api/v1/tools/video/aspect-pad`
 
@@ -57,7 +57,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "4:5", "fill": "crop"}'
 ```
 
-## Example Request {#example-request}
+## Voorbeeldverzoek {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
@@ -66,7 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
   -F 'settings={"target": "1:1", "color": "#ffffff"}'
 ```
 
-## Example Response {#example-response}
+## Voorbeeldantwoord {#example-response}
 
 ```json
 {
@@ -77,7 +77,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 }
 ```
 
-## Notes {#notes}
+## Opmerkingen {#notes}
 
 - Als de bron al overeenkomt met de doelverhouding, zijn er geen balken toe te voegen en behoudt de uitvoer de afmetingen van de bron.
 - Gebruik `9:16` voor verticale/portret-socialmedia-indelingen (TikTok, Reels, Shorts) en `4:5` voor Instagram-feedberichten, die meer verticale ruimte bieden dan 1:1 zonder de hoogte van een volledige Reel.

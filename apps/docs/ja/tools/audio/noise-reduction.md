@@ -17,9 +17,9 @@ i18n_output_hash: 4c44e1ec3502
 
 ## パラメータ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| パラメータ | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| strength | string | No | `"medium"` | ノイズ除去の強度: `light`、`medium`、`strong` |
+| strength | string | いいえ | `"medium"` | ノイズ除去の強度: `light`、`medium`、`strong` |
 
 ## リクエスト例 {#example-request}
 

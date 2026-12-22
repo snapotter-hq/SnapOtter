@@ -5,33 +5,33 @@ i18n_provenance: human
 i18n_output_hash: ebff0ed3a697
 ---
 
-# Watermark PDF {#watermark-pdf}
+# Водяний знак PDF {#watermark-pdf}
 
 Штампуйте текстовий водяний знак на кожну сторінку PDF з налаштовуваними позицією, розміром, непрозорістю та обертанням.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/watermark-pdf`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF та полем JSON `settings`.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Параметр | Тип | Обов'язковий | За замовчуванням | Опис |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Текст водяного знака (1-200 символів) |
-| position | string | No | `"c"` | Розміщення на сторінці: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
-| fontSize | integer | No | `48` | Розмір шрифту в пунктах (6-72) |
-| opacity | number | No | `0.3` | Непрозорість водяного знака (0.05-1) |
-| rotation | number | No | `45` | Кут обертання в градусах (від -180 до 180) |
+| text | string | Так | - | Текст водяного знака (1-200 символів) |
+| position | string | Ні | `"c"` | Розміщення на сторінці: `tl`, `tc`, `tr`, `l`, `c`, `r`, `bl`, `bc`, `br` |
+| fontSize | integer | Ні | `48` | Розмір шрифту в пунктах (6-72) |
+| opacity | number | Ні | `0.3` | Непрозорість водяного знака (0.05-1) |
+| rotation | number | Ні | `45` | Кут обертання в градусах (від -180 до 180) |
 
-### Position Values {#position-values}
+### Значення позиції {#position-values}
 
 - `tl` угорі ліворуч, `tc` угорі по центру, `tr` угорі праворуч
 - `l` по центру ліворуч, `c` по центру, `r` по центру праворуч
 - `bl` внизу ліворуч, `bc` внизу по центру, `br` внизу праворуч
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
   -F 'settings={"text": "CONFIDENTIAL", "position": "c", "opacity": 0.2, "rotation": 45}'
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -51,7 +51,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/watermark-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Водяний знак відображається як текстове накладання на кожній сторінці.
 - Той самий текст, позиція та стиль водяного знака застосовуються однаково до всіх сторінок.

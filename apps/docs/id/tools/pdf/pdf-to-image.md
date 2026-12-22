@@ -5,25 +5,25 @@ i18n_provenance: human
 i18n_output_hash: ba37578b7109
 ---
 
-# PDF to Image {#pdf-to-image}
+# PDF ke Gambar {#pdf-to-image}
 
 Konversi halaman PDF menjadi gambar raster berkualitas tinggi. Mendukung pemilihan halaman, beberapa format output, kontrol DPI, dan mode warna. Termasuk sub-rute info dan preview untuk memeriksa PDF sebelum konversi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/pdf-to-image`
 
-## Parameters {#parameters}
+## Parameter {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parameter | Tipe | Wajib | Default | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| format | string | No | `"png"` | Format output: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl` |
-| dpi | number | No | 150 | Resolusi render (36 sampai 2400). DPI yang lebih tinggi menghasilkan gambar yang lebih besar dan lebih detail. |
-| quality | number | No | 85 | Kualitas output untuk format lossy (1 sampai 100) |
-| colorMode | string | No | `"color"` | Mode warna: `color`, `grayscale`, `bw` (ambang hitam dan putih) |
-| pages | string | No | `"all"` | Pemilihan halaman: `all`, satu halaman (`3`), rentang (`1-5`), atau dipisahkan koma (`1,3,5-8`) |
+| format | string | Tidak | `"png"` | Format output: `png`, `jpg`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`, `jxl` |
+| dpi | number | Tidak | 150 | Resolusi render (36 sampai 2400). DPI yang lebih tinggi menghasilkan gambar yang lebih besar dan lebih detail. |
+| quality | number | Tidak | 85 | Kualitas output untuk format lossy (1 sampai 100) |
+| colorMode | string | Tidak | `"color"` | Mode warna: `color`, `grayscale`, `bw` (ambang hitam dan putih) |
+| pages | string | Tidak | `"all"` | Pemilihan halaman: `all`, satu halaman (`3`), rentang (`1-5`), atau dipisahkan koma (`1,3,5-8`) |
 
-## Example Request {#example-request}
+## Contoh Permintaan {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
@@ -31,7 +31,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
   -F 'settings={"format":"png","dpi":300,"pages":"1-3","colorMode":"color"}'
 ```
 
-## Example Response {#example-response}
+## Contoh Respons {#example-response}
 
 ```json
 {
@@ -61,20 +61,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image \
 }
 ```
 
-## Info Sub-Route {#info-sub-route}
+## Subrute Info {#info-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/info`
 
 Mengembalikan jumlah halaman PDF tanpa merender halaman apa pun.
 
-### Info Request {#info-request}
+### Permintaan Info {#info-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
   -F "file=@document.pdf"
 ```
 
-### Info Response {#info-response}
+### Respons Info {#info-response}
 
 ```json
 {
@@ -82,20 +82,20 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/info \
 }
 ```
 
-## Preview Sub-Route {#preview-sub-route}
+## Subrute Pratinjau {#preview-sub-route}
 
 `POST /api/v1/tools/pdf/pdf-to-image/preview`
 
 Mengembalikan thumbnail JPEG resolusi rendah dari semua halaman sebagai URL data base64. Berguna untuk membangun UI pemilihan halaman.
 
-### Preview Request {#preview-request}
+### Permintaan Pratinjau {#preview-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
   -F "file=@document.pdf"
 ```
 
-### Preview Response {#preview-response}
+### Respons Pratinjau {#preview-response}
 
 ```json
 {
@@ -117,7 +117,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-image/preview \
 }
 ```
 
-## Notes {#notes}
+## Catatan {#notes}
 
 - Menggunakan MuPDF untuk merender PDF, memberikan output berkualitas tinggi dengan rendering font dan grafik vektor yang benar.
 - PDF yang dilindungi kata sandi tidak didukung dan akan mengembalikan error 400.

@@ -2,7 +2,7 @@
 description: "تحويل مستند Word إلى Markdown مع الاحتفاظ بالصور في مجلد media."
 i18n_source_hash: 5914acfdd8cd
 i18n_provenance: human
-i18n_output_hash: ab93a83f2f76
+i18n_output_hash: f0fbd6e354b4
 i18n_hash_version: 2
 ---
 
@@ -10,17 +10,17 @@ i18n_hash_version: 2
 
 حوّل مستند Word ‏(DOCX) إلى Markdown يمكنك حفظه في ويكي أو موقع توثيق أو مستودع Git.
 
-## API Endpoint {#api-endpoint}
+## نقطة نهاية API {#api-endpoint}
 
 `POST /api/v1/tools/files/docx-to-markdown`
 
 يقبل بيانات نموذج multipart مع ملف `.docx`.
 
-## Parameters {#parameters}
+## المعاملات {#parameters}
 
 لا يملك هذا الأداة أي معاملات قابلة للضبط. ارفع مستند Word واحصل على Markdown.
 
-## Example Request {#example-request}
+## مثال على الطلب {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
@@ -28,7 +28,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
   -F "file=@report.docx"
 ```
 
-## Example Response {#example-response}
+## مثال على الاستجابة {#example-response}
 
 ```json
 {
@@ -45,7 +45,7 @@ curl -X POST http://localhost:1349/api/v1/tools/files/docx-to-markdown \
 
 تتحول العناوين والقوائم والخط العريض والمائل والروابط وكتل الشيفرة والجداول إلى Markdown. يجري التحويل على الخادم عبر Pandoc.
 
-## Notes {#notes}
+## ملاحظات {#notes}
 
 - صيغة الإدخال المقبولة: `.docx`.
 - يُرفض ملف DOCX التالف أو غير المقروء بالرمز `400` والرمز `DOCUMENT_UNREADABLE` بدل إرجاع ملف فارغ.

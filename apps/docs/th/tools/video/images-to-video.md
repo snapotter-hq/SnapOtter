@@ -2,32 +2,32 @@
 description: "เปลี่ยนชุดรูปภาพเป็นวิดีโอสไลด์โชว์ GIF แอนิเมชัน หรือ WebP แอนิเมชัน"
 i18n_source_hash: 43a4e21c76c0
 i18n_provenance: machine
-i18n_output_hash: c27e54c3d30a
+i18n_output_hash: 07a9536b45e5
 i18n_hash_version: 2
 ---
 
-# Images to Video {#images-to-video}
+# รูปภาพเป็นวิดีโอ {#images-to-video}
 
 เปลี่ยนชุดรูปภาพเป็นวิดีโอสไลด์โชว์ พร้อมกำหนดค่าระยะเวลาต่อรูป ความละเอียด และอัตราเฟรมได้ หรือเปลี่ยนเป็น GIF หรือ WebP แอนิเมชันที่กำหนดเวลาต่อเฟรมและจำนวนรอบการเล่นซ้ำได้
 
-## API Endpoint {#api-endpoint}
+## เอนด์พอยต์ API {#api-endpoint}
 
 `POST /api/v1/tools/video/images-to-video`
 
 รับข้อมูลแบบ multipart form พร้อมไฟล์รูปภาพตั้งแต่สองไฟล์ขึ้นไปและฟิลด์ JSON `settings`
 
-## Parameters {#parameters}
+## พารามิเตอร์ {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| พารามิเตอร์ | ชนิด | จำเป็น | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|----------|---------|-------------|
-| outputFormat | string | No | `"mp4"` | รูปแบบเอาต์พุต: `mp4`, `gif`, `webp` |
-| secondsPerImage | number | No | `2` | เฉพาะ MP4 ระยะเวลาแสดงต่อรูปเป็นวินาที (0.5-10) |
-| resolution | string | No | `"720p"` | เฉพาะ MP4 ความละเอียดเอาต์พุต: `1080p`, `720p`, `square` |
-| fps | integer | No | `30` | เฉพาะ MP4 อัตราเฟรมเอาต์พุต (10-60) |
-| frameDelayMs | integer | No | `500` | เฉพาะ GIF และ WebP เวลาที่แสดงแต่ละรูปเป็นมิลลิวินาที (20-10000) |
-| loop | integer | No | `0` | เฉพาะ GIF และ WebP จำนวนรอบที่แอนิเมชันเล่นซ้ำ ค่า `0` คือเล่นวนไม่สิ้นสุด (0-100) |
+| outputFormat | string | ไม่ | `"mp4"` | รูปแบบเอาต์พุต: `mp4`, `gif`, `webp` |
+| secondsPerImage | number | ไม่ | `2` | เฉพาะ MP4 ระยะเวลาแสดงต่อรูปเป็นวินาที (0.5-10) |
+| resolution | string | ไม่ | `"720p"` | เฉพาะ MP4 ความละเอียดเอาต์พุต: `1080p`, `720p`, `square` |
+| fps | integer | ไม่ | `30` | เฉพาะ MP4 อัตราเฟรมเอาต์พุต (10-60) |
+| frameDelayMs | integer | ไม่ | `500` | เฉพาะ GIF และ WebP เวลาที่แสดงแต่ละรูปเป็นมิลลิวินาที (20-10000) |
+| loop | integer | ไม่ | `0` | เฉพาะ GIF และ WebP จำนวนรอบที่แอนิเมชันเล่นซ้ำ ค่า `0` คือเล่นวนไม่สิ้นสุด (0-100) |
 
-## Example Request {#example-request}
+## ตัวอย่างคำขอ {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
@@ -50,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
   -F 'settings={"outputFormat": "gif", "frameDelayMs": 200}'
 ```
 
-## Example Response {#example-response}
+## ตัวอย่างการตอบกลับ {#example-response}
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/images-to-video \
 }
 ```
 
-## Notes {#notes}
+## หมายเหตุ {#notes}
 
 - รับไฟล์รูปภาพ 2-60 ไฟล์ต่อคำขอ รูปภาพจะปรากฏในวิดีโอตามลำดับการอัปโหลด
 - สำหรับ MP4 รูปภาพจะถูกปรับขนาดและเติมขอบให้พอดีกับความละเอียดเป้าหมายโดยคงอัตราส่วนภาพไว้

@@ -9,7 +9,7 @@ i18n_output_hash: f7abdf1cddf6
 
 Konversi berkas Markdown menjadi dokumen PDF bergaya. Sumber daya jarak jauh dinonaktifkan demi privasi.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/files/markdown-to-pdf`
 

@@ -5,11 +5,11 @@ i18n_provenance: human
 i18n_output_hash: e8d0a6e10925
 ---
 
-# Photo Restoration {#photo-restoration}
+# Restauro fotografico {#photo-restoration}
 
 Ripara graffi, strappi e danni sulle vecchie foto usando una pipeline AI multi-passaggio. Combina riparazione dei graffi, miglioramento dei volti, riduzione del rumore e colorizzazione opzionale.
 
-## API Endpoint {#api-endpoint}
+## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/restore-photo`
 
@@ -17,11 +17,11 @@ Ripara graffi, strappi e danni sulle vecchie foto usando una pipeline AI multi-p
 
 **Bundle del modello:** `photo-restoration` (4-5 GB)
 
-## Parameters {#parameters}
+## Parametri {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| file | file | Yes | - | File immagine (multipart) |
+| file | file | Sì | - | File immagine (multipart) |
 | scratchRemoval | boolean | No | `true` | Rimuovi graffi e danni superficiali |
 | faceEnhancement | boolean | No | `true` | Migliora i volti nella foto restaurata |
 | fidelity | number | No | `0.7` | Fedeltà del miglioramento dei volti (0-1). Valori più alti preservano di più le caratteristiche originali |
@@ -30,7 +30,7 @@ Ripara graffi, strappi e danni sulle vecchie foto usando una pipeline AI multi-p
 | colorize | boolean | No | `false` | Colorizza la foto restaurata (per immagini in scala di grigi) |
 | colorizeStrength | number | No | `85` | Intensità della colorizzazione (0-100) |
 
-## Example Request {#example-request}
+## Esempio di richiesta {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
@@ -38,9 +38,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
   -F 'settings={"scratchRemoval":true,"faceEnhancement":true,"fidelity":0.6,"colorize":true}'
 ```
 
-## Response {#response}
+## Risposta {#response}
 
-### Initial Response (202 Accepted) {#initial-response-202-accepted}
+### Risposta iniziale (202 Accepted) {#initial-response-202-accepted}
 
 ```json
 {
@@ -49,7 +49,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/restore-photo \
 }
 ```
 
-### Progress (SSE at `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
+### Avanzamento (SSE su `/api/v1/jobs/{jobId}/progress`) {#progress-sse-at-api-v1-jobs-jobid-progress}
 
 ```
 event: progress
@@ -61,7 +61,7 @@ event: progress
 data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 ```
 
-### Final Result (via SSE) {#final-result-via-sse}
+### Risultato finale (tramite SSE) {#final-result-via-sse}
 
 ```json
 {
@@ -84,7 +84,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 }
 ```
 
-## Notes {#notes}
+## Note {#notes}
 
 - Richiede l'installazione del bundle del modello `photo-restoration` (4-5 GB).
 - La pipeline esegue più passaggi AI in sequenza: riparazione dei graffi, miglioramento dei volti (GFPGAN), riduzione del rumore e facoltativamente colorizzazione.

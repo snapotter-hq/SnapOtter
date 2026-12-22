@@ -5,23 +5,23 @@ i18n_provenance: human
 i18n_output_hash: bd849112663a
 ---
 
-# Barcode Reader {#barcode-reader}
+# 条码识别 {#barcode-reader}
 
 扫描上传图像中的所有类型条形码和二维码。为每个检测到的码返回解码文本、条形码类型和位置数据。还会生成一张带标注的图像，在检测到的码周围绘制彩色边界框。
 
-## API Endpoint {#api-endpoint}
+## API 端点 {#api-endpoint}
 
 `POST /api/v1/tools/image/barcode-read`
 
 接受包含图像文件和一个可选 JSON `settings` 字段的 multipart 表单数据。
 
-## Parameters {#parameters}
+## 参数 {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | tryHarder | boolean | 否 | `true` | 为更难读取的条形码启用激进扫描模式（更慢但更彻底） |
 
-## Example Request {#example-request}
+## 请求示例 {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
@@ -30,7 +30,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
   -F 'settings={"tryHarder": true}'
 ```
 
-## Example Response {#example-response}
+## 响应示例 {#example-response}
 
 ```json
 {
@@ -62,30 +62,30 @@ curl -X POST http://localhost:1349/api/v1/tools/image/barcode-read \
 }
 ```
 
-## Response Fields {#response-fields}
+## 响应字段 {#response-fields}
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |-------|------|-------------|
 | filename | string | 原始文件名 |
 | barcodes | array | 检测到的条形码对象数组 |
 | annotatedUrl | string 或 null | 下载带标注图像的 URL（未找到条形码时为 null） |
 | previewUrl | string 或 null | 与 annotatedUrl 相同（用于前端预览兼容） |
 
-### Barcode Object {#barcode-object}
+### 条形码对象 {#barcode-object}
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |-------|------|-------------|
 | type | string | 条形码格式（QRCode、EAN-13、Code128、DataMatrix、PDF417 等） |
 | text | string | 条形码的解码内容 |
 | position | object | 带有 topLeft、topRight、bottomLeft、bottomRight 坐标的边界框 |
 
-## Supported Barcode Types {#supported-barcode-types}
+## 支持的条形码类型 {#supported-barcode-types}
 
 1D 条形码：Code128、Code39、Code93、Codabar、EAN-8、EAN-13、ITF、UPC-A、UPC-E
 
 2D 条形码：QRCode、DataMatrix、PDF417、Aztec、MaxiCode
 
-## Notes {#notes}
+## 说明 {#notes}
 
 - 使用 zxing-wasm 库进行条形码检测。
 - 带标注的图像会在每个检测到的条形码上叠加彩色多边形边界框和编号标签。

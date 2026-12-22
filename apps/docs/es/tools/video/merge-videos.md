@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: aa06dee1a9bd
 ---
 
-# Merge Videos {#merge-videos}
+# Unir vídeos {#merge-videos}
 
 Une varios clips de vídeo en un único archivo MP4. Todas las entradas se normalizan a la resolución del primer vídeo y a 30 fps.
 
-## API Endpoint {#api-endpoint}
+## Endpoint de la API {#api-endpoint}
 
 `POST /api/v1/tools/video/merge-videos`
 
 Acepta datos de formulario multipart con dos o más archivos de vídeo. Este es un endpoint asíncrono: devuelve `202 Accepted` de inmediato y el progreso se transmite vía SSE en `GET /api/v1/jobs/{jobId}/progress`.
 
-## Parameters {#parameters}
+## Parámetros {#parameters}
 
 Esta herramienta no tiene parámetros de configuración. Sube de 2 a 10 archivos de vídeo como varias partes `file`.
 
-## Example Request {#example-request}
+## Ejemplo de solicitud {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
@@ -29,7 +29,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
   -F "file=@outro.mp4"
 ```
 
-## Example Response {#example-response}
+## Ejemplo de respuesta {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/merge-videos \
 }
 ```
 
-## Notes {#notes}
+## Notas {#notes}
 
 - Los clips se concatenan en el orden en que se suben.
 - Todos los clips se recodifican para coincidir con la resolución, la velocidad de fotogramas (30 fps) y el códec (H.264) del primer clip. Las entradas que no coinciden se normalizan automáticamente.

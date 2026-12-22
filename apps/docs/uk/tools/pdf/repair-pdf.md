@@ -5,21 +5,21 @@ i18n_provenance: human
 i18n_output_hash: df502c8dfe78
 ---
 
-# Repair PDF {#repair-pdf}
+# Відновлення PDF {#repair-pdf}
 
 Спробуйте відновити пошкоджений або зіпсований PDF, реконструюючи його внутрішню структуру.
 
-## API Endpoint {#api-endpoint}
+## Кінцева точка API {#api-endpoint}
 
 `POST /api/v1/tools/pdf/repair-pdf`
 
 Приймає багаточастинні (multipart) дані форми з файлом PDF. Поле `settings` не потрібне.
 
-## Parameters {#parameters}
+## Параметри {#parameters}
 
 Цей інструмент не має параметрів налаштувань. Завантажте пошкоджений файл PDF напряму.
 
-## Example Request {#example-request}
+## Приклад запиту {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
@@ -27,7 +27,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
   -F "file=@damaged.pdf"
 ```
 
-## Example Response {#example-response}
+## Приклад відповіді {#example-response}
 
 ```json
 {
@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/repair-pdf \
 }
 ```
 
-## Notes {#notes}
+## Примітки {#notes}
 
 - Структурна перевірка вхідних даних пропускається, щоб пропустити некоректні файли.
 - Відновлення виконується за принципом найкращого зусилля; сильно пошкоджені файли можуть не відновитися повністю.

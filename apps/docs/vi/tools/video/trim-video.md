@@ -2,34 +2,34 @@
 description: "Cắt một clip ra khỏi video bằng cách chỉ định thời điểm bắt đầu và kết thúc."
 i18n_source_hash: 0385b4e963d0
 i18n_provenance: machine
-i18n_output_hash: 0860e3e4766f
+i18n_output_hash: 21d76bf79f3c
 i18n_hash_version: 2
 ---
 
-# Trim Video {#trim-video}
+# Cắt video {#trim-video}
 
 Cắt một clip ra khỏi video. Bạn có thể giữ phần nằm giữa thời điểm bắt đầu và kết thúc, hoặc cắt bỏ một khoảng cố định ở đầu và cuối. Có sẵn tùy chọn cắt chính xác theo khung hình.
 
 Trong ứng dụng, các trường thời gian nhận số giây thuần (`90`), `MM:SS` (`1:30`) hoặc `HH:MM:SS` (`1:02:03.5`). API nhận số giây.
 
-## API Endpoint {#api-endpoint}
+## Điểm cuối API {#api-endpoint}
 
 `POST /api/v1/tools/video/trim-video`
 
 Nhận multipart form data gồm một file video và một trường JSON `settings`.
 
-## Parameters {#parameters}
+## Tham số {#parameters}
 
-| Parameter | Type | Required | Default | Description |
+| Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `range` | `range` giữ phần từ `startS` đến `endS`. `ends` cắt bỏ `cutStartS` ở đầu và `cutEndS` ở cuối |
-| startS | number | No | `0` | Chế độ phạm vi: thời điểm bắt đầu tính bằng giây (phải >= 0) |
+| mode | string | Không | `range` | `range` giữ phần từ `startS` đến `endS`. `ends` cắt bỏ `cutStartS` ở đầu và `cutEndS` ở cuối |
+| startS | number | Không | `0` | Chế độ phạm vi: thời điểm bắt đầu tính bằng giây (phải >= 0) |
 | endS | number | Range mode | - | Chế độ phạm vi: thời điểm kết thúc tính bằng giây (phải sau startS) |
-| cutStartS | number | No | `0` | Chế độ đầu cuối: số giây cần cắt bỏ ở đầu |
-| cutEndS | number | No | `0` | Chế độ đầu cuối: số giây cần cắt bỏ ở cuối |
-| precise | boolean | No | `false` | Mã hóa lại toàn bộ phạm vi để khung hình đầu và cuối chính xác, thay vì sao chép từ keyframe kế tiếp |
+| cutStartS | number | Không | `0` | Chế độ đầu cuối: số giây cần cắt bỏ ở đầu |
+| cutEndS | number | Không | `0` | Chế độ đầu cuối: số giây cần cắt bỏ ở cuối |
+| precise | boolean | Không | `false` | Mã hóa lại toàn bộ phạm vi để khung hình đầu và cuối chính xác, thay vì sao chép từ keyframe kế tiếp |
 
-## Example Request {#example-request}
+## Ví dụ yêu cầu {#example-request}
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
@@ -47,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
   -F 'settings={"mode": "ends", "cutStartS": 5, "cutEndS": 10}'
 ```
 
-## Example Response {#example-response}
+## Ví dụ phản hồi {#example-response}
 
 ```json
 {
@@ -58,7 +58,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/trim-video \
 }
 ```
 
-## Notes {#notes}
+## Ghi chú {#notes}
 
 - Khi `precise` là `false` (mặc định), clip bắt đầu đúng tại khung hình bạn yêu cầu. Chỉ các khung hình từ điểm bắt đầu đó đến keyframe kế tiếp được mã hóa lại, phần còn lại được sao chép, nên tốc độ vẫn nhanh. Phần kết thúc có thể dài hơn khoảng một khung hình, vì luồng được sao chép giữ lại các khung hình mà những khung hình trước đó phụ thuộc vào. Các nguồn không thể ghép an toàn theo cách này (H.264 10-bit hoặc interlaced, các codec khác cần mã hóa lại phần đầu, hoặc các file AVI, FLV, MPEG và TS) sẽ được mã hóa lại toàn bộ.
 - Đặt `precise` thành `true` sẽ luôn mã hóa lại toàn bộ phạm vi, nên cả hai đầu đều chính xác, nhưng mất nhiều thời gian hơn.
