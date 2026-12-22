@@ -8382,6 +8382,27 @@ export const ko: TranslationKeys = {
       ocrNote: "이 텍스트는 OCR로 인식한 것입니다. 저장할 때 스캔된 글자 위도 덧칠합니다.",
       revert: "원래대로 되돌리기",
     },
+    ocr: {
+      banner: "이 PDF는 스캔한 문서로 보입니다. 텍스트를 편집할 수 있게 할까요?",
+      language: "텍스트 언어",
+      makeEditable: "편집 가능하게 만들기",
+      dismiss: "닫기",
+      confirmTitle: "텍스트를 편집할 수 있게 할까요?",
+      confirmBody:
+        "편집기가 스캔한 페이지를 읽고 그 위에 보이지 않는 텍스트 레이어를 얹어, 단어를 선택하고 검색하고 편집할 수 있게 합니다. 페이지 이미지는 그대로 유지됩니다. 긴 문서는 몇 분 걸릴 수 있습니다. 변경 내용과 실행 취소 기록은 유지됩니다.",
+      confirm: "편집 가능하게 만들기",
+      running: "스캔한 페이지를 읽는 중",
+      done: "이제 텍스트를 편집할 수 있습니다.",
+      retry: "다시 시도",
+      languages: {
+        eng: "영어",
+        deu: "독일어",
+        fra: "프랑스어",
+        spa: "스페인어",
+        chi_sim: "중국어(간체)",
+        jpn: "일본어",
+      },
+    },
     search: {
       title: "찾기 및 바꾸기",
       find: "찾기",

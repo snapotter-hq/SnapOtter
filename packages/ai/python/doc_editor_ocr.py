@@ -175,7 +175,10 @@ def main(args):
         finally:
             page.set_rotation(rotation)
         processed += 1
-    doc.save(output, garbage=3, deflate=True)
+    # garbage=1 drops unused objects without renumbering the rest: the editor
+    # keeps its edits across OCR, and they name annotations, links and widgets
+    # by xref. Compaction (garbage >= 2) would point them at other objects.
+    doc.save(output, garbage=1, deflate=True)
     return {"pagesProcessed": processed, "wordCount": words}
 
 

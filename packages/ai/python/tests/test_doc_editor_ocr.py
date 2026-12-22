@@ -121,6 +121,36 @@ def test_pages_with_text_are_left_alone(tmp_path):
 
 
 @needs_tesseract
+def test_existing_object_numbers_survive_ocr(tmp_path):
+    # The editor keeps its edits across "Make editable", and those edits name
+    # existing annotations, links and widgets by xref, so the save must not
+    # renumber objects (garbage collection that compacts the xref table would).
+    scan = fitz.open(make_scanned_pdf(tmp_path, text="Hello world"))
+    text = fitz.open(make_pdf(tmp_path))
+    # An unreferenced object numbered below the annotations: compaction would
+    # close its gap and shift them.
+    orphan = scan.get_new_xref()
+    scan.update_object(orphan, "<< /Unused true >>")
+    scan.insert_pdf(text)
+    scan[0].add_rect_annot(fitz.Rect(10, 10, 50, 50))
+    scan[1].add_highlight_annot(fitz.Rect(72, 60, 200, 80))
+    src = os.path.join(str(tmp_path), "annotated.pdf")
+    scan.save(src)
+    scan.close()
+    before = fitz.open(src)
+    xrefs = [[annot.xref for annot in page.annots()] for page in before]
+    before.close()
+
+    out = os.path.join(str(tmp_path), "ocr.pdf")
+    result, code = run_ocr({"input": src, "output": out})
+    assert code == 0 and result["pagesProcessed"] == 1
+    after = fitz.open(out)
+    assert [[annot.xref for annot in page.annots()] for page in after] == xrefs
+    assert after[0].search_for("Hello")
+    after.close()
+
+
+@needs_tesseract
 def test_ocr_edit_repaints_the_scan_and_shows_the_new_word(tmp_path):
     src = make_scanned_pdf(tmp_path, text="Scanned text")
     ocr = os.path.join(str(tmp_path), "ocr.pdf")

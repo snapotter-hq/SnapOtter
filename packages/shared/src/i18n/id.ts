@@ -8517,6 +8517,27 @@ export const id: TranslationKeys = {
       ocrNote: "Teks ini berasal dari OCR. Saat disimpan, kata hasil pindaian juga ditutup.",
       revert: "Kembalikan ke asli",
     },
+    ocr: {
+      banner: "PDF ini tampaknya hasil pindaian. Jadikan teksnya bisa diedit?",
+      language: "Bahasa teks",
+      makeEditable: "Jadikan bisa diedit",
+      dismiss: "Tutup",
+      confirmTitle: "Jadikan teks bisa diedit?",
+      confirmBody:
+        "Editor membaca halaman hasil pindaian dan menaruh lapisan teks tak terlihat di atasnya, sehingga Anda bisa memilih, mencari, dan mengedit kata-katanya. Gambar halaman tetap seperti semula. Dokumen panjang bisa memakan waktu beberapa menit. Perubahan dan riwayat urungkan Anda tetap tersimpan.",
+      confirm: "Jadikan bisa diedit",
+      running: "Membaca halaman hasil pindaian",
+      done: "Teks sekarang bisa diedit.",
+      retry: "Coba lagi",
+      languages: {
+        eng: "Inggris",
+        deu: "Jerman",
+        fra: "Prancis",
+        spa: "Spanyol",
+        chi_sim: "Tionghoa (Sederhana)",
+        jpn: "Jepang",
+      },
+    },
     search: {
       title: "Cari dan ganti",
       find: "Cari",

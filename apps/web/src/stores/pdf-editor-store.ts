@@ -42,7 +42,7 @@ import {
   existingDisplays,
   updateWithExisting,
 } from "@/lib/pdf-editor/existing-annots";
-import { type InspectPages, inspectKey } from "@/lib/pdf-editor/inspect-pages";
+import { type InspectPages, inspectKey, replaceSourcePages } from "@/lib/pdf-editor/inspect-pages";
 import { type Command, createHistory, type History } from "./pdf-editor-history";
 
 // The tuple lives in shared so the analytics event type can name the same ids.
@@ -154,6 +154,15 @@ interface PdfEditorState {
   restoreDocument: (doc: EditDocument) => void;
   /** Add inspected pages of `source` ("base" by default, or an inserted PDF's asset id). */
   mergeInspect: (result: {
+    document?: InspectDocument | null;
+    pages: InspectPage[];
+    source?: string;
+  }) => void;
+  /**
+   * The server rewrote a source PDF (OCR): forget every inspected page of
+   * `source` and keep only `pages`, so the rest are inspected again.
+   */
+  replaceInspect: (result: {
     document?: InspectDocument | null;
     pages: InspectPage[];
     source?: string;
@@ -337,6 +346,13 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
           },
         };
       }),
+    replaceInspect: ({ document, pages, source = "base" }) =>
+      set((state) => ({
+        inspect: {
+          document: document === undefined ? state.inspect.document : document,
+          pages: replaceSourcePages(state.inspect.pages, source, pages),
+        },
+      })),
 
     addObject: (object, { select, ...coalesce } = {}) =>
       commit((doc) => addObjects(doc, [object]), {

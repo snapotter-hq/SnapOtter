@@ -8418,6 +8418,27 @@ export const en = {
       ocrNote: "This text comes from OCR. Saving also paints over the scanned words.",
       revert: "Revert to original",
     },
+    ocr: {
+      banner: "This PDF looks scanned. Make its text editable?",
+      language: "Text language",
+      makeEditable: "Make editable",
+      dismiss: "Close",
+      confirmTitle: "Make the text editable?",
+      confirmBody:
+        "The editor reads the scanned pages and puts an invisible text layer over them, so you can select, search and edit their words. The page images stay as they are. Long documents can take a few minutes. Your changes and undo history are kept.",
+      confirm: "Make editable",
+      running: "Reading the scanned pages",
+      done: "The text is editable now.",
+      retry: "Try again",
+      languages: {
+        eng: "English",
+        deu: "German",
+        fra: "French",
+        spa: "Spanish",
+        chi_sim: "Chinese (Simplified)",
+        jpn: "Japanese",
+      },
+    },
     search: {
       title: "Find and replace",
       find: "Find",

@@ -7968,6 +7968,27 @@ export const zhCN: TranslationKeys = {
       ocrNote: "这段文字来自 OCR。保存时也会覆盖扫描图像中的文字。",
       revert: "恢复原文",
     },
+    ocr: {
+      banner: "此 PDF 似乎是扫描件。要让其中的文字可编辑吗？",
+      language: "文字语言",
+      makeEditable: "设为可编辑",
+      dismiss: "关闭",
+      confirmTitle: "让文字可编辑？",
+      confirmBody:
+        "编辑器会识别扫描的页面，并在其上叠加一层不可见的文字，这样你就能选择、搜索和编辑其中的文字。页面图像保持不变。较长的文档可能需要几分钟。你的更改和撤销历史都会保留。",
+      confirm: "设为可编辑",
+      running: "正在识别扫描的页面",
+      done: "文字现在可以编辑了。",
+      retry: "重试",
+      languages: {
+        eng: "英语",
+        deu: "德语",
+        fra: "法语",
+        spa: "西班牙语",
+        chi_sim: "简体中文",
+        jpn: "日语",
+      },
+    },
     search: {
       title: "查找和替换",
       find: "查找",

@@ -8580,6 +8580,27 @@ export const nl: TranslationKeys = {
         "Deze tekst komt uit OCR. Bij opslaan worden de gescande woorden ook overgeschilderd.",
       revert: "Origineel herstellen",
     },
+    ocr: {
+      banner: "Deze pdf lijkt gescand. Wil je de tekst bewerkbaar maken?",
+      language: "Taal van de tekst",
+      makeEditable: "Bewerkbaar maken",
+      dismiss: "Sluiten",
+      confirmTitle: "Tekst bewerkbaar maken?",
+      confirmBody:
+        "De editor leest de gescande pagina's en legt er een onzichtbare tekstlaag over, zodat je de woorden kunt selecteren, doorzoeken en bewerken. De paginabeelden blijven zoals ze zijn. Lange documenten kunnen een paar minuten duren. Je wijzigingen en de geschiedenis voor ongedaan maken blijven bewaard.",
+      confirm: "Bewerkbaar maken",
+      running: "Gescande pagina's lezen",
+      done: "De tekst is nu bewerkbaar.",
+      retry: "Opnieuw proberen",
+      languages: {
+        eng: "Engels",
+        deu: "Duits",
+        fra: "Frans",
+        spa: "Spaans",
+        chi_sim: "Chinees (vereenvoudigd)",
+        jpn: "Japans",
+      },
+    },
     search: {
       title: "Zoeken en vervangen",
       find: "Zoeken",

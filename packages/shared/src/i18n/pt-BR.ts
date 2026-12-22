@@ -8565,6 +8565,27 @@ export const ptBR: TranslationKeys = {
       ocrNote: "Este texto vem do OCR. Ao salvar, as palavras digitalizadas também são cobertas.",
       revert: "Restaurar o original",
     },
+    ocr: {
+      banner: "Este PDF parece digitalizado. Tornar o texto editável?",
+      language: "Idioma do texto",
+      makeEditable: "Tornar editável",
+      dismiss: "Fechar",
+      confirmTitle: "Tornar o texto editável?",
+      confirmBody:
+        "O editor lê as páginas digitalizadas e coloca sobre elas uma camada de texto invisível, para você selecionar, pesquisar e editar as palavras. As imagens das páginas continuam iguais. Documentos longos podem levar alguns minutos. Suas alterações e o histórico de desfazer são mantidos.",
+      confirm: "Tornar editável",
+      running: "Lendo as páginas digitalizadas",
+      done: "O texto agora é editável.",
+      retry: "Tentar novamente",
+      languages: {
+        eng: "Inglês",
+        deu: "Alemão",
+        fra: "Francês",
+        spa: "Espanhol",
+        chi_sim: "Chinês (simplificado)",
+        jpn: "Japonês",
+      },
+    },
     search: {
       title: "Localizar e substituir",
       find: "Localizar",

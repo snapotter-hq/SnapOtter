@@ -24,3 +24,16 @@ export function inspectForRef(
 export function baseInspectPage(pages: InspectPages, index: number): InspectPage | undefined {
   return pages.get(inspectKey("base", index));
 }
+
+/** `pages` with every page of `source` dropped and `next` in their place. */
+export function replaceSourcePages(
+  pages: InspectPages,
+  source: string,
+  next: readonly InspectPage[],
+): InspectPages {
+  const prefix = `${source}:`;
+  const out = new Map<string, InspectPage>();
+  for (const [key, page] of pages) if (!key.startsWith(prefix)) out.set(key, page);
+  for (const page of next) out.set(inspectKey(source, page.index), page);
+  return out;
+}

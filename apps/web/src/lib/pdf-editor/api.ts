@@ -441,8 +441,9 @@ export interface OcrResult {
 export function runOcr(
   sessionId: string,
   language: string,
-  signal?: AbortSignal,
+  options: { signal?: AbortSignal; onProgress?: (percent: number) => void } = {},
 ): Promise<OcrResult> {
+  const { signal, onProgress } = options;
   return serial(sessionId, signal, async () => {
     const { status, body } = await sendJson(
       sessionUrl(sessionId, "/ocr"),
@@ -453,7 +454,7 @@ export function runOcr(
       },
       signal,
     );
-    const result = status === 202 ? await settleReadJob(sessionId, body, signal) : body;
+    const result = status === 202 ? await settleReadJob(sessionId, body, signal, onProgress) : body;
     return result as unknown as OcrResult;
   });
 }

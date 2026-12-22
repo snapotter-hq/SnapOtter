@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { DraftBanner, DraftList } from "@/components/pdf-editor/draft-banner";
+import { OcrBanner, type ReplaceBaseSource } from "@/components/pdf-editor/ocr-banner";
 import { PasswordDialog } from "@/components/pdf-editor/password-dialog";
 import {
   LoadInsertedPdfProvider,
@@ -48,8 +49,17 @@ export function PdfEditorPage() {
   const { t } = useTranslation();
   const session = usePdfEditorStore((s) => s.session);
   usePageTitle(session ? `${session.filename} - ${t.pdfEditor.title}` : t.pdfEditor.title);
-  const { state, documents, openedFile, open, submitPassword, retry, close, loadInsertedPdf } =
-    usePdfOpen();
+  const {
+    state,
+    documents,
+    openedFile,
+    open,
+    submitPassword,
+    retry,
+    close,
+    loadInsertedPdf,
+    replaceBaseSource,
+  } = usePdfOpen();
   const isMobile = useMobile();
   const [confirmClose, setConfirmClose] = useState(false);
   const [restoredKey, setRestoredKey] = useState<string | null>(null);
@@ -132,6 +142,18 @@ export function PdfEditorPage() {
     close();
   }, [close, discardDraft]);
 
+  // The OCR'd copy is a new file to the draft store: the open work's draft
+  // of the original goes, and the work is drafted again against the new copy.
+  // An older draft still on offer is left alone; it stays in the drafts list.
+  const offeredDraft = draft.found;
+  const replaceSource = useCallback<ReplaceBaseSource>(
+    (bytes, inspect) =>
+      replaceBaseSource(bytes, inspect, () => {
+        if (!offeredDraft) discardDraft();
+      }),
+    [replaceBaseSource, discardDraft, offeredDraft],
+  );
+
   const requestClose = useCallback(() => {
     if (usePdfEditorStore.getState().dirty) setConfirmClose(true);
     else closeDocument();
@@ -167,19 +189,22 @@ export function PdfEditorPage() {
               onClose={requestClose}
               actions={<SaveMenu compact={isMobile} />}
               banner={
-                draft.found && (
-                  <DraftBanner
-                    draft={draft.found}
-                    onRestore={() => {
-                      if (!draft.found) return;
-                      // A draft made from a local copy still versions the library
-                      // file this document was opened from.
-                      const fileId = draft.found.fileId ?? session?.fileId ?? null;
-                      restoreDraft({ ...draft.found, fileId });
-                    }}
-                    onDiscard={draft.discardFound}
-                  />
-                )
+                <>
+                  {draft.found && (
+                    <DraftBanner
+                      draft={draft.found}
+                      onRestore={() => {
+                        if (!draft.found) return;
+                        // A draft made from a local copy still versions the library
+                        // file this document was opened from.
+                        const fileId = draft.found.fileId ?? session?.fileId ?? null;
+                        restoreDraft({ ...draft.found, fileId });
+                      }}
+                      onDiscard={draft.discardFound}
+                    />
+                  )}
+                  <OcrBanner replaceSource={replaceSource} />
+                </>
               }
             />
           </LoadInsertedPdfProvider>

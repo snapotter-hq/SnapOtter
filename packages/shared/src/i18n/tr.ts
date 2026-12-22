@@ -8526,6 +8526,27 @@ export const tr: TranslationKeys = {
       ocrNote: "Bu metin OCR'dan geliyor. Kaydederken taranmış sözcüklerin üzeri de boyanır.",
       revert: "Orijinale döndür",
     },
+    ocr: {
+      banner: "Bu PDF taranmış gibi görünüyor. Metni düzenlenebilir yapılsın mı?",
+      language: "Metin dili",
+      makeEditable: "Düzenlenebilir yap",
+      dismiss: "Kapat",
+      confirmTitle: "Metin düzenlenebilir yapılsın mı?",
+      confirmBody:
+        "Düzenleyici taranmış sayfaları okur ve üzerlerine görünmez bir metin katmanı ekler; böylece kelimeleri seçebilir, arayabilir ve düzenleyebilirsiniz. Sayfa görüntüleri olduğu gibi kalır. Uzun belgeler birkaç dakika sürebilir. Değişiklikleriniz ve geri alma geçmişiniz korunur.",
+      confirm: "Düzenlenebilir yap",
+      running: "Taranmış sayfalar okunuyor",
+      done: "Metin artık düzenlenebilir.",
+      retry: "Tekrar dene",
+      languages: {
+        eng: "İngilizce",
+        deu: "Almanca",
+        fra: "Fransızca",
+        spa: "İspanyolca",
+        chi_sim: "Çince (Basitleştirilmiş)",
+        jpn: "Japonca",
+      },
+    },
     search: {
       title: "Bul ve değiştir",
       find: "Bul",

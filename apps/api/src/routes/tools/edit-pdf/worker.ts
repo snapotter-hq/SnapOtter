@@ -119,8 +119,6 @@ registerAiJobHandler(TOOL_ID, async (input, data, ctx) => {
         { input: inPath, output: outPath, language: settings.language },
         { signal: ctx.signal },
       );
-      ctx.signal.throwIfAborted();
-      await putObject(sourceKey(settings.sessionId), await readFile(outPath));
       ctx.report(85, "reading");
       const inspect = await pdfEditorInspectPy(
         {
@@ -130,6 +128,10 @@ registerAiJobHandler(TOOL_ID, async (input, data, ctx) => {
         },
         { signal: ctx.signal },
       );
+      // The source is replaced last: a job canceled before here leaves the
+      // session as the editor still shows it.
+      ctx.signal.throwIfAborted();
+      await putObject(sourceKey(settings.sessionId), await readFile(outPath));
       return jsonOutput("ocr.json", { ocr, inspect });
     }
 
