@@ -8413,6 +8413,55 @@ export const de: TranslationKeys = {
       printFailed: "Das PDF konnte nicht zum Drucken geöffnet werden.",
       sessionLost: "Die Bearbeitungssitzung wurde beendet und konnte nicht neu gestartet werden.",
     },
+    exportOptions: {
+      menu: "Exportoptionen",
+      title: "Exportoptionen",
+      description: "Diese Einstellungen gelten für das gespeicherte PDF.",
+      flatten: "Kommentare und Formularfelder reduzieren",
+      flattenHint:
+        "Druckt Kommentare, Stempel und Formularfelder fest in die Seite. Sie sehen gleich aus, lassen sich danach aber nicht mehr bearbeiten, ausfüllen oder entfernen.",
+      scrub: "Dokumenteigenschaften entfernen",
+      scrubHint: "Löscht Titel, Autor, Thema, Stichwörter und versteckte XMP-Metadaten.",
+      linearize: "Schnelle Webansicht",
+      linearizeHint:
+        "Ermöglicht es einem Browser, die erste Seite anzuzeigen, bevor die ganze Datei geladen ist.",
+      protect: "Mit einem Passwort schützen",
+      protectHint: "Verschlüsselt das gespeicherte PDF und legt fest, was Leser damit tun dürfen.",
+      userPassword: "Passwort zum Öffnen (optional)",
+      userPasswordHint:
+        "Leer lassen, damit jeder die Datei öffnen kann. Die Berechtigungen unten gelten trotzdem.",
+      ownerPassword: "Berechtigungspasswort",
+      ownerPasswordHint: "Wird benötigt, um diese Berechtigungen später zu ändern. Pflichtfeld.",
+      confirm: "Passwort wiederholen",
+      strength: {
+        weak: "Schwaches Passwort",
+        fair: "Mittleres Passwort",
+        strong: "Starkes Passwort",
+      },
+      permissions: "Leser dürfen",
+      permissionNames: {
+        allowPrint: "Drucken",
+        allowCopy: "Text und Bilder kopieren",
+        allowModify: "Das Dokument ändern",
+        allowAnnotate: "Kommentare hinzufügen",
+        allowFillForms: "Formularfelder ausfüllen",
+      },
+      permissionsNote:
+        "Berechtigungen sind eine Bitte, an die sich PDF-Programme halten können. Nur ein Passwort zum Öffnen hält die Datei privat.",
+      passwordNote:
+        "Passwörter werden nur für diesen Speichervorgang verwendet und nie gespeichert.",
+      continueToSigning: "Zusätzlich mit einem Zertifikat signieren",
+      alsoProtected: "Dieser Speichervorgang schützt die Datei zusätzlich mit einem Passwort.",
+      pdfaNote:
+        "Brauchen Sie ein PDF/A für die Archivierung? Wandeln Sie das gespeicherte PDF mit dem",
+      pdfaLink: "PDF/A-Konverter",
+      ownerRequired: "Geben Sie ein Berechtigungspasswort ein.",
+      ownerMismatch: "Die Berechtigungspasswörter stimmen nicht überein.",
+      userMismatch: "Die Passwörter zum Öffnen stimmen nicht überein.",
+      submit: "Mit diesen Optionen speichern",
+      saving: "Wird gespeichert",
+      failed: "Das PDF konnte nicht gespeichert werden.",
+    },
     warnings: {
       title: "Hinweise zum letzten Speichern",
       open: "Speicherhinweise anzeigen",

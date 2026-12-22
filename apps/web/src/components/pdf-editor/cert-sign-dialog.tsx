@@ -14,6 +14,7 @@ import {
 } from "@/lib/pdf-editor/signing";
 import { cn } from "@/lib/utils";
 import { type PdfEditorToolId, usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { useExportUi } from "./export-store";
 import { loadSessionSignatures, signedFieldNames, useSignUi } from "./sign-store";
 import { requestOpenSignedCopy } from "./signed-copy";
 import { usePdfSave } from "./use-pdf-save";
@@ -64,7 +65,11 @@ function CertSignDialogBody() {
   const passwordId = useId();
   const confirming = useSignUi((s) => s.confirmSave !== null);
   const busy = progress !== null;
+  const protectedToo = useExportUi((s) => s.pendingEncrypt !== null);
   useFocusTrap(dialogRef, !drawing && !confirming);
+
+  // Protection chosen in the export dialog applies to this dialog's save only.
+  useEffect(() => () => useExportUi.getState().setPendingEncrypt(null), []);
 
   useEffect(() => loadSessionSignatures(), []);
 
@@ -141,7 +146,9 @@ function CertSignDialogBody() {
     registerAsset(certAssetId, { blob: file, kind: "cert", filename: file.name });
     let outcome: Awaited<ReturnType<typeof run>>;
     try {
+      const encrypt = useExportUi.getState().pendingEncrypt;
       outcome = await run("save", {
+        ...(encrypt ? { encrypt } : {}),
         digitalSignature: {
           certAssetId,
           certPassword: password,
@@ -238,6 +245,11 @@ function CertSignDialogBody() {
               <p className="text-xs text-muted-foreground">{labels.description}</p>
             </div>
           </div>
+          {protectedToo && !done && (
+            <p data-testid="pe-cert-protected" className="text-xs text-muted-foreground">
+              {t.pdfEditor.exportOptions.alsoProtected}
+            </p>
+          )}
           {done ? (
             <div data-testid="pe-cert-done" className="flex flex-col gap-3">
               <p className="text-sm text-foreground">

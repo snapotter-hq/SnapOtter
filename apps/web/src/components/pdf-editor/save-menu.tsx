@@ -1,4 +1,12 @@
-import { ChevronDown, Download, FolderUp, LoaderCircle, Printer, Save } from "lucide-react";
+import {
+  ChevronDown,
+  Download,
+  FolderUp,
+  LoaderCircle,
+  PackageCheck,
+  Printer,
+  Save,
+} from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
@@ -6,6 +14,7 @@ import { formatShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { format } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { useExportUi } from "./export-store";
 import { type SaveAction, usePdfSave } from "./use-pdf-save";
 
 function MenuItem({
@@ -117,6 +126,15 @@ export function SaveMenu({ compact = false }: SaveMenuProps) {
         icon={<Download size={15} />}
         label={labels.download}
         onClick={() => choose("download")}
+      />
+      <MenuItem
+        testId="pe-save-export-options"
+        icon={<PackageCheck size={15} />}
+        label={t.pdfEditor.exportOptions.menu}
+        onClick={() => {
+          setOpen(false);
+          useExportUi.getState().openDialog();
+        }}
       />
       <MenuItem
         testId="pe-save-print"
