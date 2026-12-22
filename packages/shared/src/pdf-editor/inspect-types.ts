@@ -156,6 +156,8 @@ export interface InspectDocument {
   attachments: { name: string; filename: string; size: number; description: string }[];
   layers: { xref: number; name: string; on: boolean }[];
   pageLabels: { startPage: number; style: string; prefix: string; firstNumber: number }[];
+  /** Every AcroForm field once (all pages), so names can be validated without inspecting each page. */
+  fieldNames: { name: string; fieldType: WidgetType }[];
   flags: {
     tagged: boolean;
     xfa: boolean;

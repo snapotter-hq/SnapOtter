@@ -557,6 +557,18 @@ def fitz_rect_area(page_rect, bbox):
     return max(0.0, x1 - x0) * max(0.0, y1 - y0)
 
 
+def field_names(doc):
+    """Every form field of the document once, in page order: a radio group or a
+    field split over several widgets lists a single name."""
+    seen = {}
+    for page in doc:
+        for widget in page.widgets() or []:
+            name = widget.field_name or ""
+            if name and name not in seen:
+                seen[name] = WIDGET_TYPES.get(widget.field_type_string, "unknown")
+    return [{"name": name, "fieldType": kind} for name, kind in seen.items()]
+
+
 def inspect_document(doc, encrypted):
     meta = doc.metadata or {}
     catalog = doc.pdf_catalog()
@@ -582,6 +594,7 @@ def inspect_document(doc, encrypted):
             }
             for label in doc.get_page_labels() or []
         ],
+        "fieldNames": field_names(doc) if form else [],
         "flags": {
             "tagged": doc.xref_get_key(catalog, "StructTreeRoot")[0] != "null",
             "xfa": form and doc.xref_get_key(catalog, "AcroForm/XFA")[0] != "null",

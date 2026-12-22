@@ -35,7 +35,7 @@ INSPECT_ANNOT = {
 INSPECT_ANNOT_OPTIONAL = {"quads", "points", "inkList", "lineEnds", "icon", "clouds"}
 INSPECT_LINK = {"xref", "rect", "kind"}
 INSPECT_DOCUMENT = {
-    "pageCount", "metadata", "outline", "attachments", "layers", "pageLabels", "flags",
+    "pageCount", "metadata", "outline", "attachments", "layers", "pageLabels", "flags", "fieldNames",
 }  # fmt: skip
 INSPECT_METADATA = {"title", "author", "subject", "keywords", "creator", "producer"}
 INSPECT_FLAGS = {"tagged", "xfa", "hasSignatures", "hasForms", "encrypted", "scanned"}

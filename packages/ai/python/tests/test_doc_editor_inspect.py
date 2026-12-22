@@ -573,3 +573,35 @@ def test_options_are_inherited_from_the_parent_field(tmp_path):
     doc.save(path)
     widget = ok({"input": path})["pages"][0]["widgets"][0]
     assert widget["options"] == [{"value": "e1", "label": "One"}]
+
+
+def test_document_field_names_cover_every_page_once(tmp_path):
+    doc = fitz.open(make_form_pdf(tmp_path))
+    page2 = doc.new_page()
+    for kind, name in (
+        (fitz.PDF_WIDGET_TYPE_TEXT, "second_page"),
+        (fitz.PDF_WIDGET_TYPE_SIGNATURE, "sig"),
+    ):
+        w = fitz.Widget()
+        w.field_type = kind
+        w.field_name = name
+        w.rect = fitz.Rect(72, 72, 200, 100)
+        page2.add_widget(w)
+    path = os.path.join(str(tmp_path), "two.pdf")
+    doc.save(path)
+    out = ok({"input": path, "includeDocument": True, "pages": [0, 0]})
+    names = out["document"]["fieldNames"]
+    assert names == [
+        {"name": "name", "fieldType": "text"},
+        {"name": "agree", "fieldType": "checkbox"},
+        {"name": "choice", "fieldType": "radio"},
+        {"name": "country", "fieldType": "combo"},
+        {"name": "tags", "fieldType": "list"},
+        {"name": "second_page", "fieldType": "text"},
+        {"name": "sig", "fieldType": "signature"},
+    ]
+
+
+def test_document_field_names_empty_without_a_form(tmp_path):
+    out = ok({"input": make_pdf(tmp_path), "includeDocument": True})
+    assert out["document"]["fieldNames"] == []
