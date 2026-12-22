@@ -26,7 +26,8 @@ interface Job {
   permissions?: Record<string, string>;
   outputs?: Record<string, string>;
   env?: Record<string, string>;
-  steps: Step[];
+  // A job that calls a reusable workflow has none.
+  steps?: Step[];
 }
 
 interface Input {
@@ -44,11 +45,12 @@ interface Workflow {
 
 const wf = load(text) as Workflow;
 const jobs = Object.entries(wf.jobs);
-const allSteps = jobs.flatMap(([, job]) => job.steps);
+const allSteps = jobs.flatMap(([, job]) => job.steps ?? []);
+const stepsOf = (job: string) => wf.jobs[job].steps ?? [];
 const secretsIn = (value: unknown) =>
   [...JSON.stringify(value ?? "").matchAll(/secrets\.([A-Z0-9_]+)/gu)].map((m) => m[1]);
 const step = (job: string, match: (s: Step) => boolean) => {
-  const index = wf.jobs[job].steps.findIndex(match);
+  const index = stepsOf(job).findIndex(match);
   expect(index, `step not found in ${job}`).toBeGreaterThanOrEqual(0);
   return index;
 };
@@ -67,32 +69,60 @@ describe("desktop-release.yml", () => {
     expect(wf.permissions).toEqual({ contents: "read" });
   });
 
-  it("puts the one uploading job behind the input and the publish-images approval", () => {
+  it("puts both uploading jobs behind the input and a publish-images approval each", () => {
     const uploaders = jobs
       .filter(([, job]) => /r2-publish\.sh|s3:\/\/|\baws s3\b|rclone/u.test(JSON.stringify(job)))
       .map(([name]) => name);
-    expect(uploaders).toEqual(["publish"]);
-    const publish = wf.jobs.publish;
-    expect(publish.if).toBe("inputs.upload != 'none'");
-    expect(publish.environment).toBe("publish-images");
+    expect(uploaders).toEqual(["publish-staging", "publish-production"]);
+    expect(wf.jobs["publish-staging"].if).toBe("inputs.upload != 'none'");
+    expect(wf.jobs["publish-production"].if).toBe("inputs.upload == 'production'");
+    for (const name of uploaders) expect(wf.jobs[name].environment).toBe("publish-images");
   });
 
-  it("keeps the release key and the R2 token in the publish job alone", () => {
+  it("holds the R2 token in the publish jobs and the release key in the staging one alone", () => {
     for (const [name, job] of jobs) {
-      const secrets = secretsIn(job);
-      const publishing = secrets.filter((s) => /^(DESKTOP_SIGNING_|R2_)/u.test(s));
-      if (name === "publish") {
-        expect(publishing).toEqual(
-          expect.arrayContaining([
-            "DESKTOP_SIGNING_PRIVATE_KEY",
-            "R2_ACCOUNT_ID",
-            "R2_ACCESS_KEY_ID",
-            "R2_SECRET_ACCESS_KEY",
-          ]),
-        );
-      } else {
-        expect(publishing, name).toEqual([]);
-      }
+      const held = new Set(secretsIn(job).map((s) => /^(DESKTOP_SIGNING|R2|APT)_/u.exec(s)?.[1]));
+      held.delete(undefined);
+      const want: Record<string, string[]> = {
+        "publish-staging": ["APT", "DESKTOP_SIGNING", "R2"],
+        "publish-production": ["APT", "R2"],
+      };
+      expect([...held].sort(), name).toEqual(want[name] ?? []);
+    }
+  });
+
+  it("lets production ship only what the staging job signed", () => {
+    const uploaded = stepsOf("publish-staging").find((s) =>
+      (s.uses ?? "").startsWith("actions/upload-artifact@"),
+    );
+    const downloads = stepsOf("publish-production").filter((s) =>
+      (s.uses ?? "").startsWith("actions/download-artifact@"),
+    );
+    expect(downloads.map((s) => s.with?.name)).toEqual([uploaded?.with?.name]);
+    expect([wf.jobs["publish-production"].needs].flat()).toContain("publish-staging");
+    expect(JSON.stringify(wf.jobs["publish-production"])).not.toContain("sign-release.sh");
+  });
+
+  it("puts latest.json after the files and the apt index, the same way for both targets", () => {
+    for (const target of ["staging", "production"]) {
+      const run = stepsOf(`publish-${target}`).find((s) => s.run?.includes("r2-publish.sh"))?.run;
+      expect(run?.trim().split("\n")).toEqual([
+        `bash scripts/desktop/r2-publish.sh files dist "$VERSION" ${target}`,
+        `bash scripts/desktop/apt-repo.sh dist "$VERSION" ${target}`,
+        `bash scripts/desktop/r2-publish.sh live dist "$VERSION" ${target}`,
+      ]);
+    }
+  });
+
+  it("runs one release at a time, and a tag is the only thing it writes to the repo", () => {
+    const { concurrency } = load(text) as { concurrency: Record<string, unknown> };
+    expect(concurrency.group).toContain("inputs.upload == 'none' && github.run_id || 'publish'");
+    expect(concurrency["cancel-in-progress"]).toBe(false);
+    for (const [name, job] of jobs) {
+      if (name === "tag") {
+        expect(job.permissions).toEqual({ contents: "write" });
+        expect(job.needs).toBe("publish-production");
+      } else expect(job.permissions?.contents ?? "read", name).toBe("read");
     }
   });
 
@@ -104,7 +134,7 @@ describe("desktop-release.yml", () => {
     }
     expect(secretsIn(wf.jobs.windows).every((s) => s.startsWith("AZURE_"))).toBe(true);
     expect(secretsIn(wf.jobs.macos).every((s) => s.startsWith("APPLE_"))).toBe(true);
-    for (const name of ["prepare", "launcher", "linux", "assemble"]) {
+    for (const name of ["tooling", "prepare", "launcher", "linux", "assemble", "tag"]) {
       expect(secretsIn(wf.jobs[name]), name).toEqual([]);
       expect(wf.jobs[name].environment, name).toBeUndefined();
     }
@@ -114,14 +144,12 @@ describe("desktop-release.yml", () => {
   // signing secret is either the gate that checks for it or runs only when
   // the gate says so, and the gate logs why it skipped.
   it("gates every signing step on its secrets and logs a skip", () => {
-    for (const name of ["windows", "macos", "publish"]) {
-      const job = wf.jobs[name];
-      const gate = job.steps.find((s) => s.id === "gate");
+    for (const name of ["windows", "macos"]) {
+      const gate = stepsOf(name).find((s) => s.id === "gate");
       expect(gate, name).toBeDefined();
       expect(gate?.run, name).toMatch(/::notice::[^\n]*skipped/u);
-      for (const s of job.steps) {
+      for (const s of stepsOf(name)) {
         if (s === gate || secretsIn(s).length === 0) continue;
-        if (secretsIn(s).every((x) => x.startsWith("R2_"))) continue;
         if (s.name === "Sign inside out, notarize and staple") {
           // Signs ad hoc ("-") when the gate found no certificate.
           expect(s.env?.APPLE_SIGNING_IDENTITY).toMatch(
@@ -139,17 +167,19 @@ describe("desktop-release.yml", () => {
   it("signs Windows through OIDC with no client secret", () => {
     const job = wf.jobs.windows;
     expect(job.permissions).toEqual({ contents: "read", "id-token": "write" });
-    const login = job.steps[step("windows", (s) => (s.uses ?? "").startsWith("azure/login@"))];
+    const login =
+      stepsOf("windows")[step("windows", (s) => (s.uses ?? "").startsWith("azure/login@"))];
     expect(login.with).toMatchObject({ "allow-no-subscriptions": true });
     expect(text).not.toMatch(/AZURE_CLIENT_SECRET|client-secret|creds:/u);
     const tools =
-      job.steps[step("windows", (s) => (s.run ?? "").includes("Azure.CodeSigning.Dlib.dll"))].run ??
-      "";
+      stepsOf("windows")[
+        step("windows", (s) => (s.run ?? "").includes("Azure.CodeSigning.Dlib.dll"))
+      ].run ?? "";
     expect(tools).toMatch(/sha256sum -c/u);
     expect(tools).toContain("signCommand");
     expect(tools).toContain("windows-sign.ps1");
     const build = step("windows", (s) => (s.run ?? "").includes("tauri build --bundles nsis"));
-    expect(job.steps[build].run).toContain('--config "$TAURI_SIGN_CONFIG"');
+    expect(stepsOf("windows")[build].run).toContain('--config "$TAURI_SIGN_CONFIG"');
     for (const [name, j] of jobs) {
       if (name !== "windows") expect(j.permissions?.["id-token"], name).toBeUndefined();
     }
@@ -161,26 +191,28 @@ describe("desktop-release.yml", () => {
     const sign = step("macos", (s) => (s.run ?? "").includes("macos-release-sign.sh"));
     const remove = step("macos", (s) => (s.run ?? "").includes("macos-signing-keychain.sh delete"));
     expect([create < sign, sign < remove]).toEqual([true, true]);
-    expect(job.steps[remove].if).toMatch(/^always\(\) && steps\.gate\.outputs\.sign == 'true'$/u);
+    expect(stepsOf("macos")[remove].if).toMatch(
+      /^always\(\) && steps\.gate\.outputs\.sign == 'true'$/u,
+    );
     expect(job.env?.DEFAULT_SIGNING_IDENTITY).toBe(
       "Developer ID Application: CHOCOLATE WAFERS GENERAL TRADING PTE. LTD. (6RJ37RU586)",
     );
   });
 
   it("tells the truth about what a test build embeds", () => {
-    const kind = wf.jobs.prepare.steps.find((s) => s.id === "kind");
+    const kind = stepsOf("prepare").find((s) => s.id === "kind");
     expect(kind?.run).toContain(
       "so the shells embed no release keys, runtime base URL or updater endpoint.",
     );
     // Only the prepare job's release_build output can turn on the release
-    // build flag, and production refuses a test build.
+    // build flag, and an upload refuses a test build.
     const expr = "$" + "{{ needs.prepare.outputs.release_build == 'true' && '1' || '' }}";
     for (const name of ["windows", "macos", "linux"]) {
       expect(wf.jobs[name].env?.SNAPOTTER_RELEASE_BUILD, name).toBe(expr);
     }
     expect(kind?.run).toContain('echo "release_build=false" >> "$GITHUB_OUTPUT"');
-    const guard = wf.jobs.publish.steps.find((s) => s.if === "inputs.upload == 'production'");
-    expect(guard?.run).toContain('[ "$RELEASE_BUILD" != true ]');
+    const guard = stepsOf("prepare").find((s) => s.if === "inputs.upload != 'none'");
+    expect(guard?.run).toContain('[ "$RELEASE_BUILD" = true ]');
   });
 
   it("keeps test builds out of the baked release values", () => {
@@ -196,19 +228,32 @@ describe("desktop-release.yml", () => {
     ]);
   });
 
-  it("signs with the lockfile's signer and checks production before uploading", () => {
-    const install = step("publish", (s) =>
-      (s.run ?? "").includes("npm ci --prefix docker/desktop/signer --ignore-scripts"),
-    );
-    const guard = step("publish", (s) => s.if === "inputs.upload == 'production'");
-    const sign = step("publish", (s) => (s.run ?? "").includes("sign-release.sh"));
-    const upload = step("publish", (s) => (s.run ?? "").includes("r2-publish.sh"));
-    expect([guard < install, install < sign, sign < upload]).toEqual([true, true, true]);
-    const steps = wf.jobs.publish.steps;
+  it("refuses a bad upload before the long builds, and an unsigned one before any approval", () => {
+    const guards = stepsOf("prepare");
+    const isNew = guards[step("prepare", (s) => (s.run ?? "").includes("new-version"))];
+    expect(isNew.if).toBe("inputs.upload != 'none'");
+    expect(isNew.run).toContain('[ "$GITHUB_REF" = refs/heads/main ]');
+    expect(
+      guards[step("prepare", (s) => (s.run ?? "").includes("live-check.mjs runtime"))].if,
+    ).toBe("steps.kind.outputs.release_build == 'true'");
+    const signed =
+      stepsOf("assemble")[
+        step("assemble", (s) => /WINDOWS_SIGNED.*MACOS_NOTARIZED/u.test(s.run ?? ""))
+      ];
+    expect(signed.if).toBe("inputs.upload != 'none'");
+    expect(signed.run).toContain("exit 1");
+  });
+
+  it("signs with the lockfile's signer, after every secret is known to be there", () => {
+    const steps = stepsOf("publish-staging");
+    const run = (text: string) => step("publish-staging", (s) => (s.run ?? "").includes(text));
+    const install = run("npm ci --prefix docker/desktop/signer --ignore-scripts");
+    const sign = run("sign-release.sh");
+    expect(steps[0].run).toMatch(/DESKTOP_SIGNING_PRIVATE_KEY .*R2_\S+ .*APT_GPG_PRIVATE_KEY/u);
+    expect([install < sign, sign < run("r2-publish.sh")]).toEqual([true, true]);
     expect(steps[sign].env?.TAURI_CLI).toMatch(
       /docker\/desktop\/signer\/node_modules\/\.bin\/tauri$/u,
     );
-    expect(steps[guard].run).toMatch(/RELEASE_BUILD.*WINDOWS_SIGNED.*MACOS_NOTARIZED/u);
   });
 
   it("names the installers per the owner's decision", () => {
@@ -225,7 +270,7 @@ describe("desktop-release.yml", () => {
   });
 
   it("builds the AppImage with only the -base and -good GStreamer plugins on the runner", () => {
-    const apt = wf.jobs.linux.steps.find((s) => s.uses === "./.github/actions/apt-install");
+    const apt = stepsOf("linux").find((s) => s.uses === "./.github/actions/apt-install");
     const packages = String(apt?.with?.packages ?? "").split(/\s+/u);
     expect(packages).toEqual(
       expect.arrayContaining([
@@ -247,11 +292,23 @@ describe("desktop-release.yml", () => {
     }
   });
 
-  it("keeps inputs out of run scripts and artifacts for a day", () => {
+  it("keeps inputs out of run scripts", () => {
     for (const s of allSteps) {
       expect(s.run ?? "", s.name).not.toMatch(/\$\{\{\s*(inputs|github\.event)\./u);
-      if ((s.uses ?? "").startsWith("actions/upload-artifact@"))
-        expect(s.with?.["retention-days"]).toBe(1);
     }
+  });
+
+  it("keeps a release's files long enough to test staging, and everything else a day", () => {
+    const retention: Record<string, unknown> = {};
+    for (const s of allSteps) {
+      if ((s.uses ?? "").startsWith("actions/upload-artifact@"))
+        retention[String(s.with?.name)] = s.with?.["retention-days"];
+    }
+    const version = "$" + "{{ inputs.version }}";
+    expect(retention[`desktop-signed-${version}`]).toBe(14);
+    expect(retention[`desktop-release-${version}`]).toContain("inputs.upload == 'none' && 1 || 14");
+    delete retention[`desktop-signed-${version}`];
+    delete retention[`desktop-release-${version}`];
+    expect(new Set(Object.values(retention))).toEqual(new Set([1]));
   });
 });

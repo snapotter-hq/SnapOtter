@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
@@ -197,17 +197,99 @@ describe("desktop installer publish gate", () => {
     });
   });
 
-  it("has exactly one job that can sign with the release key or upload to R2", () => {
+  it("has exactly two jobs that can sign with the release key or upload to R2", () => {
     const publishers = Object.keys(desktop.jobs).filter((name) => canPublish(desktop.jobs[name]));
-    expect(publishers).toEqual(["publish"]);
+    expect(publishers).toEqual(["publish-staging", "publish-production"]);
   });
 
-  it("puts that job behind the upload input and the publish-images approval", () => {
-    const job = desktop.jobs.publish;
-    expect(isGate(job)).toBe(true);
-    expect(job.if).toBe("inputs.upload != 'none'");
-    for (const name of ["publish", ...ancestors(desktop, "publish")]) {
-      expect(desktop.jobs[name].if ?? "", `${name} must not force-run`).not.toMatch(FORCE_RUN);
+  it("puts each one behind the upload input and its own publish-images approval", () => {
+    const conditions = {
+      "publish-staging": "inputs.upload != 'none'",
+      "publish-production": "inputs.upload == 'production'",
+    };
+    for (const [name, condition] of Object.entries(conditions)) {
+      expect(isGate(desktop.jobs[name]), name).toBe(true);
+      expect(desktop.jobs[name].if).toBe(condition);
+      for (const job of [name, ...ancestors(desktop, name)]) {
+        expect(desktop.jobs[job].if ?? "", `${job} must not force-run`).not.toMatch(FORCE_RUN);
+      }
+    }
+    expect([...ancestors(desktop, "publish-production")]).toContain("publish-staging");
+  });
+});
+
+describe("desktop pull and live check", () => {
+  const read = (file: string) =>
+    load(readFileSync(path.join(root, ".github/workflows", file), "utf8")) as DispatchWorkflow;
+
+  it("pulls a release only by hand, after the publish-images approval", () => {
+    const pull = read("desktop-pull.yml");
+    expect(Object.keys(pull.on)).toEqual(["workflow_dispatch"]);
+    expect(Object.keys(pull.jobs)).toEqual(["pull"]);
+    expect(isGate(pull.jobs.pull)).toBe(true);
+    expect(JSON.stringify(pull)).not.toContain("DESKTOP_SIGNING");
+  });
+
+  it("never pulls while a release publishes", () => {
+    const group = (job: Job) => (job as { concurrency?: { group?: string } }).concurrency?.group;
+    const release = read("desktop-release.yml");
+    const names = [
+      group(read("desktop-pull.yml").jobs.pull),
+      group(release.jobs["publish-staging"]),
+      group(release.jobs["publish-production"]),
+    ];
+    expect(names[0]).toBeTruthy();
+    expect(new Set(names).size).toBe(1);
+  });
+
+  it("checks the live site every day with no secrets, and only the alarm can write", () => {
+    const live = read("desktop-live-check.yml");
+    expect(Object.keys(live.on).sort()).toEqual(["schedule", "workflow_dispatch"]);
+    expect(JSON.stringify(live)).not.toContain("secrets.");
+    expect(live.jobs.check.permissions).toBeUndefined();
+    expect(live.jobs.alarm.permissions).toEqual({ issues: "write" });
+    expect(live.jobs.alarm.if).toBe("failure()");
+  });
+});
+
+// ubuntu-latest moved to an image without Python 3.11.14 and a runtime publish
+// died after hours of building. The tools are tried first, on the same image.
+describe("desktop workflow runners", () => {
+  const files = readdirSync(path.join(root, ".github/workflows")).filter((f) =>
+    f.startsWith("desktop-"),
+  );
+
+  it("pins every runner image", () => {
+    expect(files.length).toBeGreaterThanOrEqual(5);
+    for (const file of files) {
+      const text = readFileSync(path.join(root, ".github/workflows", file), "utf8");
+      expect(text, file).not.toMatch(/(?:ubuntu|macos|windows)-latest/);
     }
   });
+
+  it.each([
+    ["desktop-release.yml", ["publish-staging", "publish-production"]],
+    ["desktop-runtime.yml", ["publish"]],
+  ])(
+    "%s rehearses the publish on the publish jobs' runner before any build",
+    (file, publishers) => {
+      const wf = load(
+        readFileSync(path.join(root, ".github/workflows", file), "utf8"),
+      ) as DispatchWorkflow & { jobs: Record<string, { "runs-on": string; steps?: Step[] }> };
+      const { tooling } = wf.jobs;
+      expect(JSON.stringify(tooling)).toContain("scripts/desktop/rehearse-publish.mjs");
+      for (const name of Object.keys(wf.jobs)) {
+        if (name !== "tooling") expect([...ancestors(wf, name)], name).toContain("tooling");
+      }
+      const setups = (job: { steps?: Step[] }) =>
+        (job.steps ?? []).flatMap((s) => {
+          const { uses, with: args } = s as { uses?: string; with?: unknown };
+          return uses?.startsWith("actions/setup-") ? [JSON.stringify([uses, args])] : [];
+        });
+      for (const name of publishers) {
+        expect(wf.jobs[name]["runs-on"], name).toBe(tooling["runs-on"]);
+        expect(setups(tooling)).toEqual(expect.arrayContaining(setups(wf.jobs[name])));
+      }
+    },
+  );
 });

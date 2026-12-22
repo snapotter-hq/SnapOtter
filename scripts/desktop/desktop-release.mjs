@@ -3,10 +3,17 @@
 // R2): the file names, SHA256SUMS, latest.json, the latest/ aliases and which
 // old versions to prune. desktop-release.yml calls it; the unit tests pin it.
 //
-//   assemble --dir <dir> --version <ver> --target <staging|production> [--pub-date <iso>]
-//       writes <dir>/SHA256SUMS and <dir>/latest.json from the files in <dir>
+//   assemble --dir <dir> --version <ver> --target <staging|production>
+//       [--commit <sha>] [--pub-date <iso>] [--latest <file>]
+//       writes <dir>/SHA256SUMS and <dir>/latest.json (or <file>) from the
+//       files in <dir>; --commit records the source the build came from
 //   aliases --version <ver>         prints "<file> latest/<alias>" lines
-//   prune --version <ver> --keep <n> reads stored versions on stdin, prints the ones to delete
+//   base-url --target <t>           where that target is served from
+//   can-publish --version <ver> [--live <ver>]
+//   prune --version <ver> --keep <n>
+//   previous --version <ver>
+//       read the bucket's desktop/ keys on stdin: may <ver> be published, which
+//       versions to delete, and which release to go back to when <ver> is pulled
 //   check-version --version <ver>   fails unless the app's three version fields match
 //   verify --pubkey <key> [--pubkey <key>] [--app-version <ver>] <file>...
 //       checks each <file>.sig (Tauri format), and with --app-version that the
@@ -18,7 +25,14 @@
 // searches; it's written only when every updater bundle has a release
 // signature, since the updater refuses an entry without one.
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -76,7 +90,12 @@ export function bucketPrefix(target) {
   return target === "staging" ? "staging/" : "";
 }
 
-export const baseUrl = (target) => `${DL_BASE}/${bucketPrefix(target)}`.replace(/\/$/u, "");
+// SNAPOTTER_DL_BASE points rehearse-publish.mjs at a local bucket; no workflow
+// sets it.
+export function baseUrl(target) {
+  const { SNAPOTTER_DL_BASE } = process.env;
+  return `${SNAPOTTER_DL_BASE || DL_BASE}/${bucketPrefix(target)}`.replace(/\/$/u, "");
+}
 
 export function versionDir(version) {
   assertVersion(version);
@@ -111,6 +130,48 @@ export function versionsToPrune(stored, keep, current) {
   return versions.filter((v) => !kept.has(v));
 }
 
+/** Left in a version's directory when it's pulled (pull-release.sh). */
+export const PULLED = "PULLED";
+
+/**
+ * What the bucket's desktop/ keys say about each version. `released` holds the
+ * versions latest.json once pointed at: r2-publish.sh archives latest.json in
+ * the version's directory right before the switch, so a version whose publish
+ * stopped halfway isn't in it.
+ */
+export function storedReleases(keys) {
+  const versions = new Set();
+  const pulled = new Set();
+  const released = new Set();
+  for (const key of keys) {
+    const [, version, file] = /^(?:staging\/)?desktop\/([^/]+)\/(.+)$/u.exec(key) ?? [];
+    if (!version || !VERSION.test(version)) continue;
+    versions.add(version);
+    if (file === PULLED) pulled.add(version);
+    if (file === "latest.json") released.add(version);
+  }
+  return { versions: [...versions], pulled, released };
+}
+
+/** Why `version` may not go to production, or null. Never backwards, never reused. */
+export function publishRefusal({ version, live, keys }) {
+  assertVersion(version);
+  const { versions, pulled } = storedReleases(keys);
+  if (pulled.has(version)) return `${version} was pulled; release a higher version`;
+  const newest = [...versions, ...(live ? [live] : [])].sort(compareVersions).at(-1);
+  if (newest && compareVersions(newest, version) > 0) {
+    return `${newest} is already published and higher than ${version}; release a higher version`;
+  }
+  return null;
+}
+
+/** The release to offer again when `version` is pulled, or null. */
+export function previousRelease(version, keys) {
+  const { pulled, released } = storedReleases(keys);
+  const older = [...released].filter((v) => !pulled.has(v) && compareVersions(v, version) < 0);
+  return older.sort(compareVersions).at(-1) ?? null;
+}
+
 export function sha256Sums(entries) {
   return `${Object.keys(entries)
     .sort()
@@ -123,8 +184,11 @@ export function sha256Sums(entries) {
  * signatures: file name -> Tauri signature (.sig content) for the updater
  * bundles; all of SIGNED_ROLES or none.
  */
-export function buildLatest({ version, target, pubDate, entries, signatures = {} }) {
+export function buildLatest({ version, target, pubDate, commit, entries, signatures = {} }) {
   const files = releaseFiles(version);
+  if (commit !== undefined && !/^[0-9a-f]{40}$/u.test(commit)) {
+    throw new Error(`not a full commit sha: ${commit}`);
+  }
   const base = baseUrl(target);
   const url = (name) => `${base}/${versionDir(version)}/${name}`;
   for (const name of Object.values(files)) {
@@ -145,6 +209,7 @@ export function buildLatest({ version, target, pubDate, entries, signatures = {}
   const latest = {
     version,
     pub_date: pubDate,
+    ...(commit ? { commit } : {}),
     notes: "",
     downloads: {
       windows: download("windows"),
@@ -172,7 +237,7 @@ export async function sha256File(file) {
   return hash.digest("hex");
 }
 
-export async function assemble({ dir, version, target, pubDate }) {
+export async function assemble({ dir, version, target, pubDate, commit, latestFile }) {
   const files = releaseFiles(version);
   const entries = {};
   const signatures = {};
@@ -185,9 +250,11 @@ export async function assemble({ dir, version, target, pubDate }) {
     const sig = path.join(dir, `${files[role]}.sig`);
     if (existsSync(sig)) signatures[files[role]] = readFileSync(sig, "utf8");
   }
-  const latest = buildLatest({ version, target, pubDate, entries, signatures });
+  const latest = buildLatest({ version, target, pubDate, commit, entries, signatures });
   writeFileSync(path.join(dir, "SHA256SUMS"), sha256Sums(entries));
-  writeFileSync(path.join(dir, "latest.json"), `${JSON.stringify(latest, null, 2)}\n`);
+  const out = latestFile ?? path.join(dir, "latest.json");
+  mkdirSync(path.dirname(out), { recursive: true });
+  writeFileSync(out, `${JSON.stringify(latest, null, 2)}\n`);
   return { signed: Boolean(latest.platforms), files: Object.keys(entries).length };
 }
 
@@ -239,6 +306,8 @@ export function verifyFiles(files, pubkeys, appVersion) {
   });
 }
 
+const stdinLines = () => readFileSync(0, "utf8").split(/\s+/u).filter(Boolean);
+
 async function main(argv) {
   const [command, ...rest] = argv;
   const { values, positionals } = parseArgs({
@@ -251,6 +320,9 @@ async function main(argv) {
       version: { type: "string" },
       target: { type: "string" },
       "pub-date": { type: "string" },
+      commit: { type: "string" },
+      latest: { type: "string" },
+      live: { type: "string" },
       keep: { type: "string" },
       root: { type: "string" },
     },
@@ -263,6 +335,8 @@ async function main(argv) {
         version: values.version,
         target: values.target,
         pubDate,
+        commit: values.commit,
+        latestFile: values.latest,
       });
       console.log(JSON.stringify(result));
       return 0;
@@ -270,9 +344,29 @@ async function main(argv) {
     case "aliases":
       for (const [file, alias] of aliases(values.version)) console.log(`${file} ${alias}`);
       return 0;
+    case "base-url":
+      console.log(baseUrl(values.target));
+      return 0;
     case "prune": {
-      const stored = readFileSync(0, "utf8").split(/\s+/u).filter(Boolean);
+      // A pulled version keeps its files and its marker: the marker is what
+      // stops the number from being used again.
+      const { versions, pulled } = storedReleases(stdinLines());
+      const stored = versions.filter((v) => !pulled.has(v));
       for (const v of versionsToPrune(stored, Number(values.keep), values.version)) console.log(v);
+      return 0;
+    }
+    case "can-publish": {
+      const refusal = publishRefusal({
+        version: values.version,
+        live: values.live || null,
+        keys: stdinLines(),
+      });
+      if (refusal) throw new Error(refusal);
+      return 0;
+    }
+    case "previous": {
+      const previous = previousRelease(values.version, stdinLines());
+      if (previous) console.log(previous);
       return 0;
     }
     case "check-version": {
@@ -290,7 +384,9 @@ async function main(argv) {
       return 0;
     }
     default:
-      console.error("usage: desktop-release.mjs assemble|aliases|prune|check-version|verify ...");
+      console.error(
+        "usage: desktop-release.mjs assemble|aliases|base-url|can-publish|prune|previous|check-version|verify ...",
+      );
       return 2;
   }
 }

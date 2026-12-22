@@ -1,0 +1,71 @@
+name: Desktop live check
+
+# Downloads what desktop users download, once a day and with no credentials:
+# the engine this commit pins, latest.json, every installer and download link
+# with their hashes and signatures, the apt repository through a real apt
+# client, and the download page. The newest desktop-v tag says which version
+# has to be offered. Before the first release only the engine is checked.
+#
+# A failure opens one issue and leaves it open until a person closes it.
+
+on:
+  schedule:
+    - cron: "23 5 * * *" # 05:23 UTC, off the hour so it isn't dropped under load
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Shared with nothing on purpose: a check during a publish can fail, and the
+# next one clears it up.
+concurrency:
+  group: desktop-live-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Links, signatures, updates and apt
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Engine, latest.json, installers and links
+        id: live
+        run: |
+          git ls-remote --tags origin 'desktop-v*' > "$RUNNER_TEMP/tags"
+          node scripts/desktop/live-check.mjs release --tags "$RUNNER_TEMP/tags" | tee "$RUNNER_TEMP/live"
+          grep '^offered=' "$RUNNER_TEMP/live" >> "$GITHUB_OUTPUT"
+      - name: apt
+        env:
+          OFFERED: ${{ steps.live.outputs.offered }}
+        run: bash scripts/desktop/apt-check.sh production "$OFFERED"
+      - name: The download page
+        if: steps.live.outputs.offered != ''
+        run: curl -fsSL --retry 5 --retry-all-errors -o /dev/null https://snapotter.com/download
+
+  alarm:
+    name: Open an issue
+    needs: check
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Desktop downloads or updates are broken"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then echo "already reported as #$open"; exit 0; fi
+          gh issue create --title "$title" --label bug --label "area: infrastructure" --label "priority: critical" \
+            --body "The daily check of dl.snapotter.com failed: $RUN
+
+          Its log names the file or link. RELEASE.md, \"Pull a bad desktop release\", says how to stop offering a release."
