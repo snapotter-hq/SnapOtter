@@ -54,6 +54,10 @@ pub struct ShellConfig {
     /// off and setup's checkbox unticked until the user chooses again.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub analytics_unknown: bool,
+    /// The file these values replace could not be moved aside yet, so save
+    /// has to do that before it writes.
+    #[serde(skip)]
+    pub original_in_place: bool,
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
@@ -84,6 +88,7 @@ impl ShellConfig {
             setup_disk_bytes: None,
             recovered: None,
             analytics_unknown: false,
+            original_in_place: false,
             extra: serde_json::Map::new(),
         }
     }
@@ -110,7 +115,7 @@ pub fn load_or_create(path: &Path) -> Result<ShellConfig, ConfigError> {
             })?;
             return Ok(cfg);
         }
-        Err(e) => return Ok(recover(path, &[], &format!("unreadable: {e}"))),
+        Err(e) => return Ok(recover(path, &[], &format!("unreadable: {e}"), set_aside)),
     };
     let why = match serde_json::from_slice::<ShellConfig>(&bytes) {
         Ok(cfg) if cfg.schema != 1 => format!("schema {}", cfg.schema),
@@ -118,7 +123,7 @@ pub fn load_or_create(path: &Path) -> Result<ShellConfig, ConfigError> {
         Ok(cfg) => return Ok(cfg),
         Err(e) => format!("invalid: {e}"),
     };
-    Ok(recover(path, &bytes, &why))
+    Ok(recover(path, &bytes, &why, set_aside))
 }
 
 /// Tries for a second before calling the file unreadable: on Windows a virus
@@ -137,16 +142,23 @@ fn read(path: &Path) -> io::Result<Vec<u8>> {
 }
 
 /// A failure to move or write a file is only noted. This launch then runs on
-/// the values in memory, and the next one recovers again.
-fn recover(path: &Path, bytes: &[u8], why: &str) -> ShellConfig {
+/// the values in memory, and a later save or the next launch tries again.
+fn recover(
+    path: &Path,
+    bytes: &[u8],
+    why: &str,
+    aside: impl Fn(&Path) -> io::Result<PathBuf>,
+) -> ShellConfig {
     let mut cfg = salvage(bytes);
-    let mut note = why.to_string();
-    match set_aside(path) {
-        Ok(kept) => note.push_str(&format!("; kept as {}", kept.display())),
-        Err(e) => note.push_str(&format!("; setting it aside failed: {e}")),
-    }
     cfg.analytics_unknown = cfg.analytics_first_boot.is_none();
-    cfg.recovered = Some(note);
+    match aside(path) {
+        Ok(kept) => cfg.recovered = Some(format!("{why}; kept as {}", kept.display())),
+        Err(e) => {
+            cfg.recovered = Some(format!("{why}; setting it aside failed: {e}"));
+            cfg.original_in_place = true;
+            return cfg;
+        }
+    }
     if let Err(e) = save(path, &cfg) {
         if let Some(note) = &mut cfg.recovered {
             note.push_str(&format!("; writing a new one failed: {e}"));
@@ -174,6 +186,17 @@ fn salvage(bytes: &[u8]) -> ShellConfig {
     cfg
 }
 
+/// Whether nothing is at `path`, or an earlier save of `cfg`. A file that was
+/// only locked at launch reads fine later, but has another instance id.
+fn is_ours(path: &Path, cfg: &ShellConfig) -> io::Result<bool> {
+    match fs::read(path) {
+        Ok(b) => Ok(serde_json::from_slice::<ShellConfig>(&b)
+            .is_ok_and(|on_disk| on_disk.schema == 1 && on_disk.instance_id == cfg.instance_id)),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(true),
+        Err(e) => Err(e),
+    }
+}
+
 /// Names the damaged files share: shell.json.damaged, then -2, -3 and on.
 pub const DAMAGED: &str = "shell.json.damaged";
 
@@ -190,6 +213,9 @@ fn set_aside(path: &Path) -> io::Result<PathBuf> {
 }
 
 pub fn save(path: &Path, cfg: &ShellConfig) -> io::Result<()> {
+    if cfg.original_in_place && !is_ours(path, cfg)? {
+        set_aside(path)?;
+    }
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir)?;
     }
@@ -343,6 +369,31 @@ mod tests {
         let read = |name: &str| fs::read(dir.path().join(name)).unwrap();
         assert_eq!(read("shell.json.damaged"), b"first");
         assert_eq!(read("shell.json.damaged-2"), b"second");
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_moved_is_never_overwritten() {
+        let whole = format!(r#"{{"schema":1,"instance_id":"{ID}","port":1349}}"#);
+        // Damaged, and one that was only locked for the first read.
+        for original in ["{ damaged", whole.as_str()] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("shell.json");
+            fs::write(&path, original).unwrap();
+            let locked = |_: &Path| Err(io::Error::from(io::ErrorKind::PermissionDenied));
+            let mut cfg = recover(&path, &[], "unreadable", locked);
+            assert_eq!(fs::read_to_string(&path).unwrap(), original);
+            assert!(cfg.analytics_unknown);
+
+            // The supervisor saves later, when the file can be moved again.
+            cfg.port = Some(2000);
+            save(&path, &cfg).unwrap();
+            cfg.port = Some(3000);
+            save(&path, &cfg).unwrap();
+            let kept = dir.path().join(DAMAGED);
+            assert_eq!(fs::read_to_string(kept).unwrap(), original);
+            assert!(!dir.path().join(format!("{DAMAGED}-2")).exists());
+            assert_eq!(load_or_create(&path).unwrap().port, Some(3000));
+        }
     }
 
     #[test]

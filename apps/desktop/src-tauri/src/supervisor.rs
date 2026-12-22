@@ -616,14 +616,19 @@ impl Supervisor {
             return;
         }
         if self.cfg.installed_runtime.is_none() {
-            let mut found = match self.backend.installed_runtimes() {
+            let found = match self.backend.installed_runtimes() {
                 Ok(v) => v,
                 Err(e) => return self.log(&format!("looking for an installed runtime: {e}")),
             };
             self.cfg.installed_runtime = if found.contains(&self.target) {
                 Some(self.target.clone())
             } else {
-                found.pop()
+                // By number: "2.10.0-r1" sorts before "2.9.0-r1" as text.
+                found.into_iter().max_by_key(|v| {
+                    v.split(|c: char| !c.is_ascii_digit())
+                        .filter_map(|n| n.parse::<u64>().ok())
+                        .collect::<Vec<_>>()
+                })
             };
             self.log(&format!(
                 "shell.json was damaged; installed runtime: {}",
@@ -2209,6 +2214,22 @@ mod tests {
         // Nobody chose anything, so it isn't recorded as the user's answer.
         assert_eq!(saved.analytics_first_boot, None);
         assert!(saved.analytics_unknown);
+    }
+
+    #[test]
+    fn a_damaged_config_finds_the_newest_of_several_older_engines() {
+        let r = rig(
+            |b| {
+                let mut all = b.installed.lock().unwrap();
+                all.extend(["1.10.0-r1", "1.9.0-r2", "1.9.0-r1"].map(String::from));
+            },
+            lost_choice,
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.installed_runtime.as_deref(), Some("1.10.0-r1"));
+        quit(&r);
     }
 
     #[test]
