@@ -4,6 +4,7 @@ import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 import { answers, MODES } from "../../../apps/desktop/e2e/update-gate/feed.mjs";
 import { previous } from "../../../apps/desktop/e2e/update-gate/previous.mjs";
+import { results } from "../../../apps/desktop/e2e/update-gate/results.mjs";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -44,9 +45,9 @@ describe("the update gate in desktop-release.yml", () => {
   });
 
   it("can't pass by skipping something", () => {
-    expect(Object.keys(gate).sort()).toEqual(["linux", "macos", "previous", "windows"]);
+    expect(Object.keys(gate).sort()).toEqual(["linux", "macos", "previous", "results", "windows"]);
     for (const [name, job] of Object.entries(gate)) {
-      expect(job.if, name).toBeUndefined();
+      expect(job.if, name).toBe(name === "results" ? "always()" : undefined);
       expect(job["continue-on-error"], name).toBeUndefined();
       for (const step of job.steps ?? []) {
         expect(step.if, name).toBeUndefined();
@@ -60,6 +61,35 @@ describe("the update gate in desktop-release.yml", () => {
       // Every case: a subset is for pull requests only.
       expect(step[0], format).not.toMatch(/--cases|--sabotage|\|\|/u);
     }
+  });
+
+  it("names every check that didn't run", () => {
+    expect([gate.results.needs].flat().sort()).toEqual(["linux", "macos", "windows"]);
+    const updates = "tampered relabelled cut wrong-signer older killed good";
+    const all = {
+      windows: updates,
+      macos: updates,
+      appimage: `${updates} engine`,
+      deb: "tampered cut wrong-signer older good engine",
+    };
+    const missing = (reported: Record<string, string>, staged = false) =>
+      Object.fromEntries(
+        results(reported, staged)
+          .filter((row) => row.missing.length > 0)
+          .map((row) => [row.format, row.missing.join(" ")]),
+      );
+    expect(missing(all)).toEqual({});
+    // A Mac that never got a runner, and an AppImage step that was skipped.
+    expect(missing({ ...all, macos: "", appimage: "" })).toEqual({
+      macos: updates,
+      appimage: all.appimage,
+    });
+    expect(missing({ ...all, windows: updates.replace(" killed", "") })).toEqual({
+      windows: "killed",
+    });
+    const staged = { windows: "good", macos: "good", appimage: "good engine", deb: "good engine" };
+    expect(missing(staged, true)).toEqual({});
+    expect(missing({ ...staged, deb: "engine" }, true)).toEqual({ deb: "good" });
   });
 
   it("reads no secret and uploads no build with test hooks", () => {

@@ -148,6 +148,7 @@ function assertVersion(wanted) {
 }
 
 const passed = [];
+const passedCases = () => CASES.filter((c) => passed.some((line) => line.startsWith(`${c}:`)));
 let current = "setup";
 const ctx = {
   app,
@@ -227,6 +228,8 @@ try {
   if (!before) app.seed(seeded.config, seeded.sentinel);
   const { made } = await run(ctx);
   ctx.made = made;
+  const missing = cases.filter((c) => !passedCases().includes(c));
+  if (missing.length > 0) throw new Error(`never ran: ${missing.join(", ")}`);
 } catch (error) {
   failure = error;
   app.diagnose();
@@ -258,4 +261,10 @@ const report = [
 ].join("\n");
 console.log(report);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
+// For results.mjs, which fails unless every expected check is there.
+const { GITHUB_OUTPUT } = process.env;
+if (GITHUB_OUTPUT) {
+  const checks = [...passedCases(), ...(opt.engine && ctx.made ? ["engine"] : [])];
+  appendFileSync(GITHUB_OUTPUT, `passed=${checks.join(" ")}\n`);
+}
 process.exit(ok ? 0 : 1);
