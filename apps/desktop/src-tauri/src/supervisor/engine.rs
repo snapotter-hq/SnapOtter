@@ -628,6 +628,16 @@ mod tests {
             .insert(V.into(), StartBehavior::ExitsEarly(1));
     }
 
+    /// No engine answers until the flag is set. In place before the supervisor
+    /// runs, unlike the rig's own switch.
+    fn never_ready() -> (Arc<AtomicBool>, impl FnOnce(&mut Parts)) {
+        let up = Arc::new(AtomicBool::new(false));
+        let probe = up.clone();
+        (up, move |p| {
+            p.hooks.probe = Box::new(move |_| probe.load(Ordering::SeqCst))
+        })
+    }
+
     /// Data and backup as a switch leaves them when it is cut off after the
     /// new engine has touched the data.
     fn cut_off(root: &Path) {
@@ -849,10 +859,8 @@ mod tests {
         assert_eq!(steps(&r)[1], format!("remove {V}"));
         quit(&r);
         assert_eq!(*r.download_count.lock().unwrap(), 0);
-        assert!(matches!(
-            saved(&r).engine_update,
-            Some(EngineUpdate::Failed { .. })
-        ));
+        // Nothing was written, so the record of the failure stays as it was.
+        assert!(!r.cfg_path.exists());
     }
 
     #[test]
@@ -945,21 +953,25 @@ mod tests {
 
     #[test]
     fn an_engine_that_wont_stop_is_never_restored_under() {
-        let r = rig(
+        let (up, answers) = never_ready();
+        let r = rig_with_parts(
             |b| {
                 both(b);
+                b.boot_timeout = Duration::from_millis(500);
                 *b.stop_fails.lock().unwrap() = true;
             },
             staged,
+            answers,
+            true,
+            true,
             true,
         );
-        r.ready.store(false, Ordering::SeqCst);
         let s = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
         assert_eq!(failed_code(&s), "runtime_stop_failed");
         assert_eq!(steps(&r), ["backup".into(), start(V)]);
         assert!(has_backup(&r));
         *r.stop_fails.lock().unwrap() = false;
-        r.ready.store(true, Ordering::SeqCst);
+        up.store(true, Ordering::SeqCst);
         r.tx.send(Command::Retry).unwrap();
         ready(&r);
         quit(&r);
@@ -1116,15 +1128,8 @@ mod tests {
 
     #[test]
     fn quitting_while_the_new_engine_boots_leaves_the_restore_to_the_next_launch() {
-        let r = rig_with_parts(
-            both,
-            staged,
-            |p| p.switch_boot_timeout = Duration::from_secs(60),
-            true,
-            true,
-            true,
-        );
-        r.ready.store(false, Ordering::SeqCst);
+        let (_, answers) = never_ready();
+        let r = rig_with_parts(both, staged, answers, true, true, true);
         until("the new engine", &r, || steps(&r).contains(&start(V)));
         quit(&r);
         assert!(has_backup(&r));

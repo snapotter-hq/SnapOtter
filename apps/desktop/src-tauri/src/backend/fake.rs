@@ -36,6 +36,7 @@ pub struct FakeBackend {
     pub prereq_outcome: PrereqOutcome,
     pub free_disk: Arc<Mutex<u64>>,
     pub start: StartBehavior,
+    pub boot_timeout: Duration,
     pub busy_ports: Arc<Mutex<Vec<u16>>>,
     /// Set it to make a running handle report that the runtime died.
     pub die: Arc<Mutex<Option<ExitStatus>>>,
@@ -86,6 +87,7 @@ impl FakeBackend {
             prereq_outcome: PrereqOutcome::Completed,
             free_disk: Arc::new(Mutex::new(100_000_000_000)),
             start: StartBehavior::Healthy,
+            boot_timeout: Duration::from_secs(300),
             busy_ports: Arc::default(),
             die: Arc::default(),
             install_hangs: false,
@@ -280,6 +282,9 @@ impl Backend for FakeBackend {
         self.installed.lock().unwrap().retain(|v| v != version);
         self.from_preferred.lock().unwrap().retain(|v| v != version);
         Ok(())
+    }
+    fn boot_timeout(&self) -> Duration {
+        self.boot_timeout
     }
     fn backup_bytes(&self) -> Result<u64, BackendError> {
         Ok(self.backup_size)
