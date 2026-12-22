@@ -117,15 +117,16 @@ export function uprightPageSize(page: Rect, pageRotate: number): { width: number
 
 /**
  * The box a picture of `natural` size (pixels, read as points) takes when
- * dropped at `center`: fit within `fraction` of the page, or inside `target`
- * (a signature field) when given, upright and on the page.
+ * dropped at `center`: fit within `fraction` of the page (and within `max`
+ * points when given), or inside `target` (a signature field or a dragged box)
+ * when given, upright and on the page.
  */
 export function placePicture(
   natural: { width: number; height: number },
   center: Point,
   page: Rect,
   pageRotate: number,
-  options: { target?: Rect; fraction?: number } = {},
+  options: { target?: Rect; fraction?: number; max?: { width: number; height: number } } = {},
 ): PlacedBox {
   if (options.target) {
     const target = options.target;
@@ -140,8 +141,8 @@ export function placePicture(
   const fraction = options.fraction ?? PLACE_FIT_FRACTION;
   const upright = uprightPageSize(page, pageRotate);
   const size = fitWithin(natural, {
-    width: upright.width * fraction,
-    height: upright.height * fraction,
+    width: Math.min(upright.width * fraction, options.max?.width ?? Number.POSITIVE_INFINITY),
+    height: Math.min(upright.height * fraction, options.max?.height ?? Number.POSITIVE_INFINITY),
   });
   return uprightBoxAt(center, size, pageRotate, page, "center");
 }

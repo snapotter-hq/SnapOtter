@@ -79,9 +79,25 @@ function readInitials(): SavedSignature[] {
   }
 }
 
+/** Saved initials, newest first. */
+export function listInitials(): SavedSignature[] {
+  return readInitials().sort((a, b) => b.createdAt - a.createdAt);
+}
+
 /** The newest saved initials, or null when none were saved. */
 export function latestInitials(): SavedSignature | null {
-  return readInitials().sort((a, b) => b.createdAt - a.createdAt)[0] ?? null;
+  return listInitials()[0] ?? null;
+}
+
+export function deleteInitials(id: string): void {
+  try {
+    localStorage.setItem(
+      INITIALS_KEY,
+      JSON.stringify(readInitials().filter((initials) => initials.id !== id)),
+    );
+  } catch {
+    // Storage blocked: nothing was kept to delete.
+  }
 }
 
 export function saveInitials(dataUrl: string): SavedSignature {

@@ -21,6 +21,7 @@ import { MarkupToolProperties } from "./properties/markup-properties";
 import { NoteToolProperties } from "./properties/note-properties";
 import { PROPERTY_SECTIONS, propertySectionKey } from "./properties/registry";
 import { SelectionSummary } from "./properties/selection-summary";
+import { SignToolProperties } from "./properties/sign-tool-properties";
 
 /** The drawing tools' options panels: the look of the next object. */
 const DRAW_TOOL_PANELS: Partial<Record<PdfEditorToolId, ComponentType>> = {
@@ -30,6 +31,7 @@ const DRAW_TOOL_PANELS: Partial<Record<PdfEditorToolId, ComponentType>> = {
   stamp: StampToolProperties,
   measure: MeasureToolProperties,
   form: FormToolProperties,
+  signature: SignToolProperties,
 };
 
 /** The right column (or phone sheet): the section registered for the selection. */

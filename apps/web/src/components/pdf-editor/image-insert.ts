@@ -117,7 +117,8 @@ function failed(err: unknown) {
 
 /**
  * Place a picture on a page: centred on `point` (the page centre when null),
- * fit within half the page, or inside `options.target` (a signature field),
+ * fit within half the page (and `options.max`), or inside `options.target`
+ * (a signature field or a dragged box),
  * upright for the page's rotation. Uploads it as a session asset and adds an
  * `image` object with `role`, selected. Resolves to the new object's id, or
  * null when it could not be read or uploaded (the user is told).
@@ -127,7 +128,7 @@ export async function placeImageObject(
   point: Point | null,
   blob: Blob,
   role: ImageRole = "image",
-  options: { target?: Rect; offset?: number } = {},
+  options: { target?: Rect; offset?: number; max?: { width: number; height: number } } = {},
 ): Promise<string | null> {
   const start = usePdfEditorStore.getState();
   const session = start.session;
@@ -143,7 +144,7 @@ export async function placeImageObject(
       { x: center.x + shift, y: center.y + shift },
       page,
       pageRef.rotate,
-      options.target ? { target: options.target } : {},
+      options.target ? { target: options.target } : options.max ? { max: options.max } : {},
     );
     const file = await uploadableImage(blob, img, {
       width: placed.rect.x1 - placed.rect.x0,

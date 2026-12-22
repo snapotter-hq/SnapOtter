@@ -18,6 +18,7 @@ import { LayersPanel } from "./panels/layers-panel";
 import { OutlinePanel } from "./panels/outline-panel";
 import { PagesPanel } from "./panels/pages-panel";
 import { SearchPanel } from "./panels/search-panel";
+import { SignaturesPanel } from "./panels/signatures-panel";
 
 export interface LeftPanelTabProps {
   /** Scroll the viewport to a page by its position in doc.pages (closes the phone sheet). */
@@ -46,6 +47,6 @@ export const LEFT_PANEL_TABS: readonly LeftPanelTab[] = [
   { id: "comments", icon: MessageSquare, labelKey: "comments", component: CommentsPanel },
   { id: "attachments", icon: Paperclip, labelKey: "attachments", component: AttachmentsPanel },
   { id: "layers", icon: Layers, labelKey: "layers", component: LayersPanel },
-  { id: "signatures", icon: Signature, labelKey: "signatures" },
+  { id: "signatures", icon: Signature, labelKey: "signatures", component: SignaturesPanel },
   { id: "redactions", icon: SquareX, labelKey: "redactions" },
 ];

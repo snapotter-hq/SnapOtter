@@ -36,6 +36,11 @@ export function dataUrlBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type });
 }
 
+/** Drop an asset's bytes, e.g. a certificate once the save that used it is over. */
+export function forgetAsset(assetId: string): void {
+  registry.delete(assetId);
+}
+
 export function getAsset(assetId: string): ClientAsset | undefined {
   return registry.get(assetId);
 }

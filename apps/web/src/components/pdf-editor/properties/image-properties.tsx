@@ -25,6 +25,13 @@ export function ImageProperties({ objects }: PropertySectionProps) {
 
   return (
     <SectionStack testId="pe-properties-image">
+      {image.role !== "image" && (
+        <p data-testid="pe-image-visual-signature" className="text-xs text-muted-foreground">
+          {image.role === "initials"
+            ? t.pdfEditor.sign.visualInitialsNote
+            : t.pdfEditor.sign.visualNote}
+        </p>
+      )}
       <ActionButton
         testId="pe-image-replace"
         onClick={() => openImagePicker({ pageId: image.pageId, point: null, replaceId: image.id })}

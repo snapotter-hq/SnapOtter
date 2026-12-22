@@ -14,6 +14,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useMobile } from "@/hooks/use-mobile";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { registerDocumentOpener } from "@/lib/pdf-editor/document-opener";
 import { type DraftRecord, deleteDraft, draftOwner, listDrafts } from "@/lib/pdf-editor/draft";
 import { consumePdfEditorHandoff, type PdfEditorHandoff } from "@/lib/pdf-editor/handoff";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
@@ -85,6 +86,16 @@ export function PdfEditorPage() {
     handoffRef.current = handoff;
     void open({ file: handoff.file, ...(handoff.fileId ? { fileId: handoff.fileId } : {}) });
   }, [open]);
+
+  // A signed copy opened from inside the editor replaces the document like a new pick.
+  useEffect(
+    () =>
+      registerDocumentOpener((file) => {
+        setRestoredKey(null);
+        void open({ file });
+      }),
+    [open],
+  );
 
   const { discard: discardDraft } = draft;
   /** Closing on purpose, clean or with changes thrown away, ends the draft too. */

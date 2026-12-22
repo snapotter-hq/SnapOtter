@@ -12,5 +12,6 @@ import "./shape-tool";
 import "./stamp-tool";
 import "./measure-tool";
 import "./form-tool";
+import "./signature-tool";
 
 export * from "./tool-handlers";

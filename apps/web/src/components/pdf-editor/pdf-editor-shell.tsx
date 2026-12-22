@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useMobile } from "@/hooks/use-mobile";
 import { shouldIgnoreShortcut } from "@/lib/pdf-editor/keyboard";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { CertSignDialog } from "./cert-sign-dialog";
 import { CommentPopup } from "./comment-popup";
 import { useCommentStore } from "./comment-store";
 import { useCommentAuthorSync } from "./comment-thread";
@@ -25,6 +26,9 @@ import { SaveWarnings } from "./save-warnings";
 import { useSearchStore } from "./search-store";
 import { SelectionAnnouncer } from "./selection-announcer";
 import { SelectionPopover, useMarkupToolSelection } from "./selection-popover";
+import { useSignUi } from "./sign-store";
+import { SignatureDialog } from "./signature-dialog";
+import { SignedSaveWarning } from "./signed-save-warning";
 import { StatusBar } from "./status-bar";
 import { ToolRail } from "./tool-rail";
 import { useDrawShortcuts } from "./use-draw-shortcuts";
@@ -123,6 +127,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
   useMarkupToolSelection();
   useCommentAuthorSync();
   useEffect(() => () => useCommentStore.getState().reset(), []);
+  useEffect(() => () => useSignUi.getState().reset(), []);
   useSearchShortcuts(() => {
     setPanels({ left: "search" });
     if (isMobile) setSheet("panels");
@@ -156,6 +161,9 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <MeasureScaleDialog />
         <InitialsDialog />
         <FormFieldDialog />
+        <SignatureDialog />
+        <CertSignDialog />
+        <SignedSaveWarning />
       </div>
     );
   }
@@ -194,6 +202,9 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <MeasureScaleDialog />
       <InitialsDialog />
       <FormFieldDialog />
+      <SignatureDialog />
+      <CertSignDialog />
+      <SignedSaveWarning />
     </div>
   );
 }

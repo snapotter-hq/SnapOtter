@@ -17,6 +17,8 @@ type Tab = "draw" | "type" | "upload";
 export interface SignaturePadProps {
   onSave: (dataUrl: string, remember: boolean) => void;
   onCancel: () => void;
+  /** Heading and dialog label; defaults to the sign tool's own. */
+  title?: string;
 }
 
 /** Trim transparent margins; returns a tightly-cropped PNG data URL or null. */
@@ -52,7 +54,7 @@ export function cropToInk(source: HTMLCanvasElement): string | null {
   return out.toDataURL("image/png");
 }
 
-export function SignaturePad({ onSave, onCancel }: SignaturePadProps) {
+export function SignaturePad({ onSave, onCancel, title }: SignaturePadProps) {
   const { t } = useTranslation();
   const pad = t.toolSettings["sign-pdf"].pad;
   const tabLabels: Record<Tab, string> = { draw: pad.draw, type: pad.type, upload: pad.upload };
@@ -155,11 +157,12 @@ export function SignaturePad({ onSave, onCancel }: SignaturePadProps) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
       role="dialog"
       aria-modal="true"
-      aria-label={pad.title}
+      aria-label={title ?? pad.title}
+      data-testid="signature-pad"
     >
       <div className="w-[460px] max-w-[92vw] rounded-xl border border-border bg-background shadow-2xl">
         <div className="flex items-center justify-between border-b border-border p-3">
-          <h2 className="text-sm font-semibold">{pad.title}</h2>
+          <h2 className="text-sm font-semibold">{title ?? pad.title}</h2>
           <button
             type="button"
             onClick={onCancel}
