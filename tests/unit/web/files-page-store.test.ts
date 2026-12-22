@@ -719,7 +719,7 @@ describe("useFilesPageStore", () => {
 
     await useFilesPageStore.getState().uploadFiles([file]);
 
-    expect(useFilesPageStore.getState().error).toBe("Upload failed");
+    expect(useFilesPageStore.getState().error).toBe(en.errors.generic);
   });
 
   // -- deleteChecked --------------------------------------------------------

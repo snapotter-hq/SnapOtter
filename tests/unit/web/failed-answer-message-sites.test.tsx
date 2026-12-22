@@ -151,7 +151,7 @@ interface StoreRow {
 const STORES: StoreRow[] = [
   {
     site: "pdf-to-image preview",
-    fallback: `Failed: ${STATUS}`,
+    fallback: en.errors.failedWithStatus,
     run: async (t) => {
       await usePdfToImageStore.getState().loadPreview(pdf(), t);
       return usePdfToImageStore.getState().error;
@@ -159,7 +159,7 @@ const STORES: StoreRow[] = [
   },
   {
     site: "pdf-to-image convert",
-    fallback: `Conversion failed: ${STATUS}`,
+    fallback: en.errors.conversionFailed,
     run: async (t) => {
       usePdfToImageStore.setState({ file: pdf() });
       await usePdfToImageStore.getState().convert(t);
@@ -168,7 +168,7 @@ const STORES: StoreRow[] = [
   },
   {
     site: "html-to-image capture",
-    fallback: "Capture failed",
+    fallback: en.errors.failedWithStatus,
     run: async (t) => {
       useHtmlToImageStore.getState().setUrl("https://example.com");
       await useHtmlToImageStore.getState().capture(t);
@@ -177,7 +177,7 @@ const STORES: StoreRow[] = [
   },
   {
     site: "meme templates",
-    fallback: `Failed to load templates: ${STATUS}`,
+    fallback: en.errors.failedWithStatus,
     run: async (t) => {
       await useMemeStore.getState().fetchTemplates(t);
       return useMemeStore.getState().error;
@@ -185,7 +185,7 @@ const STORES: StoreRow[] = [
   },
   {
     site: "meme generate",
-    fallback: `Generation failed: ${STATUS}`,
+    fallback: en.errors.memeGenerationFailed,
     run: async (t) => {
       useMemeStore.setState({ customLayout: "top-bottom", textBoxValues: [] });
       await useMemeStore.getState().generateMeme(t);
@@ -391,7 +391,7 @@ describe("html-to-image capture: a failed answer that is not JSON", () => {
     useHtmlToImageStore.getState().setUrl("https://example.com");
     await useHtmlToImageStore.getState().capture(en);
     expect(useHtmlToImageStore.getState().capturing).toBe(false);
-    expect(useHtmlToImageStore.getState().error).toBe("Capture failed");
+    expect(useHtmlToImageStore.getState().error).toBe(en.errors.failedWithStatus);
   });
 });
 

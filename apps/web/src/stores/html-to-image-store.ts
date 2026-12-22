@@ -179,7 +179,7 @@ export const useHtmlToImageStore = create<HtmlToImageState>((set, get) => ({
         const body = await res.json().catch(() => null);
         if (!isCurrent()) return;
         set({
-          error: failedAnswerMessage(t, body, res.status, "Capture failed"),
+          error: failedAnswerMessage(t, body, res.status, t.errors.failedWithStatus),
           capturing: false,
         });
         return;
@@ -226,7 +226,7 @@ export const useHtmlToImageStore = create<HtmlToImageState>((set, get) => ({
       if (!isCurrent() || (err instanceof DOMException && err.name === "AbortError")) return;
       if (err instanceof QueuedJobFailed) {
         set({
-          error: failedFrameMessage(err.frame, "Capture failed", t.errors.canceled),
+          error: failedFrameMessage(err.frame, t.errors.failedWithStatus, t.errors.canceled),
           capturing: false,
         });
         return;

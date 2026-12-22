@@ -12,6 +12,7 @@ vi.mock("@/lib/api", () => ({
   apiGet: (...args: unknown[]) => apiGetMock(...args),
   apiPost: (...args: unknown[]) => apiPostMock(...args),
   translatedCodeMessage: () => undefined,
+  serverDetailMessage: (detail: string | undefined, fallback: string) => detail || fallback,
   userErrorMessage: (_t: unknown, err: unknown, fallback: string) =>
     err instanceof Error ? err.message : fallback,
 }));

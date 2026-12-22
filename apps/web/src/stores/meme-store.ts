@@ -370,9 +370,7 @@ export const useMemeStore = create<MemeState>((set, get) => ({
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(
-          failedAnswerMessage(t, body, res.status, `Failed to load templates: ${res.status}`),
-        );
+        throw new Error(failedAnswerMessage(t, body, res.status, t.errors.failedWithStatus));
       }
       const raw = await res.json().catch((err: unknown) => {
         if (err instanceof SyntaxError) return null;

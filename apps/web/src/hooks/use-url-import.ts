@@ -119,7 +119,7 @@ export function useUrlImport(options?: UseUrlImportOptions) {
       return {
         url: result.url,
         status: "failed",
-        error: serverDetailMessage(result.error, t.dropzone.urlFetchFailed),
+        error: result.error && serverDetailMessage(result.error, t.dropzone.urlFetchFailed),
       };
     },
     [t],

@@ -404,7 +404,7 @@ const PANELS: PanelRow[] = [
   {
     panel: "color-palette",
     transport: "fetch",
-    fallback: `Failed: ${STATUS}`,
+    fallback: de.errors.failedWithStatus,
     start: () => {
       useFileStore.getState().setFiles([image("photo.png")]);
       render(<ColorPaletteSettings />);
@@ -497,7 +497,7 @@ const PANELS: PanelRow[] = [
   {
     panel: "info",
     transport: "fetch",
-    fallback: `Failed: ${STATUS}`,
+    fallback: de.errors.failedWithStatus,
     start: () => {
       useFileStore.getState().setFiles([image("photo.png")]);
       render(<InfoSettings />);
@@ -507,7 +507,7 @@ const PANELS: PanelRow[] = [
   {
     panel: "image-to-base64",
     transport: "fetch",
-    fallback: `Failed: ${STATUS}`,
+    fallback: de.errors.failedWithStatus,
     start: () => {
       useFileStore.getState().setFiles([image("photo.png")]);
       render(<ImageToBase64Settings />);
@@ -799,8 +799,8 @@ describe.each(
 
 describe("ocr: a failed answer", () => {
   it.each([
-    ...answers(`Failed: ${STATUS}`),
-    ["a body that is not JSON", NOT_JSON, `Processing failed: ${STATUS}`, undefined],
+    ...answers(en.errors.failedWithStatus),
+    ["a body that is not JSON", NOT_JSON, en.errors.failedWithStatus, undefined],
   ])(
     "rejects %s with the translated fallback, not the server's text",
     async (_label, body, expected, reason) => {
