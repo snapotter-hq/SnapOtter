@@ -656,7 +656,7 @@ export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsPro
       if (!isLatestOpen()) return;
       const file = new File([blob], details.originalName, { type: "application/pdf" });
       // fileId makes Save to library add a version of this file.
-      setPdfEditorHandoff({ file, fileId: details.id });
+      setPdfEditorHandoff({ file, fileId: details.id, source: "files" });
       navigate("/pdf-editor");
     } catch (err) {
       if (!isLatestOpen()) return;

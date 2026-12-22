@@ -459,7 +459,7 @@ export function ReviewPanel({
         if (claimEntryId) {
           useFileStore.getState().markClaimedById(claimEntryId, url);
         }
-        setPdfEditorHandoff({ file, replaceConfirmed });
+        setPdfEditorHandoff({ file, replaceConfirmed, source: "result" });
         navigate("/pdf-editor");
       } catch (err) {
         if (
