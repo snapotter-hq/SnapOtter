@@ -463,6 +463,21 @@ export interface ProbedAnnot {
   /** The page's words that any quad touches. */
   words: string[];
   hidden: boolean;
+  /** Ink strokes (lists of points), or a line, polyline or polygon's points. */
+  vertices: Array<Array<[number, number]> | [number, number]>;
+  /** Line end styles [start, end]: 0 none, 4 open arrow. */
+  line_ends: [number, number] | null;
+  /** The /BE border effect, e.g. "<</S/C/I 2>>" for a revision cloud. */
+  border_effect: string | null;
+  /** The /IT intent, e.g. "/LineDimension". */
+  intent: string | null;
+  stroke: number[] | null;
+  fill: number[] | null;
+  width: number | null;
+  opacity: number;
+  has_appearance: boolean;
+  subject: string;
+  name: string | null;
 }
 
 /** Every annotation of a downloaded PDF, per page, read with PyMuPDF. */

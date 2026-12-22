@@ -17,7 +17,9 @@
   textin  {"pdf","page","rect": [x0,y0,x1,y1]} -> text inside that box of the unrotated page.
   annots  {"pdf"} -> per page, every annotation: {xref, type, rect, contents, author, irt,
           state, icon, quads (markup quad bounding boxes), words (page words any quad
-          touches), hidden (Hidden flag)}. Build pages may carry "annots": [{"type":
+          touches), hidden (Hidden flag), vertices (ink strokes / line points), line_ends,
+          border_effect (/BE), intent (/IT), stroke, fill, width, opacity, has_appearance,
+          subject, name}. Build pages may carry "annots": [{"type":
           "highlight"|"underline"|"strikeout"|"squiggly"|"note", "rect" | "point", "contents",
           "author", "replies": [{"contents", "author"}]}], placed before rotation.
 """
@@ -89,6 +91,8 @@ def annots(op):
             hit = sorted(
                 {w[4] for w in words for q in quads if fitz.Rect(w[:4]).intersects(q)}
             )
+            vertices = a.vertices or []
+            ap_kind, _ = doc.xref_get_key(a.xref, "AP/N")
             entries.append(
                 {
                     "xref": a.xref,
@@ -102,6 +106,22 @@ def annots(op):
                     "quads": [list(q) for q in quads],
                     "words": hit,
                     "hidden": bool(a.flags & fitz.PDF_ANNOT_IS_HIDDEN),
+                    # Drawing annotations: ink strokes are lists of points, line
+                    # and polygon vertices a flat list of points.
+                    "vertices": [
+                        [list(p) for p in v] if v and isinstance(v[0], (list, tuple)) else list(v)
+                        for v in vertices
+                    ],
+                    "line_ends": list(a.line_ends) if a.line_ends else None,
+                    "border_effect": doc.xref_get_key(a.xref, "BE")[1] if doc.xref_get_key(a.xref, "BE")[0] != "null" else None,
+                    "intent": doc.xref_get_key(a.xref, "IT")[1] if doc.xref_get_key(a.xref, "IT")[0] != "null" else None,
+                    "stroke": a.colors.get("stroke"),
+                    "fill": a.colors.get("fill"),
+                    "width": a.border.get("width"),
+                    "opacity": a.opacity,
+                    "has_appearance": ap_kind != "null",
+                    "subject": a.info.get("subject", ""),
+                    "name": a.info.get("name") or None,
                 }
             )
         pages.append({"rotation": page.rotation, "annots": entries})
