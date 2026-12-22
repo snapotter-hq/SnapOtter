@@ -635,6 +635,42 @@
     "outputHash": "f3aacaf9cc2b",
     "stale": false
   },
+  "downloadSoon.appsBody": {
+    "sourceHash": "44432b14243e",
+    "provenance": "machine",
+    "outputHash": "b685fcfd666b",
+    "stale": false
+  },
+  "downloadSoon.appsTitle": {
+    "sourceHash": "8747e0d4cc5e",
+    "provenance": "machine",
+    "outputHash": "6311edef34a3",
+    "stale": false
+  },
+  "downloadSoon.body": {
+    "sourceHash": "734a0f1ef318",
+    "provenance": "machine",
+    "outputHash": "895e3be522c4",
+    "stale": false
+  },
+  "downloadSoon.metaDescription": {
+    "sourceHash": "7a4a6a22a198",
+    "provenance": "machine",
+    "outputHash": "98c8a15b642f",
+    "stale": false
+  },
+  "downloadSoon.metaTitle": {
+    "sourceHash": "71e8f63aa887",
+    "provenance": "machine",
+    "outputHash": "c673a5fc6f8a",
+    "stale": false
+  },
+  "downloadSoon.title": {
+    "sourceHash": "ee479d8d7b5d",
+    "provenance": "machine",
+    "outputHash": "a33667859286",
+    "stale": false
+  },
   "enterprise.breadcrumb": {
     "sourceHash": "3fbe5ed156f1",
     "provenance": "machine",
