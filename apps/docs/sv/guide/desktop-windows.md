@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: b3218808959d
+i18n_source_hash: 6ff747a11a98
 i18n_provenance: human
 i18n_output_hash: 1f951cc74a0c
 i18n_hash_version: 2
@@ -33,7 +33,7 @@ Varje version har en `SHA256SUMS`-fil bredvid installationsprogrammen. Nedladdni
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-Jämför resultatet med raden för den filen i `SHA256SUMS`. Kontrollsummefilen är också signerad med [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); den publika nyckeln är `current` i [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) i förvaret.
+Jämför resultatet med raden för den filen i `SHA256SUMS`. Kontrollsummefilen är också signerad med [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); den publika nyckeln är den andra raden i det base64-avkodade värdet `current` i [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) i förvaret.
 
 ## Första start {#first-run}
 

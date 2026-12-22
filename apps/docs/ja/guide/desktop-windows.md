@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: b3218808959d
+i18n_source_hash: 6ff747a11a98
 i18n_provenance: human
 i18n_output_hash: 651fd1348056
 i18n_hash_version: 2
@@ -33,7 +33,7 @@ SnapOtter のデスクトップアプリは、Docker イメージと同じツー
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-結果を、`SHA256SUMS` にあるそのファイルの行と比較してください。チェックサムファイルは [minisign](https://jedisct1.github.io/minisign/)（`SHA256SUMS.minisig`）でも署名されており、公開鍵は、リポジトリ内の [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) にある `current` です。
+結果を、`SHA256SUMS` にあるそのファイルの行と比較してください。チェックサムファイルは [minisign](https://jedisct1.github.io/minisign/)（`SHA256SUMS.minisig`）でも署名されており、公開鍵は、リポジトリ内の [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) にある `current` を base64 デコードした値の 2 行目です。
 
 ## 初回起動 {#first-run}
 

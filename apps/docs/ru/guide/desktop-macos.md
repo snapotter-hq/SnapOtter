@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 13296625798e
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: e8c9948e4192
 i18n_hash_version: 2
@@ -29,7 +29,7 @@ i18n_hash_version: 2
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-Сравните результат со строкой для этого файла в `SHA256SUMS`. Файл контрольных сумм также подписан с помощью [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); открытый ключ находится в `current` в файле [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) репозитория. Нотаризация это собственная проверка Apple, поэтому у самого образа диска подписи minisign нет.
+Сравните результат со строкой для этого файла в `SHA256SUMS`. Файл контрольных сумм также подписан с помощью [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); открытый ключ: вторая строка значения `current`, декодированного из base64, в файле [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) репозитория. Нотаризация это собственная проверка Apple, поэтому у самого образа диска подписи minisign нет.
 
 ## Запуск и завершение {#startup-and-shutdown}
 

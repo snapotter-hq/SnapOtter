@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 0b54276624d1
+i18n_source_hash: 3acdc75dc254
 i18n_provenance: machine
-i18n_output_hash: e560bc9facaf
+i18n_output_hash: 8b9704c07a76
 i18n_hash_version: 2
 ---
 # SnapOtter pour Linux {#snapotter-for-linux}
@@ -87,7 +87,7 @@ Pour vérifier le fichier de sommes de contrôle lui-même, installez [minisign]
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-La clé publique est `current` dans [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) du dépôt. L'application utilise la même clé pour vérifier son environnement d'exécution et ses mises à jour. Vous pouvez vérifier directement le `.deb` ou l'AppImage de la même façon, avec `<file>.minisig`.
+La clé publique est la deuxième ligne de la valeur `current` décodée en base64 dans [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) du dépôt. L'application utilise la même clé pour vérifier son environnement d'exécution et ses mises à jour. Vous pouvez vérifier directement le `.deb` ou l'AppImage de la même façon, avec `<file>.minisig`.
 
 ## Mises à jour {#updates}
 

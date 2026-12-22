@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 13296625798e
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: bf6e6902cfb5
 i18n_hash_version: 2
@@ -29,7 +29,7 @@ Her sürümde kurulum dosyalarının yanında bir `SHA256SUMS` dosyası bulunur.
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-Sonucu `SHA256SUMS` içindeki o dosyaya ait satırla karşılaştırın. Sağlama toplamı dosyası ayrıca [minisign](https://jedisct1.github.io/minisign/) ile imzalanmıştır (`SHA256SUMS.minisig`); genel anahtar, depodaki [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) içinde `current` olarak bulunur. Notarization Apple'ın kendi denetimidir; bu yüzden disk imajının kendisinde minisign imzası yoktur.
+Sonucu `SHA256SUMS` içindeki o dosyaya ait satırla karşılaştırın. Sağlama toplamı dosyası ayrıca [minisign](https://jedisct1.github.io/minisign/) ile imzalanmıştır (`SHA256SUMS.minisig`); genel anahtar, depodaki [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) içinde base64 ile çözülmüş `current` değerinin ikinci satırıdır. Notarization Apple'ın kendi denetimidir; bu yüzden disk imajının kendisinde minisign imzası yoktur.
 
 ## Başlatma ve kapatma {#startup-and-shutdown}
 

@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: b3218808959d
+i18n_source_hash: 6ff747a11a98
 i18n_provenance: human
 i18n_output_hash: 8ac8e554edae
 i18n_hash_version: 2
@@ -33,7 +33,7 @@ Jede Version enthält neben den Installationsdateien eine Datei `SHA256SUMS`. Di
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-Vergleichen Sie das Ergebnis mit der Zeile für diese Datei in `SHA256SUMS`. Die Prüfsummendatei ist außerdem mit [minisign](https://jedisct1.github.io/minisign/) signiert (`SHA256SUMS.minisig`); der öffentliche Schlüssel steht als `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) im Repository.
+Vergleichen Sie das Ergebnis mit der Zeile für diese Datei in `SHA256SUMS`. Die Prüfsummendatei ist außerdem mit [minisign](https://jedisct1.github.io/minisign/) signiert (`SHA256SUMS.minisig`); der öffentliche Schlüssel ist die zweite Zeile des Base64-dekodierten Werts `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) im Repository.
 
 ## Erster Start {#first-run}
 

@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 13296625798e
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: 62657974f60d
 i18n_hash_version: 2
@@ -29,7 +29,7 @@ SnapOtter का डेस्कटॉप ऐप वही टूल आपक�
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-नतीजे की तुलना `SHA256SUMS` में उस फ़ाइल की लाइन से करें। चेकसम फ़ाइल [minisign](https://jedisct1.github.io/minisign/) से भी साइन की गई है (`SHA256SUMS.minisig`); पब्लिक की रिपॉज़िटरी में [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) में `current` है। नोटराइज़ेशन Apple की अपनी जाँच है, इसलिए डिस्क इमेज पर minisign सिग्नेचर नहीं होता।
+नतीजे की तुलना `SHA256SUMS` में उस फ़ाइल की लाइन से करें। चेकसम फ़ाइल [minisign](https://jedisct1.github.io/minisign/) से भी साइन की गई है (`SHA256SUMS.minisig`); पब्लिक की रिपॉज़िटरी में [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) में `current` के base64-डिकोड किए गए मान की दूसरी पंक्ति है। नोटराइज़ेशन Apple की अपनी जाँच है, इसलिए डिस्क इमेज पर minisign सिग्नेचर नहीं होता।
 
 ## स्टार्टअप और शटडाउन {#startup-and-shutdown}
 

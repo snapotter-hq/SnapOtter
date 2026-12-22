@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 13296625798e
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: bb7f8b34afcd
 i18n_hash_version: 2
@@ -29,7 +29,7 @@ Setiap rilis memiliki file `SHA256SUMS` di samping installer. Gunakan tautan ber
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-Bandingkan hasilnya dengan baris untuk file itu di `SHA256SUMS`. File checksum juga ditandatangani dengan [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); kunci publiknya adalah `current` di [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) dalam repositori. Notarisasi adalah pemeriksaan milik Apple sendiri, sehingga disk image itu sendiri tidak memiliki tanda tangan minisign.
+Bandingkan hasilnya dengan baris untuk file itu di `SHA256SUMS`. File checksum juga ditandatangani dengan [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); kunci publiknya adalah baris kedua dari nilai `current` yang didekodekan base64 di [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) dalam repositori. Notarisasi adalah pemeriksaan milik Apple sendiri, sehingga disk image itu sendiri tidak memiliki tanda tangan minisign.
 
 ## Memulai dan menutup {#startup-and-shutdown}
 

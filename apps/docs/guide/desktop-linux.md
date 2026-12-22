@@ -81,7 +81,7 @@ To check the checksum file itself, install [minisign](https://jedisct1.github.io
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-The public key is `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) in the repository. The app uses the same key to check its runtime and its updates. You can verify the `.deb` or AppImage directly the same way, using `<file>.minisig`.
+The public key is the second line of the base64-decoded `current` value in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) in the repository. The app uses the same key to check its runtime and its updates. You can verify the `.deb` or AppImage directly the same way, using `<file>.minisig`.
 
 ## Updates {#updates}
 

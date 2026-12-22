@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: b3218808959d
+i18n_source_hash: 6ff747a11a98
 i18n_provenance: human
 i18n_output_hash: 71bd790bfcad
 i18n_hash_version: 2
@@ -33,7 +33,7 @@ SnapOtter का डेस्कटॉप ऐप वही टूल आपक�
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-नतीजे की तुलना `SHA256SUMS` में उस फ़ाइल की लाइन से करें। चेकसम फ़ाइल [minisign](https://jedisct1.github.io/minisign/) से भी साइन की गई है (`SHA256SUMS.minisig`); पब्लिक की रिपॉज़िटरी में [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) में `current` है।
+नतीजे की तुलना `SHA256SUMS` में उस फ़ाइल की लाइन से करें। चेकसम फ़ाइल [minisign](https://jedisct1.github.io/minisign/) से भी साइन की गई है (`SHA256SUMS.minisig`); पब्लिक की रिपॉज़िटरी में [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) में `current` के base64-डिकोड किए गए मान की दूसरी पंक्ति है।
 
 ## पहली बार चलाना {#first-run}
 

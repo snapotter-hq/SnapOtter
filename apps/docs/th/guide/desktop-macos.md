@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 13296625798e
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: 043a6dc9eeaa
 i18n_hash_version: 2
@@ -29,7 +29,7 @@ i18n_hash_version: 2
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-นำผลลัพธ์ไปเทียบกับบรรทัดของไฟล์นั้นใน `SHA256SUMS` ไฟล์ checksum ลงนามด้วย [minisign](https://jedisct1.github.io/minisign/) ด้วย (`SHA256SUMS.minisig`) คีย์สาธารณะคือ `current` ใน [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) ในรีโพซิทอรี การ notarize เป็นการตรวจสอบของ Apple เอง ดิสก์อิมเมจจึงไม่มีลายเซ็น minisign
+นำผลลัพธ์ไปเทียบกับบรรทัดของไฟล์นั้นใน `SHA256SUMS` ไฟล์ checksum ลงนามด้วย [minisign](https://jedisct1.github.io/minisign/) ด้วย (`SHA256SUMS.minisig`) คีย์สาธารณะคือบรรทัดที่สองของค่า `current` ที่ถอดรหัส base64 ใน [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) ในรีโพซิทอรี การ notarize เป็นการตรวจสอบของ Apple เอง ดิสก์อิมเมจจึงไม่มีลายเซ็น minisign
 
 ## การเริ่มและการปิด {#startup-and-shutdown}
 
