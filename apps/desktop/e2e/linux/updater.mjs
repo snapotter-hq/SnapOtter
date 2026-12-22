@@ -6,7 +6,9 @@
 //
 // WebDriver can't follow the app through its restart, so this drives the app
 // from outside: shell.log, the session file, HTTP, and xdotool for the update
-// card and the one native dialog, after a failed install. Every case waits for the real automatic check, 60 s after launch.
+// card and the two native dialogs: a failed install, and a restart asked for
+// while a job runs. Every case waits for the real automatic check, 60 s after
+// launch. The long job is made from a clip ffmpeg generates.
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -65,11 +67,12 @@ function logSince(offset) {
   return (bytes.length >= offset ? bytes.subarray(offset) : bytes).toString("utf8");
 }
 
-async function api(path) {
+async function api(path, init = {}) {
   const { port, token } = JSON.parse(readFileSync(SESSION_FILE, "utf8"));
   return fetch(`http://127.0.0.1:${port}${path}`, {
+    ...init,
     headers: { cookie: `snapotter-desktop=${token}` },
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(60_000),
   });
 }
 /** What must survive an update: the instance, a setting, and a kept result. */
@@ -108,8 +111,8 @@ async function quit() {
 function dialog(title) {
   return shOk("xdotool", ["search", "--onlyvisible", "--name", `^${title}$`]).split("\n")[0];
 }
-/** Clicks a native dialog's first button (the "yes" of two, or the only one). */
-async function clickDialog(title, buttons, shot) {
+/** Clicks a native dialog's button, `across` of the way along its bottom edge. */
+async function clickDialog(title, across, shot) {
   const id = await waitFor(`the "${title}" dialog`, () => dialog(title), 30_000);
   // The dialog is mapped before GTK has laid its buttons out.
   const box = await waitFor("the dialog's size", () => geometry(id), 10_000);
@@ -118,7 +121,7 @@ async function clickDialog(title, buttons, shot) {
     `the "${title}" dialog to close`,
     () => {
       if (dialog(title) !== id) return true;
-      const x = box.X + Math.round(box.WIDTH / (buttons === 2 ? 4 : 2));
+      const x = box.X + Math.round(box.WIDTH * across);
       const y = box.Y + box.HEIGHT - 18;
       shOk("xdotool", ["mousemove", "--sync", String(x), String(y), "click", "1"]);
       return false;
@@ -211,6 +214,44 @@ async function downloadFromCard(from, shot) {
     /updates: (download failed|downloaded and verified)[^\n]*/u,
   );
   check(`${shot}: the update downloads`, line.includes("verified"), line);
+}
+
+/** A video conversion that runs far longer than the case that needs it. */
+async function startLongJob() {
+  const clip = join(DIR, "long.mp4");
+  execFileSync("ffmpeg", [
+    ...["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1920x1080:rate=30:duration=180"],
+    ...["-c:v", "libx264", "-preset", "ultrafast", clip],
+  ]);
+  const body = new FormData();
+  body.append("file", new File([readFileSync(clip)], "long.mp4"));
+  body.append("settings", JSON.stringify({ format: "webm", quality: "high" }));
+  const res = await api("/api/v1/tools/video/convert-video", { method: "POST", body });
+  const { jobId } = await res.json();
+  if (!jobId) throw new Error(`the long job didn't start: HTTP ${res.status}`);
+  return jobId;
+}
+const jobStatus = async (id) => (await (await api(`/api/v1/jobs/${id}`)).json()).status;
+const OVER = ["completed", "failed", "canceled", "cancelled"];
+
+/** Restart pressed while a job runs: the app asks, and Later keeps everything as it is. */
+async function busyRestart(from) {
+  const pids = appPids().join();
+  const id = await startLongJob();
+  await pressCard("restart", "busy-ready");
+  // Restart Anyway is on the left, Later on the right.
+  await clickDialog("SnapOtter is still working", 0.75, "busy-asks");
+  const line = await waitLog(
+    from,
+    "the answer",
+    /updates: (restart put off|installed|install)[^\n]*/u,
+  );
+  check("busy: Later puts the restart off", line.includes("put off"), line);
+  check("busy: the app kept running", appPids().join() === pids);
+  const status = await jobStatus(id);
+  check("busy: the job is still going", !OVER.includes(status), status);
+  await api(`/api/v1/jobs/${id}/cancel`, { method: "POST" });
+  await waitFor("the job to stop", async () => OVER.includes(await jobStatus(id)), 60_000);
 }
 
 /** The old version still runs, unchanged, with its data. */
@@ -309,7 +350,7 @@ async function main() {
     );
     check("read-only folder: the install fails", readonly.includes("install failed"), readonly);
     rmSync(SESSION_FILE, { force: true });
-    await clickDialog("The update didn't install", 1, "readonly-refused");
+    await clickDialog("The update didn't install", 0.5, "readonly-refused");
     await ready("the old version to come back");
     check("read-only folder: the app restarted itself", appPids().join() !== old);
     await oldStillWorks("read-only folder", oldSha, before, appPids());
@@ -319,6 +360,7 @@ async function main() {
     run = await checkAgainst(fixture.endpoints.good, key, OFFERED);
     old = appPids().join();
     await downloadFromCard(run.from, "good");
+    await busyRestart(run.from);
     rmSync(SESSION_FILE, { force: true });
     const started = Date.now();
     await pressCard("restart", "good-ready");

@@ -3,6 +3,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 
 const OUTDIR = join(EVIDENCE, "outputs");
 const FAST = 60_000;
+const RUN_DIR = join(EVIDENCE, "..");
 
 function memory(label) {
   const pids = [...appPids(), ...descendants(appPids()).map((p) => p.split(" ")[0])];
@@ -208,6 +209,35 @@ async function ltPlain(s) {
   await shot(s, "plain");
   await quitWith("SIGTERM");
 }
+/** The machine sleeps with the app open, then wakes. */
+async function ltSleep(s) {
+  await openApp(s);
+  const run = async (label) => {
+    const r = await job(s, ...JOBS[1].slice(0, 4)).catch((e) => ({ fail: e.message }));
+    check(`a tool job ${label}`, !r.fail, r.fail ?? `${r.ms} ms`);
+  };
+  await run("before sleep");
+  const pids = appPids().join();
+  note(`power states: ${readOrNone("/sys/power/state").trim()}; mem means ${readOrNone("/sys/power/mem_sleep").trim()}`);
+  const t = Date.now();
+  try {
+    execFileSync("sudo", ["rtcwake", "-m", "mem", "-s", "30"], { stdio: "ignore", timeout: 180_000 });
+  } catch (e) {
+    note(`rtcwake: ${e.message}`);
+  }
+  const log = shOk("sudo", ["dmesg"]).split("\n").filter((l) => /PM: suspend (entry|exit)/u.test(l));
+  check("control: the machine slept and woke", log.length >= 2, `${Math.round((Date.now() - t) / 1000)} s; ${log.join(" | ")}`);
+  await run("straight after waking");
+  check("the same app process", appPids().join() === pids);
+  await shot(s, "awake");
+  await quitWith("ctrl+q");
+}
+/** Leaves the app open; the caller restarts the machine under it. */
+async function ltHold(s) {
+  await openApp(s);
+  writeFileSync(join(RUN_DIR, "holding"), "");
+  await sleep(600_000);
+}
 /** Setup only, then quit. */
 async function ltSetup(s) {
   await setupCard(s);
@@ -317,6 +347,8 @@ async function ltOpen(s) {
 const phases = {
   ...MATRIX,
   "lt-setup": ltSetup,
+  "lt-sleep": ltSleep,
+  "lt-hold": ltHold,
   "lt-open": ltOpen,
   smoke,
   "prereq-card": prereqCard,
