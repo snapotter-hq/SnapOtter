@@ -7957,6 +7957,7 @@ export const th: TranslationKeys = {
         preview: "ตัวอย่าง",
         previewPage: "หน้า {page}",
         previewMore: "และอีก {count} รายการ",
+        previewNone: "ไม่มี",
       },
       metadata: {
         title: "คุณสมบัติเอกสาร",

@@ -8075,6 +8075,7 @@ export const ko: TranslationKeys = {
         preview: "미리보기",
         previewPage: "{page}페이지",
         previewMore: "외 {count}개",
+        previewNone: "없음",
       },
       metadata: {
         title: "문서 속성",

@@ -8155,6 +8155,7 @@ export const ja: TranslationKeys = {
         preview: "プレビュー",
         previewPage: "{page}ページ",
         previewMore: "ほか{count}件",
+        previewNone: "なし",
       },
       metadata: {
         title: "ドキュメントのプロパティ",

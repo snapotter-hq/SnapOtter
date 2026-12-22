@@ -8207,6 +8207,7 @@ export const id: TranslationKeys = {
         preview: "Pratinjau",
         previewPage: "Halaman {page}",
         previewMore: "dan {count} lainnya",
+        previewNone: "tidak ada",
       },
       metadata: {
         title: "Properti dokumen",

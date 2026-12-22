@@ -7670,6 +7670,7 @@ export const zhCN: TranslationKeys = {
         preview: "预览",
         previewPage: "第 {page} 页",
         previewMore: "还有 {count} 项",
+        previewNone: "无",
       },
       metadata: {
         title: "文档属性",

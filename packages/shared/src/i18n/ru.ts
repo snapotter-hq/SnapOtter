@@ -8284,6 +8284,7 @@ export const ru: TranslationKeys = {
         preview: "Предпросмотр",
         previewPage: "Страница {page}",
         previewMore: "и ещё {count}",
+        previewNone: "нет",
       },
       metadata: {
         title: "Свойства документа",

@@ -8177,6 +8177,7 @@ export const ar: TranslationKeys = {
         preview: "معاينة",
         previewPage: "الصفحة {page}",
         previewMore: "و{count} أخرى",
+        previewNone: "لا شيء",
       },
       metadata: {
         title: "خصائص المستند",

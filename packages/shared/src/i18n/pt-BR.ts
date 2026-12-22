@@ -8252,6 +8252,7 @@ export const ptBR: TranslationKeys = {
         preview: "Pré-visualização",
         previewPage: "Página {page}",
         previewMore: "e mais {count}",
+        previewNone: "nenhum",
       },
       metadata: {
         title: "Propriedades do documento",

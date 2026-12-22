@@ -8263,6 +8263,7 @@ export const nl: TranslationKeys = {
         preview: "Voorbeeld",
         previewPage: "Pagina {page}",
         previewMore: "en nog {count}",
+        previewNone: "geen",
       },
       metadata: {
         title: "Documenteigenschappen",

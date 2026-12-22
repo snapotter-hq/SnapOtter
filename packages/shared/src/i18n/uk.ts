@@ -8274,6 +8274,7 @@ export const uk: TranslationKeys = {
         preview: "Попередній перегляд",
         previewPage: "Сторінка {page}",
         previewMore: "та ще {count}",
+        previewNone: "немає",
       },
       metadata: {
         title: "Властивості документа",

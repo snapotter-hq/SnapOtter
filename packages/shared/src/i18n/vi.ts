@@ -8159,6 +8159,7 @@ export const vi: TranslationKeys = {
         preview: "Xem trước",
         previewPage: "Trang {page}",
         previewMore: "và {count} mục nữa",
+        previewNone: "không có",
       },
       metadata: {
         title: "Thuộc tính tài liệu",

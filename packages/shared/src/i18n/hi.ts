@@ -7860,6 +7860,7 @@ export const hi: TranslationKeys = {
         preview: "पूर्वावलोकन",
         previewPage: "पेज {page}",
         previewMore: "और {count} अन्य",
+        previewNone: "कोई नहीं",
       },
       metadata: {
         title: "दस्तावेज़ गुण",

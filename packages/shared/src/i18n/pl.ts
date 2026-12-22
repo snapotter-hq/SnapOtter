@@ -8289,6 +8289,7 @@ export const pl: TranslationKeys = {
         preview: "Podgląd",
         previewPage: "Strona {page}",
         previewMore: "i jeszcze {count}",
+        previewNone: "brak",
       },
       metadata: {
         title: "Właściwości dokumentu",

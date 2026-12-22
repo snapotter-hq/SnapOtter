@@ -8215,6 +8215,7 @@ export const tr: TranslationKeys = {
         preview: "Önizleme",
         previewPage: "Sayfa {page}",
         previewMore: "ve {count} tane daha",
+        previewNone: "yok",
       },
       metadata: {
         title: "Belge özellikleri",

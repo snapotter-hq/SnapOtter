@@ -213,7 +213,7 @@ export function PageLabelsDialog({ onClose }: { onClose: () => void }) {
             title={format(labels.previewPage, { page: i + 1 })}
             className="rounded border border-border px-1.5 py-0.5 text-xs tabular-nums text-foreground"
           >
-            {label || "—"}
+            {label || <span className="text-muted-foreground">{labels.previewNone}</span>}
           </li>
         ))}
         {preview.length > PREVIEW_LIMIT && (

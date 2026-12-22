@@ -8207,6 +8207,7 @@ export const sv: TranslationKeys = {
         preview: "Förhandsgranskning",
         previewPage: "Sida {page}",
         previewMore: "och {count} till",
+        previewNone: "ingen",
       },
       metadata: {
         title: "Dokumentegenskaper",

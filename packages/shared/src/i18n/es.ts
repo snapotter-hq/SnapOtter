@@ -8253,6 +8253,7 @@ export const es: TranslationKeys = {
         preview: "Vista previa",
         previewPage: "Página {page}",
         previewMore: "y {count} más",
+        previewNone: "ninguna",
       },
       metadata: {
         title: "Propiedades del documento",
