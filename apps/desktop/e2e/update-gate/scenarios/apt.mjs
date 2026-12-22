@@ -57,10 +57,23 @@ function publish({ repo, work, name, deb, version, key }) {
 function upgrade(source, keyFile) {
   const line = `deb [arch=amd64 signed-by=${keyFile}] ${source} stable main\n`;
   must("sudo", ["tee", LIST], { input: line });
-  const only = ["-o", `Dir::Etc::sourcelist=${LIST}`, "-o", "Dir::Etc::sourceparts=-"];
+  // The work folder can be private, so apt reads the key and the files as root.
+  const only = [
+    `Dir::Etc::sourcelist=${LIST}`,
+    "Dir::Etc::sourceparts=-",
+    "APT::Sandbox::User=root",
+  ];
+  const options = only.flatMap((option) => ["-o", option]);
   must("sudo", ["apt-get", "clean"]);
-  const update = sh("sudo", ["apt-get", "update", ...only]);
-  const install = sh("sudo", ["apt-get", "install", "-y", "--only-upgrade", ...only, "snapotter"]);
+  const update = sh("sudo", ["apt-get", "update", ...options]);
+  const install = sh("sudo", [
+    "apt-get",
+    "install",
+    "-y",
+    "--only-upgrade",
+    ...options,
+    "snapotter",
+  ]);
   const out = `${update.out}\n${install.out}`;
   console.log(out);
   return out;
