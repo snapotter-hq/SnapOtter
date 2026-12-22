@@ -83,6 +83,7 @@ export function useTextSearch(): void {
               edits: pageEdits,
               replaceSpecs,
               editFont,
+              spans: inspected?.spans,
             };
           }
         }

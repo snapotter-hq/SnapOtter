@@ -53,7 +53,9 @@ const Preview = memo(function Preview({
           }
           fontSize={preview.size}
           fontFamily={preview.fontFamily}
-          fill="currentColor"
+          fontWeight={preview.fontWeight}
+          fontStyle={preview.fontStyle}
+          fill={preview.color}
           style={{ whiteSpace: "pre" }}
         >
           {preview.text}
@@ -83,7 +85,7 @@ export function SearchLayer() {
       style={{ width: geometry.width, height: geometry.height }}
     >
       <div
-        className="absolute h-0 w-0 text-black"
+        className="absolute h-0 w-0"
         style={{
           left: 0,
           top: 0,

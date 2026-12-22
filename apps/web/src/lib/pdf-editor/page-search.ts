@@ -1,4 +1,10 @@
-import { applyMatrix, type DocumentOps, type Matrix, type Point } from "@snapotter/shared";
+import {
+  applyMatrix,
+  type DocumentOps,
+  type InspectSpan,
+  type Matrix,
+  type Point,
+} from "@snapotter/shared";
 import type { PreviewFontCss } from "./fonts";
 import {
   itemFontSize,
@@ -49,6 +55,9 @@ export interface PendingReplacement {
   angle: number;
   size: number;
   fontFamily: string;
+  fontWeight: "normal" | "bold";
+  fontStyle: "normal" | "italic";
+  color: string;
   text: string;
 }
 
@@ -64,6 +73,8 @@ export interface PageSearchInput {
   editFont?: (edit: TextEdit) => PreviewFontCss;
   /** Text widths; canvas metrics by default. */
   measure?: MeasureText;
+  /** The page's spans from inspect, when it has been inspected: they give runs their look. */
+  spans?: readonly InspectSpan[];
 }
 
 function defaultEditFont(edit: TextEdit): PreviewFontCss {
@@ -165,14 +176,24 @@ export function pendingReplacements(input: PageSearchInput): PendingReplacement[
     const [a, b, , , e, f] = item.transform;
     const po = applyMatrix(input.pageTransform, { x: e, y: f });
     const pa = applyMatrix(input.pageTransform, { x: e + a, y: f + b });
+    const center = quadCenter(quad);
+    const span = input.spans?.find((sp) => rectContains(sp.bbox, center, EDIT_SLACK));
+    const look = span
+      ? { ...originalFontCss(span.font.flags), color: span.font.color }
+      : {
+          fontFamily: item.fontFamily,
+          fontWeight: "normal" as const,
+          fontStyle: "normal" as const,
+          color: "#000000",
+        };
     out.push({
+      ...look,
       id: `${input.pageId}:r${itemIndex}`,
       pageId: input.pageId,
       quad,
       origin: po,
       angle: (Math.atan2(pa.y - po.y, pa.x - po.x) * 180) / Math.PI,
       size: itemFontSize(item),
-      fontFamily: item.fontFamily,
       text,
     });
   });

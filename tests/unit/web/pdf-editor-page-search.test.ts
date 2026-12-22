@@ -89,6 +89,45 @@ describe("searchPage", () => {
   });
 });
 
+describe("pending replacement look", () => {
+  const spec = { find: "Invoice", replace: "Receipt", caseSensitive: false, wholeWord: true };
+
+  it("takes the colour and weight of the span the run belongs to", () => {
+    const red = {
+      id: "0:0:0:0",
+      text: "Invoice 1001",
+      bbox: { x0: 72, y0: 89, x1: 144, y1: 103 },
+      origin: { x: 72, y: 100 },
+      dir: [1, 0] as [number, number],
+      font: {
+        name: "Times-BoldItalic",
+        xref: 5,
+        flags: 4 | 16 | 2,
+        size: 12,
+        color: "#cc0000",
+        embedded: true,
+        ascender: 0.9,
+        descender: -0.2,
+      },
+      invisible: false,
+      lineId: "0:0:0",
+    };
+    const [preview] = pendingReplacements(input({ replaceSpecs: [spec], spans: [red] }));
+    expect(preview).toMatchObject({ color: "#cc0000", fontWeight: "bold", fontStyle: "italic" });
+    expect(preview.fontFamily).toMatch(/serif$/);
+  });
+
+  it("falls back to black in the run's family before the page is inspected", () => {
+    const [preview] = pendingReplacements(input({ replaceSpecs: [spec] }));
+    expect(preview).toMatchObject({
+      color: "#000000",
+      fontFamily: "sans-serif",
+      fontWeight: "normal",
+      fontStyle: "normal",
+    });
+  });
+});
+
 describe("itemQuad", () => {
   it("follows a run turned a quarter", () => {
     const run = { str: "abcd", transform: [0, 12, -12, 0, 100, 500] as Matrix, width: 24 };
