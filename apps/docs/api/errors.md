@@ -236,6 +236,7 @@ These come from the edit-pdf routes under `/api/v1/tools/pdf/edit-pdf`.
 | `ASSET_TOO_LARGE` | 413 | A certificate file is over 100 KB. | Upload a smaller `.p12` or `.pfx` file. |
 | `TOO_MANY_ASSETS` | 413 | The session already holds the maximum number of uploaded files. | Start a new session, or remove assets you no longer need. |
 | `ASSET_MISSING` | 400 | The edits use an uploaded file that isn't in this session, or one that was removed before the job ran. | Upload the file again, then save. |
+| `ASSET_NOT_FOUND` | 404 | The inserted PDF you asked to inspect isn't in this session. | Upload it again with `POST /session/:id/assets`, then retry. |
 
 ## Files {#file-codes}
 
