@@ -3,6 +3,7 @@
 //! the sandbox), runtimes/<v>.ok, data/ (/data), tmp/ (/tmp, emptied at
 //! launch except tsx's cache), runtime.pid.
 
+pub mod backup;
 pub mod bwrap;
 pub mod gpu;
 pub mod helper;
@@ -151,6 +152,14 @@ impl LinuxBackend {
             .clone()
             .filter(|d| d.join("linux/bwrap").is_file())
             .or_else(bundled_resource_dir)
+    }
+
+    /// Copying or replacing the files under a live database would ruin it.
+    fn refuse_while_running(&self) -> Result<(), BackendError> {
+        if spawn::running(&self.root.join("runtime.pid")).is_some() {
+            return Err(BackendError::new("runtime_running", ""));
+        }
+        Ok(())
     }
 
     fn bwrap(&self) -> Option<PathBuf> {
@@ -320,6 +329,29 @@ impl Backend for LinuxBackend {
             .map_err(io_backend("remove_failed"))?;
         extract::remove_tree(&self.runtimes().join(format!(".{version}.partial")))
             .map_err(io_backend("remove_failed"))
+    }
+
+    fn backup_bytes(&self) -> Result<u64, BackendError> {
+        backup::size(&self.root.join("data")).map_err(io_backend("backup_failed"))
+    }
+
+    fn backup_data(&self, cancelled: &dyn Fn() -> bool) -> Result<(), BackendError> {
+        self.refuse_while_running()?;
+        backup::create(&self.root.join("data"), cancelled).map_err(|e| {
+            if e.kind() == io::ErrorKind::Interrupted {
+                return BackendError::new("cancelled", "");
+            }
+            io_backend("backup_failed")(e)
+        })
+    }
+
+    fn restore_data(&self) -> Result<(), BackendError> {
+        self.refuse_while_running()?;
+        backup::restore(&self.root.join("data")).map_err(io_backend("restore_failed"))
+    }
+
+    fn discard_backup(&self) -> Result<(), BackendError> {
+        backup::discard(&self.root.join("data")).map_err(io_backend("remove_failed"))
     }
 
     fn remove_data(&self) -> Result<(), BackendError> {

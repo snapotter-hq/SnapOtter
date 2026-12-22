@@ -715,6 +715,23 @@ impl WindowsBackend {
         self.remove_runtime_locked(version)
     }
 
+    /// data.sh in the distro. No distro means no data and no copy of it.
+    fn data_copy(&self, action: &str, code: &'static str) -> Result<(), BackendError> {
+        let _guard = lock(&self.distro_lock);
+        let d = self.distro();
+        if !d.exists().map_err(distro_err(code))? {
+            return Ok(());
+        }
+        d.data_copy(action).map_err(distro_err(code))
+    }
+
+    fn backup_bytes(&self) -> Result<u64, BackendError> {
+        let _guard = lock(&self.distro_lock);
+        self.distro()
+            .backup_bytes()
+            .map_err(distro_err("backup_failed"))
+    }
+
     fn remove_data(&self) -> Result<(), BackendError> {
         self.stop_sparse.store(true, Ordering::SeqCst);
         let _guard = lock(&self.distro_lock);
@@ -966,6 +983,22 @@ impl Backend for Shared {
         self.0.remove_runtime(version)
     }
 
+    fn backup_bytes(&self) -> Result<u64, BackendError> {
+        self.0.backup_bytes()
+    }
+
+    fn backup_data(&self, _cancelled: &dyn Fn() -> bool) -> Result<(), BackendError> {
+        self.0.data_copy("backup", "backup_failed")
+    }
+
+    fn restore_data(&self) -> Result<(), BackendError> {
+        self.0.data_copy("restore", "restore_failed")
+    }
+
+    fn discard_backup(&self) -> Result<(), BackendError> {
+        self.0.data_copy("discard", "remove_failed")
+    }
+
     fn remove_data(&self) -> Result<(), BackendError> {
         self.0.remove_data()
     }
@@ -1016,7 +1049,7 @@ mod tests {
 
     fn statuses(installed: &str, disks: &str) -> FakeResponse {
         FakeWsl::ok(&format!(
-            "launcher=7\nrunning=no\ninstalled={installed}\ndisks={disks}\n"
+            "launcher=8\nrunning=no\ninstalled={installed}\ndisks={disks}\n"
         ))
     }
 
@@ -1047,6 +1080,41 @@ mod tests {
             stdout: String::new(),
             stderr: stderr.into(),
         })
+    }
+
+    #[test]
+    fn the_data_copy_runs_in_the_distro_and_needs_one() {
+        let root = tempfile::tempdir().unwrap();
+        let list = || vec!["--list", "--quiet"];
+        let data = |action| {
+            vec![
+                "-d",
+                "SnapOtter",
+                "-u",
+                "root",
+                "--",
+                "/opt/launcher/data.sh",
+                action,
+            ]
+        };
+        let fake = Arc::new(FakeWsl::new(vec![
+            (data("size"), FakeWsl::ok("backup_kb=2048\n")),
+            (list(), FakeWsl::ok("SnapOtter\r\n")),
+            (data("backup"), FakeWsl::ok("")),
+            (list(), FakeWsl::ok("SnapOtter\r\n")),
+            (
+                data("restore"),
+                disk_reply(75, "data.sh: a runtime is running\n"),
+            ),
+            (list(), FakeWsl::ok("Ubuntu\r\n")),
+        ]));
+        let b = WindowsBackend::with_cli(root.path().into(), Path::new(""), fake.clone());
+        assert_eq!(b.backup_bytes().unwrap(), 2048 * 1024);
+        b.data_copy("backup", "backup_failed").unwrap();
+        let err = b.data_copy("restore", "restore_failed").unwrap_err();
+        assert_eq!(err.code, "restore_failed", "{err:?}");
+        b.data_copy("discard", "remove_failed").unwrap();
+        fake.assert_done();
     }
 
     #[test]

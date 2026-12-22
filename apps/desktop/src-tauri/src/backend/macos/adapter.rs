@@ -174,6 +174,29 @@ impl Backend for MacBackend {
             .map_err(|e| BackendError::new("remove_failed", e.to_string()))
     }
 
+    /// Nothing: the copy is a clone of data.img and shares its blocks.
+    fn backup_bytes(&self) -> Result<u64, BackendError> {
+        Ok(0)
+    }
+
+    fn backup_data(&self, _cancelled: &dyn Fn() -> bool) -> Result<(), BackendError> {
+        self.vm
+            .backup_data()
+            .map_err(|e| BackendError::new("backup_failed", format!("{e:#}")))
+    }
+
+    fn restore_data(&self) -> Result<(), BackendError> {
+        self.vm
+            .restore_data()
+            .map_err(|e| BackendError::new("restore_failed", format!("{e:#}")))
+    }
+
+    fn discard_backup(&self) -> Result<(), BackendError> {
+        self.vm
+            .discard_backup()
+            .map_err(|e| BackendError::new("remove_failed", e.to_string()))
+    }
+
     fn remove_data(&self) -> Result<(), BackendError> {
         self.vm
             .remove_data()
@@ -369,6 +392,49 @@ mod tests {
         assert!(!l.run.exists(), "the run dir goes too");
         assert!(b.installed_runtimes().unwrap().is_empty());
         assert_eq!(fs::read(base.join("keep")).unwrap(), b"keep");
+    }
+
+    #[test]
+    fn a_restore_puts_the_data_disk_back_and_runs_once() {
+        let (_base, b) = rig("ad-backup");
+        let l = b.vm.layout().clone();
+        // No data disk yet: nothing to copy, and nothing to go back to.
+        b.backup_data(&|| false).unwrap();
+        b.restore_data().unwrap();
+        assert!(!l.data_img().exists());
+
+        fs::create_dir_all(&l.root).unwrap();
+        fs::write(l.data_img(), b"old").unwrap();
+        b.backup_data(&|| false).unwrap();
+        fs::write(l.data_img(), b"new").unwrap();
+        b.restore_data().unwrap();
+        assert_eq!(fs::read(l.data_img()).unwrap(), b"old");
+        fs::write(l.data_img(), b"later").unwrap();
+        b.restore_data().unwrap();
+        assert_eq!(fs::read(l.data_img()).unwrap(), b"later");
+
+        // A clone cut off before its rename is never restored.
+        fs::write(l.data_backup().with_extension("partial"), b"half").unwrap();
+        b.restore_data().unwrap();
+        assert_eq!(fs::read(l.data_img()).unwrap(), b"later");
+        b.backup_data(&|| false).unwrap();
+        b.discard_backup().unwrap();
+        assert!(!l.data_backup().exists());
+        assert!(!l.data_backup().with_extension("partial").exists());
+    }
+
+    #[test]
+    fn the_data_disk_of_a_running_vm_is_never_copied_or_replaced() {
+        let (_base, b) = rig("ad-backup-run");
+        let l = b.vm.layout().clone();
+        fs::create_dir_all(&l.root).unwrap();
+        fs::write(l.data_img(), b"live").unwrap();
+        fs::write(l.data_backup(), b"old").unwrap();
+        let _vm = crate::backend::macos::stale::lock(&l).unwrap();
+        assert_eq!(b.backup_data(&|| false).unwrap_err().code, "backup_failed");
+        assert_eq!(b.restore_data().unwrap_err().code, "restore_failed");
+        assert_eq!(fs::read(l.data_img()).unwrap(), b"live");
+        assert_eq!(fs::read(l.data_backup()).unwrap(), b"old");
     }
 
     #[test]

@@ -415,6 +415,25 @@ impl<'a> Distro<'a> {
             .map(|_| ())
     }
 
+    /// Bytes `backup_data` would write now (data.sh).
+    pub fn backup_bytes(&self) -> Result<u64, DistroError> {
+        let text = self.in_distro(&["/opt/launcher/data.sh", "size"], SHORT)?;
+        text.lines()
+            .find_map(|l| l.strip_prefix("backup_kb=")?.trim().parse::<u64>().ok())
+            .map(|kb| kb * 1024)
+            .ok_or_else(|| DistroError::Call(format!("unreadable size: {text:?}")))
+    }
+
+    /// `backup`, `restore` or `discard` (data.sh). A database takes seconds;
+    /// the limit is for one that has grown to many GB on a slow disk.
+    pub fn data_copy(&self, action: &str) -> Result<(), DistroError> {
+        self.in_distro(
+            &["/opt/launcher/data.sh", action],
+            Duration::from_secs(1800),
+        )
+        .map(|_| ())
+    }
+
     pub fn remove_runtime(&self, version: &str) -> Result<(), DistroError> {
         self.in_distro(
             &["/opt/launcher/remove.sh", version],

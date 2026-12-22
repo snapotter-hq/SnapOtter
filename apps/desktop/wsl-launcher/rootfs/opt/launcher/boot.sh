@@ -36,6 +36,8 @@ chmod 700 "$STATE"
 # the lock stays held until the last process of a runtime is gone.
 exec 9>"$STATE/boot.lock" || die 1 "cannot open the boot lock"
 flock -n 9 || die 75 "a runtime is already running"
+# remove.sh keeps this one and may delete any other.
+printf '%s\n' "$VER" >"$STATE/boot.version" || die 1 "cannot write the launcher state"
 if [ -n "$DISK" ]; then
   rc=0
   mount_disk "$VER" "$DISK" || rc=$?

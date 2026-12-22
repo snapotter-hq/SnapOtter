@@ -8,6 +8,8 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+use crate::engine_update::EngineUpdate;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum GpuMode {
@@ -32,6 +34,19 @@ pub struct ShellConfig {
     pub analytics_first_boot: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub installed_runtime: Option<String>,
+    /// The Postgres major that wrote the data. Absent in a shell.json from
+    /// before engine updates, when every runtime had engine_update's
+    /// FIRST_PG_MAJOR.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub data_pg_major: Option<u32>,
+    /// Where an engine update stands, so a launch after a crash or a power
+    /// cut knows whether the data has to be put back (engine_update.rs).
+    #[serde(
+        default,
+        deserialize_with = "crate::engine_update::lenient",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub engine_update: Option<EngineUpdate>,
     #[serde(default)]
     pub gpu: GpuMode,
     /// "Check for Updates Automatically" in the app menu (spec 5.2 step 6):
@@ -69,6 +84,8 @@ impl ShellConfig {
             redis_port: None,
             analytics_first_boot: None,
             installed_runtime: None,
+            data_pg_major: None,
+            engine_update: None,
             gpu: GpuMode::Auto,
             check_updates: true,
             setup_download_bytes: None,
@@ -136,7 +153,41 @@ pub fn save(path: &Path, cfg: &ShellConfig) -> io::Result<()> {
         f.write_all(b"\n")?;
         f.sync_all()?;
     }
-    fs::rename(&tmp, path)
+    replace(&tmp, path)
+}
+
+/// Renames over `path` and returns only once the rename itself is on disk:
+/// the engine update journal decides after a power cut whether the data is
+/// put back, so it can't be older than the data.
+#[cfg(unix)]
+fn replace(tmp: &Path, path: &Path) -> io::Result<()> {
+    fs::rename(tmp, path)?;
+    match path.parent() {
+        Some(dir) => fs::File::open(dir)?.sync_all(),
+        None => Ok(()),
+    }
+}
+
+#[cfg(windows)]
+fn replace(tmp: &Path, path: &Path) -> io::Result<()> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::{
+        MoveFileExW, MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH,
+    };
+    let wide = |p: &Path| -> Vec<u16> { p.as_os_str().encode_wide().chain(Some(0)).collect() };
+    let (from, to) = (wide(tmp), wide(path));
+    // SAFETY: both are NUL-terminated and outlive the call.
+    let ok = unsafe {
+        MoveFileExW(
+            from.as_ptr(),
+            to.as_ptr(),
+            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+        )
+    };
+    if ok == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -205,6 +256,31 @@ mod tests {
         cfg.check_updates = false;
         save(&path, &cfg).unwrap();
         assert!(!load_or_create(&path).unwrap().check_updates);
+    }
+
+    #[test]
+    fn an_engine_update_nobody_here_knows_is_dropped_and_the_rest_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("shell.json");
+        let write = |update: &str| {
+            fs::write(
+                &path,
+                format!(
+                    r#"{{"schema":1,"instance_id":"3f1c7a52-9a4e-4b8e-8f1d-2c6b9e0a7d41","port":1349,"engine_update":{update}}}"#
+                ),
+            )
+            .unwrap();
+            load_or_create(&path).unwrap()
+        };
+        assert_eq!(
+            write(r#"{"phase":"cleanup","old":"2.4.0-r1"}"#).engine_update,
+            Some(EngineUpdate::Cleanup {
+                old: "2.4.0-r1".into()
+            })
+        );
+        let cfg = write(r#"{"phase":"teleporting","to":"3.0.0-r1"}"#);
+        assert_eq!(cfg.engine_update, None);
+        assert_eq!(cfg.port, Some(1349));
     }
 
     #[test]

@@ -66,6 +66,10 @@ impl VmLayout {
     pub fn data_img(&self) -> PathBuf {
         self.root.join("data.img")
     }
+    /// The data disk as it was before an engine update.
+    pub fn data_backup(&self) -> PathBuf {
+        self.root.join("data.img.backup")
+    }
     pub fn swap_img(&self) -> PathBuf {
         self.root.join("swap.img")
     }

@@ -1,7 +1,6 @@
 #!/bin/sh
-# remove.sh RUNTIME_VERSION: delete one installed runtime. Refuses while any
-# runtime runs, because boot.sh holds the lock for the runtime's whole life,
-# and while an install runs, because it owns its partial tree.
+# remove.sh RUNTIME_VERSION: delete one installed runtime. Refuses the one that
+# runs, and refuses while an install runs, because it owns its partial tree.
 set -eu
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . /opt/launcher/lib.sh
@@ -9,7 +8,10 @@ VER=${1:-}
 valid_version "$VER" || die 64 "bad runtime version"
 mkdir -p "$STATE"
 exec 9>"$STATE/boot.lock"
-flock -n 9 || die 75 "a runtime is running"
+if ! flock -n 9; then
+  running=$(cat "$STATE/boot.version" 2>/dev/null) || running=
+  [ -n "$running" ] && [ "$running" != "$VER" ] || die 75 "runtime $VER is running"
+fi
 exec 8>"$STATE/extract.lock"
 flock -n 8 || die 75 "an install is running"
 # The markers first: a remove cut short must not leave a half-deleted tree

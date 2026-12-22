@@ -18,9 +18,10 @@ use crate::backend::VerifiedArtifact;
 use crate::extract::{remove_tree, ExtractError};
 use anyhow::{bail, Context, Result};
 use std::collections::BTreeMap;
-use std::ffi::OsString;
+use std::ffi::{CString, OsString};
 use std::fs;
 use std::io::{self, Write};
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
@@ -88,6 +89,16 @@ fn invalid_version(version: &str) -> io::Error {
         io::ErrorKind::InvalidInput,
         format!("{version:?} isn't a runtime version"),
     )
+}
+
+fn clone_file(from: &Path, to: &Path) -> io::Result<()> {
+    let from = CString::new(from.as_os_str().as_bytes())?;
+    let to = CString::new(to.as_os_str().as_bytes())?;
+    // SAFETY: two NUL-terminated paths that outlive the call.
+    if unsafe { libc::clonefile(from.as_ptr(), to.as_ptr(), 0) } != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 pub struct MacVm {
@@ -160,6 +171,49 @@ impl MacVm {
             return Err(invalid_version(version));
         }
         remove_tree(&self.layout.runtime_dir(version))
+    }
+
+    /// Clones data.img. APFS shares the blocks until one side writes, so this
+    /// takes no time and no space whatever the library holds. The lock makes
+    /// sure no VM has the disk open.
+    pub fn backup_data(&self) -> Result<()> {
+        let l = &self.layout;
+        fs::create_dir_all(&l.root)?;
+        let _lock = stale::lock(l)?;
+        self.discard_backup()?;
+        if !l.data_img().exists() {
+            return Ok(());
+        }
+        let partial = l.data_backup().with_extension("partial");
+        clone_file(&l.data_img(), &partial).context("cloning the data disk")?;
+        // F_FULLFSYNC: the clone is on the drive before its name says so.
+        fs::File::open(&partial)?.sync_all()?;
+        fs::rename(&partial, l.data_backup())?;
+        fs::File::open(&l.root)?.sync_all()?;
+        Ok(())
+    }
+
+    /// One rename, so a restore either happened or can be run again.
+    pub fn restore_data(&self) -> Result<()> {
+        let l = &self.layout;
+        if !l.data_backup().exists() {
+            return Ok(());
+        }
+        let _lock = stale::lock(l)?;
+        fs::rename(l.data_backup(), l.data_img())?;
+        fs::File::open(&l.root)?.sync_all()?;
+        Ok(())
+    }
+
+    pub fn discard_backup(&self) -> io::Result<()> {
+        let backup = self.layout.data_backup();
+        for file in [backup.with_extension("partial"), backup] {
+            match fs::remove_file(file) {
+                Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
+                _ => {}
+            }
+        }
+        Ok(())
     }
 
     /// Removes every runtime, the VM disks and logs under `vm/`, and the

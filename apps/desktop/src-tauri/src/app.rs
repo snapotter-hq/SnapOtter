@@ -27,6 +27,7 @@ use tauri_plugin_opener::OpenerExt;
 use crate::backend::{self, BackendContext};
 use crate::commands::{self, AppState, DiagFacts, NativeStrings};
 use crate::config;
+use crate::engine_update;
 use crate::idle::{self, ActivityProbe};
 use crate::keys;
 use crate::menu;
@@ -637,6 +638,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let telemetry = telemetry.clone();
             Box::new(move |event| telemetry.report(event))
         },
+        engine: Box::new(|_| {}),
     };
     let resume_with = resume_setup(&startup_args, cfg.analytics_first_boot);
     let idle = idle::timing();
@@ -645,11 +647,14 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         idle.stop_after.as_secs()
     ));
     let parts = Parts {
-        backend,
-        source: Box::new(RemoteSource::new(source.clone())),
+        backend: Arc::from(backend),
+        source: Arc::new(RemoteSource::new(source.clone())),
         layout,
         cfg,
         target_version: source.version,
+        oldest_runtime: source.oldest,
+        engine_retry_every: engine_update::RETRY_EVERY,
+        switch_boot_timeout: engine_update::SWITCH_BOOT_TIMEOUT,
         hooks,
         rx,
         cancel,

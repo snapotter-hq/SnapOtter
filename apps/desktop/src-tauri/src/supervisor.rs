@@ -18,6 +18,7 @@ use crate::backend::{
 use crate::config::{self, ShellConfig};
 use crate::diagnostics::{tail_lines, Scrubber, DRAWER_LINES};
 use crate::download::{self, artifact_url, Fetcher};
+use crate::engine_update::{newer, EngineStatus, EngineUpdate};
 use crate::idle::{IdleClock, IdleTiming};
 use crate::keys::RuntimeSource;
 use crate::launch_env::{self, LaunchInputs};
@@ -29,6 +30,8 @@ use crate::readiness::{self, ReadyError};
 use crate::state::{FailedStage, ShellState};
 use crate::telemetry::TelemetryEvent;
 use crate::token;
+
+mod engine;
 
 pub const STOP_GRACE: Duration = Duration::from_secs(15);
 pub const DISK_CHECK_EVERY: Duration = Duration::from_secs(60);
@@ -66,6 +69,13 @@ pub enum Command {
     Repair,
     RunPrereq,
     UseNewPort,
+    /// The window's "Restart to finish updating": switch to the engine that
+    /// was installed in the background.
+    FinishEngineUpdate,
+    /// Try an engine update again that failed or had no room.
+    RetryEngineUpdate,
+    /// The user has read the notice about a failed engine update.
+    DismissEngineNotice,
     /// Navigate the window back to the app (from the diagnostics page).
     OpenApp,
     /// The window gained (true) or lost (false) focus, minimizing and hiding
@@ -186,7 +196,7 @@ impl SourceError {
 }
 
 /// Where the runtime's manifest and artifacts come from.
-pub trait Source: Send {
+pub trait Source: Send + Sync {
     fn manifest(&self) -> Result<Manifest, SourceError>;
     /// Downloads (or resumes) one artifact into `dir`; returns the file to
     /// verify. `progress(done)` returns false to cancel.
@@ -361,14 +371,23 @@ pub struct Hooks {
     /// never blocks the state machine for long: an unreachable runtime keeps
     /// events queued for the next boot.
     pub telemetry: Box<dyn Fn(TelemetryEvent) + Send>,
+    /// Where a background engine update stands, for the window's notice.
+    pub engine: Box<dyn Fn(&EngineStatus) + Send>,
 }
 
 pub struct Parts {
-    pub backend: Box<dyn Backend>,
-    pub source: Box<dyn Source>,
+    pub backend: Arc<dyn Backend>,
+    pub source: Arc<dyn Source>,
     pub layout: Layout,
     pub cfg: ShellConfig,
     pub target_version: String,
+    /// The oldest runtime this shell can drive (keys::OLDEST_RUNTIME). None
+    /// while it can drive every runtime ever released.
+    pub oldest_runtime: Option<String>,
+    /// How long after a failed background engine download the next one starts.
+    pub engine_retry_every: Duration,
+    /// The least a new engine gets for its first boot.
+    pub switch_boot_timeout: Duration,
     pub hooks: Hooks,
     pub rx: Receiver<Command>,
     /// Set by the app before it sends Quit, so long waits end early. Never
@@ -390,11 +409,21 @@ pub struct Parts {
 }
 
 pub struct Supervisor {
-    backend: Box<dyn Backend>,
-    source: Box<dyn Source>,
+    backend: Arc<dyn Backend>,
+    source: Arc<dyn Source>,
     layout: Layout,
     cfg: ShellConfig,
     target: String,
+    oldest_runtime: Option<String>,
+    engine_retry_every: Duration,
+    switch_boot_timeout: Duration,
+    /// The one background thread of an engine update.
+    worker: Option<engine::Worker>,
+    /// When a missing engine may be fetched in the background.
+    next_fetch: Instant,
+    /// This launch started with an engine or a data copy to remove, which
+    /// waits until the engine in use has come up.
+    cleanup_due: bool,
     hooks: Hooks,
     rx: Receiver<Command>,
     cancel: Arc<AtomicBool>,
@@ -428,9 +457,39 @@ pub struct Supervisor {
     disk_fallback_active: bool,
 }
 
+/// A runtime that passed readiness and isn't shown yet.
+struct Running {
+    handle: Box<dyn RuntimeHandle>,
+    ports: Ports,
+    session: String,
+    took: Duration,
+}
+
+/// What one start came to.
+enum Launch {
+    Ready(Running),
+    Cancelled,
+    /// ARTIFACT_UNUSABLE, with its detail.
+    Unusable(String),
+    Failed {
+        stage: FailedStage,
+        code: &'static str,
+        detail: String,
+    },
+}
+
 impl Supervisor {
     pub fn new(p: Parts) -> Self {
         Self {
+            oldest_runtime: p.oldest_runtime,
+            engine_retry_every: p.engine_retry_every,
+            switch_boot_timeout: p.switch_boot_timeout,
+            worker: None,
+            next_fetch: Instant::now(),
+            cleanup_due: matches!(
+                p.cfg.engine_update,
+                Some(EngineUpdate::Cleanup { .. } | EngineUpdate::Failed { .. })
+            ),
             backend: p.backend,
             source: p.source,
             layout: p.layout,
@@ -469,14 +528,11 @@ impl Supervisor {
         if let Err(e) = self.backend.cleanup_stale() {
             self.log(&format!("cleanup_stale: {e}"));
         }
-        if self.runtime_installed() {
-            self.boot(false, "launch");
-        } else {
-            self.check_manifest(false);
-        }
+        self.start_installed("launch");
         loop {
             match self.rx.recv_timeout(self.tick) {
                 Ok(Command::Quit { done }) => {
+                    self.end_worker(true);
                     let _ = self.stop_runtime();
                     let _ = done.send(());
                     return;
@@ -487,6 +543,7 @@ impl Supervisor {
                     self.watch();
                 }
                 Err(RecvTimeoutError::Disconnected) => {
+                    self.end_worker(true);
                     let _ = self.stop_runtime();
                     return;
                 }
@@ -607,13 +664,13 @@ impl Supervisor {
         });
     }
 
-    fn runtime_installed(&self) -> bool {
-        self.cfg.installed_runtime.as_deref() == Some(self.target.as_str())
-            && self
-                .backend
-                .installed_runtimes()
-                .map(|v| v.contains(&self.target))
-                .unwrap_or(false)
+    /// Boots what is installed, or looks for what to install. That shows the
+    /// setup card, except when there is data from an engine this shell can't
+    /// boot: that user has been through setup already.
+    fn start_installed(&mut self, trigger: &'static str) {
+        if !self.boot_installed(trigger) {
+            self.check_manifest(self.is_switch());
+        }
     }
 
     fn handle(&mut self, cmd: Command) {
@@ -641,14 +698,22 @@ impl Supervisor {
                 }
             }
             Command::Repair => {
+                self.end_worker(false);
                 if let Err(e) = self.stop_runtime() {
                     self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
+                    return;
+                }
+                if !self.recover_switch() {
                     return;
                 }
                 if let Err(e) = self.backend.remove_runtime(&self.target) {
                     self.log(&format!("remove_runtime: {e}"));
                 }
-                self.cfg.installed_runtime = None;
+                // installed_runtime stays: it says which engine wrote the data,
+                // so the reinstall of a newer one goes through the switch.
+                if !matches!(self.cfg.engine_update, Some(EngineUpdate::Cleanup { .. })) {
+                    self.cfg.engine_update = None;
+                }
                 self.save_cfg();
                 let _ = fs::remove_dir_all(self.layout.downloads());
                 let _ = fs::create_dir_all(self.layout.downloads());
@@ -705,9 +770,12 @@ impl Supervisor {
                 if matches!(self.state, ShellState::PortBusy { .. }) {
                     self.cfg.port = None;
                     self.save_cfg();
-                    self.boot(false, "retry");
+                    self.start_installed("retry");
                 }
             }
+            Command::FinishEngineUpdate => self.finish_engine_update(),
+            Command::RetryEngineUpdate => self.retry_engine_update(),
+            Command::DismissEngineNotice => self.dismiss_engine_notice(),
             Command::OpenApp => {
                 if let (ShellState::Ready, Some(p), Some(s)) =
                     (&self.state, self.ports, &self.session)
@@ -750,6 +818,7 @@ impl Supervisor {
         self.reset_cancel.store(false, Ordering::SeqCst);
         self.reset_started.store(false, Ordering::SeqCst);
         self.log("remove data: confirmed");
+        self.end_worker(false);
         if let Err(e) = self.stop_runtime() {
             self.fail(FailedStage::VmBoot, "reset_stop_failed", &e.to_string());
             return ResetOutcome::StopFailed(format!("stopping the runtime: {e}"));
@@ -786,6 +855,8 @@ impl Supervisor {
             errors.push(format!("writing shell.json: {e}"));
         }
         self.cfg = cfg;
+        self.cleanup_due = false;
+        (self.hooks.engine)(&EngineStatus::Idle);
         self.disk_warned = false;
         self.last_disk_check = Instant::now();
         self.idle.restart(Instant::now());
@@ -856,16 +927,20 @@ impl Supervisor {
     /// was on.
     fn wake(&mut self, why: &str) {
         self.log(&format!("idle: waking the runtime ({why})"));
-        self.boot(false, "wake");
+        match self.active_runtime() {
+            Some(v) => self.boot(&v, false, "wake"),
+            None => self.resume(),
+        }
     }
 
     /// A saved analytics choice means the user already pressed Start (now or
     /// on an earlier launch), so Retry carries on with it instead of showing
     /// the setup card again, also when the manifest never arrived.
     fn resume(&mut self) {
-        if self.runtime_installed() {
-            self.boot(false, "retry");
-        } else if self.cfg.analytics_first_boot.is_none() {
+        if self.boot_installed("retry") {
+            return;
+        }
+        if self.cfg.analytics_first_boot.is_none() {
             self.check_manifest(false);
         } else if self.manifest.is_some() {
             self.install_and_boot();
@@ -945,7 +1020,7 @@ impl Supervisor {
             download_bytes,
             disk_bytes,
             ram_short: preflight::ram_short(self.backend.host_facts().ram_bytes),
-            is_upgrade: self.cfg.installed_runtime.is_some(),
+            is_upgrade: self.is_switch(),
             notes: self
                 .backend
                 .setup_notes()
@@ -964,6 +1039,25 @@ impl Supervisor {
         let Some(m) = self.manifest.clone() else {
             return self.check_manifest(true);
         };
+        // Both before anything is downloaded, and with the installed engine
+        // left alone: an older engine can't read a newer one's database, and
+        // another Postgres major can't open the data at all.
+        if let Some(v) = self.cfg.installed_runtime.as_ref() {
+            if newer(v, &self.target) {
+                let detail = format!("the data is from {v}, this app installs {}", self.target);
+                return self.fail(FailedStage::Download, "engine_older_than_data", &detail);
+            }
+        }
+        if let Some(data) = self.data_pg_major().filter(|d| *d != m.pg_major) {
+            return self.fail(
+                FailedStage::Download,
+                "pg_major_unsupported",
+                &format!(
+                    "the data has Postgres {data}, {} has {}",
+                    self.target, m.pg_major
+                ),
+            );
+        }
         let prefer = self.backend.preferred_role();
         // Persist the setup figures for a later warm launch, including one
         // installing from a manifest a reset kept in memory.
@@ -977,11 +1071,7 @@ impl Supervisor {
             .collect();
         let refs: Vec<&Artifact> = arts.iter().collect();
         let dir = self.layout.downloads();
-        let trigger = if self.cfg.installed_runtime.is_some() {
-            "upgrade"
-        } else {
-            "setup"
-        };
+        let trigger = if self.is_switch() { "upgrade" } else { "setup" };
         self.set(ShellState::Checking);
         let (wsl_status, prereq_result) = self.backend.check_prereqs_with_host_status();
         self.start_attempt(trigger, wsl_status);
@@ -1094,15 +1184,31 @@ impl Supervisor {
             }
             return self.fail(FailedStage::Extract, e.code, &e.detail);
         }
-        self.cfg.installed_runtime = Some(self.target.clone());
-        self.save_cfg();
         for f in &files {
             let _ = fs::remove_file(f);
         }
+        if self.is_switch() {
+            // There is data from another engine: it gets the same copy and
+            // way back as an update that was fetched in the background.
+            self.cfg.engine_update = Some(EngineUpdate::Staged {
+                to: self.target.clone(),
+                pg_major: m.pg_major,
+                attempts: 0,
+            });
+            self.save_cfg();
+            if !self.stopping() {
+                self.switch("upgrade");
+            }
+            return;
+        }
+        self.cfg.installed_runtime = Some(self.target.clone());
+        self.cfg.data_pg_major = Some(m.pg_major);
+        self.save_cfg();
         if self.stopping() {
             return;
         }
-        self.boot(true, "setup");
+        let target = self.target.clone();
+        self.boot(&target, true, "setup");
     }
 
     /// Asked on every launch, warm ones included, and before the disk check:
@@ -1126,31 +1232,32 @@ impl Supervisor {
         }
     }
 
-    fn boot(&mut self, cold: bool, trigger: &'static str) {
-        if let Err(e) = self.stop_runtime() {
-            self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
-            return;
+    /// What every boot needs besides the runtime: the prerequisites and room
+    /// on the disk. False when a card for the missing one is up.
+    fn preconditions(&mut self, trigger: &'static str) -> bool {
+        let (wsl_status, prereq_result) = self.backend.check_prereqs_with_host_status();
+        self.start_attempt(trigger, wsl_status);
+        self.handle_prereq_result(prereq_result) && self.disk_allows_boot()
+    }
+
+    fn disk_allows_boot(&mut self) -> bool {
+        let Ok(free) = self.backend.free_disk_bytes() else {
+            return true;
+        };
+        if preflight::disk_level(free) != DiskLevel::Stop {
+            return true;
         }
-        // A cold boot comes straight from install_and_boot, which already
-        // started this attempt and checked prerequisites. Asking twice costs
-        // Windows two more starts of its distro.
-        if !cold {
-            let (wsl_status, prereq_result) = self.backend.check_prereqs_with_host_status();
-            self.start_attempt(trigger, wsl_status);
-            if !self.handle_prereq_result(prereq_result) {
-                return;
-            }
-        }
-        if let Ok(free) = self.backend.free_disk_bytes() {
-            if preflight::disk_level(free) == DiskLevel::Stop {
-                self.report_failure(FailedStage::DiskLow, "disk_low");
-                return self.set(ShellState::DiskLow {
-                    free_bytes: free,
-                    needed_bytes: preflight::WARN_BELOW_BYTES,
-                    stopped: false,
-                });
-            }
-        }
+        self.report_failure(FailedStage::DiskLow, "disk_low");
+        self.set(ShellState::DiskLow {
+            free_bytes: free,
+            needed_bytes: preflight::WARN_BELOW_BYTES,
+            stopped: false,
+        });
+        false
+    }
+
+    /// The ports for the next boot, or None when a card about them is up.
+    fn plan_ports(&mut self) -> Option<Ports> {
         let plan = {
             let backend = &self.backend;
             ports::plan(
@@ -1161,8 +1268,14 @@ impl Supervisor {
         };
         let ports = match plan {
             PortPlan::Ready(p) => p,
-            PortPlan::AppPortBusy(port) => return self.set(ShellState::PortBusy { port }),
-            PortPlan::Exhausted => return self.fail(FailedStage::VmBoot, "no_free_port", ""),
+            PortPlan::AppPortBusy(port) => {
+                self.set(ShellState::PortBusy { port });
+                return None;
+            }
+            PortPlan::Exhausted => {
+                self.fail(FailedStage::VmBoot, "no_free_port", "");
+                return None;
+            }
         };
         if (self.cfg.port, self.cfg.pg_port, self.cfg.redis_port)
             != (Some(ports.app), Some(ports.pg), Some(ports.redis))
@@ -1172,7 +1285,59 @@ impl Supervisor {
             self.cfg.redis_port = Some(ports.redis);
             self.save_cfg();
         }
+        Some(ports)
+    }
 
+    fn boot(&mut self, version: &str, cold: bool, trigger: &'static str) {
+        if let Err(e) = self.stop_runtime() {
+            self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
+            return;
+        }
+        // A cold boot comes straight from install_and_boot, which already
+        // started this attempt and checked prerequisites. Asking twice costs
+        // Windows two more starts of its distro.
+        let allowed = if cold {
+            self.disk_allows_boot()
+        } else {
+            self.preconditions(trigger)
+        };
+        if !allowed {
+            return;
+        }
+        let Some(ports) = self.plan_ports() else {
+            return;
+        };
+        self.set(ShellState::Starting { cold });
+        match self.launch(version, ports, self.backend.boot_timeout()) {
+            Launch::Ready(running) => self.enter_app(running),
+            Launch::Cancelled => {}
+            // The installed runtime can't run here any more (Windows: its
+            // disk won't attach); the backend has removed it, so install the
+            // usual set and boot that.
+            Launch::Unusable(detail)
+                if self.backend.preferred_role().is_none() && !self.disk_fallback_active =>
+            {
+                self.log(&format!("start: {detail}; installing the runtime again"));
+                self.disk_fallback_active = true;
+                self.check_manifest(true);
+                self.disk_fallback_active = false;
+            }
+            Launch::Unusable(detail) => self.fail(FailedStage::VmBoot, ARTIFACT_UNUSABLE, &detail),
+            Launch::Failed {
+                stage,
+                code,
+                detail,
+            } => {
+                self.handle = None;
+                self.fail(stage, code, &detail);
+            }
+        }
+    }
+
+    /// Starts `version` and waits until it answers. The state shown meanwhile
+    /// is the caller's. A runtime that timed out and then wouldn't stop stays
+    /// in `self.handle`.
+    fn launch(&mut self, version: &str, ports: Ports, timeout: Duration) -> Launch {
         let session = token::new_session_token();
         self.last_session = Some(session.clone());
         let env = launch_env::build(&LaunchInputs {
@@ -1186,14 +1351,13 @@ impl Supervisor {
             kind: self.backend.kind(),
             format: self.backend.install_format(),
         });
-        self.set(ShellState::Starting { cold });
         let log_path = self.layout.runtime_log();
         if let Err(e) = paths::rotate_log(&log_path) {
             self.log(&format!("rotating runtime.log failed: {e}"));
         }
         self.log_cap = LogCap::new(RUNTIME_LOG_MAX);
         let started = self.backend.start(&BootRequest {
-            runtime_version: &self.target,
+            runtime_version: version,
             port: ports.app,
             env: &env,
             log_path: &log_path,
@@ -1201,28 +1365,15 @@ impl Supervisor {
         });
         let mut handle = match started {
             Ok(h) => h,
-            // The installed runtime can't run here any more (Windows: its
-            // disk won't attach); the backend has removed it, so install the
-            // usual set and boot that.
-            Err(e)
-                if e.code == ARTIFACT_UNUSABLE
-                    && self.backend.preferred_role().is_none()
-                    && !self.disk_fallback_active =>
-            {
-                self.log(&format!(
-                    "start: {}; installing the runtime again",
-                    e.detail
-                ));
-                self.cfg.installed_runtime = None;
-                self.save_cfg();
-                self.disk_fallback_active = true;
-                self.check_manifest(true);
-                self.disk_fallback_active = false;
-                return;
+            Err(e) if e.code == ARTIFACT_UNUSABLE => return Launch::Unusable(e.detail),
+            Err(e) => {
+                return Launch::Failed {
+                    stage: FailedStage::VmBoot,
+                    code: e.code,
+                    detail: e.detail,
+                }
             }
-            Err(e) => return self.fail(FailedStage::VmBoot, e.code, &e.detail),
         };
-        let deadline = self.backend.boot_timeout();
         let result = {
             let probe = &self.hooks.probe;
             let quit = &self.cancel;
@@ -1232,35 +1383,53 @@ impl Supervisor {
                 &|| probe(ports.app),
                 &mut || handle.try_wait().ok().flatten(),
                 &cancelled,
-                deadline,
+                timeout,
             )
         };
         match result {
             Ok(took) => {
                 self.log(&format!("runtime ready in {} ms", took.as_millis()));
-                self.finish_attempt(took);
-                (self.hooks.open_app)(ports.app, &session);
-                self.handle = Some(handle);
-                self.ports = Some(ports);
-                self.session = Some(session);
-                self.disk_warned = false;
-                self.last_disk_check = Instant::now();
-                self.idle.restart(Instant::now());
-                self.set(ShellState::Ready);
+                Launch::Ready(Running {
+                    handle,
+                    ports,
+                    session,
+                    took,
+                })
             }
-            Err(ReadyError::Exited(status)) => self.fail(
-                FailedStage::VmBoot,
-                "runtime_exited",
-                &format!("{status:?}"),
-            ),
+            Err(ReadyError::Exited(status)) => Launch::Failed {
+                stage: FailedStage::VmBoot,
+                code: "runtime_exited",
+                detail: format!("{status:?}"),
+            },
             Err(ReadyError::Timeout) => {
-                let _ = handle.stop(STOP_GRACE);
-                self.fail(FailedStage::HealthTimeout, "readyz_timeout", "");
+                if let Err(e) = handle.stop(STOP_GRACE) {
+                    self.log(&format!("stopping the runtime failed: {e}"));
+                    self.handle = Some(handle);
+                }
+                Launch::Failed {
+                    stage: FailedStage::HealthTimeout,
+                    code: "readyz_timeout",
+                    detail: String::new(),
+                }
             }
             Err(ReadyError::Cancelled) => {
                 let _ = handle.stop(STOP_GRACE);
+                Launch::Cancelled
             }
         }
+    }
+
+    fn enter_app(&mut self, r: Running) {
+        self.finish_attempt(r.took);
+        (self.hooks.open_app)(r.ports.app, &r.session);
+        self.handle = Some(r.handle);
+        self.ports = Some(r.ports);
+        self.session = Some(r.session);
+        self.disk_warned = false;
+        self.last_disk_check = Instant::now();
+        self.idle.restart(Instant::now());
+        self.set(ShellState::Ready);
+        self.tell_journal();
     }
 
     /// While Ready: notice a runtime that died, and guard the host's disk.
@@ -1291,7 +1460,10 @@ impl Supervisor {
                 Err(e) => self.log(&format!("capping runtime.log failed: {e}")),
             }
         }
-        if self.watch_idle() {
+        self.watch_engine();
+        // Stopping the runtime (Windows: its whole distro) would cut the
+        // background work off, so the idle stop waits for it.
+        if !self.worker_running() && self.watch_idle() {
             return;
         }
         if self.last_disk_check.elapsed() < self.disk_check_every {
@@ -1381,6 +1553,7 @@ impl Supervisor {
     /// handle is still held: the process may still be running, so deletion
     /// must wait for a later stop that succeeds.
     fn stop_runtime(&mut self) -> Result<(), BackendError> {
+        self.end_worker(false);
         let Some(mut handle) = self.handle.take() else {
             return Ok(());
         };
@@ -1436,7 +1609,7 @@ mod tests {
     use std::sync::mpsc::channel;
     use std::sync::Mutex;
 
-    const V: &str = "2.3.0-r1";
+    pub(super) const V: &str = "2.3.0-r1";
 
     struct FakeSource {
         manifest: Manifest,
@@ -1493,43 +1666,45 @@ mod tests {
         }
     }
 
-    struct Rig {
-        tx: Sender<Command>,
-        states: Arc<Mutex<Vec<ShellState>>>,
-        opened: Arc<Mutex<Vec<(u16, String)>>>,
-        calls: Arc<Mutex<Calls>>,
-        die: Arc<Mutex<Option<ExitStatus>>>,
-        free_disk: Arc<Mutex<u64>>,
-        prereq: Arc<Mutex<PrereqStatus>>,
-        warned: Arc<Mutex<Vec<u64>>>,
-        download_error: Arc<Mutex<Option<String>>>,
-        verify_error: Arc<Mutex<Option<String>>>,
-        download_hangs: Arc<AtomicBool>,
-        download_count: Arc<Mutex<u32>>,
-        install_error: Arc<Mutex<Option<&'static str>>>,
-        manifest_down: Arc<AtomicBool>,
-        ready: Arc<AtomicBool>,
+    pub(super) struct Rig {
+        pub(super) tx: Sender<Command>,
+        pub(super) states: Arc<Mutex<Vec<ShellState>>>,
+        pub(super) opened: Arc<Mutex<Vec<(u16, String)>>>,
+        pub(super) calls: Arc<Mutex<Calls>>,
+        pub(super) die: Arc<Mutex<Option<ExitStatus>>>,
+        pub(super) free_disk: Arc<Mutex<u64>>,
+        pub(super) prereq: Arc<Mutex<PrereqStatus>>,
+        pub(super) warned: Arc<Mutex<Vec<u64>>>,
+        pub(super) download_error: Arc<Mutex<Option<String>>>,
+        pub(super) verify_error: Arc<Mutex<Option<String>>>,
+        pub(super) download_hangs: Arc<AtomicBool>,
+        pub(super) download_count: Arc<Mutex<u32>>,
+        pub(super) install_error: Arc<Mutex<Option<&'static str>>>,
+        pub(super) manifest_down: Arc<AtomicBool>,
+        pub(super) ready: Arc<AtomicBool>,
         /// What every activity check answers.
-        activity_after: Arc<Mutex<Result<bool, String>>>,
-        checks: Arc<Mutex<u32>>,
-        left: Arc<Mutex<u32>>,
+        pub(super) activity_after: Arc<Mutex<Result<bool, String>>>,
+        pub(super) checks: Arc<Mutex<u32>>,
+        pub(super) left: Arc<Mutex<u32>>,
         /// Once the window has left the app, every check answers busy.
-        busy_once_left: Arc<AtomicBool>,
+        pub(super) busy_once_left: Arc<AtomicBool>,
         /// What the focus_now hook answers on every tick.
-        window_focus: Arc<Mutex<Option<bool>>>,
-        events: Arc<Mutex<Vec<TelemetryEvent>>>,
-        stop_fails: Arc<Mutex<bool>>,
-        downloads: PathBuf,
-        cfg_path: PathBuf,
-        cancel: Arc<AtomicBool>,
+        pub(super) window_focus: Arc<Mutex<Option<bool>>>,
+        pub(super) events: Arc<Mutex<Vec<TelemetryEvent>>>,
+        pub(super) stop_fails: Arc<Mutex<bool>>,
+        pub(super) downloads: PathBuf,
+        pub(super) cfg_path: PathBuf,
+        pub(super) cancel: Arc<AtomicBool>,
         /// Every line the supervisor sent to the shell log.
-        shell_log: Arc<Mutex<Vec<String>>>,
-        reset_cancel: Arc<AtomicBool>,
-        reset_started: Arc<AtomicBool>,
-        dir: tempfile::TempDir,
+        pub(super) shell_log: Arc<Mutex<Vec<String>>>,
+        pub(super) reset_cancel: Arc<AtomicBool>,
+        pub(super) reset_started: Arc<AtomicBool>,
+        /// What the window was told about engine updates.
+        pub(super) engine: Arc<Mutex<Vec<EngineStatus>>>,
+        pub(super) dir: tempfile::TempDir,
     }
 
-    fn rig(
+    pub(super) fn rig(
         edit_backend: impl FnOnce(&mut FakeBackend),
         edit_cfg: impl FnOnce(&mut ShellConfig),
         manifest_ok: bool,
@@ -1546,11 +1721,29 @@ mod tests {
         rig_with_disk(edit_backend, edit_cfg, manifest_ok, focused, true)
     }
 
-    /// `with_disk = false` builds the manifest as an older runtime has it,
-    /// with only the platform's required artifacts.
     fn rig_with_disk(
         edit_backend: impl FnOnce(&mut FakeBackend),
         edit_cfg: impl FnOnce(&mut ShellConfig),
+        manifest_ok: bool,
+        focused: bool,
+        with_disk: bool,
+    ) -> Rig {
+        rig_with_parts(
+            edit_backend,
+            edit_cfg,
+            |_| {},
+            manifest_ok,
+            focused,
+            with_disk,
+        )
+    }
+
+    /// `with_disk = false` builds the manifest as an older runtime has it,
+    /// with only the platform's required artifacts.
+    pub(super) fn rig_with_parts(
+        edit_backend: impl FnOnce(&mut FakeBackend),
+        edit_cfg: impl FnOnce(&mut ShellConfig),
+        edit_parts: impl FnOnce(&mut Parts),
         manifest_ok: bool,
         focused: bool,
         with_disk: bool,
@@ -1562,8 +1755,8 @@ mod tests {
         edit_backend(&mut backend);
         let mut cfg = ShellConfig::fresh();
         edit_cfg(&mut cfg);
-        if cfg.installed_runtime.is_some() {
-            backend.installed.lock().unwrap().push(V.to_string());
+        if let Some(v) = &cfg.installed_runtime {
+            backend.installed.lock().unwrap().push(v.clone());
         }
         let mut manifest =
             manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
@@ -1610,6 +1803,7 @@ mod tests {
             busy_once_left.clone(),
         );
         let install_error = backend.install_error.clone();
+        let engine = Arc::new(Mutex::new(Vec::new()));
         let rig = Rig {
             tx,
             states,
@@ -1639,12 +1833,13 @@ mod tests {
             shell_log,
             reset_cancel: reset_cancel.clone(),
             reset_started: reset_started.clone(),
+            engine: engine.clone(),
             dir,
         };
         let mut n = 0u16;
-        let sup = Supervisor::new(Parts {
-            backend: Box::new(backend),
-            source: Box::new(FakeSource {
+        let mut parts = Parts {
+            backend: Arc::new(backend),
+            source: Arc::new(FakeSource {
                 manifest,
                 manifest_down,
                 download_error,
@@ -1655,6 +1850,9 @@ mod tests {
             layout,
             cfg,
             target_version: V.to_string(),
+            oldest_runtime: None,
+            engine_retry_every: Duration::from_secs(3600),
+            switch_boot_timeout: Duration::from_millis(500),
             hooks: Hooks {
                 emit: Box::new(move |st| s.lock().unwrap().push(st.clone())),
                 open_app: Box::new(move |port, t| o.lock().unwrap().push((port, t.to_string()))),
@@ -1671,6 +1869,7 @@ mod tests {
                 leave_app: Box::new(move || *lf.lock().unwrap() += 1),
                 focus_now: Box::new(move || *wf.lock().unwrap()),
                 telemetry: Box::new(move |event| ev.lock().unwrap().push(event)),
+                engine: Box::new(move |s| engine.lock().unwrap().push(s.clone())),
             },
             rx,
             cancel,
@@ -1687,12 +1886,14 @@ mod tests {
                 n = n.wrapping_add(1);
                 n
             }),
-        });
+        };
+        edit_parts(&mut parts);
+        let sup = Supervisor::new(parts);
         std::thread::spawn(move || sup.run());
         rig
     }
 
-    fn wait_for(r: &Rig, what: &str, pred: impl Fn(&ShellState) -> bool) -> ShellState {
+    pub(super) fn wait_for(r: &Rig, what: &str, pred: impl Fn(&ShellState) -> bool) -> ShellState {
         let deadline = Instant::now() + Duration::from_secs(10);
         loop {
             if let Some(s) = r.states.lock().unwrap().iter().rev().find(|s| pred(s)) {
@@ -1708,7 +1909,7 @@ mod tests {
     }
 
     /// Quits the way the app does. Returns how long the supervisor took.
-    fn quit(r: &Rig) -> Duration {
+    pub(super) fn quit(r: &Rig) -> Duration {
         let started = Instant::now();
         assert!(
             request_quit(&r.tx, &r.cancel, Duration::from_secs(10)),
@@ -3436,6 +3637,7 @@ mod tests {
             version: V.into(),
             pubkeys: vec![],
             allow_http,
+            oldest: None,
         })
     }
 

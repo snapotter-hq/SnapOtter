@@ -348,6 +348,63 @@ if [ "$MODE" = fake ]; then
   RV=0.0.9-r1
 fi
 
+if [ "$MODE" = fake ]; then
+  echo "--- an engine update: the data copy, its restore, and removing the old runtime"
+  dsh() { docker exec "$C" sh -c "$1"; }
+  data() { docker exec "$C" /opt/launcher/data.sh "$1" >"$WORK/data.log" 2>&1; echo $?; }
+  dsh 'cd /data && rm -rf postgres redis ai && mkdir -p postgres/base redis ai/venv/lib ai/models files &&
+    echo old >postgres/base/1 && ln -s base/1 postgres/link && chown -R 999:999 postgres && chmod 700 postgres &&
+    echo old >redis/a.aof && echo old >ai/installed.json && echo old >ai/venv/lib/x.py &&
+    ln -s /usr/bin/python3 ai/venv/python && echo m >ai/models/m.bin && echo u >files/upload.png'
+  migrate='cd /data && echo new >postgres/base/1 && echo new >postgres/base/2 && echo new >redis/a.aof &&
+    rm -rf ai/installed.json ai/venv && echo new >ai/pending-reinstall.json && mkdir -p ai/venv/lib && echo new >ai/venv/lib/y.py &&
+    echo later >files/upload2.png'
+  # shellcheck disable=SC2016
+  state='cd /data && for f in postgres/base/1 postgres/base/2 redis/a.aof ai/installed.json ai/pending-reinstall.json \
+    ai/venv/lib/x.py ai/venv/lib/y.py ai/models/m.bin files/upload.png .engine-backup .engine-backup.partial; do
+    if [ -f "$f" ]; then cat "$f"; elif [ -e "$f" ]; then echo dir; else echo -; fi; done | tr "\n" " "'
+  OLD_STATE='old - old old - old - m u - - '
+  check "data.sh says how much a copy takes" 1 "$(docker exec "$C" /opt/launcher/data.sh size | grep -cE '^backup_kb=[1-9][0-9]*$')"
+  check "data.sh backup exits 0" 0 "$(data backup)"
+  check "the AI environment is linked, not copied" 2 "$(dsh 'stat -c %h /data/ai/venv/lib/x.py')"
+  check "the database is copied, not linked" 1 "$(dsh 'stat -c %h /data/postgres/base/1')"
+  dsh "$migrate"
+  check "data.sh restore exits 0" 0 "$(data restore)"
+  check "a restore puts back what the newer runtime changed" "$OLD_STATE" "$(dsh "$state")"
+  check "the database keeps its owner and mode" "999:999 700" "$(dsh 'stat -c "%u:%g %a" /data/postgres')"
+  check "links stay links" base/1 "$(dsh 'readlink /data/postgres/link')"
+  check "files saved since stay" later "$(dsh 'cat /data/files/upload2.png')"
+  check "a restore with nothing to restore changes nothing" "0 $OLD_STATE" "$(data restore) $(dsh "$state")"
+  # Cut short halfway: the database is back, Redis was deleted and not yet put
+  # back, the rest is untouched.
+  data backup >/dev/null
+  dsh "$migrate"
+  dsh 'cd /data && rm -rf postgres redis && mv .engine-backup/postgres postgres'
+  check "a restore cut short is finished by the next" "0 $OLD_STATE" "$(data restore) $(dsh "$state")"
+  dsh 'mkdir /data/.engine-backup.partial && echo junk >/data/.engine-backup.partial/postgres'
+  check "half a copy is never restored" "0 old" "$(data restore) $(dsh 'cat /data/postgres/base/1')"
+  data backup >/dev/null
+  check "data.sh discard exits 0" 0 "$(data discard)"
+  check "a discarded copy is gone" "$OLD_STATE" "$(dsh "$state")"
+  check "an unknown word is refused" 64 "$(data x)"
+
+  docker exec -i "$C" sh -c "cat >/tmp/next.tar && mkdir /tmp/next && tar -xpf /tmp/next.tar -C /tmp/next && echo 0.0.9-r4 >/tmp/next/etc/snapotter/runtime-version" \
+    <"$HERE/fake-runtime/dist/fake-runtime.tar"
+  boot "$WORK/boot-old.log"
+  wait_ready 20
+  check "the old runtime answers readyz" 0 "$?"
+  check "the next runtime unpacks while the old one runs" 0 \
+    "$(dsh 'tar -C /tmp/next -cf - . | /opt/launcher/extract.sh 0.0.9-r4 >/dev/null 2>&1; echo $?')"
+  check "the data of a running runtime is never copied" 75 "$(data backup)"
+  check "or replaced" 75 "$(data restore)"
+  check "the running runtime is never removed" 75 "$(docker exec "$C" /opt/launcher/remove.sh "$RV" >/dev/null 2>&1; echo $?)"
+  check "another one is" 0 "$(docker exec "$C" /opt/launcher/remove.sh 0.0.9-r4 >/dev/null 2>&1; echo $?)"
+  check "and only that one" "installed=$RV" "$(docker exec "$C" /opt/launcher/status.sh | grep '^installed=')"
+  check "the old runtime still answers" ok "$(http /api/v1/readyz | head -c 2)"
+  exec 7>&-
+  wait_gone 25
+fi
+
 echo "--- remove"
 docker exec "$C" /opt/launcher/remove.sh "$RV"
 check "remove exits 0" 0 "$?"

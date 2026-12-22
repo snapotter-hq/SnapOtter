@@ -48,8 +48,12 @@ fn main() {
     let base = read_json(HOSTING)
         .map(|v| hosting_base(&v))
         .unwrap_or_default();
-    let version = read_json(TARGET)
-        .unwrap_or_else(|| panic!("{TARGET} is missing"))
+    let target = read_json(TARGET).unwrap_or_else(|| panic!("{TARGET} is missing"));
+    let oldest = target.get("oldest_compatible_runtime").map(|v| {
+        v.as_str()
+            .unwrap_or_else(|| panic!("{TARGET}: oldest_compatible_runtime must be a string"))
+    });
+    let version = target
         .get("runtime_version")
         .and_then(Value::as_str)
         .unwrap_or_else(|| panic!("{TARGET} needs a runtime_version string"))
@@ -78,8 +82,8 @@ fn main() {
     fs::write(
         out,
         format!(
-            "pub const RELEASE_BASE: &str = {:?};\npub const RELEASE_VERSION: &str = {:?};\npub const RELEASE_KEYS: &[&str] = &{:?};\npub const RELEASE_UPDATE_ENDPOINT: &str = {:?};\n",
-            baked.base, baked.version, baked.keys, baked.update_endpoint
+            "pub const RELEASE_BASE: &str = {:?};\npub const RELEASE_VERSION: &str = {:?};\npub const RELEASE_KEYS: &[&str] = &{:?};\npub const RELEASE_UPDATE_ENDPOINT: &str = {:?};\npub const OLDEST_RUNTIME: Option<&str> = {:?};\n",
+            baked.base, baked.version, baked.keys, baked.update_endpoint, oldest
         ),
     )
     .unwrap();

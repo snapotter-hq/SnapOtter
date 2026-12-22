@@ -1,5 +1,6 @@
 //! A scripted backend for the supervisor's tests.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -67,6 +68,12 @@ pub struct FakeBackend {
     pub remove_data_hangs: Arc<AtomicBool>,
     /// Stop attempts fail while true, like a runtime that won't exit.
     pub stop_fails: Arc<Mutex<bool>>,
+    /// How a given version starts, in place of `start`.
+    pub start_of: Arc<Mutex<HashMap<String, StartBehavior>>>,
+    pub backup_size: u64,
+    pub backup_error: Arc<Mutex<Option<&'static str>>>,
+    pub backup_hangs: bool,
+    pub restore_fails: Arc<AtomicBool>,
 }
 
 impl FakeBackend {
@@ -94,7 +101,26 @@ impl FakeBackend {
             remove_data_fails: false,
             remove_data_hangs: Arc::new(AtomicBool::new(false)),
             stop_fails: Arc::new(Mutex::new(false)),
+            start_of: Arc::default(),
+            backup_size: 0,
+            backup_error: Arc::default(),
+            backup_hangs: false,
+            restore_fails: Arc::default(),
         }
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// The user's data: every runtime that starts appends its version, the
+    /// way a new one migrates the database.
+    pub fn data(root: &Path) -> PathBuf {
+        root.join("data").join("db")
+    }
+
+    pub fn backup(root: &Path) -> PathBuf {
+        root.join("data-backup")
     }
 
     fn note(&self, line: String) {
@@ -255,6 +281,42 @@ impl Backend for FakeBackend {
         self.from_preferred.lock().unwrap().retain(|v| v != version);
         Ok(())
     }
+    fn backup_bytes(&self) -> Result<u64, BackendError> {
+        Ok(self.backup_size)
+    }
+    fn backup_data(&self, cancelled: &dyn Fn() -> bool) -> Result<(), BackendError> {
+        self.note("backup".into());
+        let _ = std::fs::remove_file(Self::backup(&self.root));
+        while self.backup_hangs {
+            if cancelled() {
+                return Err(BackendError::new("cancelled", "fake"));
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        if let Some(code) = *self.backup_error.lock().unwrap() {
+            return Err(BackendError::new(code, "fake"));
+        }
+        let data = std::fs::read(Self::data(&self.root)).unwrap_or_default();
+        std::fs::write(Self::backup(&self.root), data).unwrap();
+        Ok(())
+    }
+    fn restore_data(&self) -> Result<(), BackendError> {
+        self.note("restore".into());
+        if self.restore_fails.load(Ordering::SeqCst) {
+            return Err(BackendError::new("restore_failed", "fake"));
+        }
+        let backup = Self::backup(&self.root);
+        if backup.exists() {
+            std::fs::create_dir_all(self.root.join("data")).unwrap();
+            std::fs::rename(backup, Self::data(&self.root)).unwrap();
+        }
+        Ok(())
+    }
+    fn discard_backup(&self) -> Result<(), BackendError> {
+        self.note("discard_backup".into());
+        let _ = std::fs::remove_file(Self::backup(&self.root));
+        Ok(())
+    }
     fn remove_data(&self) -> Result<(), BackendError> {
         self.note("remove_data".into());
         while self.remove_data_hangs.load(Ordering::SeqCst) {
@@ -305,7 +367,24 @@ impl Backend for FakeBackend {
             self.from_preferred.lock().unwrap().clear();
             return Err(BackendError::new(super::ARTIFACT_UNUSABLE, "fake disk"));
         }
-        let exit = match self.start {
+        {
+            use std::io::Write;
+            let data = Self::data(&self.root);
+            std::fs::create_dir_all(data.parent().unwrap()).unwrap();
+            let mut f = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(data)
+                .unwrap();
+            writeln!(f, "{}", req.runtime_version).unwrap();
+        }
+        let start = self
+            .start_of
+            .lock()
+            .unwrap()
+            .get(req.runtime_version)
+            .copied();
+        let exit = match start.unwrap_or(self.start) {
             StartBehavior::Refuses => return Err(BackendError::new("sandbox_unavailable", "fake")),
             StartBehavior::Healthy => None,
             StartBehavior::ExitsEarly(code) => Some(ExitStatus::Code(code)),

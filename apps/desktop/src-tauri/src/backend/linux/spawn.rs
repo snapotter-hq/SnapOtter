@@ -115,23 +115,22 @@ fn signalable(pid: i64) -> Option<u32> {
     u32::try_from(pid).ok().filter(|p| *p > 1)
 }
 
+/// The live bwrap `pid_file` names, matched by its start time.
+pub fn running(pid_file: &Path) -> Option<u32> {
+    let text = fs::read_to_string(pid_file).ok()?;
+    let mut it = text.split_whitespace();
+    let pid = signalable(it.next()?.parse().ok()?)?;
+    let ticks: u64 = it.next()?.parse().ok()?;
+    let comm = fs::read_to_string(format!("/proc/{pid}/comm")).ok()?;
+    (start_ticks(pid) == Some(ticks) && comm.trim() == "bwrap").then_some(pid)
+}
+
 /// Kills a bwrap a crashed shell left behind. Normally --die-with-parent got
 /// there first and this only removes the file.
 pub fn kill_stale(pid_file: &Path) {
-    if let Ok(text) = fs::read_to_string(pid_file) {
-        let mut it = text.split_whitespace();
-        let pid = it
-            .next()
-            .and_then(|p| p.parse::<i64>().ok())
-            .and_then(signalable);
-        let ticks = it.next().and_then(|t| t.parse::<u64>().ok());
-        if let (Some(pid), Some(ticks)) = (pid, ticks) {
-            let comm = fs::read_to_string(format!("/proc/{pid}/comm")).unwrap_or_default();
-            if start_ticks(pid) == Some(ticks) && comm.trim() == "bwrap" {
-                // SAFETY: kill(2) on a PID just matched by its start time.
-                unsafe { libc::kill(pid as i32, libc::SIGKILL) };
-            }
-        }
+    if let Some(pid) = running(pid_file) {
+        // SAFETY: kill(2) on a PID just matched by its start time.
+        unsafe { libc::kill(pid as i32, libc::SIGKILL) };
     }
     let _ = fs::remove_file(pid_file);
 }

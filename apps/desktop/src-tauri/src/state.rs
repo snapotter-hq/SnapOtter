@@ -78,6 +78,9 @@ pub enum ShellState {
     },
     Ready,
     Stopping,
+    /// Moving to a new engine: copying the data, starting it, or putting the
+    /// old one back (engine_update.rs).
+    Updating,
     /// Stopped because nobody was using it (idle.rs). The window coming
     /// back, or the card's button, starts it again.
     Paused,
@@ -121,6 +124,7 @@ impl ShellState {
             ShellState::DiskLow { .. } => "disk_low",
             ShellState::Ready => "ready",
             ShellState::Stopping => "stopping",
+            ShellState::Updating => "updating",
             ShellState::Paused => "paused",
             ShellState::Failed { .. } => "failed",
         }
@@ -212,6 +216,7 @@ mod tests {
             },
             ShellState::Ready,
             ShellState::Stopping,
+            ShellState::Updating,
             ShellState::Paused,
             ShellState::failed_early(FailedStage::Prereq, "x"),
         ] {

@@ -11,6 +11,10 @@ include!(concat!(env!("OUT_DIR"), "/runtime_source.rs"));
 pub struct RuntimeSource {
     pub base: String,
     pub version: String,
+    /// The oldest runtime this shell can drive: `oldest_compatible_runtime` in
+    /// runtime-target.json. Until a shell declares one, an installed runtime
+    /// of any version boots while its replacement downloads.
+    pub oldest: Option<String>,
     /// Tauri-format public keys: current and next in a release build; a
     /// fleet-test build trusts only its test key. manifest::verify_signature
     /// picks the signer by key id.
@@ -47,6 +51,7 @@ fn release_source() -> RuntimeSource {
     RuntimeSource {
         base: RELEASE_BASE.to_string(),
         version: RELEASE_VERSION.to_string(),
+        oldest: OLDEST_RUNTIME.map(str::to_string),
         pubkeys: RELEASE_KEYS.iter().map(|k| k.to_string()).collect(),
         allow_http: false,
     }

@@ -358,6 +358,13 @@ pub fn runtime_version_image(rv: &str) -> Option<&str> {
     (number(revision)? >= 1).then_some(image)
 }
 
+/// Orders runtime versions: the image version, then the revision, as numbers
+/// (r10 is newer than r9). None for anything that isn't a runtime version.
+pub fn runtime_version_key(rv: &str) -> Option<([u64; 3], u64)> {
+    let image = semver(runtime_version_image(rv)?)?;
+    Some((image, number(rv.split_once("-r")?.1)?))
+}
+
 /// Whether `rv` is a runtime version: `<MAJOR.MINOR.PATCH>-r<N>`, N >= 1,
 /// with no leading zeros and nothing else, which is also safe as a path part.
 pub fn is_runtime_version(rv: &str) -> bool {

@@ -9,6 +9,7 @@ pub mod config;
 pub mod decode;
 pub mod diagnostics;
 pub mod download;
+pub mod engine_update;
 pub mod extract;
 pub mod idle;
 pub mod keys;

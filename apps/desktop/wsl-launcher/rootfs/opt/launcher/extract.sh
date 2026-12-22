@@ -20,6 +20,8 @@ flock -n 8 || die 75 "another install is running"
 [ ! -e "$RUNTIMES/$VER.complete" ] || die 73 "runtime $VER is already installed"
 [ ! -e "$RUNTIMES/$VER.disk" ] || die 76 "runtime $VER is installed from a disk"
 PART="$RUNTIMES/.partial-$VER"
+# An update unpacks while the runtime it replaces is in use.
+renice -n 10 -p $$ >/dev/null 2>&1 || true
 # A failed or interrupted extract leaves nothing for the next one to trip on,
 # and no extract cgroup behind.
 trap 'rm -rf "$PART"; extract_cgroup_leave' EXIT

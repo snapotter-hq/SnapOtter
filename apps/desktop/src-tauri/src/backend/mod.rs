@@ -1,8 +1,10 @@
 //! The boundary between the shell core and each OS's runtime backend.
 //!
 //! Linux (bubblewrap) is Plan 3, macOS (vfkit) is Plan 4, Windows (WSL2) is
-//! Plan 5. The supervisor (supervisor.rs) is the only caller, and it calls
-//! every method from its one long-lived thread. `start` must spawn the runtime
+//! Plan 5. The supervisor (supervisor.rs) calls every method from its one
+//! long-lived thread, except that a background engine update
+//! (engine_update.rs) installs or removes runtimes and measures the disk from
+//! a second one while a runtime runs. `start` must spawn the runtime
 //! from that calling thread: Linux's `--die-with-parent` uses
 //! PR_SET_PDEATHSIG, which fires when the spawning thread exits, and the
 //! supervisor thread lives until shutdown has finished.
@@ -210,7 +212,7 @@ pub trait RuntimeHandle: Send {
     }
 }
 
-pub trait Backend: Send {
+pub trait Backend: Send + Sync {
     fn kind(&self) -> BackendKind;
     fn install_format(&self) -> Option<InstallFormat>;
     /// Which manifest artifacts this backend installs.
@@ -268,6 +270,22 @@ pub trait Backend: Send {
         progress: &mut dyn FnMut(u64, u64) -> bool,
     ) -> Result<(), BackendError>;
     fn remove_runtime(&self, version: &str) -> Result<(), BackendError>;
+    /// Bytes `backup_data` would take on the host now, as an upper bound.
+    fn backup_bytes(&self) -> Result<u64, BackendError>;
+    /// Copies everything a newer runtime changes in the data and an older one
+    /// needs back: the database, the queue, the AI environment and what is
+    /// recorded about it. Uploads, results and models stay where they are.
+    /// Only called while no runtime runs. There is one backup at a time;
+    /// whatever an earlier call left is removed first. On Ok the copy is
+    /// complete and on disk; on Err (`cancelled` included) nothing usable is
+    /// left and the data is untouched.
+    fn backup_data(&self, cancelled: &dyn Fn() -> bool) -> Result<(), BackendError>;
+    /// Puts the backup back and deletes it. Only called while no runtime
+    /// runs. A call that was cut off is finished by the next one, and with no
+    /// complete backup this does nothing.
+    fn restore_data(&self) -> Result<(), BackendError>;
+    /// Deletes the backup, if there is one. May run beside a runtime.
+    fn discard_backup(&self) -> Result<(), BackendError>;
     /// Removes every runtime and all user data this backend owns under the
     /// root, for the app's Remove SnapOtter Data action. The caller has
     /// already stopped the runtime. Shell-owned files (shell.json, shell.lock,
