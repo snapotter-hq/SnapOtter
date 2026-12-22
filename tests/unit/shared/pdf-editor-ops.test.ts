@@ -1,4 +1,5 @@
 import {
+  annotMetaSchema,
   type Bookmark,
   type EditObject,
   editDocumentSchema,
@@ -627,5 +628,15 @@ describe("cross references", () => {
       true,
     );
     expect(editDocumentSchema.safeParse(docWith(wm("text", { text: "DRAFT" }))).success).toBe(true);
+  });
+});
+
+describe("annotation meta", () => {
+  it("keeps an optional creation time and bounds its length", () => {
+    expect(annotMetaSchema.parse({}).createdAt).toBeUndefined();
+    expect(annotMetaSchema.parse({ createdAt: "2026-12-22T08:00:00.000Z" }).createdAt).toBe(
+      "2026-12-22T08:00:00.000Z",
+    );
+    expect(annotMetaSchema.safeParse({ createdAt: "x".repeat(41) }).success).toBe(false);
   });
 });

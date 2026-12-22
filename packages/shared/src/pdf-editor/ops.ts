@@ -37,6 +37,8 @@ export const annotMetaSchema = z.object({
   contents: text(10_000).default(""),
   replies: z.array(replySchema).max(200).default([]),
   status: z.enum(["none", "accepted", "rejected", "completed", "cancelled"]).default("none"),
+  /** When the annotation was made in the editor, for the comment list; the server uses the job date. */
+  createdAt: z.string().max(40).optional(),
 });
 
 const base = { id: idSchema, pageId: idSchema };
