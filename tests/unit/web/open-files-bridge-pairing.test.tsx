@@ -12,7 +12,7 @@ import { type ComponentProps, useState } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const ui = vi.hoisted(() => ({ marksDrops: true }));
+const ui = vi.hoisted(() => ({ marksDrops: true, limitMb: 0 }));
 
 vi.mock("@/lib/drop-result", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/drop-result")>();
@@ -23,7 +23,7 @@ vi.mock("@/lib/drop-result", async (importOriginal) => {
     },
   };
 });
-vi.mock("@/hooks/use-upload-limit", () => ({ useUploadLimitMb: () => 0 }));
+vi.mock("@/hooks/use-upload-limit", () => ({ useUploadLimitMb: () => ui.limitMb }));
 
 import { Dropzone } from "@/components/common/dropzone";
 import { HomeFileDropzone } from "@/components/home/home-file-dropzone";
@@ -65,15 +65,23 @@ function loadPageAs(generation: "current" | "r1") {
 }
 
 async function openFile(name: string, type: string) {
+  return openFiles({ [name]: new Response("bytes", { headers: { "content-type": type } }) });
+}
+
+async function openFiles(downloads: Record<string, Response>) {
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => new Response("bytes", { status: 200, headers: { "content-type": type } })),
+    vi.fn(async (url: string) => downloads[url.split("/").pop() ?? ""]),
   );
   const drops = vi.fn();
   document.addEventListener("drop", drops, true);
   const run = new Function(`return (${bridgeJs.trim().replace(/;$/, "")});`)();
   await act(async () => {
-    run([{ jobId: "job-1", name }], "Couldn't open the file", "open-test");
+    run(
+      Object.keys(downloads).map((name) => ({ jobId: "job-1", name })),
+      "Couldn't open the file",
+      "open-test",
+    );
     await vi.waitFor(() => expect(window.location.hash).not.toBe(""));
   });
   document.removeEventListener("drop", drops, true);
@@ -87,6 +95,7 @@ async function openFile(name: string, type: string) {
 const ACCEPTED_ONCE = { drops: 1, outcome: "#open-test-ok", error: null };
 
 beforeEach(() => {
+  ui.limitMb = 0;
   window.history.replaceState(null, "", "/");
   vi.stubGlobal("DataTransfer", FakeDataTransfer);
   // Retries run back to back, so a bridge that never settles fails at once.
@@ -121,6 +130,41 @@ describe.each(["current", "r1"] as const)("an opened file in the %s web UI", (ge
     );
     expect(await openFile("photo.png", "image/png")).toEqual(ACCEPTED_ONCE);
     expect(container.textContent?.match(/photo\.png/g)).toHaveLength(1);
+  });
+
+  it("is reported as opened when the home page turns down another file of the set", async () => {
+    loadPageAs(generation);
+    ui.limitMb = 1;
+    const { getAllByTestId, getByRole, queryAllByRole } = render(
+      <MemoryRouter>
+        <HomeFileDropzone />
+      </MemoryRouter>,
+    );
+    const outcome = await openFiles({
+      "photo.png": new Response("bytes"),
+      "huge.csv": new Response(new Uint8Array(1024 * 1024 + 1)),
+    });
+    expect(outcome).toEqual(ACCEPTED_ONCE);
+    expect(getAllByTestId("home-dropzone")).toHaveLength(1);
+    expect(queryAllByRole("button", { name: /photo\.png/ })).toHaveLength(1);
+    expect(queryAllByRole("button", { name: /huge\.csv/ })).toHaveLength(0);
+    // The page says itself which file it left out.
+    expect(getByRole("alert").textContent).toContain("huge.csv");
+  });
+
+  it("is reported as an error when the home page turns down the whole set", async () => {
+    loadPageAs(generation);
+    ui.limitMb = 1;
+    render(
+      <MemoryRouter>
+        <HomeFileDropzone />
+      </MemoryRouter>,
+    );
+    const outcome = await openFiles({
+      "huge.csv": new Response(new Uint8Array(1024 * 1024 + 1)),
+    });
+    expect(outcome).toMatchObject({ outcome: "#open-test-error", error: "Couldn't open the file" });
+    expect(outcome.drops).toBeLessThanOrEqual(5);
   });
 });
 
