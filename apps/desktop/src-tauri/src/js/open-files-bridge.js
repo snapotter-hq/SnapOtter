@@ -84,12 +84,13 @@
   // it: a tool page empties its file list once after it mounts, so a drop
   // that lands between the dropzone appearing and that reset is wiped. A
   // tool page's empty dropzone goes away while it has files; the home upload
-  // list keeps its zone and lists them by name.
+  // list keeps its zone and lists them by name. One name is enough: the page
+  // takes a set in one go, and reports a file it left out (too large) itself.
   const filesShown = (dropped) => {
     const home = document.querySelector('[data-testid="home-dropzone"]');
     if (!home && !document.querySelector("section.border-dashed")) return true;
     const elements = [...(home || document).querySelectorAll("*")];
-    return dropped.every((file) => elements.some((el) => el.textContent === file.name));
+    return dropped.some((file) => elements.some((el) => el.textContent === file.name));
   };
   const makeEvent = (type, dataTransfer) => {
     let event;
