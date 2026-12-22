@@ -166,9 +166,15 @@ test.describe("create and edit form fields", () => {
     await expect(country.locator("option").nth(1)).toHaveText("Japan");
     await country.selectOption({ label: "Japan" });
     // Signature and button fields are labelled stops for keyboard and screen reader users.
-    const stub = field(page, "signed").getByTestId("pe-form-stub");
-    await expect(stub).toHaveAttribute("tabindex", "0");
-    await expect(stub).toHaveAccessibleName(/signed/);
+    // An empty signature field is a Sign button that asks for a signature to put in it.
+    const sign = field(page, "signed").getByTestId("pe-form-sign");
+    await expect(sign).toHaveAttribute("tabindex", "0");
+    await expect(sign).toHaveAccessibleName(/signed/);
+    await sign.click();
+    const pad = page.getByTestId("signature-pad");
+    await expect(pad).toBeVisible();
+    await pad.getByRole("button", { name: "Cancel" }).click();
+    await expect(pad).toHaveCount(0);
     await expect(field(page, "visit").getByTestId("pe-form-stub")).toHaveAccessibleName(/Visit/);
 
     const out = await saveAndDownload(page);
