@@ -28,8 +28,10 @@
 //! - Nothing downloads or installs without a press of the card's button, and
 //!   if the runtime is busy the user is asked again before the restart. The
 //!   running app and its runtime aren't touched until then.
-//! - A `.deb` install can't replace itself without root, so its card links to
-//!   the download page; a dev build (no install format) installs nothing.
+//! - A `.deb` install needs root, so the system asks for the password and apt
+//!   installs the verified package (backend::linux::deb_update) before anything
+//!   stops. If that fails the card links to the download page instead. A dev
+//!   build (no install format) installs nothing.
 //! - Test builds point the updater at a local `latest.json` signed with a
 //!   throwaway key: `SNAPOTTER_TEST_UPDATE_ENDPOINT` and
 //!   `SNAPOTTER_TEST_UPDATE_PUBKEY` in a `fleet-test` build (debug or release
