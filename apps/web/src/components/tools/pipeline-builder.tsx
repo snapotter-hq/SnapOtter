@@ -70,12 +70,12 @@ function StepHeaderIdentity({
   showSummary: boolean;
   warning?: StepWarning | null;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const tool = TOOLS.find((item) => item.id === step.toolId);
   if (!tool) return null;
 
   const Icon = (ICON_MAP[tool.icon] as React.ComponentType<{ className?: string }>) ?? Workflow;
-  const summary = showSummary ? getSettingsSummary(step.toolId, step.settings) : null;
+  const summary = showSummary ? getSettingsSummary(step.toolId, step.settings, t, locale) : null;
 
   return (
     <>

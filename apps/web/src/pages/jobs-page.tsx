@@ -149,7 +149,7 @@ export function JobsPage() {
             disabled={page <= 1 || loading}
             className="flex items-center gap-1 rounded-md px-3 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
             {t.jobsHistory.previous}
           </button>
           <span className="text-xs text-muted-foreground" data-testid="jobs-history-page">
@@ -164,7 +164,7 @@ export function JobsPage() {
             className="flex items-center gap-1 rounded-md px-3 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
           >
             {t.jobsHistory.next}
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4 rtl:rotate-180" />
           </button>
         </nav>
       </div>

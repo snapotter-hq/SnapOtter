@@ -93,7 +93,9 @@ function OverviewGrid() {
             <div className="flex justify-between items-center mb-2.5">
               <div className="flex items-center gap-2">
                 <span className="bg-yellow-500 text-yellow-950 text-[10px] px-2 py-0.5 rounded font-bold">
-                  GROUP {group.groupId}
+                  {format(t.toolSettings["find-duplicates-results"].groupBadge, {
+                    id: group.groupId,
+                  })}
                 </span>
                 <span className="text-xs font-medium text-foreground">
                   {format(t.toolSettings["find-duplicates-results"].percentSimilar, {
@@ -128,7 +130,7 @@ function OverviewGrid() {
                     )}
                     {file.isBest && (
                       <span className="absolute top-1 left-1 bg-green-500 text-green-950 text-[9px] px-1.5 py-0.5 rounded font-bold">
-                        BEST
+                        {t.toolSettings["find-duplicates-results"].bestBadge}
                       </span>
                     )}
                   </div>
@@ -181,7 +183,7 @@ function DetailComparison() {
           onClick={() => setViewMode("overview")}
           className="flex items-center gap-1 text-xs text-primary-ink hover:text-primary-ink-strong"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
           {t.toolSettings["find-duplicates-results"].backToOverview}
         </button>
         <div className="flex items-center gap-2">
@@ -191,7 +193,7 @@ function DetailComparison() {
             disabled={selectedGroupIndex === 0}
             className="p-1 rounded border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
+            <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
           </button>
           <span className="text-xs text-foreground">
             {format(t.toolSettings["find-duplicates-results"].groupOf, {
@@ -205,7 +207,7 @@ function DetailComparison() {
             disabled={selectedGroupIndex === totalGroups - 1}
             className="p-1 rounded border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
           >
-            <ChevronRight className="h-3.5 w-3.5" />
+            <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
           </button>
         </div>
         <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
@@ -253,7 +255,7 @@ function DetailComparison() {
                 {isCurrentBest && (
                   <span className="absolute top-2 left-2 bg-green-500 text-green-950 text-[10px] px-2 py-0.5 rounded font-bold flex items-center gap-1">
                     <Crown className="h-3 w-3" />
-                    BEST
+                    {t.toolSettings["find-duplicates-results"].bestBadge}
                   </span>
                 )}
               </div>

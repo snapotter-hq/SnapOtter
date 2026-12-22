@@ -248,7 +248,7 @@ function ColorPickerPopover({
     <div
       ref={popoverRef}
       className={cn(
-        "absolute bottom-full left-0 mb-2 z-50 p-3 rounded-lg shadow-xl",
+        "absolute bottom-full start-0 mb-2 z-50 p-3 rounded-lg shadow-xl",
         "bg-card border border-border w-[220px]",
       )}
       data-testid="color-picker-popover"

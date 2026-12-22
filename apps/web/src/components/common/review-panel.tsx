@@ -886,7 +886,7 @@ export function ReviewPanel({
           to="/"
           className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
         >
-          <ArrowLeft className="h-3 w-3" />
+          <ArrowLeft className="h-3 w-3 rtl:rotate-180" />
           {t.toolPage.backToTools}
         </Link>
       </div>

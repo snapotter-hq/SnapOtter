@@ -59,7 +59,7 @@ export function PdfDrawDialog({ title, hint, children, panel, onDone, onCancel }
         </div>
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           <div className="flex min-h-0 min-w-0 flex-1 bg-muted/30">{children}</div>
-          <div className="w-full shrink-0 space-y-3 overflow-auto border-t border-border p-4 md:w-64 md:border-l md:border-t-0">
+          <div className="w-full shrink-0 space-y-3 overflow-auto border-t border-border p-4 md:w-64 md:border-s md:border-t-0">
             {panel}
           </div>
         </div>

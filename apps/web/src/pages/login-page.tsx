@@ -266,7 +266,7 @@ function LanguageSelector() {
         {current?.nativeName}
       </button>
       {open && (
-        <div className="absolute bottom-full mb-1 left-0 w-56 max-h-64 overflow-y-auto rounded-lg border border-border bg-background shadow-lg z-50">
+        <div className="absolute bottom-full mb-1 start-0 w-56 max-h-64 overflow-y-auto rounded-lg border border-border bg-background shadow-lg z-50">
           {supportedLocales.map((l) => (
             <button
               key={l.code}

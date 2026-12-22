@@ -307,7 +307,7 @@ export function FileLibraryModal({ open, onClose, onImport }: FileLibraryModalPr
         {/* Search */}
         <div className="px-4 py-2 border-b border-border shrink-0">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
               placeholder={t.files.searchPlaceholder}
@@ -420,7 +420,7 @@ export function FileLibraryModal({ open, onClose, onImport }: FileLibraryModalPr
                       className="w-full h-full object-cover"
                     />
                     {checked && (
-                      <div className="absolute top-1 right-1 w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+                      <div className="absolute top-1 end-1 w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
                         <Check className="h-3 w-3" />
                       </div>
                     )}

@@ -234,7 +234,7 @@ export function ColorControls({
           onChange={setTemperature}
           min={-100}
           max={100}
-          hint="cool / warm"
+          hint={t.toolSettings.color.temperatureHint}
         />
         <SliderControl
           label={t.toolSettings.color.tint}
@@ -243,7 +243,7 @@ export function ColorControls({
           onChange={setTint}
           min={-100}
           max={100}
-          hint="green / magenta"
+          hint={t.toolSettings.color.tintHint}
         />
         {/* Hue is periodic: the route wraps any integer into -180..180, so this
             one-period slider reaches every distinct rotation (#5766). The
@@ -298,7 +298,11 @@ export function ColorControls({
         onClick={() => setChannelsOpen(!channelsOpen)}
         className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground w-full"
       >
-        {channelsOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        {channelsOpen ? (
+          <ChevronDown className="h-3 w-3" />
+        ) : (
+          <ChevronRight className="h-3 w-3 rtl:rotate-180" />
+        )}
         {t.toolSettings.color.colorChannels}
         {hasChannelChanges && (
           <span className="ms-auto text-primary-ink text-[10px]">

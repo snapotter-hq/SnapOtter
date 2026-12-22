@@ -42,7 +42,7 @@ export function TemplatesGallery({ onUse, onStartFromScratch, sectionRef }: Temp
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
             {t.automate.startFromScratch}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </button>
         </div>
 

@@ -30,6 +30,7 @@ import {
 import { asNotesMap, parseFileNotesHeader, pickResultNotes } from "@/lib/result-notes";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
+import { batchStageText, serverStageText } from "@/lib/server-stage";
 import { MULTI_FILE_TOOLS } from "@/lib/tool-display-modes";
 import { getToolName } from "@/lib/tool-i18n";
 import { fileTooLargeMessage } from "@/lib/upload-limit";
@@ -851,9 +852,7 @@ export function useToolProcessor(toolId: string) {
                   ...prev,
                   phase: "processing",
                   percent: pct,
-                  stage: frame.currentFile
-                    ? `Processing ${frame.currentFile} (${frame.completedFiles}/${frame.totalFiles})`
-                    : `Processing ${frame.completedFiles}/${frame.totalFiles}`,
+                  stage: batchStageText(tRef.current, frame),
                 }));
                 return;
               }
@@ -1041,7 +1040,7 @@ export function useToolProcessor(toolId: string) {
                 ...prev,
                 phase: "processing",
                 percent: Math.max(prev.percent, scaled),
-                stage: data.stage,
+                stage: serverStageText(tRef.current, localeRef.current, data.stage),
               }));
             }
           } catch (err) {
@@ -1461,7 +1460,7 @@ export function useToolProcessor(toolId: string) {
                   ...prev,
                   phase: "processing",
                   percent: UPLOAD_WEIGHT,
-                  stage: "Processing...",
+                  stage: tRef.current.tools.processing.stageProcessing,
                 },
           );
         };
@@ -2471,7 +2470,7 @@ export function useToolProcessor(toolId: string) {
                   ...prev,
                   phase: "processing",
                   percent: UPLOAD_WEIGHT,
-                  stage: "Processing...",
+                  stage: tRef.current.tools.processing.stageProcessing,
                 },
           );
         };

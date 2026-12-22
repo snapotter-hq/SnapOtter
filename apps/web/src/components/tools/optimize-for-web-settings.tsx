@@ -450,7 +450,7 @@ export function OptimizeForWebSettings({ onComparisonPreview }: OptimizeForWebSe
           {showDimensions ? (
             <ChevronDown className="h-3 w-3" />
           ) : (
-            <ChevronRight className="h-3 w-3" />
+            <ChevronRight className="h-3 w-3 rtl:rotate-180" />
           )}
           <span>{t.toolSettings["optimize-for-web"].maxDimensions}</span>
         </button>

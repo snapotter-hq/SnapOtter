@@ -743,7 +743,11 @@ export function RemoveBgControls({
         onClick={() => setEffectsOpen(!effectsOpen)}
         className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground w-full pt-1"
       >
-        {effectsOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        {effectsOpen ? (
+          <ChevronDown className="h-3 w-3" />
+        ) : (
+          <ChevronRight className="h-3 w-3 rtl:rotate-180" />
+        )}
         {t.toolSettings["remove-bg"].effects}
         {(blurEnabled || shadowEnabled || edgeRefine > 0 || decontaminate) && (
           <span className="ms-auto text-primary-ink text-[10px] normal-case font-normal">

@@ -1388,7 +1388,7 @@ function AutomatePageContent({
             type="button"
             onClick={() => setMobileToolPaletteOpen(true)}
             aria-label={t.automate.addTool}
-            className="fixed bottom-24 right-4 z-20 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90 active:scale-95 transition-transform"
+            className="fixed bottom-24 end-4 z-20 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90 active:scale-95 transition-transform"
           >
             <Plus className="h-6 w-6" />
           </button>
@@ -1433,7 +1433,7 @@ function AutomatePageContent({
     <AppLayout>
       <div className="flex h-full w-full overflow-hidden">
         {/* LEFT PANE: Tool Palette */}
-        <div className="w-72 border-r border-border flex flex-col shrink-0">
+        <div className="w-72 border-e border-border flex flex-col shrink-0">
           {/* Palette header */}
           <div className="flex items-center gap-3 p-4 border-b border-border shrink-0">
             <div className="p-2 rounded-lg bg-primary text-primary-foreground">

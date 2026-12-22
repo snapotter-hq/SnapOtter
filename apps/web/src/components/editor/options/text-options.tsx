@@ -180,7 +180,7 @@ function FontDropdown({ value, onChange }: { value: string; onChange: (name: str
       {open && (
         <div
           className={cn(
-            "absolute top-full left-0 mt-1 z-50 w-56 max-h-72 overflow-y-auto",
+            "absolute top-full start-0 mt-1 z-50 w-56 max-h-72 overflow-y-auto",
             "rounded-md border border-border bg-popover shadow-md",
           )}
         >

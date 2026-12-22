@@ -34,7 +34,7 @@ function LanguageSelector() {
         {current?.nativeName}
       </button>
       {open && (
-        <div className="absolute bottom-full mb-1 right-0 w-56 max-h-72 overflow-y-auto rounded-lg border border-border bg-card shadow-lg z-50">
+        <div className="absolute bottom-full mb-1 end-0 w-56 max-h-72 overflow-y-auto rounded-lg border border-border bg-card shadow-lg z-50">
           {supportedLocales.map((l) => (
             <button
               key={l.code}
@@ -72,7 +72,7 @@ export function Footer() {
   const { resolvedTheme, toggleTheme } = useTheme();
 
   return (
-    <div className="fixed bottom-4 right-4 flex items-center gap-2 z-50">
+    <div className="fixed bottom-4 end-4 flex items-center gap-2 z-50">
       <button
         type="button"
         onClick={toggleTheme}

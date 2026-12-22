@@ -568,7 +568,7 @@ export function ImageToPdfSettings() {
             type="number"
             min={0}
             step="any"
-            placeholder="e.g. 2"
+            placeholder={format(t.common.examplePlaceholder, { value: "2" })}
             value={targetSizeValue}
             onChange={(e) => setTargetSizeValue(e.target.value)}
             className="flex-1 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground"

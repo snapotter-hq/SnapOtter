@@ -173,7 +173,9 @@ export function CompressVideoControls({ settings: initial, onChange }: CompressV
               value={targetValue}
               onChange={(e) => setTargetValue(e.target.value)}
               min={1}
-              placeholder={unit === "KB" ? "e.g. 10000" : "e.g. 10"}
+              placeholder={format(t.common.examplePlaceholder, {
+                value: unit === "KB" ? "10000" : "10",
+              })}
               className="flex-1 min-w-0 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             <select

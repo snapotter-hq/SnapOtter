@@ -274,7 +274,11 @@ export function SharpeningSettings() {
         onClick={() => setAdvancedOpen(!advancedOpen)}
         className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground w-full"
       >
-        {advancedOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        {advancedOpen ? (
+          <ChevronDown className="h-3 w-3" />
+        ) : (
+          <ChevronRight className="h-3 w-3 rtl:rotate-180" />
+        )}
         {t.toolSettings.sharpening.advancedControls}
       </button>
 
@@ -306,7 +310,7 @@ export function SharpeningSettings() {
                 min={0}
                 max={10}
                 step={0.1}
-                hint="smooth areas"
+                hint={t.toolSettings.sharpening.smoothAreasHint}
               />
               <SliderControl
                 label={t.toolSettings.sharpening.detailThreshold}
@@ -319,7 +323,7 @@ export function SharpeningSettings() {
                 min={0}
                 max={10}
                 step={0.1}
-                hint="flat vs texture"
+                hint={t.toolSettings.sharpening.flatVsTextureHint}
               />
               <SliderControl
                 label={t.toolSettings.sharpening.haloLimitLight}
@@ -373,7 +377,7 @@ export function SharpeningSettings() {
                 min={0}
                 max={255}
                 step={1}
-                hint="edge sensitivity"
+                hint={t.toolSettings.sharpening.edgeSensitivityHint}
               />
             </>
           )}
