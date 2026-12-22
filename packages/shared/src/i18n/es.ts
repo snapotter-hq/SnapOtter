@@ -8433,6 +8433,27 @@ export const es: TranslationKeys = {
         "Este texto viene del OCR. Al guardar también se pinta encima de las palabras escaneadas.",
       revert: "Restaurar el original",
     },
+    ocr: {
+      banner: "Este PDF parece escaneado. ¿Quieres que su texto sea editable?",
+      language: "Idioma del texto",
+      makeEditable: "Hacer editable",
+      dismiss: "Cerrar",
+      confirmTitle: "¿Hacer editable el texto?",
+      confirmBody:
+        "El editor lee las páginas escaneadas y les añade encima una capa de texto invisible, para que puedas seleccionar, buscar y editar sus palabras. Las imágenes de las páginas no cambian. Los documentos largos pueden tardar unos minutos. Tus cambios y el historial de deshacer se conservan.",
+      confirm: "Hacer editable",
+      running: "Leyendo las páginas escaneadas",
+      done: "El texto ya es editable.",
+      retry: "Reintentar",
+      languages: {
+        eng: "Inglés",
+        deu: "Alemán",
+        fra: "Francés",
+        spa: "Español",
+        chi_sim: "Chino (simplificado)",
+        jpn: "Japonés",
+      },
+    },
     search: {
       title: "Buscar y reemplazar",
       find: "Buscar",

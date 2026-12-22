@@ -8433,6 +8433,27 @@ export const it: TranslationKeys = {
       ocrNote: "Questo testo viene dall'OCR. Salvando si ridipingono anche le parole scansionate.",
       revert: "Ripristina l'originale",
     },
+    ocr: {
+      banner: "Questo PDF sembra scansionato. Vuoi rendere il testo modificabile?",
+      language: "Lingua del testo",
+      makeEditable: "Rendi modificabile",
+      dismiss: "Chiudi",
+      confirmTitle: "Rendere il testo modificabile?",
+      confirmBody:
+        "L'editor legge le pagine scansionate e vi sovrappone un livello di testo invisibile, così puoi selezionare, cercare e modificare le parole. Le immagini delle pagine restano invariate. I documenti lunghi possono richiedere qualche minuto. Le tue modifiche e la cronologia degli annullamenti vengono mantenute.",
+      confirm: "Rendi modificabile",
+      running: "Lettura delle pagine scansionate",
+      done: "Ora il testo è modificabile.",
+      retry: "Riprova",
+      languages: {
+        eng: "Inglese",
+        deu: "Tedesco",
+        fra: "Francese",
+        spa: "Spagnolo",
+        chi_sim: "Cinese (semplificato)",
+        jpn: "Giapponese",
+      },
+    },
     search: {
       title: "Trova e sostituisci",
       find: "Trova",

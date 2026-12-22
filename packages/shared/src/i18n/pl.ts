@@ -8465,6 +8465,27 @@ export const pl: TranslationKeys = {
       ocrNote: "Ten tekst pochodzi z OCR. Zapis zamaluje też zeskanowane słowa.",
       revert: "Przywróć oryginał",
     },
+    ocr: {
+      banner: "Ten PDF wygląda na zeskanowany. Czy chcesz, aby jego tekst był edytowalny?",
+      language: "Język tekstu",
+      makeEditable: "Zrób edytowalny",
+      dismiss: "Zamknij",
+      confirmTitle: "Udostępnić tekst do edycji?",
+      confirmBody:
+        "Edytor odczytuje zeskanowane strony i nakłada na nie niewidoczną warstwę tekstu, dzięki czemu możesz zaznaczać, wyszukiwać i edytować słowa. Obrazy stron pozostają bez zmian. Długie dokumenty mogą zająć kilka minut. Twoje zmiany i historia cofania zostaną zachowane.",
+      confirm: "Zrób edytowalny",
+      running: "Odczytywanie zeskanowanych stron",
+      done: "Tekst jest teraz edytowalny.",
+      retry: "Spróbuj ponownie",
+      languages: {
+        eng: "Angielski",
+        deu: "Niemiecki",
+        fra: "Francuski",
+        spa: "Hiszpański",
+        chi_sim: "Chiński (uproszczony)",
+        jpn: "Japoński",
+      },
+    },
     search: {
       title: "Znajdź i zamień",
       find: "Znajdź",

@@ -8476,6 +8476,27 @@ export const fr: TranslationKeys = {
       ocrNote: "Ce texte provient de l'OCR. L'enregistrement repeint aussi les mots numérisés.",
       revert: "Rétablir l'original",
     },
+    ocr: {
+      banner: "Ce PDF semble numérisé. Rendre son texte modifiable ?",
+      language: "Langue du texte",
+      makeEditable: "Rendre modifiable",
+      dismiss: "Fermer",
+      confirmTitle: "Rendre le texte modifiable ?",
+      confirmBody:
+        "L'éditeur lit les pages numérisées et ajoute par-dessus une couche de texte invisible, pour que vous puissiez sélectionner, rechercher et modifier leurs mots. Les images des pages restent inchangées. Les longs documents peuvent prendre quelques minutes. Vos modifications et l'historique d'annulation sont conservés.",
+      confirm: "Rendre modifiable",
+      running: "Lecture des pages numérisées",
+      done: "Le texte est maintenant modifiable.",
+      retry: "Réessayer",
+      languages: {
+        eng: "Anglais",
+        deu: "Allemand",
+        fra: "Français",
+        spa: "Espagnol",
+        chi_sim: "Chinois (simplifié)",
+        jpn: "Japonais",
+      },
+    },
     search: {
       title: "Rechercher et remplacer",
       find: "Rechercher",

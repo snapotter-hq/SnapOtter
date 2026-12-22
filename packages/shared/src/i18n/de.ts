@@ -8506,6 +8506,27 @@ export const de: TranslationKeys = {
         "Dieser Text stammt aus der Texterkennung. Beim Speichern werden auch die gescannten Wörter übermalt.",
       revert: "Original wiederherstellen",
     },
+    ocr: {
+      banner: "Diese PDF scheint gescannt zu sein. Möchten Sie den Text bearbeitbar machen?",
+      language: "Textsprache",
+      makeEditable: "Bearbeitbar machen",
+      dismiss: "Schließen",
+      confirmTitle: "Text bearbeitbar machen?",
+      confirmBody:
+        "Der Editor liest die gescannten Seiten und legt eine unsichtbare Textebene darüber. So können Sie die Wörter auswählen, durchsuchen und bearbeiten. Die Seitenbilder bleiben unverändert. Bei langen Dokumenten kann das einige Minuten dauern. Ihre Änderungen und der Rückgängig-Verlauf bleiben erhalten.",
+      confirm: "Bearbeitbar machen",
+      running: "Gescannte Seiten werden gelesen",
+      done: "Der Text ist jetzt bearbeitbar.",
+      retry: "Erneut versuchen",
+      languages: {
+        eng: "Englisch",
+        deu: "Deutsch",
+        fra: "Französisch",
+        spa: "Spanisch",
+        chi_sim: "Chinesisch (vereinfacht)",
+        jpn: "Japanisch",
+      },
+    },
     search: {
       title: "Suchen und ersetzen",
       find: "Suchen",

@@ -8334,6 +8334,27 @@ export const vi: TranslationKeys = {
       ocrNote: "Văn bản này có được từ OCR. Khi lưu, các chữ đã quét cũng được tô phủ.",
       revert: "Khôi phục bản gốc",
     },
+    ocr: {
+      banner: "PDF này có vẻ là bản quét. Chuyển văn bản sang dạng có thể sửa?",
+      language: "Ngôn ngữ văn bản",
+      makeEditable: "Cho phép sửa",
+      dismiss: "Đóng",
+      confirmTitle: "Cho phép sửa văn bản?",
+      confirmBody:
+        "Trình chỉnh sửa đọc các trang quét và đặt một lớp văn bản ẩn lên trên, để bạn có thể chọn, tìm kiếm và sửa các từ. Hình ảnh trang được giữ nguyên. Tài liệu dài có thể mất vài phút. Các thay đổi và lịch sử hoàn tác của bạn được giữ lại.",
+      confirm: "Cho phép sửa",
+      running: "Đang đọc các trang quét",
+      done: "Giờ đã có thể sửa văn bản.",
+      retry: "Thử lại",
+      languages: {
+        eng: "Tiếng Anh",
+        deu: "Tiếng Đức",
+        fra: "Tiếng Pháp",
+        spa: "Tiếng Tây Ban Nha",
+        chi_sim: "Tiếng Trung (Giản thể)",
+        jpn: "Tiếng Nhật",
+      },
+    },
     search: {
       title: "Tìm và thay thế",
       find: "Tìm",

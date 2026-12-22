@@ -7848,6 +7848,27 @@ export const zhTW: TranslationKeys = {
       ocrNote: "這段文字來自 OCR。儲存時也會覆蓋掃描影像中的文字。",
       revert: "還原原文",
     },
+    ocr: {
+      banner: "此 PDF 似乎是掃描檔。要讓其中的文字可編輯嗎？",
+      language: "文字語言",
+      makeEditable: "設為可編輯",
+      dismiss: "關閉",
+      confirmTitle: "讓文字可編輯？",
+      confirmBody:
+        "編輯器會辨識掃描的頁面，並在上面疊加一層看不見的文字，讓你能選取、搜尋和編輯其中的文字。頁面影像保持不變。較長的文件可能需要幾分鐘。你的變更和復原記錄都會保留。",
+      confirm: "設為可編輯",
+      running: "正在辨識掃描的頁面",
+      done: "文字現在可以編輯了。",
+      retry: "重試",
+      languages: {
+        eng: "英文",
+        deu: "德文",
+        fra: "法文",
+        spa: "西班牙文",
+        chi_sim: "簡體中文",
+        jpn: "日文",
+      },
+    },
     search: {
       title: "尋找與取代",
       find: "尋找",

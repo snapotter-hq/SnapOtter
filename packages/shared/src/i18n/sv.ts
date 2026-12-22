@@ -8382,6 +8382,27 @@ export const sv: TranslationKeys = {
       ocrNote: "Den här texten kommer från OCR. När du sparar målas även de skannade orden över.",
       revert: "Återställ originalet",
     },
+    ocr: {
+      banner: "Den här PDF-filen verkar vara skannad. Vill du göra texten redigerbar?",
+      language: "Textens språk",
+      makeEditable: "Gör redigerbar",
+      dismiss: "Stäng",
+      confirmTitle: "Göra texten redigerbar?",
+      confirmBody:
+        "Redigeraren läser de skannade sidorna och lägger ett osynligt textlager över dem, så att du kan markera, söka i och redigera orden. Sidbilderna lämnas som de är. Långa dokument kan ta några minuter. Dina ändringar och ångra-historiken behålls.",
+      confirm: "Gör redigerbar",
+      running: "Läser de skannade sidorna",
+      done: "Texten är redigerbar nu.",
+      retry: "Försök igen",
+      languages: {
+        eng: "Engelska",
+        deu: "Tyska",
+        fra: "Franska",
+        spa: "Spanska",
+        chi_sim: "Kinesiska (förenklad)",
+        jpn: "Japanska",
+      },
+    },
     search: {
       title: "Sök och ersätt",
       find: "Sök",
