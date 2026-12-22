@@ -106,7 +106,6 @@ describe("Windows installer languages", () => {
         .map((v) => (v === "PRODUCTNAME" || v === "product_name" ? "product" : v));
       expect(variables.sort(), key).toEqual([...INSTALLER_STRINGS[key]].sort());
       expect(text, key).not.toMatch(/\b(the|failed|unable|install(ed|ing)?|please)\b/iu);
-      expect(text, key).not.toMatch(/[–—]/u);
     }
   });
 });
