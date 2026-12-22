@@ -1,6 +1,7 @@
 import copy
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -578,6 +579,31 @@ def test_export_scrub_then_flatten(tmp_path):
     assert not (doc.metadata or {}).get("title")
     doc.close()
     qpdf_check(out)
+
+
+def test_header_title_token_reads_the_source_title(tmp_path):
+    base = make_base(tmp_path)
+    titled = fitz.open(base)
+    titled.set_metadata({"title": "Contract X"})
+    path = os.path.join(str(tmp_path), "titled.pdf")
+    titled.save(path)
+    titled.close()
+    out = os.path.join(str(tmp_path), "out.pdf")
+    header = {
+        "header": {"left": "{title}", "center": "", "right": ""},
+        "footer": TRIPLE,
+        "font": FONT,
+        "size": 10,
+        "color": "#000000",
+        "margin": 24,
+        "pages": "all",
+        "skipFirst": False,
+    }
+    ops = ops_doc([base_ref("p0", 0)], document={"headerFooter": header})
+    apply({"input": path, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    doc = fitz.open(out)
+    assert "Contract X" in doc[0].get_text()
+    doc.close()
 
 
 def test_empty_ops_keep_page_texts(tmp_path):
@@ -1611,6 +1637,22 @@ def test_objects_on_a_user_cropped_page_land_in_the_original_frame(tmp_path):
     pix = page.get_pixmap()
     assert pix.pixel(150, 270) == (255, 0, 0)
     assert pix.pixel(205, 325) != (255, 0, 0)
+
+
+def test_bookmark_on_a_user_cropped_page_keeps_its_u_space_y(tmp_path):
+    base = crop_redaction_pdf(tmp_path)
+    ref = {**base_ref("p", 0), "cropBox": r(50, 50, 400, 500)}
+    ops = ops_doc(
+        [ref], document={"bookmarks": [{"title": "Mark", "pageId": "p", "y": 100, "children": []}]}
+    )
+    out = os.path.join(str(tmp_path), "out.pdf")
+    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    doc = fitz.open(out)
+    xref = doc.get_toc(simple=False)[0][3]["xref"]
+    dest = doc.xref_get_key(xref, "Dest")[1]
+    y = float(re.search(r"/XYZ [\d.-]+ ([\d.-]+)", dest).group(1))
+    # Original crop top is PDF y 750; U y = 100 is 650 whatever the user crop.
+    assert y == pytest.approx(650)
 
 
 LEAK_NEEDLES = ("secretword", "confidential", "confiden-")

@@ -4,6 +4,8 @@ export interface PdfEditorHandoff {
   fileId?: string;
   /** True when the caller already confirmed replacing any unsaved editor edits. */
   replaceConfirmed?: boolean;
+  /** The entry point, for the opened event; a handoff without one counts as "direct". */
+  source?: "files" | "result" | "tool";
 }
 
 let pendingHandoff: PdfEditorHandoff | null = null;

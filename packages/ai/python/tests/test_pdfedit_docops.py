@@ -126,6 +126,18 @@ def test_toc_round_trip_nested_and_targets_follow_page_map(tmp_path):
     assert toc[0][3]["to"].y == pytest.approx(0)
 
 
+def test_bookmark_y_stays_in_u_space_after_a_user_crop(tmp_path):
+    doc = open_doc(tmp_path, 1, w=300, h=500)
+    # The orchestrator crops the page 50pt down before document ops run.
+    doc[0].set_cropbox(fitz.Rect(0, 50, 300, 500))
+    set_bookmarks(doc, [{"title": "x", "pageId": "p", "y": 100, "children": []}], {"p": 0}, {0: (0, 50)})
+    doc = reopen(doc)
+    xref = doc.get_toc(simple=False)[0][3]["xref"]
+    raw = re.search(r"/XYZ ([\d.-]+) ([\d.-]+)", doc.xref_get_key(xref, "Dest")[1])
+    # U y = 100 from the original top (PDF y 500): PDF y 400, not 350.
+    assert float(raw.group(2)) == pytest.approx(400)
+
+
 @pytest.mark.parametrize("rotation", [0, 90, 180, 270])
 def test_bookmark_lands_on_the_right_spot_for_cropped_rotated_pages(tmp_path, rotation):
     doc = open_doc(tmp_path, 1, w=300, h=500, cropbox=(20, 60, 220, 460))
@@ -185,6 +197,21 @@ def test_page_labels_prefix_and_first_number(tmp_path):
     set_page_labels(doc, [{"startPageId": "p", "style": "D", "prefix": "A-", "firstNumber": 5}], {"p": 0})
     doc = reopen(doc)
     assert [doc[i].get_label() for i in range(3)] == ["A-5", "A-6", "A-7"]
+
+
+def test_page_labels_not_starting_on_the_first_page_get_a_decimal_range(tmp_path):
+    doc = open_doc(tmp_path, 3)
+    set_page_labels(doc, [{"startPageId": "p2", "style": "r", "prefix": "", "firstNumber": 1}], {"p2": 1})
+    doc = reopen(doc)
+    assert [doc[i].get_label() for i in range(3)] == ["1", "i", "ii"]
+
+
+def test_empty_page_labels_remove_them(tmp_path):
+    doc = open_doc(tmp_path, 2)
+    set_page_labels(doc, [{"startPageId": "p", "style": "r", "prefix": "", "firstNumber": 1}], {"p": 0})
+    set_page_labels(doc, [], {"p": 0})
+    doc = reopen(doc)
+    assert doc.get_page_labels() == []
 
 
 # header / footer ------------------------------------------------------------
@@ -449,6 +476,19 @@ def test_attachments_add_replace_remove(tmp_path):
     apply_attachments(doc, {"add": [{"assetId": "a2", "name": "one.txt"}], "remove": ["two.txt", "missing.txt"]}, paths)
     assert doc.embfile_names() == ["one.txt"]
     assert doc.embfile_get("one.txt") == b"second"
+
+
+def test_removing_one_attachment_keeps_the_data_of_the_others(tmp_path):
+    doc = open_doc(tmp_path, 1)
+    for name in ("a.txt", "b.txt", "c.txt"):
+        doc.embfile_add(name, name.encode() * 2, filename=name, desc=f"desc {name}")
+    doc = reopen(doc)
+    apply_attachments(doc, {"add": [], "remove": ["b.txt"]}, {})
+    doc = reopen(doc)
+    assert sorted(doc.embfile_names()) == ["a.txt", "c.txt"]
+    assert doc.embfile_get("a.txt") == b"a.txta.txt"
+    assert doc.embfile_get("c.txt") == b"c.txtc.txt"
+    assert doc.embfile_info("c.txt")["description"] == "desc c.txt"
 
 
 def test_attachment_asset_missing(tmp_path):

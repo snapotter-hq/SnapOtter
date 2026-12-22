@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
-import { displayOrigin, unrotatedPageSize, visibleRect } from "@/lib/pdf-editor/crop";
+import { displayOrigin, fullRect, unrotatedPageSize, visibleRect } from "@/lib/pdf-editor/crop";
 import { displayRotation } from "@/lib/pdf-editor/page-geometry";
 import {
   anchorAt,
@@ -22,6 +22,7 @@ import {
   renderWindow,
   rotatedSize,
   scrollForAnchor,
+  uYToViewOffset,
   type ViewportLayout,
   type ZoomAnchor,
   zoomStep,
@@ -42,7 +43,8 @@ export interface ViewportHandle {
   zoomTo: (zoom: number, at?: { clientX: number; clientY: number }) => void;
   zoomStep: (direction: 1 | -1) => void;
   fit: (mode: FitMode) => void;
-  goToPage: (index: number) => void;
+  /** Scroll a page to the top; `y` (U-space points down the page) brings that point to the top instead. */
+  goToPage: (index: number, y?: number) => void;
 }
 
 const OVERSCAN = 1;
@@ -133,6 +135,8 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
   documentsRef.current = documents;
   const rotationsRef = useRef(rotations);
   rotationsRef.current = rotations;
+  const cropsRef = useRef(crops);
+  cropsRef.current = crops;
 
   const requestInspect = useLazyInspect(sessionId, documents);
 
@@ -166,11 +170,19 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
   );
 
   const goToPage = useCallback(
-    (index: number) => {
+    (index: number, y?: number) => {
       const el = containerRef.current;
       const box = layoutRef.current.pages[index];
       if (!el || !box) return;
-      el.scrollTop = Math.max(0, box.top - gap);
+      const ref = pagesRef.current[index];
+      const visible =
+        cropsRef.current[index] ??
+        (ref ? fullRect(unrotatedPageSize(ref, documentsRef.current)) : null);
+      const offset =
+        y !== undefined && visible
+          ? uYToViewOffset(y, layoutRef.current.scale, rotationsRef.current[index] ?? 0, visible)
+          : 0;
+      el.scrollTop = Math.max(0, box.top - gap + offset);
       setCurrentPage(index);
     },
     [gap, setCurrentPage],

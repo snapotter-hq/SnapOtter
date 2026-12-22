@@ -276,10 +276,12 @@ def draw_watermark(doc, spec, fonts, rotations, asset_paths=None, warnings=None)
     return warnings
 
 
-def set_bookmarks(doc, bookmarks, page_map):
+def set_bookmarks(doc, bookmarks, page_map, crop_shifts=None):
     """Replace the outline. `bookmarks` is the nested contract tree; `page_map`
     maps pageId to the output page index. Each bookmark's `y` is U-space (top of
-    the cropped page, y down); it defaults to the top of the page.
+    the source page's own crop box, y down); it defaults to the top of the page.
+    `crop_shifts[index]` is the (dx, dy) a user crop moved output page index's
+    frame by (from apply_crop_box), so y still lands where the editor showed it.
 
     set_toc ignores the crop box and misreads rotation, so it only builds the
     structure and each /Dest is rewritten with the exact PDF point."""
@@ -299,9 +301,11 @@ def set_bookmarks(doc, bookmarks, page_map):
     doc.set_toc(rows)
     if not rows:
         return
+    shifts = crop_shifts or {}
     for entry, (index, y) in zip(doc.get_toc(simple=False), targets, strict=True):
         page = doc[index]
-        point = fitz.Point(0, y) * ~page.transformation_matrix
+        dy = shifts.get(index, (0, 0))[1]
+        point = fitz.Point(0, y - dy) * ~page.transformation_matrix
         xref = entry[3]["xref"]
         doc.xref_set_key(xref, "Dest", f"[{page.xref} 0 R /XYZ {point.x:g} {point.y:g} 0]")
         doc.xref_set_key(xref, "A", "null")
@@ -331,27 +335,47 @@ def set_page_labels(doc, labels, page_map):
             "style": label["style"],
             "firstpagenum": int(label.get("firstNumber", 1)),
         }
+    # A label tree must cover page 0: PyMuPDF cannot read labels back otherwise
+    # (a reorder or a deleted first page can leave the first range later on).
+    if rules and 0 not in rules:
+        rules[0] = {"startpage": 0, "prefix": "", "style": "D", "firstpagenum": 1}
     doc.set_page_labels([rules[k] for k in sorted(rules)])
 
 
 def apply_attachments(doc, spec, asset_paths):
     """Remove named attachments, then add. Adding a name that exists replaces it,
     so applying the same ops twice gives the same file."""
-    existing = set(doc.embfile_names())
-    for name in spec["remove"]:
-        if name in existing:
-            doc.embfile_del(name)
-            existing.discard(name)
+    existing = list(doc.embfile_names())
+    drop = {item["name"] for item in spec["add"]} | set(spec["remove"])
+    drop &= set(existing)
+    if drop:
+        # embfile_del on any entry but the first leaves the remaining entries
+        # pointing at the wrong file data (PyMuPDF 1.27). Deleting from the front
+        # is safe, so every file is snapshotted, all are deleted, and the ones
+        # to keep are added back.
+        kept = []
+        for name in existing:
+            if name in drop:
+                continue
+            info = doc.embfile_info(name)
+            kept.append((name, doc.embfile_get(name), info))
+        while doc.embfile_names():
+            doc.embfile_del(doc.embfile_names()[0])
+        for name, data, info in kept:
+            doc.embfile_add(
+                name,
+                data,
+                filename=info.get("filename") or name,
+                ufilename=info.get("ufilename") or name,
+                desc=info.get("description") or "",
+            )
     for item in spec["add"]:
         path = asset_paths.get(item["assetId"])
         if not path or not os.path.isfile(path):
             raise InputError(f"attachment {item['name']!r} is missing", "ASSET_MISSING")
         with open(path, "rb") as f:
             data = f.read()
-        if item["name"] in existing:
-            doc.embfile_del(item["name"])
         doc.embfile_add(item["name"], data, filename=item["name"], desc=item.get("description", ""))
-        existing.add(item["name"])
 
 
 def flatten(doc):

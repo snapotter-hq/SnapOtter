@@ -35,6 +35,9 @@ export const ANALYTICS_EVENTS = {
   EDITOR_OPENED: "editor_opened",
   EDITOR_TOOL_USED: "editor_tool_used",
   EDITOR_EXPORTED: "editor_exported",
+  PDF_EDITOR_OPENED: "pdf_editor_opened",
+  PDF_EDITOR_TOOL_USED: "pdf_editor_tool_used",
+  PDF_EDITOR_SAVED: "pdf_editor_saved",
   PIPELINE_OPENED: "pipeline_opened",
   PIPELINE_STEP_ADDED: "pipeline_step_added",
   PIPELINE_SAVED: "pipeline_saved",
@@ -227,6 +230,47 @@ export interface EditorExportedProperties {
     | "server-pending"
     | "download"
     | "bug";
+}
+
+/** The PDF editor's tool ids: the fixed set a tool-used event may carry, never free text. */
+export const PDF_EDITOR_TOOL_IDS = [
+  "select",
+  "pan",
+  "editText",
+  "textBox",
+  "image",
+  "whiteout",
+  "link",
+  "crop",
+  "highlight",
+  "underline",
+  "strikeout",
+  "squiggly",
+  "note",
+  "ink",
+  "eraser",
+  "shape",
+  "stamp",
+  "measure",
+  "redact",
+  "form",
+  "signature",
+] as const;
+
+export type PdfEditorToolId = (typeof PDF_EDITOR_TOOL_IDS)[number];
+
+export interface PdfEditorOpenedProperties {
+  /** How the editor was reached: nav link, files page, a result's action, the tool card, a restored draft, or a direct URL. */
+  source: "nav" | "files" | "result" | "tool" | "draft" | "direct";
+}
+
+export interface PdfEditorToolUsedProperties {
+  pdf_editor_tool: PdfEditorToolId;
+}
+
+export interface PdfEditorSavedProperties {
+  outcome: "ok" | "failed";
+  destination: "download" | "library" | "print" | "signed";
 }
 
 export interface PipelineStepAddedProperties {

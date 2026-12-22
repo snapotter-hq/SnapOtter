@@ -1,4 +1,14 @@
-import { ArrowLeft, FilePen, PanelLeft, PanelRight, Redo2, RotateCw, Undo2, X } from "lucide-react";
+import {
+  ArrowLeft,
+  FilePen,
+  GitCompare,
+  PanelLeft,
+  PanelRight,
+  Redo2,
+  RotateCw,
+  Undo2,
+  X,
+} from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
@@ -6,6 +16,8 @@ import { formatShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { normalizeRotation } from "@/lib/pdf-editor/viewport-math";
 import { cn } from "@/lib/utils";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { useCompareUi } from "./compare-store";
+import { DocumentMenu } from "./document-menu";
 import type { ViewportHandle } from "./document-viewport";
 import { ZoomControls } from "./zoom-controls";
 
@@ -73,6 +85,7 @@ export function PdfEditorTopBar({ viewport, onClose, actions }: PdfEditorTopBarP
   const setViewRotation = usePdfEditorStore((s) => s.setViewRotation);
   const panels = usePdfEditorStore((s) => s.panels);
   const setPanels = usePdfEditorStore((s) => s.setPanels);
+  const openCompare = useCompareUi((s) => s.openCompare);
 
   return (
     <header
@@ -140,7 +153,11 @@ export function PdfEditorTopBar({ viewport, onClose, actions }: PdfEditorTopBarP
       >
         <RotateCw size={16} />
       </BarButton>
+      <BarButton testId="pe-compare-open" label={t.pdfEditor.compare.open} onClick={openCompare}>
+        <GitCompare size={16} />
+      </BarButton>
       <div className="flex-1" />
+      <DocumentMenu />
       {actions}
       <BarButton
         testId="pe-topbar-properties-toggle"

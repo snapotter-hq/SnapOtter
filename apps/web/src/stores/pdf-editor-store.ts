@@ -1,4 +1,5 @@
 import {
+  ANALYTICS_EVENTS,
   type ApplyWarning,
   type DocumentOps,
   type EditDocument,
@@ -9,9 +10,11 @@ import {
   type InspectPage,
   type MeasureScale,
   type PageRef,
+  PDF_EDITOR_TOOL_IDS,
   type Rect,
 } from "@snapotter/shared";
 import { create } from "zustand";
+import { withAnalytics } from "@/lib/lazy-analytics";
 import {
   addObjects,
   duplicatePages,
@@ -42,29 +45,8 @@ import {
 import { type InspectPages, inspectKey } from "@/lib/pdf-editor/inspect-pages";
 import { type Command, createHistory, type History } from "./pdf-editor-history";
 
-export const PDF_EDITOR_TOOLS = [
-  "select",
-  "pan",
-  "editText",
-  "textBox",
-  "image",
-  "whiteout",
-  "link",
-  "crop",
-  "highlight",
-  "underline",
-  "strikeout",
-  "squiggly",
-  "note",
-  "ink",
-  "eraser",
-  "shape",
-  "stamp",
-  "measure",
-  "redact",
-  "form",
-  "signature",
-] as const;
+// The tuple lives in shared so the analytics event type can name the same ids.
+export const PDF_EDITOR_TOOLS = PDF_EDITOR_TOOL_IDS;
 
 export type PdfEditorToolId = (typeof PDF_EDITOR_TOOLS)[number];
 export type PdfEditorLayout = "continuous" | "single" | "twoUp";
@@ -209,7 +191,11 @@ interface PdfEditorState {
   undo: () => void;
   redo: () => void;
   select: (ids: string[]) => void;
-  setTool: (tool: PdfEditorToolId) => void;
+  /**
+   * `userInitiated` marks a switch the user asked for (rail, tool sheet); only
+   * those count as tool use. Switches the editor makes itself do not.
+   */
+  setTool: (tool: PdfEditorToolId, options?: { userInitiated?: boolean }) => void;
   setToolOptions: (patch: Record<string, unknown>) => void;
   setZoom: (zoom: number) => void;
   setViewRotation: (rotation: 0 | 90 | 180 | 270) => void;
@@ -415,7 +401,14 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
           ? state
           : { selection: ids },
       ),
-    setTool: (tool) => set({ tool }),
+    setTool: (tool, options) => {
+      if (options?.userInitiated && tool !== get().tool) {
+        withAnalytics(({ track }) =>
+          track(ANALYTICS_EVENTS.PDF_EDITOR_TOOL_USED, { pdf_editor_tool: tool }),
+        );
+      }
+      set({ tool });
+    },
     setToolOptions: (patch) =>
       set((state) => ({ toolOptions: { ...state.toolOptions, ...patch } })),
     setZoom: (zoom) => set({ zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)) }),

@@ -8,6 +8,8 @@ import {
   renderWindow,
   rotatedSize,
   scrollForAnchor,
+  uYToViewOffset,
+  viewOffsetToUY,
   wheelZoomFactor,
   zoomStep,
 } from "../../../apps/web/src/lib/pdf-editor/viewport-math.js";
@@ -167,5 +169,29 @@ describe("renderWindow", () => {
 
   it("is null when nothing is visible", () => {
     expect(renderWindow([], 10, 1)).toBeNull();
+  });
+});
+
+describe("bookmark positions", () => {
+  // A crop (U-space) of a Letter page, shown at 150% (2 px per point).
+  const box = { x0: 0, y0: 100, x1: 612, y1: 600 };
+  const scale = 2;
+
+  it("reads the U-space y at the top of the view from the visible box", () => {
+    expect(viewOffsetToUY(80, scale, 0, box)).toBe(140);
+    expect(viewOffsetToUY(-20, scale, 0, box)).toBe(100);
+    expect(viewOffsetToUY(5000, scale, 0, box)).toBe(600);
+    // Upside down, the top of the view is the bottom of the page in U-space.
+    expect(viewOffsetToUY(80, scale, 180, box)).toBe(560);
+    // A quarter turn scrolls along U-space x: the bookmark keeps the page top.
+    expect(viewOffsetToUY(80, scale, 90, box)).toBe(100);
+    expect(viewOffsetToUY(80, scale, 270, box)).toBe(100);
+  });
+
+  it("turns a U-space y back into the same view offset", () => {
+    expect(uYToViewOffset(140, scale, 0, box)).toBe(80);
+    expect(uYToViewOffset(560, scale, 180, box)).toBe(80);
+    expect(uYToViewOffset(20, scale, 0, box)).toBe(0);
+    expect(uYToViewOffset(140, scale, 90, box)).toBe(0);
   });
 });

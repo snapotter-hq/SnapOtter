@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENTS } from "@snapotter/shared";
+import { ANALYTICS_EVENTS, type PdfEditorSavedProperties } from "@snapotter/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/contexts/i18n-context";
@@ -12,6 +12,7 @@ import {
   remapAssetIds,
 } from "@/lib/pdf-editor/assets";
 import { pdfEditorErrorMessage } from "@/lib/pdf-editor/error-messages";
+import { withoutDeadPageRefs } from "@/lib/pdf-editor/outline";
 import { extractDocument } from "@/lib/pdf-editor/page-ops";
 import { isSessionGone, withSessionRecovery } from "@/lib/pdf-editor/session-recovery";
 import { type DigitalSignature, withDigitalSignature } from "@/lib/pdf-editor/signing";
@@ -49,6 +50,14 @@ export type SaveOutcome =
 /** The name the server gives the output, so the saved file matches it. */
 export function editedFilename(filename: string): string {
   return `${filename.replace(/\.[^.]+$/, "")}_edited.pdf`;
+}
+
+/** One outcome per save attempt; a cancelled attempt reports nothing. */
+function trackSaved(
+  outcome: "ok" | "failed",
+  destination: PdfEditorSavedProperties["destination"],
+) {
+  withAnalytics(({ track }) => track(ANALYTICS_EVENTS.PDF_EDITOR_SAVED, { outcome, destination }));
 }
 
 /** How long the print copy's object URL outlives the print dialog opening. */
@@ -119,13 +128,18 @@ export function usePdfSave() {
       const session = store.session;
       if (!session || store.saving) return cancelled;
       const signing = options.digitalSignature !== undefined;
+      const destination: PdfEditorSavedProperties["destination"] = signing
+        ? "signed"
+        : action === "library" || action === "print"
+          ? action
+          : "download";
       const labels = tRef.current.pdfEditor.save;
       const controller = new AbortController();
       abortRef.current = controller;
       const doc = store.doc;
       const extract = options.pageIds ? extractDocument(doc, options.pageIds) : null;
       if (options.pageIds && !extract) return cancelled;
-      const picked = extract ?? doc;
+      const picked = withoutDeadPageRefs(extract ?? doc);
       const sent = options.digitalSignature
         ? withDigitalSignature(picked, options.digitalSignature)
         : picked;
@@ -154,6 +168,7 @@ export function usePdfSave() {
         // The server drops an uploaded certificate after any signing attempt.
         if (signing) forgetConsumedCertificates();
         if (isAbortError(err)) return cancelled;
+        trackSaved("failed", destination);
         // A signing save reports in its own dialog, which keeps it open to retry.
         if (signing) return { status: "failed", error: err };
         const message = isSessionGone(err)
@@ -180,6 +195,7 @@ export function usePdfSave() {
       // Only a save that reached its destination counts: a failed library
       // write leaves the work unsaved, with a retry.
       let delivered = false;
+      let aborted = false;
       try {
         if (action === "print") {
           const res = await fetch(result.downloadUrl, { signal: controller.signal });
@@ -219,10 +235,12 @@ export function usePdfSave() {
           toast.success(format(labels.saved, { filename }), { id: "pdf-editor-save" });
         }
       } catch (err) {
-        if (!isAbortError(err)) toast.error(labels.printFailed, { id: "pdf-editor-save" });
+        aborted = isAbortError(err);
+        if (!aborted) toast.error(labels.printFailed, { id: "pdf-editor-save" });
       } finally {
         setProgress(null);
       }
+      if (!aborted) trackSaved(delivered ? "ok" : "failed", destination);
       const now = usePdfEditorStore.getState();
       // The document may have changed while the save ran; only what was sent is saved.
       if (delivered && !extract && now.doc === doc) now.markSaved(lastSave);

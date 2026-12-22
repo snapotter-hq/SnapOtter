@@ -103,6 +103,10 @@ export interface RenderPageOptions {
   signal?: AbortSignal;
   devicePixelRatio?: number;
   maxPixels?: number;
+  /** Layer visibility to draw with (lib/pdf-editor/layers.ts); the file's defaults when absent. */
+  optionalContentConfigPromise?: Parameters<
+    pdfjs.PDFPageProxy["render"]
+  >[0]["optionalContentConfigPromise"];
 }
 
 /**
@@ -132,6 +136,7 @@ export async function renderPage(
     viewport,
     annotationMode: pdfjs.AnnotationMode.DISABLE,
     transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : undefined,
+    optionalContentConfigPromise: options.optionalContentConfigPromise,
   });
   const onAbort = () => task.cancel();
   signal?.addEventListener("abort", onAbort);
