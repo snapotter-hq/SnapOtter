@@ -2,7 +2,8 @@
 # Fails if a desktop bundle carries the fleet-test feature, a PE debug
 # directory, the builder's profile path, or the development server URL.
 # Takes a binary, a .deb or an AppImage. Plan 6's release workflow runs it on
-# every bundle before signing.
+# every bundle before signing. With SNAPOTTER_DESKTOP_SYMBOLS=1 an exe may name
+# snapotter-desktop.pdb, without a path, since crash reports need the link.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 f=$(realpath "${1:?usage: check-release-binary.sh <binary|.deb|.AppImage>}")

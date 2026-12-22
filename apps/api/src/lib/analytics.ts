@@ -22,6 +22,7 @@ import { db, schema } from "../db/index.js";
 import { sanitizeEventProperties } from "./analytics-allowlist.js";
 import { analyticsEnabled, bakedEnabled, onAnalyticsDisabled } from "./analytics-gate.js";
 import { deployMode } from "./deploy-mode.js";
+import { desktopSentryTags } from "./desktop-host-info.js";
 import { logger } from "./logger.js";
 
 let posthogClient: PostHog | null = null;
@@ -190,6 +191,9 @@ export async function trackEvent(
         ...sanitizeEventProperties(event, { ...properties, app_version: APP_VERSION }),
         ...(instanceId && { instance_id: instanceId }),
         deploy_mode: deployMode(),
+        // Empty outside the desktop app. There the engine is always Linux, so
+        // without these no tool failure could be told apart by computer.
+        ...desktopSentryTags(),
         $ip: POSTHOG_IP_PLACEHOLDER,
       },
     });

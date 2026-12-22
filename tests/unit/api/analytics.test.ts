@@ -340,6 +340,29 @@ describe("trackEvent", () => {
     expect(mockCapture.mock.calls[0][0].properties.deploy_mode).toBe("embedded");
   });
 
+  it("splits every event by the desktop app's computer, and only there", async () => {
+    bakedConfig.enabled = true;
+    bakedConfig.posthogApiKey = "phc_test_key";
+    await mod.initAnalytics();
+    vi.stubEnv("SNAPOTTER_HOST_OS", "win32");
+    vi.stubEnv("SNAPOTTER_INSTALL_FORMAT", "exe-nsis");
+    vi.stubEnv("SNAPOTTER_RUNTIME_BACKEND", "wsl2");
+    try {
+      await mod.trackEvent("tool_used", { tool_id: "resize" });
+      expect(mockCapture.mock.calls[0][0].properties).not.toHaveProperty("host_os");
+
+      vi.stubEnv("SNAPOTTER_DESKTOP", "1");
+      await mod.trackEvent("tool_used", { tool_id: "resize", host_os: "darwin" });
+      expect(mockCapture.mock.calls[1][0].properties).toMatchObject({
+        host_os: "win32",
+        install_format: "exe-nsis",
+        runtime_backend: "wsl2",
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("sends nothing, version included, once analytics is switched off", async () => {
     bakedConfig.enabled = true;
     bakedConfig.posthogApiKey = "phc_test_key";

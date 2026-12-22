@@ -543,6 +543,7 @@ impl Supervisor {
             return;
         }
         self.report_failure(stage, code);
+        crate::reporting::failure(stage, code, detail, &self.layout.runtime_log());
         self.log(&format!("failed {} {code}: {detail}", stage.as_str()));
         let scrubber = self.scrubber();
         let log_tail = tail_lines(&self.layout.runtime_log(), DRAWER_LINES)
@@ -1209,12 +1210,15 @@ impl Supervisor {
 
         let session = token::new_session_token();
         self.last_session = Some(session.clone());
+        let (opted_out, telemetry_killed) = crate::reporting::engine_analytics();
         let env = launch_env::build(&LaunchInputs {
             ports: &ports,
             token: &session,
             instance_id: &self.cfg.instance_id,
             analytics_off: self.cfg.analytics_unknown
-                || self.cfg.analytics_first_boot == Some(false),
+                || self.cfg.analytics_first_boot == Some(false)
+                || opted_out,
+            telemetry_killed,
             bind_loopback: self.backend.bind_loopback(),
             facts: self.backend.host_facts(),
             free_disk_bytes: self.backend.free_disk_bytes().unwrap_or(0),

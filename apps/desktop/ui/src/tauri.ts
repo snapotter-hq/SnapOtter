@@ -130,6 +130,8 @@ export const shell = {
   diagnostics: (drawer = false) => invoke<string>("copy_diagnostics", { drawer }),
   setNativeStrings: (strings: NativeStrings) => invoke<void>("set_native_strings", { strings }),
   quit: () => invoke<void>("quit_app"),
+  reportPageError: (name: string, line: number, column: number) =>
+    invoke<void>("report_page_error", { name, line, column }),
   /** Windows only (Plan 5 W11): keep WSL's memory and run without OCR and AI. */
   wslMemoryDecline: () => invoke<void>("wsl_memory_decline"),
   onState: (cb: (s: ShellState) => void): Promise<UnlistenFn> =>

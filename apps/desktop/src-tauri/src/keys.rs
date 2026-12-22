@@ -5,6 +5,8 @@
 //! (plan §1.5). Code that reads a `SNAPOTTER_TEST_*` variable exists only in
 //! `fleet-test` items.
 
+use crate::reporting::{Dsn, PostHog, Sinks};
+
 include!(concat!(env!("OUT_DIR"), "/runtime_source.rs"));
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -103,6 +105,43 @@ pub fn runtime_source() -> Result<RuntimeSource, SourceConfigError> {
     }
 }
 
+/// Where this build sends crash reports and usage data. Only a release build
+/// that was given the addresses has any (build.rs), so dev, test and dry-run
+/// builds have nowhere to send.
+pub fn report_sinks() -> Sinks {
+    #[cfg(feature = "fleet-test")]
+    {
+        fleet_sinks(&|name| std::env::var(name).ok())
+    }
+    #[cfg(not(feature = "fleet-test"))]
+    {
+        sinks(SENTRY_DSN, POSTHOG_HOST, POSTHOG_KEY, "production")
+    }
+}
+
+fn sinks(dsn: &str, host: &str, key: &str, environment: &'static str) -> Sinks {
+    Sinks {
+        sentry: Dsn::parse(dsn),
+        posthog: (!host.is_empty() && !key.is_empty()).then(|| PostHog {
+            host: host.trim_end_matches('/').to_string(),
+            key: key.to_string(),
+        }),
+        environment,
+    }
+}
+
+/// A fleet-test build reports to a stub or a test project, never production.
+#[cfg(feature = "fleet-test")]
+pub fn fleet_sinks(get: &dyn Fn(&str) -> Option<String>) -> Sinks {
+    let value = |name| get(name).unwrap_or_default().trim().to_string();
+    sinks(
+        &value("SNAPOTTER_TEST_SENTRY_DSN"),
+        &value("SNAPOTTER_TEST_POSTHOG_HOST"),
+        &value("SNAPOTTER_TEST_POSTHOG_KEY"),
+        "test",
+    )
+}
+
 /// Where Copy Diagnostics and the fleet harness can find the session.
 #[cfg(feature = "fleet-test")]
 pub fn session_file() -> Option<std::path::PathBuf> {
@@ -119,6 +158,27 @@ mod tests {
     use super::*;
     #[cfg(feature = "fleet-test")]
     use base64::{engine::general_purpose::STANDARD, Engine};
+
+    #[test]
+    fn a_test_build_has_nowhere_to_send_reports() {
+        assert_eq!((SENTRY_DSN, POSTHOG_HOST, POSTHOG_KEY), ("", "", ""));
+        let none = sinks("", "https://h", "", "production");
+        assert!(none.sentry.is_none() && none.posthog.is_none());
+        let both = sinks("https://k@h/1", "https://h/", "phc", "production");
+        assert!(both.sentry.is_some());
+        assert_eq!(both.posthog.unwrap().host, "https://h");
+    }
+
+    #[cfg(feature = "fleet-test")]
+    #[test]
+    fn a_fleet_build_reports_only_where_its_environment_says() {
+        assert!(fleet_sinks(&|_| None).sentry.is_none());
+        let s = fleet_sinks(&|name| {
+            (name == "SNAPOTTER_TEST_SENTRY_DSN").then(|| "http://k@127.0.0.1:9/1".into())
+        });
+        assert!(s.sentry.is_some());
+        assert_eq!(s.environment, "test");
+    }
 
     #[cfg(not(feature = "fleet-test"))]
     #[test]

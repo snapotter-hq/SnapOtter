@@ -86,8 +86,16 @@ if (windowsTarget && (!debug.pe || debug.error)) {
   fail(`is not a valid PE binary (${debug.error ?? "missing PE header"})`);
 }
 if (debug.pe && debug.error) fail(`has an invalid PE debug directory (${debug.error})`);
-if (debug.pe && (debug.size > 0 || debug.entries.length > 0)) {
-  const summary = debug.entries
+// link.exe writes VC_FEATURE (counts of compiler checks, no names) next to
+// every CodeView entry.
+const symbols = process.env.SNAPOTTER_DESKTOP_SYMBOLS === "1";
+const unexpected = (debug.entries ?? []).filter(
+  (entry) =>
+    !symbols ||
+    !(entry.type === 12 || (entry.type === 2 && entry.name === "snapotter-desktop.pdb")),
+);
+if (debug.pe && (unexpected.length > 0 || (debug.size > 0 && !symbols))) {
+  const summary = unexpected
     .map((entry) =>
       entry.name ? `${debugTypeName(entry.type)} (${entry.name})` : debugTypeName(entry.type),
     )

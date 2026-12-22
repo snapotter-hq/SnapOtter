@@ -4,6 +4,7 @@
 # notarization is Task O2's macos-release-sign.sh). --fleet adds Plan 3's
 # fleet-test feature for the acceptance runs; a release build refuses it.
 #   build-macos.sh [--fleet] [out dir]
+# SNAPOTTER_DESKTOP_SYMBOLS=1 also leaves the debug symbols in apps/desktop/symbols/.
 # Laying out the DMG window drives Finder over AppleScript, which needs the
 # calling terminal's Automation grant for Finder; without it the bundler fails
 # with "AppleEvent timed out (-1712)". CI=true skips the layout; macos-release-sign.sh writes it afterwards (write-dmg-layout.py).
@@ -26,6 +27,10 @@ cd "$HERE"
 # binaries exist for a fresh build (checked after bundling too).
 rm -f "$TARGET_DIR/aarch64-apple-darwin/release/vmctl" "$TARGET_DIR/aarch64-apple-darwin/release/vmctl.d"
 sh scripts/fetch-macos-sidecars.sh
+if [ "${SNAPOTTER_DESKTOP_SYMBOLS:-}" = 1 ]; then
+  # rustc writes the dSYM, then strips the binary as Cargo.toml says.
+  export CARGO_PROFILE_RELEASE_DEBUG=line-tables-only CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO=packed
+fi
 STAMP=$(mktemp)
 if [ "${RELEASE:-0}" = 1 ]; then
   [ "$FLEET" = 0 ] || { echo "a release build can't carry fleet-test" >&2; exit 1; }
@@ -77,6 +82,10 @@ for bin in vfkit gvproxy; do
   [ -s "$APP/Contents/Resources/licenses/$bin-THIRD-PARTY-NOTICES" ] || { echo "$bin's third-party notices are missing" >&2; exit 1; }
 done
 MAIN=$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")
+if [ "${SNAPOTTER_DESKTOP_SYMBOLS:-}" = 1 ]; then
+  bash scripts/symbols.sh collect "$TARGET_DIR/aarch64-apple-darwin/release/snapotter-desktop"
+  bash scripts/symbols.sh check "$MAIN"
+fi
 if [ "$FLEET" = 1 ]; then
   # /usr/bin/grep: the interactive grep here may skip binary files.
   LC_ALL=C /usr/bin/grep -aq snapotter-fleet-test-build "$MAIN" || { echo "a --fleet build lacks the fleet-test marker" >&2; exit 1; }

@@ -58,6 +58,8 @@ tar = "0.4"
 semver = "1"
 uuid = { version = "1", features = ["v4"] }
 getrandom = "0.2"
+# Loaded images and their build ids, for reports of native crashes.
+findshlibs = "0.10"
 socket2 = "0.6"
 
 [target.'cfg(unix)'.dependencies]
@@ -74,7 +76,9 @@ windows-sys = { version = "0.59", features = [
   "Win32_Networking_WinSock",
   "Win32_Security",
   "Win32_Storage_FileSystem",
+  "Win32_System_Diagnostics_Debug",
   "Win32_System_JobObjects",
+  "Win32_System_Kernel",
   "Win32_System_SystemInformation",
   "Win32_System_Threading",
   "Win32_UI_Shell",

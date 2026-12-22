@@ -60,6 +60,17 @@ impl Layout {
         self.root.join("webview-cleanup")
     }
 
+    /// The shell's copy of the analytics choice (reporting/consent.rs).
+    /// Remove SnapOtter Data keeps it, so an opt-out survives.
+    pub fn analytics_choice(&self) -> PathBuf {
+        self.root.join("analytics-choice.json")
+    }
+
+    /// Crash and error reports waiting to be sent (reporting/mod.rs).
+    pub fn reports(&self) -> PathBuf {
+        self.root.join("reports")
+    }
+
     /// Removes the shell-owned data under the root: logs, artifact
     /// downloads, queued telemetry, an unconfirmed update marker and damaged
     /// copies of `shell.json`. The
