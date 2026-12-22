@@ -79,6 +79,10 @@ describe("Linux packaging", () => {
     }
     // The package takes the mode from the repo, and pkexec runs the file.
     expect(statSync(resolve(D, "src-tauri/linux/install-update.sh")).mode & 0o111).toBe(0o111);
+    // Logging out kills the session's processes, so apt runs in a system unit.
+    expect(read("src-tauri/linux/install-update.sh")).toMatch(
+      /unit="systemd-run [^"]*--wait[^"]*"[\s\S]*\n\$unit \/bin\/sh -c 'apt-get install/,
+    );
     const translated = [...policy.matchAll(/<message xml:lang="([^"]+)">[^<]*SnapOtter/g)];
     expect(translated.map((m) => m[1].replace("_", "-")).sort()).toEqual(
       SUPPORTED_LOCALES.map((l) => l.code)

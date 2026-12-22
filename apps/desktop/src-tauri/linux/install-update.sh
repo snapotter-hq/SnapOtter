@@ -21,5 +21,11 @@ echo "$1  $deb" | sha256sum --check --status || exit 3
 [ "$(dpkg-deb -f "$deb" Package)" = snapotter ] || exit 4
 [ "$(dpkg-deb -f "$deb" Version)" = "$2" ] || exit 4
 umask 022
-apt-get install -y --no-remove -o DPkg::Lock::Timeout=120 "$deb" </dev/null || exit 5
+# Logging out kills everything started from the session, traps or not, and
+# dpkg stopped halfway leaves a broken package. A system unit outlives it.
+unit=
+[ -d /run/systemd/system ] && unit="systemd-run --quiet --wait --collect --setenv=LC_ALL=C --setenv=DEBIAN_FRONTEND=noninteractive"
+# systemd expands ${...} in a command line itself, so only plain $1 here.
+# shellcheck disable=SC2016,SC2086
+$unit /bin/sh -c 'apt-get install -y --no-remove -o DPkg::Lock::Timeout=120 "$1"; code=$?; rm -rf "$2"; exit $code' sh "$deb" "$dir" </dev/null || exit 5
 [ "$(dpkg-query -W -f '${db:Status-Status} ${Version}' snapotter)" = "installed $2" ] || exit 6

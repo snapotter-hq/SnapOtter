@@ -1,7 +1,8 @@
 //! One-click update of a `.deb` install: the verified package goes straight
-//! from this process's memory to a short root script the package
-//! installed (linux/install-update.sh), behind the system's own password prompt. It is never a file the user's
-//! other processes could change between the signature check and the install.
+//! from this process's memory to a short root script the package installed
+//! (linux/install-update.sh), behind the system's own password prompt. It is
+//! never a file the user's other processes could change between the signature
+//! check and the install.
 
 use std::ffi::OsStr;
 use std::io::{self, Write};
