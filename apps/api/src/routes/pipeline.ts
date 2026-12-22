@@ -39,6 +39,7 @@ import {
   waitForJob,
 } from "../jobs/enqueue.js";
 import {
+  batchFilePriority,
   INVALID_CLIENT_JOB_ID_ERROR,
   type Pool,
   parseClientJobIdField,
@@ -391,6 +392,8 @@ function buildPipelineFlowTree(opts: {
   clientJobId?: string;
   parentId?: string;
   totalFiles?: number;
+  /** Queue priority of every job in the tree; unset for a single-file run. */
+  priority?: number;
   analyticsDistinctId?: string;
 }): { tree: FlowJob; stepJobIds: string[] } {
   const {
@@ -406,6 +409,7 @@ function buildPipelineFlowTree(opts: {
     clientJobId,
     parentId,
     totalFiles,
+    priority,
     analyticsDistinctId,
   } = opts;
   const totalSteps = parsedSteps.length;
@@ -441,7 +445,7 @@ function buildPipelineFlowTree(opts: {
       settings: parsedSteps[0].parsedSettings,
       analyticsDistinctId,
     } satisfies ToolJobData,
-    opts: { jobId: stepJobIds[0], attempts: 1, ignoreDependencyOnFailure: true },
+    opts: { jobId: stepJobIds[0], attempts: 1, ignoreDependencyOnFailure: true, priority },
   };
 
   for (let i = 1; i < totalSteps; i++) {
@@ -464,7 +468,7 @@ function buildPipelineFlowTree(opts: {
         settings: parsedSteps[i].parsedSettings,
         analyticsDistinctId,
       } satisfies ToolJobData,
-      opts: { jobId: stepJobIds[i], attempts: 1, ignoreDependencyOnFailure: true },
+      opts: { jobId: stepJobIds[i], attempts: 1, ignoreDependencyOnFailure: true, priority },
       children: [currentNode],
     };
   }
@@ -495,7 +499,12 @@ function buildPipelineFlowTree(opts: {
     } satisfies ToolJobData,
     // In a batch, this finalize is itself a child of batch-finalize and must
     // not wedge the batch if it hard-fails.
-    opts: { jobId, attempts: 1, ...(parentId ? { ignoreDependencyOnFailure: true } : {}) },
+    opts: {
+      jobId,
+      attempts: 1,
+      priority,
+      ...(parentId ? { ignoreDependencyOnFailure: true } : {}),
+    },
     children: [currentNode],
   };
 
@@ -1899,6 +1908,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 pipelinePool: batchPipelinePool,
                 parentId,
                 totalFiles: files.length,
+                priority: batchFilePriority(flowChildIndex),
                 analyticsDistinctId: analyticsDistinctId(request),
               });
               perFileTree = built.tree;

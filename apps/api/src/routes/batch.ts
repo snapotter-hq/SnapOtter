@@ -37,6 +37,7 @@ import {
   waitForJob,
 } from "../jobs/enqueue.js";
 import {
+  batchFilePriority,
   INVALID_CLIENT_JOB_ID_ERROR,
   type Pool,
   parseClientJobIdField,
@@ -885,7 +886,12 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
               // the parent in waiting-children forever and no terminal frame
               // ever reaches a degraded client (#750). With it, the finalize
               // runs and reports the child as failed from its row.
-              opts: { jobId: childId, attempts: 1, ignoreDependencyOnFailure: true },
+              opts: {
+                jobId: childId,
+                attempts: 1,
+                ignoreDependencyOnFailure: true,
+                priority: batchFilePriority(flowChildIndex),
+              },
             });
 
             fileIndexMap.push(i);
