@@ -6,6 +6,7 @@ import { CertSignDialog } from "./cert-sign-dialog";
 import { CommentPopup } from "./comment-popup";
 import { useCommentStore } from "./comment-store";
 import { useCommentAuthorSync } from "./comment-thread";
+import { CompareView } from "./compare-view";
 import { CropPrompt } from "./crop-prompt";
 import { DocumentViewport, type ViewportHandle } from "./document-viewport";
 import { FindReplaceDialog } from "./find-replace-dialog";
@@ -171,6 +172,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <SignedSaveWarning />
         <SignedCopyOpenConfirm />
         <RedactionSaveWarning />
+        <CompareView />
       </div>
     );
   }
@@ -214,6 +216,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <SignedSaveWarning />
       <SignedCopyOpenConfirm />
       <RedactionSaveWarning />
+      <CompareView />
     </div>
   );
 }
