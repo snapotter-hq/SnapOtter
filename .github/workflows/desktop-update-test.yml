@@ -66,6 +66,9 @@ jobs:
     needs: previous
     runs-on: ubuntu-22.04
     timeout-minutes: 120
+    outputs:
+      deb: ${{ steps.deb.outputs.passed }}
+      appimage: ${{ steps.appimage.outputs.passed }}
     env:
       OLD_VERSION: ${{ needs.previous.outputs.version }}
     steps:
@@ -116,12 +119,14 @@ jobs:
           run-id: 50965221001
           github-token: ${{ github.token }}
       - name: .deb, through apt
+        id: deb
         run: |
           # shellcheck disable=SC2086 # FLAGS is a list
           xvfb-run -a dbus-run-session -- node apps/desktop/e2e/update-gate/run.mjs --format deb \
             --old "$RUNNER_TEMP/old/old.deb" --old-version "$OLD_VERSION" \
             --candidate candidate --version "$VERSION" --work "$RUNNER_TEMP/gate" --engine $FLAGS
       - name: AppImage, through the app, on the same data
+        id: appimage
         run: |
           # shellcheck disable=SC2086
           xvfb-run -a dbus-run-session -- node apps/desktop/e2e/update-gate/run.mjs --format appimage \
@@ -153,6 +158,8 @@ jobs:
     needs: previous
     runs-on: macos-26
     timeout-minutes: 75
+    outputs:
+      passed: ${{ steps.update.outputs.passed }}
     env:
       OLD_VERSION: ${{ needs.previous.outputs.version }}
     steps:
@@ -192,6 +199,7 @@ jobs:
           run-id: 50965221001
           github-token: ${{ github.token }}
       - name: Update through the app
+        id: update
         env:
           SIGNED: ${{ inputs.macos_notarized && '--signed' || '' }}
         run: |
@@ -216,6 +224,8 @@ jobs:
     needs: previous
     runs-on: windows-2022
     timeout-minutes: 90
+    outputs:
+      passed: ${{ steps.update.outputs.passed }}
     defaults:
       run:
         shell: bash
@@ -256,6 +266,7 @@ jobs:
           run-id: 50965221001
           github-token: ${{ github.token }}
       - name: Update through the app
+        id: update
         env:
           SIGNED: ${{ inputs.windows_signed && '--signed' || '' }}
         run: |
@@ -274,3 +285,26 @@ jobs:
               --candidate candidate --version "$VERSION" --work "$RUNNER_TEMP/teeth-windows" --release --cases "${s%%=*}" --sabotage "$s" || { bad=1; echo "NOT CAUGHT $s"; }
           done
           exit $bad
+
+  # A job that failed, was skipped or never got a runner leaves its checks out
+  # of the list, and that fails here by name.
+  results:
+    name: Every expected check ran and passed
+    needs: [linux, macos, windows]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: node apps/desktop/e2e/update-gate/results.mjs
+        env:
+          DEB: ${{ needs.linux.outputs.deb }}
+          APPIMAGE: ${{ needs.linux.outputs.appimage }}
+          MACOS: ${{ needs.macos.outputs.passed }}
+          WINDOWS: ${{ needs.windows.outputs.passed }}
+          STAGED: ${{ inputs.staged }}

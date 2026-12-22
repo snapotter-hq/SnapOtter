@@ -154,6 +154,8 @@ The older version is the one in the published `latest.json`, rebuilt from the co
 
 Hosted runners have no WSL2 on Windows and can't start a virtual machine on macOS, so the engine and library data there still need a manual check. The release build shares its session with nobody, so the test finds the saved file on disk and doesn't open the library page. Check that by hand too, along with the update card itself (the test presses its button through a hook), losing power during the install, and Windows 11 and older macOS versions.
 
+The run ends with a table of what passed on each system. A check that didn't run, such as one on a Mac that never got a runner, counts as failed.
+
 Pull requests that touch the desktop app run a short form in `desktop-build.yml`. It also swaps a working update in where a tampered one belongs, and fails unless the test notices.
 
 To run one format by hand, on a machine without SnapOtter:
