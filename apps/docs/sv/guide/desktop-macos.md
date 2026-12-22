@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f1030cf4668
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: 11ac74fbd9f9
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ SnapOtters skrivbordsapp kör samma verktyg som Docker-avbilden på din egen Mac
 ## Installera {#install}
 
 1. Ladda ned diskavbilden från [nedladdningssidan](https://snapotter.com/download) (direktlänk: `https://dl.snapotter.com/latest/SnapOtter.dmg`), öppna den och dra SnapOtter till Program.
-2. Öppna SnapOtter. Vid första starten laddas körmiljön ned (cirka 1 GB), signatur och kontrollsumma kontrolleras och den packas upp till cirka 4,5 GB. På våra testdatorer tog uppackningen 24 sekunder på en M2 Max och 39 sekunder på en M4 MacBook Air, efter nedladdningen. Ha cirka 11 GB ledigt diskutrymme.
+2. Öppna SnapOtter. Vid första starten laddas körmiljön ned (cirka 0,9 GB), signatur och kontrollsumma kontrolleras och den packas upp till cirka 5,1 GB. På våra testdatorer tog uppackningen 24 sekunder på en M2 Max och 39 sekunder på en M4 MacBook Air, efter nedladdningen. Ha cirka 11 GB ledigt diskutrymme.
 
 Appen söker efter nya versioner. Du kan stänga av det i SnapOtter-menyn (se [Uppdateringar](#updates)).
 

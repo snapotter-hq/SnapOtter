@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 7c9891aa3509
+i18n_source_hash: 3acdc75dc254
 i18n_provenance: machine
-i18n_output_hash: f7e8c11c4af7
+i18n_output_hash: 1546e7101e2a
 i18n_hash_version: 2
 ---
 # SnapOtter för Linux {#snapotter-for-linux}
@@ -48,7 +48,7 @@ Det finns tre sätt att installera, och det är samma app i alla tre. `.deb` och
 
 ## Första start {#first-run}
 
-Vid första starten laddas SnapOtters körmiljö ned (cirka 2,5 GB), signatur och kontrollsumma kontrolleras och den packas upp till cirka 7,5 GB. Ha cirka 15 GB ledigt utrymme. Senare starter tar några sekunder och behöver inget nätverk.
+Vid första starten laddas SnapOtters körmiljö ned (cirka 2,7 GB), signatur och kontrollsumma kontrolleras och den packas upp till cirka 8,4 GB. Ha cirka 16 GB ledigt utrymme. Senare starter tar några sekunder och behöver inget nätverk.
 
 Appen söker efter nya versioner. Du kan stänga av det i SnapOtter-menyn (se [Uppdateringar](#updates)).
 

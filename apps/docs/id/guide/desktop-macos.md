@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f1030cf4668
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: bb7f8b34afcd
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ Aplikasi desktop SnapOtter menjalankan alat yang sama dengan image Docker di Mac
 ## Instal {#install}
 
 1. Unduh disk image dari [halaman unduhan](https://snapotter.com/download) (tautan langsung: `https://dl.snapotter.com/latest/SnapOtter.dmg`), buka, lalu seret SnapOtter ke Applications.
-2. Buka SnapOtter. Peluncuran pertama mengunduh runtime (sekitar 1 GB), memeriksa tanda tangan dan checksum-nya, lalu mengekstraknya menjadi sekitar 4,5 GB. Di Mac uji kami, proses ekstraksi itu memakan 24 detik di M2 Max dan 39 detik di MacBook Air M4, setelah pengunduhan. Sediakan sekitar 11 GB ruang disk kosong.
+2. Buka SnapOtter. Peluncuran pertama mengunduh runtime (sekitar 0,9 GB), memeriksa tanda tangan dan checksum-nya, lalu mengekstraknya menjadi sekitar 5,1 GB. Di Mac uji kami, proses ekstraksi itu memakan 24 detik di M2 Max dan 39 detik di MacBook Air M4, setelah pengunduhan. Sediakan sekitar 11 GB ruang disk kosong.
 
 Aplikasi memeriksa versi baru. Anda dapat mematikannya di menu SnapOtter (lihat [Pembaruan](#updates)).
 

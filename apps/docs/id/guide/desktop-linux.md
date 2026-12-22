@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 7c9891aa3509
+i18n_source_hash: 3acdc75dc254
 i18n_provenance: machine
-i18n_output_hash: cef653499b64
+i18n_output_hash: 7aa818d371f5
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Linux {#snapotter-for-linux}
@@ -48,7 +48,7 @@ Ada tiga cara instalasi, dan ketiganya menghasilkan aplikasi yang sama. `.deb` d
 
 ## Pertama kali dijalankan {#first-run}
 
-Peluncuran pertama mengunduh runtime SnapOtter (sekitar 2,5 GB), memeriksa tanda tangan dan checksum-nya, lalu mengekstraknya menjadi sekitar 7,5 GB. Sediakan sekitar 15 GB ruang kosong. Peluncuran berikutnya hanya butuh beberapa detik dan tidak memerlukan jaringan.
+Peluncuran pertama mengunduh runtime SnapOtter (sekitar 2,7 GB), memeriksa tanda tangan dan checksum-nya, lalu mengekstraknya menjadi sekitar 8,4 GB. Sediakan sekitar 16 GB ruang kosong. Peluncuran berikutnya hanya butuh beberapa detik dan tidak memerlukan jaringan.
 
 Aplikasi memeriksa versi baru. Anda dapat mematikannya di menu SnapOtter (lihat [Pembaruan](#updates)).
 

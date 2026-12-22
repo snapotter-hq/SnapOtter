@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 9f7db9cb5497
+i18n_source_hash: 6ff747a11a98
 i18n_provenance: human
 i18n_output_hash: 3a63a8943dd4
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ Aplikacja desktopowa SnapOtter uruchamia na Twoim komputerze te same narzędzia 
 - Windows 11 albo Windows 10 w wersji 2004 (kompilacja 19041) lub nowszej, na komputerze x64. Windows na procesorach Arm nie jest jeszcze obsługiwany.
 - WSL 2. Jeśli nie jest zainstalowany, SnapOtter proponuje jego instalację (zobacz [Pierwsze uruchomienie](#first-run)).
 - Włączona sprzętowa wirtualizacja (Intel VT-x lub AMD-V). Większość komputerów ma ją już włączoną.
-- Około 15 GB wolnego miejsca na dysku na pierwszą konfigurację: 2 GB do pobrania, 7 GB po rozpakowaniu i 5 GB zapasu do pracy.
+- Około 16 GB wolnego miejsca na dysku na pierwszą konfigurację: 2,7 GB do pobrania, 8,4 GB po rozpakowaniu i 5 GB zapasu do pracy.
 - 8 GB RAM lub więcej. Rozpoznawanie tekstu (OCR) i narzędzia AI wymagają, żeby WSL miał co najmniej 4,5 GB.
 
 ## Instalacja {#install}
@@ -37,7 +37,7 @@ Porównaj wynik z wierszem dla tego pliku w `SHA256SUMS`. Plik sum kontrolnych j
 
 ## Pierwsze uruchomienie {#first-run}
 
-Przy pierwszym starcie SnapOtter sprawdza Twój komputer, a następnie pobiera swoje środowisko uruchomieniowe (około 2 GB), sprawdza jego podpis i sumę kontrolną oraz je rozpakowuje. Na naszym testowym laptopie (Intel Core i7-8550U z 16 GB RAM) całe pierwsze uruchomienie zajęło około 4 minut w szybkiej sieci lokalnej. Większość tego czasu zależy od szybkości pobierania.
+Przy pierwszym starcie SnapOtter sprawdza Twój komputer, a następnie pobiera swoje środowisko uruchomieniowe (około 2,7 GB), sprawdza jego podpis i sumę kontrolną oraz je rozpakowuje. Na naszym testowym laptopie (Intel Core i7-8550U z 16 GB RAM) całe pierwsze uruchomienie zajęło około 4 minut w szybkiej sieci lokalnej. Większość tego czasu zależy od szybkości pobierania.
 
 Aplikacja sprawdza dostępność nowych wersji. Możesz to wyłączyć w menu SnapOtter (zobacz [Aktualizacje](#updates)).
 

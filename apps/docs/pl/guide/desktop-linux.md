@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 7c9891aa3509
+i18n_source_hash: 3acdc75dc254
 i18n_provenance: machine
-i18n_output_hash: 46319648a36e
+i18n_output_hash: 4c13ec68fa99
 i18n_hash_version: 2
 ---
 # SnapOtter dla Linuksa {#snapotter-for-linux}
@@ -48,7 +48,7 @@ Są trzy sposoby instalacji i we wszystkich dostajesz tę samą aplikację. Paki
 
 ## Pierwsze uruchomienie {#first-run}
 
-Przy pierwszym starcie SnapOtter pobiera swoje środowisko uruchomieniowe (około 2,5 GB), sprawdza jego podpis i sumę kontrolną, po czym rozpakowuje je do około 7,5 GB. Przygotuj około 15 GB wolnego miejsca. Kolejne uruchomienia trwają kilka sekund i nie wymagają sieci.
+Przy pierwszym starcie SnapOtter pobiera swoje środowisko uruchomieniowe (około 2,7 GB), sprawdza jego podpis i sumę kontrolną, po czym rozpakowuje je do około 8,4 GB. Przygotuj około 16 GB wolnego miejsca. Kolejne uruchomienia trwają kilka sekund i nie wymagają sieci.
 
 Aplikacja sprawdza dostępność nowych wersji. Możesz to wyłączyć w menu SnapOtter (zobacz [Aktualizacje](#updates)).
 

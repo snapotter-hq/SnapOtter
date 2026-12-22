@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f1030cf4668
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: 87960f03d287
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ De desktop-app van SnapOtter draait dezelfde tools als de Docker-image, op uw ei
 ## Installeren {#install}
 
 1. Download de schijfkopie van de [downloadpagina](https://snapotter.com/download) (directe link: `https://dl.snapotter.com/latest/SnapOtter.dmg`), open die en sleep SnapOtter naar Programma's.
-2. Open SnapOtter. Bij de eerste start wordt de runtime gedownload (ongeveer 1 GB), worden de handtekening en het controlegetal gecontroleerd en wordt alles uitgepakt tot ongeveer 4,5 GB. Op onze test-Macs duurde dat uitpakken na de download 24 seconden op een M2 Max en 39 seconden op een M4 MacBook Air. Zorg voor ongeveer 11 GB vrije schijfruimte.
+2. Open SnapOtter. Bij de eerste start wordt de runtime gedownload (ongeveer 0,9 GB), worden de handtekening en het controlegetal gecontroleerd en wordt alles uitgepakt tot ongeveer 5,1 GB. Op onze test-Macs duurde dat uitpakken na de download 24 seconden op een M2 Max en 39 seconden op een M4 MacBook Air. Zorg voor ongeveer 11 GB vrije schijfruimte.
 
 De app controleert op nieuwe versies. Dat kunt u uitzetten in het SnapOtter-menu (zie [Updates](#updates)).
 

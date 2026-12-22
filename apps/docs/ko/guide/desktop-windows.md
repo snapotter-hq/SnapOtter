@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 9f7db9cb5497
+i18n_source_hash: 6ff747a11a98
 i18n_provenance: human
 i18n_output_hash: bb1057a5eaee
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ SnapOtter 데스크톱 앱은 Docker 이미지와 같은 도구를 Docker 없이
 - x64 PC의 Windows 11, 또는 Windows 10 버전 2004(빌드 19041) 이상. Arm 기반 Windows는 아직 지원하지 않습니다.
 - WSL 2. 설치되어 있지 않으면 SnapOtter가 설치를 제안합니다([첫 실행](#first-run) 참고).
 - 하드웨어 가상화 켜짐(Intel VT-x 또는 AMD-V). 대부분의 PC는 이미 켜져 있습니다.
-- 첫 설정을 위한 약 15 GB의 디스크 여유 공간: 2 GB 다운로드, 풀었을 때의 7 GB, 작업용 여유 5 GB.
+- 첫 설정을 위한 약 16 GB의 디스크 여유 공간: 2.7 GB 다운로드, 풀었을 때의 8.4 GB, 작업용 여유 5 GB.
 - 8 GB 이상의 RAM. 텍스트 인식(OCR)과 AI 도구를 사용하려면 WSL이 4.5 GB 이상을 가져야 합니다.
 
 ## 설치 {#install}
@@ -37,7 +37,7 @@ SnapOtter 데스크톱 앱은 Docker 이미지와 같은 도구를 Docker 없이
 
 ## 첫 실행 {#first-run}
 
-처음 실행하면 PC를 확인한 다음 SnapOtter 런타임(약 2 GB)을 내려받고, 서명과 체크섬을 확인한 뒤 풉니다. 테스트용 노트북(RAM 16 GB의 Intel Core i7-8550U)에서는 빠른 로컬 네트워크 환경에서 첫 실행 전체에 약 4분이 걸렸습니다. 대부분은 다운로드 속도에 따라 달라집니다.
+처음 실행하면 PC를 확인한 다음 SnapOtter 런타임(약 2.7 GB)을 내려받고, 서명과 체크섬을 확인한 뒤 풉니다. 테스트용 노트북(RAM 16 GB의 Intel Core i7-8550U)에서는 빠른 로컬 네트워크 환경에서 첫 실행 전체에 약 4분이 걸렸습니다. 대부분은 다운로드 속도에 따라 달라집니다.
 
 앱은 새 버전을 확인합니다. SnapOtter 메뉴에서 끌 수 있습니다([Updates](#updates) 참고).
 

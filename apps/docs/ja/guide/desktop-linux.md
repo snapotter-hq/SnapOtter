@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 7c9891aa3509
+i18n_source_hash: 3acdc75dc254
 i18n_provenance: machine
-i18n_output_hash: 18715b422f54
+i18n_output_hash: b28b1bd43766
 i18n_hash_version: 2
 ---
 # Linux 版 SnapOtter {#snapotter-for-linux}
@@ -48,7 +48,7 @@ SnapOtter のデスクトップアプリは、Docker イメージと同じツー
 
 ## 初回起動 {#first-run}
 
-初回起動では、SnapOtter のランタイム（約 2.5 GB）をダウンロードし、署名とチェックサムを確認してから、約 7.5 GB に展開します。空き容量は約 15 GB 必要です。2 回目以降の起動は数秒で済み、ネットワークも不要です。
+初回起動では、SnapOtter のランタイム（約 2.7 GB）をダウンロードし、署名とチェックサムを確認してから、約 8.4 GB に展開します。空き容量は約 16 GB 必要です。2 回目以降の起動は数秒で済み、ネットワークも不要です。
 
 アプリは新しいバージョンを確認します。SnapOtter メニューで無効にできます（[Updates](#updates) を参照）。
 

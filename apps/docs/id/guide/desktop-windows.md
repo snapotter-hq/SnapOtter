@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 9f7db9cb5497
+i18n_source_hash: 6ff747a11a98
 i18n_provenance: human
 i18n_output_hash: c42beb0e9156
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ Aplikasi desktop SnapOtter menjalankan alat yang sama dengan image Docker di PC 
 - Windows 11, atau Windows 10 versi 2004 (build 19041) atau lebih baru, pada PC x64. Windows on Arm belum didukung.
 - WSL 2. Jika belum terpasang, SnapOtter menawarkan untuk memasangnya untuk Anda (lihat [Pertama kali dijalankan](#first-run)).
 - Virtualisasi perangkat keras diaktifkan (Intel VT-x atau AMD-V). Sebagian besar PC sudah mengaktifkannya.
-- Sekitar 15 GB ruang disk kosong untuk pengaturan pertama: unduhan 2 GB, 7 GB hasil ekstraksinya, dan 5 GB ruang kerja.
+- Sekitar 16 GB ruang disk kosong untuk pengaturan pertama: unduhan 2,7 GB, 8,4 GB hasil ekstraksinya, dan 5 GB ruang kerja.
 - RAM 8 GB atau lebih. Pengenalan teks (OCR) dan alat AI membutuhkan WSL dengan minimal 4,5 GB.
 
 ## Instal {#install}
@@ -37,7 +37,7 @@ Bandingkan hasilnya dengan baris untuk file itu di `SHA256SUMS`. File checksum j
 
 ## Pertama kali dijalankan {#first-run}
 
-Peluncuran pertama memeriksa PC Anda, lalu mengunduh runtime SnapOtter (sekitar 2 GB), memeriksa tanda tangan dan checksum-nya, lalu mengekstraknya. Di laptop uji kami (Intel Core i7-8550U dengan RAM 16 GB), seluruh proses pertama kali ini memakan sekitar 4 menit pada jaringan lokal yang cepat. Kecepatan unduhan Anda menentukan sebagian besar waktunya.
+Peluncuran pertama memeriksa PC Anda, lalu mengunduh runtime SnapOtter (sekitar 2,7 GB), memeriksa tanda tangan dan checksum-nya, lalu mengekstraknya. Di laptop uji kami (Intel Core i7-8550U dengan RAM 16 GB), seluruh proses pertama kali ini memakan sekitar 4 menit pada jaringan lokal yang cepat. Kecepatan unduhan Anda menentukan sebagian besar waktunya.
 
 Aplikasi memeriksa versi baru. Anda dapat mematikannya di menu SnapOtter (lihat [Pembaruan](#updates)).
 

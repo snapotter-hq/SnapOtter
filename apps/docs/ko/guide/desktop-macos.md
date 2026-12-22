@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f1030cf4668
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: 6c74f0669208
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ SnapOtter 데스크톱 앱은 Docker 이미지와 같은 도구를 Docker 없이
 ## 설치 {#install}
 
 1. [다운로드 페이지](https://snapotter.com/download)에서 디스크 이미지를 내려받아(직접 링크: `https://dl.snapotter.com/latest/SnapOtter.dmg`) 열고, SnapOtter를 Applications로 끌어다 놓습니다.
-2. SnapOtter를 엽니다. 처음 실행하면 런타임(약 1 GB)을 내려받고, 서명과 체크섬을 확인한 뒤 약 4.5 GB로 풉니다. 테스트용 Mac에서는 내려받은 뒤 풀기에 M2 Max에서 24초, M4 MacBook Air에서 39초가 걸렸습니다. 디스크 여유 공간이 약 11 GB 필요합니다.
+2. SnapOtter를 엽니다. 처음 실행하면 런타임(약 0.9 GB)을 내려받고, 서명과 체크섬을 확인한 뒤 약 5.1 GB로 풉니다. 테스트용 Mac에서는 내려받은 뒤 풀기에 M2 Max에서 24초, M4 MacBook Air에서 39초가 걸렸습니다. 디스크 여유 공간이 약 11 GB 필요합니다.
 
 앱은 새 버전을 확인합니다. SnapOtter 메뉴에서 끌 수 있습니다([Updates](#updates) 참고).
 

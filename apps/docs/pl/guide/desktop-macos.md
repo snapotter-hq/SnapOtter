@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f1030cf4668
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: 4d9d9bbd82ca
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ Aplikacja desktopowa SnapOtter uruchamia na Twoim Macu te same narzędzia co obr
 ## Instalacja {#install}
 
 1. Pobierz obraz dysku ze [strony pobierania](https://snapotter.com/download) (bezpośredni link: `https://dl.snapotter.com/latest/SnapOtter.dmg`), otwórz go i przeciągnij SnapOtter do Programów.
-2. Otwórz SnapOtter. Przy pierwszym uruchomieniu pobiera środowisko uruchomieniowe (około 1 GB), sprawdza jego podpis i sumę kontrolną, po czym rozpakowuje je do około 4,5 GB. Na naszych testowych Macach samo rozpakowanie po pobraniu zajęło 24 sekundy na M2 Max i 39 sekund na MacBooku Air z M4. Przygotuj około 11 GB wolnego miejsca na dysku.
+2. Otwórz SnapOtter. Przy pierwszym uruchomieniu pobiera środowisko uruchomieniowe (około 0,9 GB), sprawdza jego podpis i sumę kontrolną, po czym rozpakowuje je do około 5,1 GB. Na naszych testowych Macach samo rozpakowanie po pobraniu zajęło 24 sekundy na M2 Max i 39 sekund na MacBooku Air z M4. Przygotuj około 11 GB wolnego miejsca na dysku.
 
 Aplikacja sprawdza dostępność nowych wersji. Możesz to wyłączyć w menu SnapOtter (zobacz [Aktualizacje](#updates)).
 

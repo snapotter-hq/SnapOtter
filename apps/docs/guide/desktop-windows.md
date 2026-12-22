@@ -7,7 +7,7 @@ SnapOtter's desktop app runs the same tools as the Docker image on your own PC, 
 - Windows 11, or Windows 10 version 2004 (build 19041) or later, on an x64 PC. Windows on Arm isn't supported yet.
 - WSL 2. If it isn't installed, SnapOtter offers to install it for you (see [First run](#first-run)).
 - Hardware virtualization turned on (Intel VT-x or AMD-V). Most PCs have it on already.
-- About 15 GB of free disk space for the first setup: a 2 GB download, the 7 GB it unpacks to, and 5 GB of room to work.
+- About 16 GB of free disk space for the first setup: a 2.7 GB download, the 8.4 GB it unpacks to, and 5 GB of room to work.
 - 8 GB of RAM or more. Text recognition (OCR) and the AI tools need WSL to have at least 4.5 GB.
 
 ## Install {#install}
@@ -31,7 +31,7 @@ Compare the result with the line for that file in `SHA256SUMS`. The checksum fil
 
 ## First run {#first-run}
 
-The first launch checks your PC, then downloads SnapOtter's runtime (about 2 GB), checks its signature and checksum, and unpacks it. On our test laptop (an Intel Core i7-8550U with 16 GB of RAM) the whole first run took about 4 minutes on a fast local network. Your download speed sets most of that.
+The first launch checks your PC, then downloads SnapOtter's runtime (about 2.7 GB), checks its signature and checksum, and unpacks it. On our test laptop (an Intel Core i7-8550U with 16 GB of RAM) the whole first run took about 4 minutes on a fast local network. Your download speed sets most of that.
 
 The app checks for new versions. You can turn that off in the SnapOtter menu (see [Updates](#updates)).
 

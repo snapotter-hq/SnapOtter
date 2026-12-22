@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f1030cf4668
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: bcebb877ae41
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ La aplicación de escritorio de SnapOtter ejecuta las mismas herramientas que la
 ## Instalación {#install}
 
 1. Descarga la imagen de disco desde la [página de descargas](https://snapotter.com/download) (enlace directo: `https://dl.snapotter.com/latest/SnapOtter.dmg`), ábrela y arrastra SnapOtter a Aplicaciones.
-2. Abre SnapOtter. El primer inicio descarga el entorno de ejecución (aproximadamente 1 GB), comprueba su firma y su suma de verificación, y lo descomprime hasta ocupar unos 4,5 GB. En nuestros Mac de prueba, esa descompresión tardó 24 segundos en un M2 Max y 39 segundos en un MacBook Air M4, después de la descarga. Ten unos 11 GB de espacio libre en disco.
+2. Abre SnapOtter. El primer inicio descarga el entorno de ejecución (aproximadamente 0,9 GB), comprueba su firma y su suma de verificación, y lo descomprime hasta ocupar unos 5,1 GB. En nuestros Mac de prueba, esa descompresión tardó 24 segundos en un M2 Max y 39 segundos en un MacBook Air M4, después de la descarga. Ten unos 11 GB de espacio libre en disco.
 
 La aplicación busca versiones nuevas. Puedes desactivarlo en el menú de SnapOtter (consulta [Actualizaciones](#updates)).
 

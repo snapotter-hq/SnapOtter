@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 7c9891aa3509
+i18n_source_hash: 3acdc75dc254
 i18n_provenance: machine
-i18n_output_hash: d45e5e398916
+i18n_output_hash: c112624a0e76
 i18n_hash_version: 2
 ---
 # SnapOtter Linux 版 {#snapotter-for-linux}
@@ -48,7 +48,7 @@ SnapOtter 桌面应用在你自己的电脑上运行与 Docker 镜像相同的�
 
 ## 首次运行 {#first-run}
 
-首次启动会下载 SnapOtter 的运行时（约 2.5 GB），校验其签名和校验和，并解压到约 7.5 GB。请预留约 15 GB 的可用空间。之后的启动只需几秒钟，也不需要网络。
+首次启动会下载 SnapOtter 的运行时（约 2.7 GB），校验其签名和校验和，并解压到约 8.4 GB。请预留约 16 GB 的可用空间。之后的启动只需几秒钟，也不需要网络。
 
 应用会检查新版本。你可以在 SnapOtter 菜单中关闭它（参见[更新](#updates)）。
 

@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f1030cf4668
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: bf6e6902cfb5
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ SnapOtter'ın masaüstü uygulaması, Docker imajındaki araçların aynısını
 ## Kurulum {#install}
 
 1. Disk imajını [indirme sayfasından](https://snapotter.com/download) indirin (doğrudan bağlantı: `https://dl.snapotter.com/latest/SnapOtter.dmg`), açın ve SnapOtter'ı Applications'a sürükleyin.
-2. SnapOtter'ı açın. İlk açılışta çalışma zamanı indirilir (yaklaşık 1 GB), imzası ve sağlama toplamı doğrulanır ve yaklaşık 4,5 GB olarak açılır. Test Mac'lerimizde bu açma işlemi, indirmeden sonra M2 Max'te 24 saniye, M4 MacBook Air'de 39 saniye sürdü. Yaklaşık 11 GB boş disk alanı bulundurun.
+2. SnapOtter'ı açın. İlk açılışta çalışma zamanı indirilir (yaklaşık 0,9 GB), imzası ve sağlama toplamı doğrulanır ve yaklaşık 5,1 GB olarak açılır. Test Mac'lerimizde bu açma işlemi, indirmeden sonra M2 Max'te 24 saniye, M4 MacBook Air'de 39 saniye sürdü. Yaklaşık 11 GB boş disk alanı bulundurun.
 
 Uygulama yeni sürümleri denetler. Bunu SnapOtter menüsünden kapatabilirsiniz ([Güncellemeler](#updates) bölümüne bakın).
 

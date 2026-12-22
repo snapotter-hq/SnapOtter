@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f1030cf4668
+i18n_source_hash: 62bbbc7af468
 i18n_provenance: human
 i18n_output_hash: 27e245b71192
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ SnapOtter 桌面應用程式在你自己的 Mac 上執行與 Docker 映像檔相
 ## 安裝 {#install}
 
 1. 從[下載頁面](https://snapotter.com/download)下載磁碟映像檔（直接連結：`https://dl.snapotter.com/latest/SnapOtter.dmg`），開啟它，把 SnapOtter 拖到「應用程式」中。
-2. 開啟 SnapOtter。首次啟動會下載執行階段（約 1 GB），驗證其簽章和檢查碼，並解壓縮到約 4.5 GB。在我們的測試 Mac 上，下載完成後的解壓縮在 M2 Max 上用了 24 秒，在 M4 MacBook Air 上用了 39 秒。請預留約 11 GB 的可用磁碟空間。
+2. 開啟 SnapOtter。首次啟動會下載執行階段（約 0.9 GB），驗證其簽章和檢查碼，並解壓縮到約 5.1 GB。在我們的測試 Mac 上，下載完成後的解壓縮在 M2 Max 上用了 24 秒，在 M4 MacBook Air 上用了 39 秒。請預留約 11 GB 的可用磁碟空間。
 
 應用程式會檢查新版本。你可以在 SnapOtter 選單中關閉它（參見[更新](#updates)）。
 
