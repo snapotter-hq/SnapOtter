@@ -425,7 +425,7 @@ def _first_copies(origins):
     return targets
 
 
-def _apply_document_ops(ctx, doc, ops, rotations, attachment_paths, base, page_refs):
+def _apply_document_ops(ctx, doc, ops, rotations, attachment_paths, base, page_refs, crop_shifts):
     """Base structures, then bookmarks, labels, header/footer, Bates,
     watermark, attachments, metadata. A null op keeps what the base had.
     Runs with every page at rotation 0; the caller restores them."""
@@ -435,7 +435,7 @@ def _apply_document_ops(ctx, doc, ops, rotations, attachment_paths, base, page_r
     if ops["metadata"] is None:
         carry_xmp(base, doc)
     if ops["bookmarks"] is not None:
-        set_bookmarks(doc, ops["bookmarks"], ctx.page_map)
+        set_bookmarks(doc, ops["bookmarks"], ctx.page_map, crop_shifts)
     else:
         carry_outline(base, doc, _first_copies(origins))
     if ops["pageLabels"] is not None:
@@ -553,13 +553,17 @@ def _apply(ctx, base, out, ops, xref_map, font_xref_map, attachment_paths):
     # page's own crop frame (the inspect frame the web draws in), and the
     # redaction pass must see the whole page. Document ops (header, footer,
     # watermark) then fit the visible, cropped page.
+    crop_shifts = {}
     for ref in ops["pages"]:
         if ref.get("cropBox"):
-            apply_crop_box(out[page_map[ref["id"]]], ref["cropBox"])
+            index = page_map[ref["id"]]
+            crop_shifts[index] = apply_crop_box(out[index], ref["cropBox"])
 
     _set_rotations(out, [0] * out.page_count)
     try:
-        _apply_document_ops(ctx, out, doc_ops, rotations, attachment_paths, base, ops["pages"])
+        _apply_document_ops(
+            ctx, out, doc_ops, rotations, attachment_paths, base, ops["pages"], crop_shifts
+        )
     finally:
         _set_rotations(out, rotations)
 

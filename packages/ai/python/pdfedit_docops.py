@@ -276,10 +276,12 @@ def draw_watermark(doc, spec, fonts, rotations, asset_paths=None, warnings=None)
     return warnings
 
 
-def set_bookmarks(doc, bookmarks, page_map):
+def set_bookmarks(doc, bookmarks, page_map, crop_shifts=None):
     """Replace the outline. `bookmarks` is the nested contract tree; `page_map`
     maps pageId to the output page index. Each bookmark's `y` is U-space (top of
-    the cropped page, y down); it defaults to the top of the page.
+    the source page's own crop box, y down); it defaults to the top of the page.
+    `crop_shifts[index]` is the (dx, dy) a user crop moved output page index's
+    frame by (from apply_crop_box), so y still lands where the editor showed it.
 
     set_toc ignores the crop box and misreads rotation, so it only builds the
     structure and each /Dest is rewritten with the exact PDF point."""
@@ -299,9 +301,11 @@ def set_bookmarks(doc, bookmarks, page_map):
     doc.set_toc(rows)
     if not rows:
         return
+    shifts = crop_shifts or {}
     for entry, (index, y) in zip(doc.get_toc(simple=False), targets, strict=True):
         page = doc[index]
-        point = fitz.Point(0, y) * ~page.transformation_matrix
+        dy = shifts.get(index, (0, 0))[1]
+        point = fitz.Point(0, y - dy) * ~page.transformation_matrix
         xref = entry[3]["xref"]
         doc.xref_set_key(xref, "Dest", f"[{page.xref} 0 R /XYZ {point.x:g} {point.y:g} 0]")
         doc.xref_set_key(xref, "A", "null")

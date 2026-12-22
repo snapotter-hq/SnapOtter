@@ -312,6 +312,9 @@ def apply_crop_box(page, crop):
     top-left (page.cropbox is reported in that frame), so the conversion is a
     translation. Doing it at rotation 0 keeps it independent of /Rotate. The
     result is clamped to the MediaBox, which set_cropbox requires.
+
+    Returns (dx, dy): how far the new crop frame's origin sits from U-space's,
+    for later steps that still take U-space positions (bookmarks).
     """
     fitz = load_fitz()
     rotation = page.rotation
@@ -328,6 +331,7 @@ def apply_crop_box(page, crop):
         if clamped.is_empty:
             raise InputError("crop box is outside the page", "INVALID_SETTINGS")
         page.set_cropbox(clamped)
+        return (clamped.x0 - origin.x, clamped.y0 - origin.y)
     finally:
         page.set_rotation(rotation)
 

@@ -38,21 +38,25 @@ import {
   samePath,
   withoutPlaceholders,
 } from "@/lib/pdf-editor/outline";
+import { CSS_UNITS, viewOffsetToUY } from "@/lib/pdf-editor/viewport-math";
 import { cn } from "@/lib/utils";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { useDocumentUi } from "../document-ui-store";
 import type { LeftPanelTabProps } from "../left-panel-tabs";
 
-/** The visible top of the current page in U-space points, or 0 when it cannot be told. */
+/** The U-space y at the top of the view on the current page, or 0 when it cannot be told. */
 function viewPositionOnPage(pageIndex: number): number {
   const viewport = document.querySelector<HTMLElement>('[data-testid="pe-viewport"]');
   const pageEl = viewport?.querySelector<HTMLElement>(`[data-page-index="${pageIndex}"]`);
   if (!viewport || !pageEl) return 0;
   const state = usePdfEditorStore.getState();
   const ref = state.doc.pages[pageIndex];
-  if (!ref || (ref.rotate + state.viewRotation) % 360 !== 0) return 0;
+  // The displayed (cropped) box of the page in U-space, set by its PageView.
+  const visible = ref ? state.pageBounds.get(ref.id) : undefined;
+  if (!ref || !visible) return 0;
   const offset = viewport.getBoundingClientRect().top - pageEl.getBoundingClientRect().top;
-  return offset > 0 ? Math.round(offset / state.zoom) : 0;
+  const rotation = ref.rotate + state.viewRotation;
+  return Math.round(viewOffsetToUY(offset, state.zoom * CSS_UNITS, rotation, visible));
 }
 
 interface BarButtonProps {

@@ -1,6 +1,8 @@
 // Pure layout and zoom math for the PDF editor viewport. No DOM: the viewport
 // component measures, these functions decide.
 
+import type { Rect } from "@snapotter/shared";
+
 /** CSS pixels per PDF point at 100%: a Letter page shows 8.5 inches wide, as in pdf.js. */
 export const CSS_UNITS = 96 / 72;
 
@@ -41,6 +43,27 @@ export interface LayoutOptions {
 
 export function normalizeRotation(rotation: number): 0 | 90 | 180 | 270 {
   return ((((Math.round(rotation / 90) * 90) % 360) + 360) % 360) as 0 | 90 | 180 | 270;
+}
+
+/**
+ * The U-space y at `offset` CSS px below the displayed top edge of a page
+ * whose visible box (its crop, or the whole page) is `box`. Only upright and
+ * upside-down pages scroll along U-space y; a quarter turn scrolls along x,
+ * which a bookmark cannot hold, so it keeps the page top.
+ */
+export function viewOffsetToUY(offset: number, scale: number, rotation: number, box: Rect): number {
+  const down = Math.min(Math.max(0, offset / scale), box.y1 - box.y0);
+  const r = normalizeRotation(rotation);
+  if (r === 0) return box.y0 + down;
+  if (r === 180) return box.y1 - down;
+  return box.y0;
+}
+
+/** The inverse of viewOffsetToUY: CSS px below the displayed top edge for a U-space y. */
+export function uYToViewOffset(y: number, scale: number, rotation: number, box: Rect): number {
+  const r = normalizeRotation(rotation);
+  const down = r === 0 ? y - box.y0 : r === 180 ? box.y1 - y : 0;
+  return Math.min(Math.max(0, down), box.y1 - box.y0) * scale;
 }
 
 export function rotatedSize(width: number, height: number, rotation: number): PageSize {

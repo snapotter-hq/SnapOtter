@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
-import { displayOrigin, unrotatedPageSize, visibleRect } from "@/lib/pdf-editor/crop";
+import { displayOrigin, fullRect, unrotatedPageSize, visibleRect } from "@/lib/pdf-editor/crop";
 import { displayRotation } from "@/lib/pdf-editor/page-geometry";
 import {
   anchorAt,
@@ -22,6 +22,7 @@ import {
   renderWindow,
   rotatedSize,
   scrollForAnchor,
+  uYToViewOffset,
   type ViewportLayout,
   type ZoomAnchor,
   zoomStep,
@@ -132,6 +133,8 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
   documentsRef.current = documents;
   const rotationsRef = useRef(rotations);
   rotationsRef.current = rotations;
+  const cropsRef = useRef(crops);
+  cropsRef.current = crops;
 
   const basePageCount = documents.get("base")?.pages.length ?? 0;
   const requestInspect = useLazyInspect(sessionId, basePageCount);
@@ -170,10 +173,14 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
       const el = containerRef.current;
       const box = layoutRef.current.pages[index];
       if (!el || !box) return;
-      // A point down the page is only a straight offset on an upright page.
-      const upright = rotationsRef.current[index] === 0;
+      const ref = pagesRef.current[index];
+      const visible =
+        cropsRef.current[index] ??
+        (ref ? fullRect(unrotatedPageSize(ref, documentsRef.current)) : null);
       const offset =
-        y !== undefined && upright && y > 0 ? Math.min(y * zoomRef.current, box.height) : 0;
+        y !== undefined && visible
+          ? uYToViewOffset(y, layoutRef.current.scale, rotationsRef.current[index] ?? 0, visible)
+          : 0;
       el.scrollTop = Math.max(0, box.top - gap + offset);
       setCurrentPage(index);
     },

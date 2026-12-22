@@ -126,6 +126,18 @@ def test_toc_round_trip_nested_and_targets_follow_page_map(tmp_path):
     assert toc[0][3]["to"].y == pytest.approx(0)
 
 
+def test_bookmark_y_stays_in_u_space_after_a_user_crop(tmp_path):
+    doc = open_doc(tmp_path, 1, w=300, h=500)
+    # The orchestrator crops the page 50pt down before document ops run.
+    doc[0].set_cropbox(fitz.Rect(0, 50, 300, 500))
+    set_bookmarks(doc, [{"title": "x", "pageId": "p", "y": 100, "children": []}], {"p": 0}, {0: (0, 50)})
+    doc = reopen(doc)
+    xref = doc.get_toc(simple=False)[0][3]["xref"]
+    raw = re.search(r"/XYZ ([\d.-]+) ([\d.-]+)", doc.xref_get_key(xref, "Dest")[1])
+    # U y = 100 from the original top (PDF y 500): PDF y 400, not 350.
+    assert float(raw.group(2)) == pytest.approx(400)
+
+
 @pytest.mark.parametrize("rotation", [0, 90, 180, 270])
 def test_bookmark_lands_on_the_right_spot_for_cropped_rotated_pages(tmp_path, rotation):
     doc = open_doc(tmp_path, 1, w=300, h=500, cropbox=(20, 60, 220, 460))
