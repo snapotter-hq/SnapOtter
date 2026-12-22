@@ -421,11 +421,24 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # Nothing is uploaded unless an older build can update to these very files,
+  # and refuses broken ones. Every job in it must succeed; none may skip.
+  update-gate:
+    name: Update test
+    needs: [prepare, windows, macos, assemble]
+    uses: ./.github/workflows/desktop-update-test.yml
+    with:
+      version: ${{ inputs.version }}
+      release_build: ${{ needs.prepare.outputs.release_build == 'true' }}
+      windows_signed: ${{ needs.windows.outputs.signed == 'true' }}
+      macos_notarized: ${{ needs.macos.outputs.notarized == 'true' }}
+      staged: false
+
   # The only job that holds the minisign release key or the R2 token.
   # tests/unit/infra/release-publish-gate.test.ts pins its gate.
   publish:
     name: Sign and upload to R2 (owner approval)
-    needs: [prepare, windows, macos, assemble]
+    needs: [prepare, windows, macos, assemble, update-gate]
     if: inputs.upload != 'none'
     environment: publish-images
     runs-on: ubuntu-24.04
