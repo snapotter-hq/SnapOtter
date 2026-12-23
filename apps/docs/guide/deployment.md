@@ -261,6 +261,14 @@ cat ~/snapotter.creds
 
 The same value sits in `DEFAULT_PASSWORD` in `/opt/snapotter_data/.env`. That variable only seeds the account on first run, so if you've since changed the password in the app, the file no longer matches it.
 
+## Appdonia {#appdonia}
+
+[![Deploy on Appdonia](https://appdonia.com/images/badges/deploy-on-appdonia.svg)](https://appdonia.com/self-host/snapotter)
+
+[Appdonia](https://appdonia.com/self-host/snapotter) installs SnapOtter on your own server with the same three containers as the Compose stack above (SnapOtter, PostgreSQL 17, Redis 8). The template is maintained by Appdonia, not in this repository.
+
+It doesn't use the `admin` / `admin` defaults. Each install generates a random admin password and random PostgreSQL and Redis passwords, and the app gets an HTTPS address. The admin username and password are shown in the install's settings on Appdonia; the password only seeds the account on first run, so change it later in SnapOtter itself.
+
 ## Managed PostgreSQL with the in-container Redis {#managed-postgres-embedded-redis}
 
 Some platforms cannot host the embedded PostgreSQL: its data directory needs a local POSIX filesystem, and an SMB or NFS volume fails or corrupts it. Azure Container Apps is one. On those, run the single container with `DATABASE_URL` pointing at a managed PostgreSQL and leave `REDIS_URL` unset. The container starts only Redis and the app, skips `initdb`, and never writes `/data/postgres`, while the volume still holds files, logs, and the AI venv. A boot that finds its data directory on SMB/CIFS stops with an error that names `DATABASE_URL`.
