@@ -25,6 +25,12 @@ import { deployMode } from "./deploy-mode.js";
 import { logger } from "./logger.js";
 
 let posthogClient: PostHog | null = null;
+let pendingShutdown: Promise<void> | null = null;
+
+// Cap PostHog's shutdown flush so an unreachable host cannot stall engine stop
+// for the SDK's 30s default timeout (3 retries x 3s = 9s offline, or longer on
+// a hanging connection) (#6743).
+export const ANALYTICS_SHUTDOWN_TIMEOUT_MS = 2_000;
 
 export interface FeedbackEventProperties {
   source: FeedbackSource;
@@ -113,9 +119,24 @@ export async function captureException(error: unknown): Promise<void> {
 }
 
 export async function shutdownAnalytics(): Promise<void> {
-  if (posthogClient) {
-    await posthogClient.shutdown();
-    posthogClient = null;
+  const client = posthogClient;
+  if (!client) return pendingShutdown ?? undefined;
+  posthogClient = null;
+  const shutdownTask = (async () => {
+    try {
+      await client.shutdown(ANALYTICS_SHUTDOWN_TIMEOUT_MS);
+    } catch (err) {
+      // Telemetry must never block or fail server shutdown.
+      logger.warn({ err }, "PostHog failed to shut down cleanly");
+    }
+  })();
+  pendingShutdown = shutdownTask;
+  try {
+    await shutdownTask;
+  } finally {
+    if (pendingShutdown === shutdownTask) {
+      pendingShutdown = null;
+    }
   }
 }
 
