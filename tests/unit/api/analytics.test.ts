@@ -192,12 +192,16 @@ describe("shutdownAnalytics", () => {
     await expect(mod.shutdownAnalytics()).resolves.toBeUndefined();
   });
 
-  it("shuts down posthog when initialized", async () => {
+  it("shuts down posthog with a bounded timeout when initialized (#6743)", async () => {
     bakedConfig.enabled = true;
     bakedConfig.posthogApiKey = "phc_test_key";
     await mod.initAnalytics();
     await mod.shutdownAnalytics();
-    expect(mockShutdown).toHaveBeenCalled();
+    expect(mockShutdown).toHaveBeenCalledTimes(1);
+    expect(mod.ANALYTICS_SHUTDOWN_TIMEOUT_MS).toBe(2_000);
+    expect(mockShutdown).toHaveBeenCalledWith(mod.ANALYTICS_SHUTDOWN_TIMEOUT_MS);
+    expect(mod.__getClientForTests()).toBeNull();
+    expect(mod.hasFeedbackSink()).toBe(false);
   });
 
   it("does not close sentry (moved to preload)", async () => {
@@ -207,6 +211,143 @@ describe("shutdownAnalytics", () => {
     await mod.initAnalytics();
     await mod.shutdownAnalytics();
     expect(mockSentryClose).not.toHaveBeenCalled();
+  });
+
+  it("clears the client and warns instead of throwing when posthog.shutdown rejects (#6743)", async () => {
+    bakedConfig.enabled = true;
+    bakedConfig.posthogApiKey = "phc_test_key";
+    await mod.initAnalytics();
+
+    const failure = new Error("posthog shutdown rejected");
+    mockShutdown.mockRejectedValueOnce(failure);
+
+    await expect(mod.shutdownAnalytics()).resolves.toBeUndefined();
+    expect(mod.__getClientForTests()).toBeNull();
+    expect(mod.hasFeedbackSink()).toBe(false);
+    expect(mockLogWarn).toHaveBeenCalledOnce();
+    expect(mockLogWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: failure }),
+      expect.stringContaining("PostHog"),
+    );
+
+    // Calling shutdown again after a failed shutdown is a no-op.
+    await expect(mod.shutdownAnalytics()).resolves.toBeUndefined();
+    expect(mockShutdown).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears the client and warns instead of throwing when posthog.shutdown throws synchronously (#6743)", async () => {
+    bakedConfig.enabled = true;
+    bakedConfig.posthogApiKey = "phc_test_key";
+    await mod.initAnalytics();
+
+    const failure = new Error("posthog shutdown threw synchronously");
+    mockShutdown.mockImplementationOnce(() => {
+      throw failure;
+    });
+
+    await expect(mod.shutdownAnalytics()).resolves.toBeUndefined();
+    expect(mod.__getClientForTests()).toBeNull();
+    expect(mod.hasFeedbackSink()).toBe(false);
+    expect(mockLogWarn).toHaveBeenCalledOnce();
+    expect(mockLogWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: failure }),
+      expect.stringContaining("PostHog"),
+    );
+  });
+
+  it("deduplicates concurrent shutdownAnalytics calls and drops the client before awaiting (#6743)", async () => {
+    bakedConfig.enabled = true;
+    bakedConfig.posthogApiKey = "phc_test_key";
+    await mod.initAnalytics();
+
+    let resolveShutdown!: () => void;
+    mockShutdown.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveShutdown = resolve;
+        }),
+    );
+
+    let firstSettled = false;
+    let secondSettled = false;
+    const first = mod.shutdownAnalytics().then(() => {
+      firstSettled = true;
+    });
+    // Client is cleared immediately so no new events or feedback target a closing client.
+    expect(mod.__getClientForTests()).toBeNull();
+    expect(mod.hasFeedbackSink()).toBe(false);
+    await mod.trackEvent("tool_used", { tool_id: "resize" });
+    expect(mockCapture).not.toHaveBeenCalled();
+
+    const second = mod.shutdownAnalytics().then(() => {
+      secondSettled = true;
+    });
+
+    await Promise.resolve();
+    expect(mockShutdown).toHaveBeenCalledTimes(1);
+    expect(firstSettled).toBe(false);
+    expect(secondSettled).toBe(false);
+
+    resolveShutdown();
+    await Promise.all([first, second]);
+    expect(firstSettled).toBe(true);
+    expect(secondSettled).toBe(true);
+    expect(mockShutdown).toHaveBeenCalledTimes(1);
+  });
+
+  it("resolves all concurrent shutdownAnalytics callers cleanly if posthog.shutdown rejects (#6743)", async () => {
+    bakedConfig.enabled = true;
+    bakedConfig.posthogApiKey = "phc_test_key";
+    await mod.initAnalytics();
+
+    const failure = new Error("shutdown timed out");
+    let rejectShutdown!: (err: Error) => void;
+    mockShutdown.mockImplementationOnce(
+      () =>
+        new Promise<void>((_resolve, reject) => {
+          rejectShutdown = reject;
+        }),
+    );
+
+    const first = mod.shutdownAnalytics();
+    const second = mod.shutdownAnalytics();
+    rejectShutdown(failure);
+
+    await expect(Promise.all([first, second])).resolves.toEqual([undefined, undefined]);
+    expect(mockShutdown).toHaveBeenCalledTimes(1);
+    expect(mockLogWarn).toHaveBeenCalledTimes(1);
+    expect(mockLogWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: failure }),
+      expect.stringContaining("PostHog"),
+    );
+    expect(mod.__getClientForTests()).toBeNull();
+  });
+
+  it("does not clobber a newly initialized client when an earlier shutdown finishes (#6743)", async () => {
+    bakedConfig.enabled = true;
+    bakedConfig.posthogApiKey = "phc_test_key";
+    await mod.initAnalytics();
+
+    let resolveFirstShutdown!: () => void;
+    mockShutdown.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveFirstShutdown = resolve;
+        }),
+    );
+
+    const firstShutdown = mod.shutdownAnalytics();
+    await mod.initAnalytics();
+    const secondClient = mod.__getClientForTests();
+    expect(secondClient).not.toBeNull();
+
+    resolveFirstShutdown();
+    await firstShutdown;
+    expect(mod.__getClientForTests()).toBe(secondClient);
+
+    await mod.shutdownAnalytics();
+    expect(mockShutdown).toHaveBeenCalledTimes(2);
+    expect(mod.__getClientForTests()).toBeNull();
   });
 });
 
