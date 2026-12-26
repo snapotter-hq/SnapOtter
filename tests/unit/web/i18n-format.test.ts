@@ -189,11 +189,13 @@ describe("formatFileSize", () => {
     expect(formatFileSize(0, "en")).toBe("0 B");
   });
 
-  it("uses the locale's decimal separator and unit symbol", () => {
+  it("uses the locale's decimal separator, grouping and unit symbol", () => {
     expect(formatFileSize(1536 * 1024, "de")).toBe("1,5 MB");
     expect(formatFileSize(2048, "de")).toBe("2,0 KB");
+    expect(formatFileSize(1000, "de")).toBe("1.000 B");
     expect(formatFileSize(1536 * 1024, "fr")).toBe("1,5 Mo");
     expect(formatFileSize(2048, "fr")).toBe("2,0 ko");
+    expect(formatFileSize(500, "fr")).toBe("500 o");
   });
 
   it("falls back to English for an unknown locale", () => {

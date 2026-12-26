@@ -49,7 +49,7 @@ export function plural(count: number, forms: PluralForms, locale: string): strin
   return forms[category] ?? forms.other;
 }
 
-type FileSizeUnit = "kilobyte" | "megabyte" | "gigabyte";
+type FileSizeUnit = "byte" | "kilobyte" | "megabyte" | "gigabyte";
 
 const fileSizeFormatters = new Map<string, Intl.NumberFormat>();
 
@@ -60,9 +60,10 @@ function getFileSizeFormatter(locale: string, unit: FileSizeUnit): Intl.NumberFo
   const options: Intl.NumberFormatOptions = {
     style: "unit",
     unit,
-    unitDisplay: "short",
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
+    unitDisplay: unit === "byte" ? "narrow" : "short",
+    ...(unit === "byte"
+      ? { maximumFractionDigits: 0 }
+      : { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
   };
   let formatter: Intl.NumberFormat;
   try {
@@ -74,22 +75,26 @@ function getFileSizeFormatter(locale: string, unit: FileSizeUnit): Intl.NumberFo
   return formatter;
 }
 
+function formatWithUnit(locale: string, value: number, unit: FileSizeUnit): string {
+  let number = "";
+  let symbol = "";
+  for (const part of getFileSizeFormatter(locale, unit).formatToParts(value)) {
+    if (part.type === "literal") continue;
+    if (part.type === "unit") symbol = part.value === "kB" ? "KB" : part.value;
+    else number += part.value;
+  }
+  return `${number} ${symbol}`;
+}
+
 export function formatFileSize(bytes: number, locale: string): string {
-  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024) return formatWithUnit(locale, bytes, "byte");
   const [divisor, unit]: [number, FileSizeUnit] =
     bytes >= 1024 ** 3
       ? [1024 ** 3, "gigabyte"]
       : bytes >= 1024 ** 2
         ? [1024 ** 2, "megabyte"]
         : [1024, "kilobyte"];
-  let number = "";
-  let symbol = "";
-  for (const part of getFileSizeFormatter(locale, unit).formatToParts(bytes / divisor)) {
-    if (part.type === "literal") continue;
-    if (part.type === "unit") symbol = part.value === "kB" ? "KB" : part.value;
-    else number += part.value;
-  }
-  return `${number} ${symbol}`;
+  return formatWithUnit(locale, bytes / divisor, unit);
 }
 
 const DATE_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {

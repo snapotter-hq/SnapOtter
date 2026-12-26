@@ -127,7 +127,7 @@ describe("AutomatePage single-file result warning (#4542)", () => {
 
   it("omits the size line instead of claiming 0 KB when the result has no size", () => {
     completedSingleRun(null, null);
-    expect(screen.queryByText(/· 0 KB/)).toBeNull();
+    expect(screen.queryByText(/·\s*0\s+(?:B|KB|MB|GB)\b/)).toBeNull();
     expect(screen.getAllByText(/doc_compressed\.pdf/).length).toBeGreaterThan(0);
   });
 });

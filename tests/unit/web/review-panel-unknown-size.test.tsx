@@ -40,7 +40,7 @@ describe("ReviewPanel download label with an unknown result size (#746)", () => 
     renderPanel({ fileSize: null });
 
     expect(screen.getByRole("button", { name: "Download" })).toBeDefined();
-    expect(screen.queryByText(/0 KB/)).toBeNull();
+    expect(screen.queryByText(/(?:^|[^\d.])0 (?:B|KB|MB|GB)\b/)).toBeNull();
   });
 
   it("keeps the file count and omits the size for a batch result", () => {
@@ -52,14 +52,14 @@ describe("ReviewPanel download label with an unknown result size (#746)", () => 
     });
 
     expect(screen.getByRole("button", { name: "Download 3 files" })).toBeDefined();
-    expect(screen.queryByText(/0 KB/)).toBeNull();
+    expect(screen.queryByText(/(?:^|[^\d.])0 (?:B|KB|MB|GB)\b/)).toBeNull();
   });
 
   it("keeps the ZIP hint and omits the size for a multi-output tool", () => {
     renderPanel({ fileSize: null, currentToolId: "split" });
 
     expect(screen.getByRole("button", { name: "Download All (ZIP)" })).toBeDefined();
-    expect(screen.queryByText(/0 KB/)).toBeNull();
+    expect(screen.queryByText(/(?:^|[^\d.])0 (?:B|KB|MB|GB)\b/)).toBeNull();
   });
 
   it("still shows the type and size when the size is known", () => {
