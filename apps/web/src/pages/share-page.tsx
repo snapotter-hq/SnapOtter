@@ -3,8 +3,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { appUrl, serverUrl } from "@/lib/app-url";
-import { formatFileSize } from "@/lib/download";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 
 interface ShareInfo {
   requiresPassword: false;
@@ -34,7 +33,7 @@ type ShareState =
  * Nothing about the job, owner, or other results is exposed here.
  */
 export function SharePage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { token = "" } = useParams<{ token: string }>();
   const [state, setState] = useState<ShareState>({ status: "loading" });
   const [password, setPassword] = useState("");
@@ -179,7 +178,7 @@ export function SharePage() {
               <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="min-w-0 flex-1 break-all">{state.info.filename}</span>
               <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                {formatFileSize(state.info.size)}
+                {formatFileSize(state.info.size, locale)}
               </span>
             </div>
 

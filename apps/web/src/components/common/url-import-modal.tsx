@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { type UrlImportEntry, useUrlImport } from "@/hooks/use-url-import";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 import { extractUrls } from "@/lib/url-parser";
 
 // ── Types ──────────────────────────────────────────────────────
@@ -30,12 +30,6 @@ function StatusIcon({ status }: { status: UrlImportEntry["status"] }) {
   }
 }
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 function filenameFromUrl(url: string): string {
   try {
     return new URL(url).pathname.split("/").pop() || url;
@@ -52,7 +46,7 @@ export function UrlImportModal({
   fileFilter,
   unsupportedMessage,
 }: UrlImportModalProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, true);
   const onImportRef = useRef(onImport);
@@ -193,7 +187,7 @@ export function UrlImportModal({
                   )}
                   {entry.status === "ready" && entry.size != null && (
                     <span className="text-xs text-muted-foreground whitespace-nowrap">
-                      {formatSize(entry.size)}
+                      {formatFileSize(entry.size, locale)}
                     </span>
                   )}
                 </div>

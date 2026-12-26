@@ -1,7 +1,6 @@
 import { ArrowLeft, ChevronLeft, ChevronRight, Crown, Search } from "lucide-react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { formatFileSize } from "@/lib/download";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 import type { DuplicateFileInfo } from "@/stores/duplicate-store";
 import { useDuplicateStore } from "@/stores/duplicate-store";
 
@@ -15,7 +14,7 @@ function getBestIndex(
 }
 
 function OverviewGrid() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { results, setSelectedGroup } = useDuplicateStore();
   if (!results) return null;
 
@@ -61,7 +60,7 @@ function OverviewGrid() {
                 {t.toolSettings["find-duplicates-results"].spaceSaveable}
               </span>
               <span className="text-primary-ink font-semibold">
-                {formatFileSize(results.spaceSaveable)}
+                {formatFileSize(results.spaceSaveable, locale)}
               </span>
             </div>
           </>
@@ -135,8 +134,8 @@ function OverviewGrid() {
                   <div className="mt-1.5">
                     <p className="text-[11px] text-foreground truncate">{file.filename}</p>
                     <p className="text-[10px] text-muted-foreground">
-                      {file.width}x{file.height} &middot; {formatFileSize(file.fileSize)} &middot;{" "}
-                      {file.format.toUpperCase()}
+                      {file.width}x{file.height} &middot; {formatFileSize(file.fileSize, locale)}{" "}
+                      &middot; {file.format.toUpperCase()}
                     </p>
                   </div>
                 </div>
@@ -150,7 +149,7 @@ function OverviewGrid() {
 }
 
 function DetailComparison() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const {
     results,
     selectedGroupIndex,
@@ -270,7 +269,9 @@ function DetailComparison() {
                   <span className="text-muted-foreground">
                     {t.toolSettings["find-duplicates-results"].fileSize}
                   </span>
-                  <span className="text-foreground text-end">{formatFileSize(file.fileSize)}</span>
+                  <span className="text-foreground text-end">
+                    {formatFileSize(file.fileSize, locale)}
+                  </span>
                   <span className="text-muted-foreground">
                     {t.toolSettings["find-duplicates-results"].format}
                   </span>

@@ -36,14 +36,14 @@ import {
   canCopyImagesToClipboard,
   clipboardImageMode,
 } from "@/lib/copy-image";
-import { formatFileSize, triggerDownload } from "@/lib/download";
+import { triggerDownload } from "@/lib/download";
 import {
   fetchEditorHandoffFile,
   isEditorOpenableImage,
   setEditorHandoff,
 } from "@/lib/editor-handoff";
 import { classifyFeedbackError } from "@/lib/feedback";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { saveResultToFiles } from "@/lib/save-result-to-files";
 import {
@@ -181,7 +181,7 @@ export function ReviewPanel({
   warnings,
   restoredFromJob,
 }: ReviewPanelProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { libraryEnabled, sharingEnabled } = useAuth();
   const isMobile = useMobile();
   const navigate = useNavigate();
@@ -512,7 +512,7 @@ export function ReviewPanel({
   // A missing result size is unknown, not zero. Coercing it to 0 read
   // "Download PNG (0 KB)", so omit the size and keep the count, ZIP, and type
   // that still apply (#746).
-  const sizeLabel = fileSize != null ? formatFileSize(fileSize) : null;
+  const sizeLabel = fileSize != null ? formatFileSize(fileSize, locale) : null;
   const downloadLabel = isMultiOutput
     ? sizeLabel
       ? format(t.reviewPanel.downloadAllZipSize, { size: sizeLabel })
@@ -578,11 +578,15 @@ export function ReviewPanel({
         <div className="space-y-1 text-xs">
           <div className="flex justify-between">
             <span className="text-muted-foreground">{t.toolPage.original}</span>
-            <span className="tabular-nums text-foreground">{formatFileSize(originalSize)}</span>
+            <span className="tabular-nums text-foreground">
+              {formatFileSize(originalSize, locale)}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">{t.toolPage.processed}</span>
-            <span className="tabular-nums text-foreground">{formatFileSize(fileSize ?? 0)}</span>
+            <span className="tabular-nums text-foreground">
+              {formatFileSize(fileSize ?? 0, locale)}
+            </span>
           </div>
           {/* Only claim "Saved" when the output is actually smaller; growth or
               no-change is already visible from the Original/Processed sizes above. */}

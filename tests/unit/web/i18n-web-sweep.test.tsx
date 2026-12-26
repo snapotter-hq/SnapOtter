@@ -397,7 +397,7 @@ describe("date formatting in app locale (#924)", () => {
     const descId = button.getAttribute("aria-describedby");
     expect(descId).toBeTruthy();
     const descText = document.getElementById(descId ?? "")?.textContent;
-    expect(descText).toContain(`${de.files.size}: 2.0 KB`);
+    expect(descText).toContain(`${de.files.size}: 2,0 KB`);
     expect(descText).toContain(expectedDate);
     expect(descText).not.toContain(browserEnDate);
   });

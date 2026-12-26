@@ -5,8 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { type Point, resolvePanStart } from "@/components/common/image-viewer-drag";
 import { useTranslation } from "@/contexts/i18n-context";
 import { captureHandledError } from "@/lib/analytics";
-import { formatFileSize } from "@/lib/download";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export interface BgPreviewState {
@@ -74,7 +73,7 @@ export function ImageViewer({
   resultContext,
   gridOverlay,
 }: ImageViewerProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [naturalWidth, setNaturalWidth] = useState<number | null>(null);
   const [naturalHeight, setNaturalHeight] = useState<number | null>(null);
@@ -459,7 +458,7 @@ export function ImageViewer({
               {originalWidth || naturalWidth} x {originalHeight || naturalHeight}
             </span>
           )}
-          {fileSize != null && <span>{formatFileSize(fileSize)}</span>}
+          {fileSize != null && <span>{formatFileSize(fileSize, locale)}</span>}
         </div>
       </div>
     </div>

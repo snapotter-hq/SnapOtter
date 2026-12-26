@@ -28,7 +28,7 @@ export function RestorePhotoControls({
   settings: initialSettings,
   onChange,
 }: RestorePhotoControlsProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [scratchRemoval, setScratchRemoval] = useState(true);
   const [faceEnhancement, setFaceEnhancement] = useState(true);
   const [fidelity, setFidelity] = useState(70);
@@ -65,7 +65,7 @@ export function RestorePhotoControls({
   const isAdmin = hasPermission("features:manage");
   const colorizeSizeBytes = colorizeBundle?.missingDownloadBytes ?? colorizeBundle?.downloadBytes;
   const colorizeSize = colorizeSizeBytes
-    ? formatFileSize(colorizeSizeBytes)
+    ? formatFileSize(colorizeSizeBytes, locale)
     : (colorizeBundle?.estimatedSize ??
       FEATURE_BUNDLES[COLORIZE_BUNDLE_ID]?.estimatedSize ??
       "1-2 GB");

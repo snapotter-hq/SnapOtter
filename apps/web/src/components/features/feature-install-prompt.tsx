@@ -123,10 +123,12 @@ export function FeatureInstallPrompt({
   const downloadSizeLabel =
     bundlesNeedingDownload
       .map((candidate) =>
-        candidate.downloadBytes ? formatFileSize(candidate.downloadBytes) : candidate.estimatedSize,
+        candidate.downloadBytes
+          ? formatFileSize(candidate.downloadBytes, locale)
+          : candidate.estimatedSize,
       )
       .join(" + ") ||
-    (bundle.downloadBytes ? formatFileSize(bundle.downloadBytes) : bundle.estimatedSize);
+    (bundle.downloadBytes ? formatFileSize(bundle.downloadBytes, locale) : bundle.estimatedSize);
   // Show the per-bundle breakdown for any multi-bundle tool, including the
   // repair state: when one bundle of a multi-bundle tool (e.g. passport-photo)
   // errors, the user still needs to see that the sibling bundle is installing,
@@ -287,7 +289,7 @@ export function FeatureInstallPrompt({
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {candidate.downloadBytes
-                      ? formatFileSize(candidate.downloadBytes)
+                      ? formatFileSize(candidate.downloadBytes, locale)
                       : candidate.estimatedSize}
                   </p>
                 </div>

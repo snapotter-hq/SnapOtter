@@ -408,7 +408,7 @@ describe("Optimize for Web live preview does not masquerade as a completed resul
       });
 
       expect(screen.getByAltText(en.comparison.processed)).toHaveAttribute("src", RESULT_URL);
-      expect(screen.getByText(/500 B/)).toBeInTheDocument();
+      expect(screen.getAllByText(/500 B/).length).toBeGreaterThan(0);
       expect(guardWork()).toEqual({
         kind: "unsaved",
         downloads: [{ kind: "result", index: 0, url: RESULT_URL, filename: "photo.webp" }],

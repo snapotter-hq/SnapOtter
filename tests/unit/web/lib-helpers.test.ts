@@ -17,35 +17,6 @@ vi.stubGlobal("localStorage", {
 });
 
 // ==========================================================================
-// formatFileSize (download.ts)
-// ==========================================================================
-
-import { formatFileSize } from "@/lib/download";
-
-describe("formatFileSize", () => {
-  it("formats bytes under 1 MB as KB", () => {
-    expect(formatFileSize(512)).toBe("1 KB");
-    expect(formatFileSize(1024)).toBe("1 KB");
-    expect(formatFileSize(10240)).toBe("10 KB");
-    expect(formatFileSize(512000)).toBe("500 KB");
-  });
-
-  it("formats bytes at or above 1 MB as MB", () => {
-    expect(formatFileSize(1048576)).toBe("1.0 MB");
-    expect(formatFileSize(1572864)).toBe("1.5 MB");
-    expect(formatFileSize(10485760)).toBe("10.0 MB");
-  });
-
-  it("handles zero bytes", () => {
-    expect(formatFileSize(0)).toBe("0 KB");
-  });
-
-  it("formats values just below 1 MB threshold", () => {
-    expect(formatFileSize(1048575)).toBe("1024 KB");
-  });
-});
-
-// ==========================================================================
 // formatExifValue / exifStr (metadata-utils.ts)
 // ==========================================================================
 

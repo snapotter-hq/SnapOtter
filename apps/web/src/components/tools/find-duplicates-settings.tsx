@@ -8,8 +8,7 @@ import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { quietImport } from "@/lib/chunk-reload";
-import { formatFileSize } from "@/lib/download";
-import { format, plural } from "@/lib/format";
+import { format, formatFileSize, plural } from "@/lib/format";
 import { createXhrWatchdog } from "@/lib/xhr-watchdog";
 import type {
   DuplicateFileInfo,
@@ -537,7 +536,7 @@ export function FindDuplicatesSettings() {
                   {t.toolSettings["find-duplicates"].spaceSaveable}
                 </span>
                 <span className="text-primary-ink font-medium">
-                  {formatFileSize(results.spaceSaveable)}
+                  {formatFileSize(results.spaceSaveable, locale)}
                 </span>
               </div>
             )}

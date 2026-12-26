@@ -5,7 +5,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { captureHandledError } from "@/lib/analytics";
 import { formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
-import { formatFileSize } from "@/lib/download";
+import { formatFileSize } from "@/lib/format";
 import {
   type PreviewFailureReason,
   previewFailureMessage,
@@ -32,7 +32,7 @@ export function NonNativePreview({
   fileSize,
   modality,
 }: NonNativePreviewProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [state, setState] = useState<PreviewState>("idle");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   // Set when the server names why the preview failed: its ffmpeg lacks the
@@ -211,7 +211,7 @@ export function NonNativePreview({
           <p className="font-medium text-foreground mb-1">{filename}</p>
           <p className="text-sm text-muted-foreground mb-3">
             {ext}
-            {fileSize != null && <> &middot; {formatFileSize(fileSize)}</>}
+            {fileSize != null && <> &middot; {formatFileSize(fileSize, locale)}</>}
           </p>
           <button
             type="button"
@@ -238,7 +238,7 @@ export function NonNativePreview({
           <p className="font-medium text-foreground mb-1">{filename}</p>
           <p className="text-sm text-muted-foreground mb-4">
             {ext}
-            {fileSize != null && <> &middot; {formatFileSize(fileSize)}</>}
+            {fileSize != null && <> &middot; {formatFileSize(fileSize, locale)}</>}
           </p>
           <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden mb-3">
             <div
@@ -276,7 +276,7 @@ export function NonNativePreview({
           </p>
           <p className="text-sm text-muted-foreground mb-3">
             {filename}
-            {fileSize != null && <> &middot; {formatFileSize(fileSize)}</>}
+            {fileSize != null && <> &middot; {formatFileSize(fileSize, locale)}</>}
           </p>
           {/* The same file hits the same limit, and a gone result stays gone,
               so a retry can't help either. */}

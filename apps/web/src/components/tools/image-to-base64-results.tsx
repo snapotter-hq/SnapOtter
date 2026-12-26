@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 import { copyToClipboard } from "@/lib/utils";
 import type { Base64Result } from "@/stores/base64-store";
 import { useBase64Store } from "@/stores/base64-store";
@@ -52,12 +52,6 @@ const TABS: Tab[] = [
 ];
 
 // -- Helpers ----------------------------------------------------------------
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 function downloadFile(content: string, filename: string, type: string) {
   const blob = new Blob([content], { type });
@@ -128,7 +122,7 @@ function CopyButton({
  * file of the run has been taken, which with one file encoded is this one.
  */
 function FileResult({ result }: { result: Base64Result }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabId>("datauri");
   const tab = TABS.find((t) => t.id === activeTab) ?? TABS[0];
   const output = tab.generate(result);
@@ -170,8 +164,8 @@ function FileResult({ result }: { result: Base64Result }) {
         <div className="min-w-0">
           <p className="text-sm font-medium text-foreground truncate">{result.filename}</p>
           <p className="text-[11px] text-muted-foreground">
-            {result.width}x{result.height} &middot; {formatBytes(result.originalSize)} &rarr;{" "}
-            {formatBytes(result.encodedSize)}{" "}
+            {result.width}x{result.height} &middot; {formatFileSize(result.originalSize, locale)}{" "}
+            &rarr; {formatFileSize(result.encodedSize, locale)}{" "}
             <span
               className={result.overheadPercent > 50 ? "text-amber-700 dark:text-amber-400" : ""}
             >
