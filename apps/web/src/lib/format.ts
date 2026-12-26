@@ -61,6 +61,7 @@ function getFileSizeFormatter(locale: string, unit: FileSizeUnit): Intl.NumberFo
     style: "unit",
     unit,
     unitDisplay: unit === "byte" ? "narrow" : "short",
+    useGrouping: locale.toLowerCase().split("-")[0] !== "en",
     ...(unit === "byte"
       ? { maximumFractionDigits: 0 }
       : { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
@@ -69,7 +70,7 @@ function getFileSizeFormatter(locale: string, unit: FileSizeUnit): Intl.NumberFo
   try {
     formatter = new Intl.NumberFormat(locale, options);
   } catch {
-    formatter = new Intl.NumberFormat("en", options);
+    formatter = new Intl.NumberFormat("en", { ...options, useGrouping: false });
   }
   fileSizeFormatters.set(key, formatter);
   return formatter;

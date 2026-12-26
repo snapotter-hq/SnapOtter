@@ -171,6 +171,7 @@ describe("plural with the real catalogs", () => {
 describe("formatFileSize", () => {
   it("formats bytes", () => {
     expect(formatFileSize(500, "en")).toBe("500 B");
+    expect(formatFileSize(1000, "en")).toBe("1000 B");
   });
 
   it("formats kilobytes", () => {
@@ -199,6 +200,7 @@ describe("formatFileSize", () => {
   });
 
   it("falls back to English for an unknown locale", () => {
-    expect(formatFileSize(1536 * 1024, "not-a-locale")).toBe("1.5 MB");
+    expect(formatFileSize(1536 * 1024, "bad_locale")).toBe("1.5 MB");
+    expect(formatFileSize(1000, "bad_locale")).toBe("1000 B");
   });
 });
