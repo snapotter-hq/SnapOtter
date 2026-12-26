@@ -49,11 +49,47 @@ export function plural(count: number, forms: PluralForms, locale: string): strin
   return forms[category] ?? forms.other;
 }
 
-export function formatFileSize(bytes: number): string {
+type FileSizeUnit = "kilobyte" | "megabyte" | "gigabyte";
+
+const fileSizeFormatters = new Map<string, Intl.NumberFormat>();
+
+function getFileSizeFormatter(locale: string, unit: FileSizeUnit): Intl.NumberFormat {
+  const key = `${locale}:${unit}`;
+  const cached = fileSizeFormatters.get(key);
+  if (cached) return cached;
+  const options: Intl.NumberFormatOptions = {
+    style: "unit",
+    unit,
+    unitDisplay: "short",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  };
+  let formatter: Intl.NumberFormat;
+  try {
+    formatter = new Intl.NumberFormat(locale, options);
+  } catch {
+    formatter = new Intl.NumberFormat("en", options);
+  }
+  fileSizeFormatters.set(key, formatter);
+  return formatter;
+}
+
+export function formatFileSize(bytes: number, locale: string): string {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+  const [divisor, unit]: [number, FileSizeUnit] =
+    bytes >= 1024 ** 3
+      ? [1024 ** 3, "gigabyte"]
+      : bytes >= 1024 ** 2
+        ? [1024 ** 2, "megabyte"]
+        : [1024, "kilobyte"];
+  let number = "";
+  let symbol = "";
+  for (const part of getFileSizeFormatter(locale, unit).formatToParts(bytes / divisor)) {
+    if (part.type === "literal") continue;
+    if (part.type === "unit") symbol = part.value === "kB" ? "KB" : part.value;
+    else number += part.value;
+  }
+  return `${number} ${symbol}`;
 }
 
 const DATE_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {

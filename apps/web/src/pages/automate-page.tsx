@@ -51,8 +51,8 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { usePipelineProcessor } from "@/hooks/use-pipeline-processor";
 import { failedAnswerMessage, formatHeaders, getFileDownloadUrl } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
-import { downloadBlob, formatFileSize, triggerDownload } from "@/lib/download";
-import { format, plural } from "@/lib/format";
+import { downloadBlob, triggerDownload } from "@/lib/download";
+import { format, formatFileSize, plural } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { openFileInput } from "@/lib/open-file-input";
 import { restoreJob } from "@/lib/restore-job";
@@ -1031,7 +1031,7 @@ function AutomatePageContent({
               <p className="font-medium text-foreground mb-1">{fname}</p>
               {processedSize != null && (
                 <p className="text-xs text-muted-foreground">
-                  {ext} &middot; {formatFileSize(processedSize)}
+                  {ext} &middot; {formatFileSize(processedSize, locale)}
                 </p>
               )}
             </div>
@@ -1064,7 +1064,7 @@ function AutomatePageContent({
               <p className="font-medium text-foreground mb-1">{fname}</p>
               {processedSize != null && (
                 <p className="text-xs text-muted-foreground">
-                  {ext} &middot; {formatFileSize(processedSize)}
+                  {ext} &middot; {formatFileSize(processedSize, locale)}
                 </p>
               )}
             </div>
@@ -1114,7 +1114,7 @@ function AutomatePageContent({
             <p className="font-medium text-foreground mb-1">{fname}</p>
             {processedSize != null && (
               <p className="text-xs text-muted-foreground">
-                {ext} &middot; {formatFileSize(processedSize)}
+                {ext} &middot; {formatFileSize(processedSize, locale)}
               </p>
             )}
           </div>
@@ -1166,7 +1166,7 @@ function AutomatePageContent({
           </div>
           <p className="font-medium text-foreground mb-1">{fname}</p>
           <p className="text-xs text-muted-foreground">
-            {ext} &middot; {formatFileSize(fsize)}
+            {ext} &middot; {formatFileSize(fsize, locale)}
           </p>
         </div>
       </div>
@@ -1284,7 +1284,8 @@ function AutomatePageContent({
                     <span className="truncate">{selectedFileName ?? files[0].name}</span>
                     <ResultWarning notes={currentEntry?.resultNotes} />
                     <span>
-                      {formatFileSize(originalSize ?? 0)} &rarr; {formatFileSize(processedSize)}
+                      {formatFileSize(originalSize ?? 0, locale)} &rarr;{" "}
+                      {formatFileSize(processedSize, locale)}
                     </span>
                   </div>
                 )}
@@ -1642,7 +1643,7 @@ function AutomatePageContent({
                         : (selectedFileName ?? files[0].name)}
                     </span>
                     <span className="text-muted-foreground">
-                      {formatFileSize(selectedFileSize ?? files[0].size)}
+                      {formatFileSize(selectedFileSize ?? files[0].size, locale)}
                     </span>
                   </div>
                   <button
@@ -1883,7 +1884,8 @@ function AutomatePageContent({
                     <span className="flex items-center gap-3 ms-auto">
                       <ResultWarning notes={currentEntry?.resultNotes} />
                       <span className="text-xs text-muted-foreground">
-                        {formatFileSize(originalSize ?? 0)} &rarr; {formatFileSize(processedSize)}
+                        {formatFileSize(originalSize ?? 0, locale)} &rarr;{" "}
+                        {formatFileSize(processedSize, locale)}
                       </span>
                     </span>
                   )}

@@ -96,6 +96,6 @@ describe("ImageViewer result load error (#797)", () => {
 
   it("still shows a known fileSize", () => {
     render(<ImageViewer src="blob:x" filename="out.png" fileSize={2048} />);
-    expect(screen.getByText("2 KB")).toBeInTheDocument();
+    expect(screen.getByText("2.0 KB")).toBeInTheDocument();
   });
 });

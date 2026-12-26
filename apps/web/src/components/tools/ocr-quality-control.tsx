@@ -69,7 +69,7 @@ export function OcrQualityControl({
   language?: string;
   onChange: (quality: OcrQuality) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { hasPermission } = useAuth();
   const bundle = useFeaturesStore((state) => state.bundles.find((item) => item.id === "ocr"));
   const installBundle = useFeaturesStore((state) => state.installBundle);
@@ -92,7 +92,7 @@ export function OcrQualityControl({
     installError ?? (!incompatible && !remoteGateReason ? bundle?.error : null);
   const bytes = bundle?.missingDownloadBytes ?? bundle?.downloadBytes;
   const size = bytes
-    ? formatFileSize(bytes)
+    ? formatFileSize(bytes, locale)
     : (bundle?.estimatedSize ?? FEATURE_BUNDLES.ocr.estimatedSize);
   const qualityTranslations = t.toolSettings["remove-gif-background"];
   const fastUnsupportedMessage =

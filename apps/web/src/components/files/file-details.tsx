@@ -17,7 +17,7 @@ import {
 } from "@/lib/api";
 import { isEditorOpenableImage, setEditorHandoff } from "@/lib/editor-handoff";
 import { fileFormatLabel } from "@/lib/file-format-label";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 import {
   type PreviewFailureReason,
   previewFailureMessage,
@@ -485,12 +485,6 @@ function toolName(toolId: string): string {
   return TOOLS.find((t) => t.id === toolId)?.name ?? toolId;
 }
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 export function getFilesToOpen({
   details,
   files,
@@ -529,7 +523,7 @@ interface FileDetailsProps {
 }
 
 export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const isMobile = useMobile();
   const { files, knownFiles, selectedFileId, checkedIds } = useFilesPageStore();
   const setFiles = useFileStore((s) => s.setFiles);
@@ -840,7 +834,7 @@ export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsPro
               label={t.files.format}
               value={fileFormatLabel(details.originalName, details.mimeType) || "-"}
             />
-            <DetailRow label={t.files.size} value={formatSize(details.size)} />
+            <DetailRow label={t.files.size} value={formatFileSize(details.size, locale)} />
             <DetailRow
               label={t.files.dimensions}
               value={details.width && details.height ? `${details.width} × ${details.height}` : "-"}

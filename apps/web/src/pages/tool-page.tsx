@@ -62,10 +62,10 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { recordRecentTool } from "@/hooks/use-recent-tools";
 import { track } from "@/lib/analytics";
 import { useJustInstalled } from "@/lib/bundle-install-handoff";
-import { downloadBlob, formatFileSize } from "@/lib/download";
+import { downloadBlob } from "@/lib/download";
 import { signalDropResult } from "@/lib/drop-result";
 import { classifyFeedbackError } from "@/lib/feedback";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 import { ICON_MAP } from "@/lib/icon-map";
 import { showUnsupportedFileType } from "@/lib/intake-notice";
 import { withAnalytics } from "@/lib/lazy-analytics";
@@ -200,7 +200,7 @@ function FileSelectionInfo({
   onClear: () => void;
   onAddMore: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [expanded, setExpanded] = useState(false);
 
   if (files.length === 0) {
@@ -253,7 +253,7 @@ function FileSelectionInfo({
                   {getFileFormat(file.name)}
                 </span>
                 <span className="shrink-0 text-[10px] tabular-nums">
-                  {formatFileSize(file.size)}
+                  {formatFileSize(file.size, locale)}
                 </span>
               </button>
               <button
@@ -492,7 +492,7 @@ function ToolPageContent({
   resetToolIdRef: React.RefObject<string | undefined>;
   restoreAbortRef: React.RefObject<AbortController | null>;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { section, toolId } = useParams<{ section: string; toolId: string }>();
   const location = useLocation();
   const navigate = useNavigate();
@@ -1342,7 +1342,7 @@ function ToolPageContent({
           <p className="text-sm text-muted-foreground mb-1">{processedFileName}</p>
           {processedSize != null && (
             <p className="text-xs text-muted-foreground">
-              {processedFileType} &middot; {formatFileSize(processedSize)}
+              {processedFileType} &middot; {formatFileSize(processedSize, locale)}
             </p>
           )}
         </div>
@@ -1834,7 +1834,7 @@ function ToolPageContent({
               </div>
               <p className="font-medium text-foreground mb-1">{fname}</p>
               <p className="text-sm text-muted-foreground mb-1">
-                {ext} &middot; {formatFileSize(fsize)}
+                {ext} &middot; {formatFileSize(fsize, locale)}
               </p>
               <p className="text-xs text-muted-foreground">{t.toolPage.previewUnavailable}</p>
             </div>

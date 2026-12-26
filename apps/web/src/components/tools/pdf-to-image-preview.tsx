@@ -1,16 +1,10 @@
 import { Check, Download, FileOutput, Loader2 } from "lucide-react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { format, plural } from "@/lib/format";
+import { format, formatFileSize, plural } from "@/lib/format";
 import { usePdfToImageStore } from "@/stores/pdf-to-image-store";
 import { claimToolResultItem, pdfToImagePageKey } from "@/stores/tool-result-claims";
 
 const PREVIEWABLE_FORMATS = new Set(["png", "jpg", "webp", "gif", "avif"]);
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 export function PdfToImagePreview() {
   const { t, locale } = useTranslation();
@@ -103,7 +97,7 @@ export function PdfToImagePreview() {
             )}
             {totalSize > 0 && (
               <span className="text-muted-foreground font-normal ms-1">
-                ({formatSize(totalSize)})
+                ({formatFileSize(totalSize, locale)})
               </span>
             )}
           </p>
@@ -150,7 +144,7 @@ export function PdfToImagePreview() {
                 {/* File size badge */}
                 {result.size > 0 && (
                   <div className="absolute bottom-1.5 right-1.5 bg-background/80 backdrop-blur-sm border border-border px-1.5 py-0.5 rounded text-xs text-muted-foreground tabular-nums">
-                    {formatSize(result.size)}
+                    {formatFileSize(result.size, locale)}
                   </div>
                 )}
 

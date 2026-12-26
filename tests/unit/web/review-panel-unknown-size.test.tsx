@@ -65,6 +65,6 @@ describe("ReviewPanel download label with an unknown result size (#746)", () => 
   it("still shows the type and size when the size is known", () => {
     renderPanel({ fileSize: 2048 });
 
-    expect(screen.getByRole("button", { name: "Download PNG (2 KB)" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Download PNG (2.0 KB)" })).toBeDefined();
   });
 });

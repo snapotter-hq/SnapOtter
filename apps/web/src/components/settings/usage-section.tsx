@@ -16,7 +16,7 @@ interface UsageData {
 }
 
 export function UsageSection() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [data, setData] = useState<UsageData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -196,7 +196,7 @@ export function UsageSection() {
                         {row.runs}
                       </td>
                       <td className="py-1.5 text-end text-muted-foreground font-mono">
-                        {formatFileSize(Number(row.bytesIn))}
+                        {formatFileSize(Number(row.bytesIn), locale)}
                       </td>
                     </tr>
                   ))}
@@ -253,7 +253,7 @@ export function UsageSection() {
               </h4>
               <div className="space-y-2">
                 <p className="text-2xl font-bold text-foreground">
-                  {formatFileSize(Number(data.storage.libraryBytes))}
+                  {formatFileSize(Number(data.storage.libraryBytes), locale)}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {format(t.settings.usage.storageFiles, { count: data.storage.libraryFiles })}
@@ -287,7 +287,7 @@ export function UsageSection() {
                     <tr key={row.teamName} className="border-b border-border last:border-0">
                       <td className="py-1.5 text-foreground">{row.teamName}</td>
                       <td className="py-1.5 text-end text-muted-foreground font-mono">
-                        {formatFileSize(Number(row.totalBytes))}
+                        {formatFileSize(Number(row.totalBytes), locale)}
                       </td>
                       <td className="py-1.5 text-end text-muted-foreground font-mono">
                         {row.userCount}

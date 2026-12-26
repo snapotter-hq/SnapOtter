@@ -38,7 +38,7 @@ const SECTION_COLOR_MAP: Record<string, string> = Object.fromEntries(
 );
 
 export function HomeFileDropzone() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const navigate = useNavigate();
   const disabledTools = useSettingsStore((s) => s.disabledTools);
   const experimentalEnabled = useSettingsStore((s) => s.experimentalEnabled);
@@ -300,7 +300,7 @@ export function HomeFileDropzone() {
                     >
                       <span className="max-w-[14rem] truncate font-medium">{file.name}</span>
                       <span className="text-muted-foreground tabular-nums">
-                        {formatFileSize(file.size)}
+                        {formatFileSize(file.size, locale)}
                       </span>
                       <button
                         type="button"

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 
 interface SideBySideComparisonProps {
   beforeSrc: string;
@@ -9,19 +9,13 @@ interface SideBySideComparisonProps {
   afterSize?: number;
 }
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
 export function SideBySideComparison({
   beforeSrc,
   afterSrc,
   beforeSize,
   afterSize,
 }: SideBySideComparisonProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [beforeDims, setBeforeDims] = useState<{ w: number; h: number } | null>(null);
   const [afterDims, setAfterDims] = useState<{ w: number; h: number } | null>(null);
 
@@ -65,7 +59,7 @@ export function SideBySideComparison({
                 {beforeDims.w} x {beforeDims.h}
               </p>
             )}
-            {beforeSize != null && <p>{formatSize(beforeSize)}</p>}
+            {beforeSize != null && <p>{formatFileSize(beforeSize, locale)}</p>}
           </div>
         </div>
 
@@ -92,7 +86,7 @@ export function SideBySideComparison({
                 {afterDims.w} x {afterDims.h}
               </p>
             )}
-            {afterSize != null && <p>{formatSize(afterSize)}</p>}
+            {afterSize != null && <p>{formatFileSize(afterSize, locale)}</p>}
           </div>
         </div>
       </div>

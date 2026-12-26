@@ -2,7 +2,7 @@ import { type PointerEvent, useCallback, useEffect, useRef, useState } from "rea
 import type { BgPreviewState } from "@/components/common/image-viewer";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useMobile } from "@/hooks/use-mobile";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 interface BeforeAfterSliderProps {
@@ -18,12 +18,6 @@ interface BeforeAfterSliderProps {
   initialPosition?: number;
   /** Optional CSS preview layers for the "after" panel (remove-bg effects). */
   bgPreview?: BgPreviewState | null;
-}
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 // Matches the gap-3 between the frame and the size badges.
@@ -47,7 +41,7 @@ export function BeforeAfterSlider({
   initialPosition = 50,
   bgPreview,
 }: BeforeAfterSliderProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const isMobile = useMobile();
   const containerRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState(initialPosition); // percentage 0-100
@@ -360,10 +354,14 @@ export function BeforeAfterSlider({
       {beforeSize != null && afterSize != null && (
         <div ref={setBadgesEl} className="flex items-center gap-4 text-xs">
           <span className="px-2 py-1 rounded bg-muted text-muted-foreground">
-            {format(t.comparison.originalSize, { size: formatSize(beforeSize) })}
+            {format(t.comparison.originalSize, {
+              size: formatFileSize(beforeSize, locale),
+            })}
           </span>
           <span className="px-2 py-1 rounded bg-primary/10 text-primary-ink font-medium">
-            {format(t.comparison.processedSize, { size: formatSize(afterSize) })}
+            {format(t.comparison.processedSize, {
+              size: formatFileSize(afterSize, locale),
+            })}
             {savingsPercent !== null && Number(savingsPercent) > 0 && (
               <span className="ms-1">
                 {format(t.comparison.smallerBadge, { percent: savingsPercent })}

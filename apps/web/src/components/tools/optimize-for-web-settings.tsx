@@ -9,7 +9,7 @@ import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { captureHandledError } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
-import { format as formatMessage } from "@/lib/format";
+import { formatFileSize, format as formatMessage } from "@/lib/format";
 import { isIgnoredError } from "@/lib/sentry-scrub";
 import type { ComparisonPreview } from "@/lib/tool-registry";
 import { useFileStore } from "@/stores/file-store";
@@ -53,18 +53,12 @@ function clampDimension(raw: string): string {
     : raw;
 }
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 interface OptimizeForWebSettingsProps {
   onComparisonPreview?: (preview: ComparisonPreview | null) => void;
 }
 
 export function OptimizeForWebSettings({ onComparisonPreview }: OptimizeForWebSettingsProps = {}) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { files, entries, selectedIndex } = useFileStore();
   const { processFiles, processAllFiles, processing, error, downloadUrl, progress } =
     useToolProcessor("optimize-for-web");
@@ -534,12 +528,14 @@ export function OptimizeForWebSettings({ onComparisonPreview }: OptimizeForWebSe
           </div>
           {preview.originalSize != null && (
             <div className="text-xs text-muted-foreground">
-              {t.toolSettings["optimize-for-web"].original} {formatSize(preview.originalSize)}
+              {t.toolSettings["optimize-for-web"].original}{" "}
+              {formatFileSize(preview.originalSize, locale)}
             </div>
           )}
           {preview.processedSize != null && (
             <div className="text-xs text-muted-foreground">
-              {t.toolSettings["optimize-for-web"].optimized} {formatSize(preview.processedSize)}
+              {t.toolSettings["optimize-for-web"].optimized}{" "}
+              {formatFileSize(preview.processedSize, locale)}
               <span className="ms-1 font-medium uppercase text-[10px]">
                 {FORMAT_LABELS[format]}
               </span>

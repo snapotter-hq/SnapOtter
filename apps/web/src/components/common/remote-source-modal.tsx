@@ -10,7 +10,7 @@ import {
   type RemoteSource,
   type RemoteSourceId,
 } from "@/lib/api";
-import { format } from "@/lib/format";
+import { format, formatFileSize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 interface RemoteSourceModalProps {
@@ -23,13 +23,6 @@ interface RemoteSourceModalProps {
   onImport: (files: File[]) => void;
 }
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
-}
-
 export function RemoteSourceModal({
   open,
   sources,
@@ -38,7 +31,7 @@ export function RemoteSourceModal({
   onClose,
   onImport,
 }: RemoteSourceModalProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const r = t.commonUi.remoteSources;
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, open);
@@ -309,7 +302,7 @@ export function RemoteSourceModal({
                         <FileIcon className="h-4 w-4 text-muted-foreground shrink-0" />
                         <span className="flex-1 truncate text-foreground">{entry.name}</span>
                         <span className="text-xs text-muted-foreground tabular-nums">
-                          {formatSize(entry.size)}
+                          {formatFileSize(entry.size, locale)}
                         </span>
                       </label>
                     )}

@@ -170,22 +170,33 @@ describe("plural with the real catalogs", () => {
 
 describe("formatFileSize", () => {
   it("formats bytes", () => {
-    expect(formatFileSize(500)).toBe("500 B");
+    expect(formatFileSize(500, "en")).toBe("500 B");
   });
 
   it("formats kilobytes", () => {
-    expect(formatFileSize(2048)).toBe("2.0 KB");
+    expect(formatFileSize(2048, "en")).toBe("2.0 KB");
   });
 
   it("formats megabytes", () => {
-    expect(formatFileSize(1536 * 1024)).toBe("1.5 MB");
+    expect(formatFileSize(1536 * 1024, "en")).toBe("1.5 MB");
   });
 
   it("formats gigabytes", () => {
-    expect(formatFileSize(2.5 * 1024 * 1024 * 1024)).toBe("2.5 GB");
+    expect(formatFileSize(2.5 * 1024 * 1024 * 1024, "en")).toBe("2.5 GB");
   });
 
   it("handles zero", () => {
-    expect(formatFileSize(0)).toBe("0 B");
+    expect(formatFileSize(0, "en")).toBe("0 B");
+  });
+
+  it("uses the locale's decimal separator and unit symbol", () => {
+    expect(formatFileSize(1536 * 1024, "de")).toBe("1,5 MB");
+    expect(formatFileSize(2048, "de")).toBe("2,0 KB");
+    expect(formatFileSize(1536 * 1024, "fr")).toBe("1,5 Mo");
+    expect(formatFileSize(2048, "fr")).toBe("2,0 ko");
+  });
+
+  it("falls back to English for an unknown locale", () => {
+    expect(formatFileSize(1536 * 1024, "not-a-locale")).toBe("1.5 MB");
   });
 });

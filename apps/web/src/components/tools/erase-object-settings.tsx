@@ -258,7 +258,7 @@ export function EraseObjectSettings({
   onMaskCenter,
   maskedFileCount,
 }: EraseObjectSettingsProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { files, processing, error, setProcessing, setError, currentEntry } = useFileStore();
   // A bare unmount leaves a run to finish, as the batch always has: the panel also
   // unmounts when the window crosses the layout breakpoint, and closing the stream
@@ -317,7 +317,9 @@ export function EraseObjectSettings({
   const needsHqPack = qualityMode === "hq" && !hqInstalled;
   const isAdmin = hasPermission("features:manage");
   const hqSizeBytes = hqBundle?.missingDownloadBytes ?? hqBundle?.downloadBytes;
-  const hqSize = hqSizeBytes ? formatFileSize(hqSizeBytes) : (hqBundle?.estimatedSize ?? "5-7 GB");
+  const hqSize = hqSizeBytes
+    ? formatFileSize(hqSizeBytes, locale)
+    : (hqBundle?.estimatedSize ?? "5-7 GB");
 
   const processOneFile = (
     entryId: string,

@@ -37,7 +37,7 @@ import { useSettingsStore } from "@/stores/settings-store";
 export { formatTimeRemaining } from "@/lib/feature-eta";
 
 export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = {}) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const {
     bundles,
     bundlesStale,
@@ -153,7 +153,9 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
 
       {diskUsage !== null && (
         <p className="text-xs text-muted-foreground pt-2 border-t border-border">
-          {format(t.settings.aiFeatures.diskUsage, { size: formatFileSize(diskUsage) })}
+          {format(t.settings.aiFeatures.diskUsage, {
+            size: formatFileSize(diskUsage, locale),
+          })}
         </p>
       )}
 
@@ -572,10 +574,12 @@ function BundleCard({
           <p className="text-sm font-medium text-foreground">{bundleName(t, bundle)}</p>
           <p className="text-xs text-muted-foreground">
             {bundleDescription(t, bundle)} (~
-            {bundle.downloadBytes ? formatFileSize(bundle.downloadBytes) : bundle.estimatedSize}
+            {bundle.downloadBytes
+              ? formatFileSize(bundle.downloadBytes, locale)
+              : bundle.estimatedSize}
             {bundle.installedBytes
               ? `, ${format(t.settings.aiFeatures.sizeOnDisk, {
-                  size: formatFileSize(bundle.installedBytes),
+                  size: formatFileSize(bundle.installedBytes, locale),
                 })}`
               : ""}
             )
