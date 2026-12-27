@@ -23,6 +23,15 @@ const SIGNATURE_PNG = path.join(
   "test-200x150.png",
 );
 
+/**
+ * The phone button is hidden on a loopback address (#6709), which is where the
+ * suite runs, so the handoff test opens the app at an address from the
+ * documentation range that the browser resolves back to this machine.
+ */
+const LAN_HOST = "192.0.2.1";
+
+test.use({ launchOptions: { args: [`--host-resolver-rules=MAP ${LAN_HOST} 127.0.0.1`] } });
+
 async function uploadPdf(page: import("@playwright/test").Page): Promise<void> {
   const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
   await expect(uploadButton, "the sign-pdf dropzone never rendered").toBeVisible({
@@ -40,8 +49,24 @@ async function uploadPdf(page: import("@playwright/test").Page): Promise<void> {
  * Upload tab accepts.
  */
 test.describe("Sign PDF phone handoff", () => {
-  test("places a signature captured on the phone", async ({ loggedInPage: page }) => {
+  test("isn't offered on a loopback address (#6709)", async ({ loggedInPage: page }) => {
     await page.goto("/pdf/sign-pdf");
+    await uploadPdf(page);
+    await expect(page.getByTestId("sign-pdf-canvas")).toBeVisible({ timeout: 15_000 });
+
+    await expect(page.getByRole("button", { name: copy.open })).toHaveCount(0);
+  });
+
+  test("places a signature captured on the phone", async ({ loggedInPage: page, baseURL }) => {
+    const lan = new URL(baseURL ?? "");
+    lan.hostname = LAN_HOST;
+    // The session token is stored per origin, so carry it over to this one.
+    const token = await page.evaluate(() => localStorage.getItem("snapotter-token"));
+    await page.addInitScript((value) => {
+      if (value) localStorage.setItem("snapotter-token", value);
+    }, token);
+
+    await page.goto(new URL("/pdf/sign-pdf", lan).href);
     await uploadPdf(page);
     await expect(page.getByTestId("sign-pdf-canvas")).toBeVisible({ timeout: 15_000 });
 
@@ -63,7 +88,7 @@ test.describe("Sign PDF phone handoff", () => {
     await expect(page.getByTestId("sign-pdf-handoff-qr").locator("canvas")).toBeVisible();
 
     const phone = await page.context().newPage();
-    await phone.goto(created.mobilePath);
+    await phone.goto(new URL(created.mobilePath, lan).href);
     await expect(phone.getByTestId("sign-on-phone")).toBeVisible();
     await expect(
       phone.getByText(en.toolSettings["sign-pdf"].phone.hint, { exact: false }),
