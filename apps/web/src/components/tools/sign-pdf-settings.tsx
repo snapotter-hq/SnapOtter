@@ -11,6 +11,7 @@ import { appUrl, resolveServerUrls } from "@/lib/app-url";
 import { type AbandonedJobTracker, trackAbandonedJob } from "@/lib/cancel-abandoned-job";
 import { format } from "@/lib/format";
 import { jobProgressUrl, progressUrlFromResponseText } from "@/lib/job-progress-url";
+import { isLoopbackHost } from "@/lib/loopback";
 import {
   checkToolResult,
   frameFailure,
@@ -802,7 +803,8 @@ export function SignPdfSettings({ signProps }: { signProps?: SignProps }) {
           </button>
         </div>
         <p className="mt-1 text-[11px] text-muted-foreground">{sp.clickToPlace}</p>
-        {currentEntry && (
+        {/* The QR code carries this page's address, so a phone has to be able to open it. */}
+        {currentEntry && !isLoopbackHost() && (
           <div className="mt-2">
             {phoneOpen ? (
               <SignPdfHandoff
