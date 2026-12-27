@@ -86,6 +86,18 @@ describe("TopNav support button spacing (#731)", () => {
   });
 });
 
+describe("TopNav support button in a narrow window (#6742)", () => {
+  it("drops to the heart below xl instead of wrapping, and keeps its name", () => {
+    renderNav();
+
+    const sponsor = screen.getByRole("link", { name: SPONSOR_NAME });
+    expect(sponsor).toHaveClass("shrink-0", "whitespace-nowrap");
+    expect(sponsor).toHaveAttribute("title", SPONSOR_NAME);
+    // sr-only, not hidden: the heart alone would leave the link unnamed.
+    expect(screen.getByText(SPONSOR_NAME)).toHaveClass("sr-only", "xl:not-sr-only");
+  });
+});
+
 describe("TopNav support button visibility (#731)", () => {
   it("shows the support button by default", () => {
     renderNav();

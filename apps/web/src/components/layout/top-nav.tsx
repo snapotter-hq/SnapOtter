@@ -379,15 +379,17 @@ function SponsorButton({ isDark, compact = false }: { isDark: boolean; compact?:
       target="_blank"
       rel="noopener noreferrer"
       onClick={handleClick}
+      title={t.sidebar.sponsor}
       className={cn(
-        "ms-1 me-2 inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 pointer-coarse:py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 dark:focus-visible:ring-pink-300 focus-visible:ring-offset-1",
+        "ms-1 me-2 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 xl:px-3 py-1.5 pointer-coarse:py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 dark:focus-visible:ring-pink-300 focus-visible:ring-offset-1",
         isDark
           ? "border-pink-800 bg-pink-950/30 text-pink-300 hover:bg-pink-950/50"
           : "border-pink-200 bg-pink-50 text-pink-700 hover:bg-pink-100",
       )}
     >
       <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-      {t.sidebar.sponsor}
+      {/* Below xl the full nav leaves no room for the label in every language (#6742). */}
+      <span className="sr-only xl:not-sr-only">{t.sidebar.sponsor}</span>
     </a>
   );
 }
