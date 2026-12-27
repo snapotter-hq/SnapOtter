@@ -20,3 +20,18 @@ test.describe("Sponsor button", () => {
     await expect(link).toHaveClass(/border-pink-200/);
   });
 });
+
+// 900x600 is the desktop app's minimum window size.
+test.describe("Sponsor button in a narrow window", () => {
+  test.use({ viewport: { width: 900, height: 600 } });
+
+  test("shows only the heart, in line with the other header icons (#6742)", async ({ page }) => {
+    await page.goto("/");
+
+    const link = page.locator("header").getByRole("link", { name: "Support us" });
+    await expect(link).toBeVisible();
+    const box = await link.boundingBox();
+    expect(box?.height).toBeLessThanOrEqual(36);
+    expect(box?.width).toBeLessThanOrEqual(40);
+  });
+});
