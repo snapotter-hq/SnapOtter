@@ -31,6 +31,19 @@ export function formatSize(bytes: number, units: Units, locale: string): string 
   return fill(units.mb, { n: number(locale, Math.round(bytes / 1e6), 0) });
 }
 
+/**
+ * Whole percent unpacked, rounded down, or null when the size isn't known.
+ * It stops at 99: the last byte is followed by a flush or a mount, and the
+ * phase changes once those are done.
+ */
+export function unpackPercent(done: number, total: number): number | null {
+  return total > 0 ? Math.min(99, Math.floor((done * 100) / total)) : null;
+}
+
+export function formatPercent(percent: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { style: "percent" }).format(percent / 100);
+}
+
 /** The locale's decimal separator, for the native disk warning's free-space figure. */
 export function decimalSeparator(locale: string): string {
   const part = new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === "decimal");
