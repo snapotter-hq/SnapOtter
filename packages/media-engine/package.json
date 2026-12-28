@@ -17,8 +17,8 @@
     "@snapotter/shared": "workspace:*"
   },
   "devDependencies": {
-    "@stryker-mutator/core": "^10.1.1",
-    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "typescript": "^5.7.0",
     "vitest": "^4.1.12"
   },
