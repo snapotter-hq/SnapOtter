@@ -2,7 +2,7 @@
 
 ![SnapOtter, the open-source file toolkit](https://raw.githubusercontent.com/snapotter-hq/SnapOtter/main/branding/social-preview.png)
 
-**Open-source file toolkit for PDFs, images, video and audio.** Compress, convert, OCR, remove backgrounds and transcribe on your own server instead of uploading files to websites. 200+ tools and local AI, through a web UI, REST API and pipelines.
+**A free, privacy-friendly alternative to online file tools.** Compress, convert, OCR, remove backgrounds and transcribe PDFs, images, video and audio on your own server instead of uploading them to websites. 200+ tools and local AI, through a web UI, REST API and pipelines. This is the server image; SnapOtter also has free desktop apps for [Windows, macOS and Linux](https://snapotter.com/download).
 
 [![License: AGPLv3](https://img.shields.io/badge/License-AGPLv3-blue)](https://github.com/snapotter-hq/SnapOtter/blob/main/LICENSE)
 [![Website](https://img.shields.io/badge/Website-snapotter.com-blue?logo=googlechrome&logoColor=white)](https://snapotter.com)
@@ -15,7 +15,7 @@
 
 ## What is SnapOtter?
 
-SnapOtter is a privacy-first alternative to cloud file-processing services. Convert, compress, edit, and transform files in your browser while the work happens on a server you control. No uploads to third parties, no per-file pricing, no SaaS lock-in. It runs as a single container (embedded PostgreSQL 17 and Redis 8) or as a small Docker Compose stack for production, and works on AMD64 and ARM64.
+SnapOtter is a privacy-first alternative to cloud file-processing services. Convert, compress, edit, and transform files in your browser while the work happens on a server you control. Your files go to your own server and no one else, with no per-file pricing and no SaaS lock-in. Analytics and crash reports are on by default and an admin can turn them off in Settings. If you just want it on your own computer, there's no Docker to run: download the [desktop app](https://snapotter.com/download). It runs as a single container (embedded PostgreSQL 17 and Redis 8) or as a small Docker Compose stack for production, and works on AMD64 and ARM64.
 
 ![SnapOtter dashboard](https://raw.githubusercontent.com/snapotter-hq/SnapOtter/main/branding/dashboard.gif)
 
