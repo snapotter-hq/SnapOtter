@@ -307,6 +307,15 @@ pub fn open_app(webview: Webview, state: State<'_, AppState>) -> Result<(), Stri
     Ok(())
 }
 
+/// The menu's "Check for Updates…", for a card the user can only get past
+/// with a newer app.
+#[tauri::command]
+pub fn check_for_updates(app: AppHandle, webview: Webview) -> Result<(), String> {
+    guard(&webview)?;
+    crate::app::check_for_updates(&app);
+    Ok(())
+}
+
 /// The full report to copy, or with `drawer` only the runtime lines the
 /// diagnostics drawer shows.
 #[tauri::command]

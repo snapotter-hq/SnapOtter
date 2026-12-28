@@ -9,6 +9,7 @@ pub const COMMANDS: &[&str] = &[
     "run_prereq",
     "use_new_port",
     "open_app",
+    "check_for_updates",
     "copy_diagnostics",
     "set_native_strings",
     "quit_app",
