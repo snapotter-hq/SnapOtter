@@ -871,7 +871,7 @@ test("docs Playwright collection includes explicit Axe coverage", () => {
   for (const pageName of ["homepage", "getting started", "configuration", "REST API"]) {
     expect(output).toContain(`${pageName} has no Axe violations`);
   }
-  expect(output).toContain("Total: 115 tests in 8 files");
+  expect(output).toContain("Total: 123 tests in 9 files");
 });
 
 test("Turbo passes surface harness overrides through task boundaries", () => {

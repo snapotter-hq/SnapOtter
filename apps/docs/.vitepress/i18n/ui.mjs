@@ -13,15 +13,14 @@ const EN = {
   "home.copied": "Copied!",
   "home.clickToCopy": "Click to copy",
   "home.copyCommandAria": "Copy command",
-  "home.fullInstallGuide": "Full install guide",
-  "home.gpuComposeSetup": "GPU & Compose setup",
+  "home.gettingStartedCta": "Read the getting started guide →",
+  "home.dockerComposeSetup": "Docker Compose setup",
   "home.tryDemo": "Try the live demo",
   // DocsHome.vue - doors
   "home.selfHosting": "Self-hosting",
   "home.selfHostingSub": "Get SnapOtter running and keep it healthy.",
-  "home.enterprise": "Enterprise",
-  "home.enterpriseSub": "Evaluate, secure & govern your deployment.",
-  "home.startSelfHosting": "Start self-hosting →",
+  "home.enterprise": "Operate & secure",
+  "home.enterpriseSub": "Run it in production, secure it, and manage your team.",
   "home.evaluate": "See enterprise features →",
   // DocsHome.vue - self-hosting links
   "home.link.quickStart": "Quick start",
@@ -30,7 +29,7 @@ const EN = {
   "home.link.databaseBackups": "Database & backups",
   "home.link.dockerTagsGpu": "Docker tags & GPU",
   "home.link.supportedFormats": "Supported formats",
-  // DocsHome.vue - enterprise links
+  // DocsHome.vue - operate & secure links
   "home.link.architecture": "Architecture",
   "home.link.securityHardening": "Security & hardening",
   "home.link.ssoSamlOidc": "SSO · SAML · OIDC",
@@ -50,7 +49,7 @@ const EN = {
   "home.card.restApi": "REST API",
   "home.card.restApiSub": "Keys, endpoints & OpenAPI",
   "home.card.changelog": "Changelog",
-  "home.card.changelogSub": "What's new in 2.0",
+  "home.card.changelogSub": "What's new",
   "home.card.llmsTxt": "llms.txt",
   "home.card.llmsTxtSub": "AI-friendly docs",
   // DocsHome.vue - sponsors
