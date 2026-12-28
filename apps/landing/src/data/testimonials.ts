@@ -217,6 +217,38 @@ export const TESTIMONIALS: Testimonial[] = [
     context: "SnapOtter Discord",
     hero: true,
   },
+  {
+    quote: "Awesome Image OCR functionality (even without GPU acceleration enabled). ...",
+    author: "SnapOtter user",
+    context: "Shared via in-app feedback",
+    hero: true,
+  },
+  {
+    quote: "... ansonsten sehr geile Arbeit, verwende euer Tool sehr gerne.",
+    author: "SnapOtter user",
+    context: "Shared via in-app feedback",
+    lang: "de",
+  },
+  {
+    quote:
+      "Just a heartfelt thanks, I am baffled I have never come across this toolset considering how polished and helpful it is. ...",
+    author: "Self-hosted admin",
+    context: "Shared via in-app feedback",
+    hero: true,
+  },
+  {
+    quote:
+      "... having used this for a good hour, I'm really enjoying how smooth each thing is. Great software.",
+    author: "SnapOtter user",
+    context: "Shared via in-app feedback",
+    hero: true,
+  },
+  {
+    quote:
+      "I've done once with HexOS from TrueNAS, then TrueNAS with Apps and now with AI (Qwen3.5 27b) and all of them were easy enough to set up",
+    author: "Homelab user",
+    context: "Shared via in-app feedback",
+  },
 ];
 
 /**
