@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" role="img" aria-label="Star history for snapotter-hq/SnapOtter: 3,136 stars">
+  <defs>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E07832" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#E07832" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="799" height="479" rx="14" fill="#1A1210" stroke="#33271f"/>
+  <text x="70" y="41" fill="#F0EBE4" font-size="19" font-weight="700">Star history</text>
+  <g>
+    <circle cx="674" cy="36" r="4.5" fill="#E07832"/>
+    <text x="686" y="41" fill="#9a8b7d" font-size="13">GitHub stars</text>
+  </g>
+  <g>
+    <line x1="70" y1="426.0" x2="770" y2="426.0" stroke="#33271f" stroke-width="1"/><text x="60" y="426.0" fill="#9a8b7d" font-size="12" text-anchor="end" dominant-baseline="middle">0</text>
+    <line x1="70" y1="338.0" x2="770" y2="338.0" stroke="#33271f" stroke-width="1"/><text x="60" y="338.0" fill="#9a8b7d" font-size="12" text-anchor="end" dominant-baseline="middle">1,000</text>
+    <line x1="70" y1="250.0" x2="770" y2="250.0" stroke="#33271f" stroke-width="1"/><text x="60" y="250.0" fill="#9a8b7d" font-size="12" text-anchor="end" dominant-baseline="middle">2,000</text>
+    <line x1="70" y1="162.0" x2="770" y2="162.0" stroke="#33271f" stroke-width="1"/><text x="60" y="162.0" fill="#9a8b7d" font-size="12" text-anchor="end" dominant-baseline="middle">3,000</text>
+    <line x1="70" y1="74.0" x2="770" y2="74.0" stroke="#33271f" stroke-width="1"/><text x="60" y="74.0" fill="#9a8b7d" font-size="12" text-anchor="end" dominant-baseline="middle">4,000</text>
+  </g>
+  <path d="M 70.0,426.0 L 70.0,425.9 L 76.0,421.2 L 76.2,416.6 L 76.3,411.9 L 76.5,407.3 L 76.8,402.6 L 77.3,397.9 L 77.8,393.3 L 78.7,388.6 L 80.7,383.9 L 85.4,379.3 L 93.6,374.6 L 99.5,369.9 L 105.8,365.3 L 114.2,360.6 L 118.5,356.0 L 131.0,351.3 L 137.2,346.6 L 137.8,342.0 L 138.9,337.3 L 143.8,332.6 L 150.2,328.0 L 152.7,323.3 L 165.3,318.6 L 182.8,314.0 L 189.6,309.3 L 200.3,304.6 L 212.1,300.0 L 242.8,295.3 L 260.9,290.7 L 274.2,286.0 L 275.9,281.3 L 278.4,276.7 L 288.8,272.0 L 297.1,267.3 L 310.7,262.7 L 323.7,258.0 L 334.9,253.3 L 347.2,248.7 L 364.9,244.0 L 387.7,239.4 L 412.7,234.7 L 436.6,230.0 L 438.0,225.4 L 443.8,220.7 L 466.7,216.0 L 473.6,211.4 L 474.9,206.7 L 478.8,202.0 L 483.6,197.4 L 499.2,192.7 L 516.6,188.0 L 547.9,183.4 L 585.2,178.7 L 603.9,174.1 L 617.1,169.4 L 650.1,164.7 L 693.0,160.1 L 709.0,155.4 L 761.6,150.7 L 768.9,150.0 L 770.0,150.0 L 770.0,426.0 Z" fill="url(#area)"/>
+  <polyline points="70.0,425.9 76.0,421.2 76.2,416.6 76.3,411.9 76.5,407.3 76.8,402.6 77.3,397.9 77.8,393.3 78.7,388.6 80.7,383.9 85.4,379.3 93.6,374.6 99.5,369.9 105.8,365.3 114.2,360.6 118.5,356.0 131.0,351.3 137.2,346.6 137.8,342.0 138.9,337.3 143.8,332.6 150.2,328.0 152.7,323.3 165.3,318.6 182.8,314.0 189.6,309.3 200.3,304.6 212.1,300.0 242.8,295.3 260.9,290.7 274.2,286.0 275.9,281.3 278.4,276.7 288.8,272.0 297.1,267.3 310.7,262.7 323.7,258.0 334.9,253.3 347.2,248.7 364.9,244.0 387.7,239.4 412.7,234.7 436.6,230.0 438.0,225.4 443.8,220.7 466.7,216.0 473.6,211.4 474.9,206.7 478.8,202.0 483.6,197.4 499.2,192.7 516.6,188.0 547.9,183.4 585.2,178.7 603.9,174.1 617.1,169.4 650.1,164.7 693.0,160.1 709.0,155.4 761.6,150.7 768.9,150.0 770.0,150.0" fill="none" stroke="#E07832" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="770.0" cy="150.0" r="4.5" fill="#E07832" stroke="#1A1210" stroke-width="1.5"/>
+  <text x="762.0" y="138.0" fill="#F09550" font-size="14" font-weight="700" text-anchor="end">3,136</text>
+  <g>
+    <text x="70.0" y="448" fill="#9a8b7d" font-size="12" text-anchor="middle">Apr 2026</text>
+    <text x="223.8" y="448" fill="#9a8b7d" font-size="12" text-anchor="middle">Jun 2026</text>
+    <text x="378.4" y="448" fill="#9a8b7d" font-size="12" text-anchor="middle">Aug 2026</text>
+    <text x="533.0" y="448" fill="#9a8b7d" font-size="12" text-anchor="middle">Oct 2026</text>
+    <text x="687.6" y="448" fill="#9a8b7d" font-size="12" text-anchor="middle">Dec 2026</text>
+  </g>
+</svg>
